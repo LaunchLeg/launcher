@@ -93,8 +93,10 @@ fn edit(path: &Path, rules: &Rules) -> Result<(Changes, CilAssembly), String> {
                     continue;
                 }
                 let units: Vec<u16> = data
-                    .chunks_exact(2)
-                    .map(|c| u16::from_le_bytes([c[0], c[1]]))
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .map(|unit| u16::from_le_bytes(*unit))
                     .collect();
                 let Ok(original) = String::from_utf16(&units) else {
                     continue;
