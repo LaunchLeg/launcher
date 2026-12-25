@@ -1,0 +1,2551 @@
+{
+  "a11y": {
+    "download_started": "Download di {game}",
+    "game_nav": "Link del gioco",
+    "interface_size": "Dimensione dell'interfaccia {size}%",
+    "main_nav": "Menu principale",
+    "settings_applied": "Modifiche applicate",
+    "settings_nav": "Sezioni delle impostazioni",
+    "skip": "Vai al contenuto"
+  },
+  "apps": {
+    "empty": {
+      "description": "I giochi provengono dai registri. Aggiungine uno indicando il suo indirizzo per visualizzarne qui i giochi qui.",
+      "description_builtin": "Il registro di questo launcher non contiene ancora nessun gioco. Riprova più tardi.",
+      "header": "Ancora nessun gioco"
+    }
+  },
+  "auth": {
+    "auto": {
+      "button": "Accedi automaticamente",
+      "description": "Scegli un account connesso all'app Steam.",
+      "none": "Nessun account Steam trovato su questo computer. Accedi prima all'app di Steam oppure usa un altro metodo."
+    },
+    "credentials": {
+      "button": "Accedi con la password",
+      "password": {
+        "label": "Password",
+        "placeholder": "*******"
+      },
+      "submit": "Accedi",
+      "username": {
+        "label": "Nome Utente",
+        "placeholder": "nome utente"
+      }
+    },
+    "header": "Accedi con Steam",
+    "mfa": {
+      "mobile": {
+        "details": "Oppure inserisci qui sotto un codice di Steam Guard.",
+        "title": "Conferma nell'app Steam"
+      },
+      "token": {
+        "label": "Codice di Steam Guard",
+        "placeholder": "*****",
+        "submit": "Conferma"
+      }
+    },
+    "privacy": "L'accesso viene usato solo per scaricare i file di gioco da Steam e rimane su questo dispositivo.",
+    "qr_code": {
+      "button": "Accedi con codice QR",
+      "expired": "Codice QR scaduto",
+      "loading": "Caricamento del codice QR",
+      "tutorial": "Come usare questo codice QR"
+    },
+    "reason": {
+      "expired": "La tua sessione Steam è scaduta. Accedi di nuovo per continuare.",
+      "manual": "Accedi con l'account Steam che possiede i tuoi giochi. Lo usano solo i download da Steam che richiedono un account.",
+      "required": "Questo download proviene da Steam e richiede un account che possiede il gioco. Accedi per continuare."
+    }
+  },
+  "author": {
+    "first": "Sono elencati solo i primi {count}",
+    "found": "{errors, plural, =0 {Nessun errore} one {# errore} other {# errori}}, {warnings, plural, =0 {nessun avviso} one {# avviso} other {# avvisi}}",
+    "hint": "Rilegge il file quando lo salvi e lo controlla",
+    "label": "Modalità autore",
+    "line": "Riga {line}"
+  },
+  "browse": {
+    "all": "Tutti i giochi",
+    "empty": {
+      "filters": "Nessun gioco corrisponde a questi filtri",
+      "query": "Nessun gioco corrisponde a «{query}»"
+    },
+    "filter": {
+      "and": "e",
+      "any_platform": "Tutte le piattaforme",
+      "clear": "Cancella i filtri",
+      "hide_library": "Nascondi i giochi in libreria",
+      "match": "I giochi devono avere",
+      "match_all": "Tutti i tag",
+      "match_any": "Almeno un tag",
+      "mods": "Con mod",
+      "or": "o",
+      "platform": "Piattaforma",
+      "playable": "Funziona su questo PC",
+      "remove": "Rimuovi {name}",
+      "tagged": "Con tag",
+      "tags": "Tag",
+      "tags_clear": "Cancella",
+      "tags_none": "Nessun tag corrisponde",
+      "tags_search": "Cerca tag"
+    },
+    "in_library": "In libreria",
+    "index": "Vai alla lettera",
+    "registries": "{count, plural, one {# registro} other {# registri}}",
+    "results_of": "{count} di {total, plural, one {# gioco} other {# giochi}}",
+    "search": {
+      "all": "Cerca in tutti i registri",
+      "clear": "Cancella la ricerca",
+      "games": "Cerca giochi"
+    },
+    "sort": {
+      "label": "Ordina i giochi",
+      "name": "Nome",
+      "registry": "Ordine del registro"
+    },
+    "tag_link": "Mostra i giochi con il tag {tag}"
+  },
+  "cards": {
+    "back_up": "Crea backup",
+    "customize": "Personalizza schede",
+    "days": "{count, plural, one {Ultimo # giorno} other {Ultimi # giorni}}",
+    "done": "Termina la personalizzazione",
+    "empty": "Niente da mostrare per questo gioco",
+    "free": "{free} liberi su {total}",
+    "hide": "Nascondi: {card}",
+    "hint": "Trascina una scheda per spostarla o il suo bordo per ridimensionarla. La disposizione vale per tutti i giochi.",
+    "last_backup": "Ultimo backup {time}",
+    "last_played": "Ultima partita {time}",
+    "manage_mods": "Impostazioni delle mod",
+    "manage_saves": "Impostazioni dei salvataggi",
+    "measuring": "Misurazione...",
+    "mods_on": "{count, plural, =0 {Nessuna attiva} one {# attiva} other {# attive}}",
+    "move": "Sposta: {card}. Le frecce la spostano, Maiusc e frecce la ridimensionano.",
+    "names": {
+      "activity": "Attività",
+      "folder": "Su disco",
+      "mods": "Mod",
+      "news": "Novità",
+      "saves": "Salvataggi",
+      "screenshots": "Screenshot"
+    },
+    "no_backups": "Ancora nessun backup",
+    "open_folder": "Apri cartella",
+    "reset": "Ripristina disposizione",
+    "show": "Mostra: {card}",
+    "title": "Informazioni sul gioco"
+  },
+  "collections": {
+    "all": "Tutti",
+    "create": "Crea",
+    "delete": "Elimina",
+    "delete_hint": "I suoi giochi restano nella libreria.",
+    "delete_title": "Eliminare \"{name}\"?",
+    "empty": {
+      "description": "Fai clic destro su un gioco e seleziona Raccolte per aggiungerlo.",
+      "header": "Ancora nessun gioco qui"
+    },
+    "menu": "Raccolte...",
+    "name": "Nome della raccolta",
+    "name_taken": "Hai già una raccolta con questo nome.",
+    "new": "Nuova raccolta",
+    "of_game": "Scegli dove elencare {name}.",
+    "rename": "Rinomina",
+    "title": "Raccolte"
+  },
+  "common": {
+    "back": "Indietro",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "confirm": "Conferma",
+    "done": "Fine",
+    "open": "Apri"
+  },
+  "compat": {
+    "proton": {
+      "automatic": "Automatico",
+      "automatic_named": "Automatico ({name})",
+      "custom": "Cartella personalizzata...",
+      "custom_title": "Scegli una cartella di Proton",
+      "default": "Predefinito del launcher",
+      "default_hint": "Esegue i giochi Windows. Ognuno può usarne uno suo.",
+      "default_label": "Proton predefinito",
+      "default_named": "Predefinito del launcher ({name})",
+      "missing": "Non trovato: {path}",
+      "none_found": "Nessun Proton trovato. Installalo in Steam o scegli una cartella.",
+      "refresh": "Cerca di nuovo le versioni di Proton"
+    },
+    "runtime": {
+      "header": "Steam Linux Runtime",
+      "hint": "Usato dai giochi Linux nativi che lo richiedono. I giochi Windows lo ricevono tramite Proton.",
+      "kind": {
+        "scout": "1.0 (scout)",
+        "sniper": "3.0 (sniper)",
+        "soldier": "2.0 (soldier)",
+        "steamrt4": "4.0"
+      },
+      "none": "Nessuno",
+      "provider": {
+        "launcher": "Scaricato dal launcher, versione {version}",
+        "none": "Non disponibile. Installa umu-launcher, oppure questo runtime in Steam.",
+        "scout_none": "Non disponibile. Scaricalo qui, oppure installa Steam.",
+        "steam": "Da Steam: {path}",
+        "steam_script": "Dal client Steam: {path}",
+        "umu": "Tramite umu-launcher, che lo scarica al primo avvio."
+      },
+      "scout": {
+        "download": "Scarica (circa 61 MB)",
+        "progress": "Download in corso... {percent}%",
+        "remove": "Rimuovi",
+        "unpacking": "Estrazione in corso..."
+      }
+    },
+    "section": {
+      "header": "Compatibilità",
+      "hint": "Con umu-launcher, Proton gira nello Steam Linux Runtime, come in Steam."
+    },
+    "source": {
+      "compatibilitytools": "compatibilitytools.d",
+      "custom": "Cartella personalizzata",
+      "heroic": "Heroic",
+      "lutris": "Lutris",
+      "steam": "Steam",
+      "system": "Sistema"
+    },
+    "umu": {
+      "install": "Installa {version}",
+      "label": "umu-launcher",
+      "managed": "Installato dal launcher, versione {version}",
+      "needs_python": "umu-launcher richiede Python 3.10 o successivo.",
+      "none": "Non installato. Proton gira fuori dallo Steam Linux Runtime.",
+      "offer": {
+        "description": "umu-launcher esegue Proton nello Steam Linux Runtime, come fa Steam, così i giochi funzionano allo stesso modo su ogni distribuzione. Il runtime viene scaricato al primo avvio. Puoi cambiarlo più tardi nelle impostazioni del launcher.",
+        "direct": "Avvia direttamente con Proton",
+        "header": "Installare umu-launcher?",
+        "install": "Installa umu-launcher {version}"
+      },
+      "remove": "Rimuovi",
+      "system": "Installato nel sistema: {path}",
+      "update": "Aggiorna a {version}"
+    }
+  },
+  "crash": {
+    "details": "Dettagli dell'errore",
+    "hint": "Qualcosa nella finestra del launcher ha smesso di funzionare. Riavvia il launcher per continuare; i download non completati restano in coda.",
+    "logged": "L'errore è salvato in launcher.log, nella cartella dei log. Allega quel file quando segnali il problema.",
+    "logs": "Apri la cartella dei log",
+    "restart": "Riavvia il launcher",
+    "title": "Si è verificato un errore nel launcher"
+  },
+  "deeplink": {
+    "launch": {
+      "description": "Avvialo solo se ti fidi della provenienza del link.",
+      "header": "Avviare {game} con argomenti aggiuntivi?"
+    },
+    "registry": {
+      "description": "I registri decidono cosa il launcher scarica ed esegue. Aggiungilo solo se ti fidi della provenienza del link.",
+      "fetching": "Caricamento del registro...",
+      "header": "Aggiungi un registro da un link"
+    }
+  },
+  "details": {
+    "about_tool": "Informazioni sullo strumento",
+    "browse": "Mostra i giochi per {platform}",
+    "less": "Mostra meno",
+    "mods": "{count} tra cui scegliere",
+    "more": "Mostra altro",
+    "pick_version": "Scegli una versione",
+    "registry": "Registro: {name}",
+    "system": "Sistema"
+  },
+  "errors": {
+    "activity_stats": {
+      "failed": "Impossibile leggere l'attività della rete e del disco."
+    },
+    "allow_registry_file": {
+      "failed": "Il launcher non riesce a leggere questo file. Controlla che il tuo account possa aprirlo."
+    },
+    "asks_check": {
+      "failed": "Impossibile controllare se il sito del download richiede una verifica."
+    },
+    "auth": {
+      "extract_token_failed": "Impossibile leggere l'accesso dall'app Steam. Può succedere con più account collegati. Usa un altro metodo di accesso.",
+      "game_not_owned": "Questo account Steam non possiede {game}. Accedi con un account che lo possiede.",
+      "invalid_credentials": "Nome utente o password non corretti.",
+      "invalid_guard_code": "Il codice one-time fornito non è corretto.",
+      "login_failed": "Accesso non riuscito.",
+      "manager_not_found": "Gestore dell'autenticazione non trovato. Riavvia il launcher e segnala questo errore agli sviluppatori.",
+      "no_login_in_progress": "Nessuna sessione di accesso è attualmente in corso.",
+      "no_supported_confirmation": "Per questo account non è disponibile alcun metodo di conferma supportato.",
+      "required_credentials": "Inserisci nome utente e password.",
+      "required_token": "Un codice di accesso è richiesto.",
+      "send_code_failed": "Impossibile elaborare il codice di Steam Guard. Riprova o usa un altro metodo di accesso.",
+      "session_expired": "La tua sessione Steam è scaduta. Accedi di nuovo.",
+      "sign_in_cancelled": "L'accesso a Steam è stato chiuso.",
+      "too_many_requests": "Troppe richieste. Perfavore riprova fra poco."
+    },
+    "backup_saves": {
+      "failed": "Impossibile eseguire il backup dei salvataggi."
+    },
+    "begin_mod_files": {
+      "failed": "Impossibile registrare i file della mod."
+    },
+    "begin_patch": {
+      "failed": "Impossibile iniziare a modificare i file del gioco."
+    },
+    "build_report": {
+      "failed": "Impossibile preparare la segnalazione."
+    },
+    "cancel_download": {
+      "failed": "Impossibile annullare il download."
+    },
+    "carry_kept": {
+      "failed": "Impossibile copiare i file che il gioco conserva nella nuova versione, quindi non è stato rimosso nulla. Controlla che la cartella sia scrivibile e riprova."
+    },
+    "cdn": {
+      "get_servers_failed": "Impossibile recuperare l'elenco dei server CDN da Steam.",
+      "http_client_error": "Si è verificato un errore di rete durante la connessione al server.",
+      "no_servers_available": "Al momento non sono disponibili server di download di Steam."
+    },
+    "check_disk_space": {
+      "failed": "Impossibile leggere l'uso del disco per la cartella scelta."
+    },
+    "check_files": {
+      "failed": "Impossibile verificare i file del gioco."
+    },
+    "compat_check_prefix": {
+      "failed": "Impossibile controllare la cartella del prefisso."
+    },
+    "compat_inspect": {
+      "failed": "Impossibile controllare se la cartella contiene Proton."
+    },
+    "compat_reset_prefix": {
+      "failed": "Impossibile reimpostare il prefisso."
+    },
+    "compat_status": {
+      "failed": "Impossibile controllare quali versioni di Proton sono installate."
+    },
+    "config": {
+      "disk_root": "I giochi non possono essere installati nella radice di un disco. Scegli o crea una cartella al suo interno.",
+      "invalid_app_version": "La versione del gioco non è valida."
+    },
+    "copy_steam_game": {
+      "failed": "Impossibile copiare il gioco da Steam."
+    },
+    "create_shortcuts": {
+      "failed": "Impossibile creare i collegamenti."
+    },
+    "data": {
+      "failed": "Impossibile salvare o importare i dati.",
+      "invalid": "Questo file non contiene dati del launcher."
+    },
+    "deeplink": {
+      "invalid": "Questo link non può essere aperto: il launcher non lo riconosce.",
+      "manager_not_found": "La gestione dei link non è stata trovata. Riavvia il launcher e segnala questo errore ai suoi sviluppatori.",
+      "not_found": "Questo link punta a {target}, che nessuno dei tuoi registri offre.",
+      "not_installed": "{game} non è ancora installato. Scaricalo, poi apri di nuovo il link.",
+      "registries_disabled": "Questo link chiede di aggiungere un registro, ma questo launcher mostra solo il proprio registro, quindi non è stato aggiunto.",
+      "unsafe_args": "Questo link chiede di avviare il gioco con argomenti che il launcher non consente. I link possono usare solo lettere, cifre, spazi e + - _ . , : / = @.",
+      "unsafe_url": "Questo link chiede di aggiungere un registro da un indirizzo che non è un indirizzo https:// sicuro, quindi non è stato aggiunto."
+    },
+    "delete_local_mod": {
+      "failed": "Impossibile eliminare la mod. Chiudi tutto ciò che ne usa i file e riprova."
+    },
+    "delete_save_backup": {
+      "failed": "Impossibile eliminare il backup."
+    },
+    "discard_partial": {
+      "failed": "Impossibile rimuovere i file del download non completato."
+    },
+    "discard_parts": {
+      "failed": "Impossibile rimuovere i file del download non completato."
+    },
+    "disk": {
+      "get_available_space_failed": "Impossibile controllare lo spazio libero per la cartella scelta.",
+      "get_total_space_failed": "Impossibile controllare la dimensione del disco per la cartella scelta.",
+      "path_does_not_exist": "Il percorso selezionato non esiste.",
+      "path_empty": "Il percoso selezionato è vuoto."
+    },
+    "download": {
+      "actions_failed": "Non è stato possibile cercare le build di {repo}. Riprova più tardi: GitHub consente solo poche ricerche all'ora.",
+      "actions_no_file": "Le build più recenti di {repo} sul ramo {branch} non hanno nessun file corrispondente a {file}. Segnalalo agli autori del registro.",
+      "actions_not_found": "Non è stata trovata nessuna build riuscita di {repo} con {workflow} sul ramo {branch}. Segnalalo agli autori del registro se continua a succedere.",
+      "actions_unavailable": "Non è stato possibile scaricare la build di {repo}: nightly.link, il servizio da cui proviene, non risponde. Controlla la connessione a Internet o riprova più tardi.",
+      "build_job_failed": "Impossibile preparare il download.",
+      "cancelled": "Il download è stato annullato.",
+      "challenge": "Il sito del download ha chiesto di confermare che sei una persona e non ha accettato la verifica. Riprova più tardi.",
+      "challenge_failed": "Non è stato possibile aprire la finestra di verifica.",
+      "checksum_fetch_failed": "Non è stato possibile recuperare i checksum del registro. Riprova più tardi.",
+      "checksum_mismatch": "Il file scaricato non corrisponde al suo checksum. Riprova più tardi o segnalalo agli autori del registro se continua a succedere.",
+      "connection_lost": "La connessione si è interrotta durante il download. Controlla la connessione a Internet, poi riprova.",
+      "create_install_dir_failed": "Impossibile creare la cartella di installazione.",
+      "extract_failed": "Non è stato possibile estrarre l'archivio scaricato. Potrebbe essere danneggiato; prova a scaricarlo di nuovo.",
+      "failed": "Il download non è riuscito.",
+      "folder_busy": "La cartella di {game} è usata da un'altra operazione. Riprova quando sarà finita.",
+      "http_failed": "Il server non ha inviato il file. Riprova più tardi o segnalalo agli autori del registro se continua a succedere.",
+      "invalid_file_filter": "L'elenco dei file da scaricare contiene un'espressione regolare non valida. Segnalalo agli autori del registro.",
+      "manager_not_found": "Gestore dei download non trovato. Riavvia il launcher e segnala questo errore agli sviluppatori.",
+      "missing_part": "Manca una parte dell'archivio diviso, oppure non è al suo posto, quindi non è stato possibile estrarlo. Segnalalo agli autori del registro.",
+      "no_files_matched": "Nessuno dei file indicati per il download esiste nel depot di Steam o nel torrent. Segnalalo agli autori del registro.",
+      "no_space": "Non c'è abbastanza spazio libero sul disco. Liberane un po' e riprova.",
+      "not_a_file": "Il sito ha inviato una pagina web invece del file. Riprova o segnalalo agli autori del registro se continua a succedere.",
+      "not_split": "Il registro fornisce questo download in più parti, ma il file non è un archivio RAR o 7z diviso in parti. Segnalalo agli autori del registro.",
+      "password_required": "L'archivio scaricato è protetto da password, ma il registro non ne fornisce una. Segnalalo agli autori del registro.",
+      "queue_failed": "Impossibile aggiungere il download alla coda.",
+      "release_bad_source": "Il registro indica la release di {repo} in un modo che il launcher non sa leggere. Segnalalo agli autori del registro.",
+      "release_failed": "Non è stato possibile cercare la release di {repo}. Riprova più tardi: GitHub consente solo poche ricerche all'ora.",
+      "release_no_file": "La release {release} di {repo} non ha nessun file corrispondente a {file}. Segnalalo agli autori del registro.",
+      "release_not_found": "La release {release} di {repo} non è stata trovata. Segnalalo agli autori del registro se continua a succedere.",
+      "request_failed": "Non è stato possibile leggere l'indirizzo del file da {url}. Riprova più tardi.",
+      "request_no_url": "La risposta di {url} non contiene l'indirizzo di un file in {key}. Segnalalo agli autori del registro.",
+      "server_busy": "Il server non può inviare il file in questo momento. Riprova più tardi.",
+      "torrent_busy": "Questo torrent è già in download per un'altra installazione. Attendi che quel download finisca, poi riprova.",
+      "torrent_client_failed": "Non è stato possibile avviare il client torrent del launcher. Verifica che nessun firewall o antivirus blocchi il launcher, poi riprova.",
+      "torrent_failed": "Il download del torrent non è riuscito. Verifica che ci sia spazio libero e che nulla stia usando i file del gioco, poi riprova.",
+      "torrent_invalid": "Questo download torrent non ha un link magnet valido né un indirizzo https:// di un file .torrent. Segnalalo agli autori del registro.",
+      "torrent_metadata_failed": "Non è stato possibile ottenere l'elenco dei file del torrent. Forse al momento nessuno lo condivide; riprova più tardi.",
+      "unknown_archive": "Il file scaricato non è un archivio zip, RAR, 7z, .tar.gz o .tar.xz, quindi non è stato possibile estrarlo. Segnalalo agli autori del registro.",
+      "unsafe_path": "Questo download ha provato a salvare un file fuori dalla cartella di installazione ed è stato bloccato.",
+      "verify_failed": "Impossibile verificare i file del gioco.",
+      "write_failed": "Impossibile salvare il file scaricato nella cartella di installazione. Controlla che ci sia spazio libero e che nessun programma stia usando il file.",
+      "wrong_password": "Non è stato possibile aprire l'archivio scaricato con la password fornita dal registro. Segnalalo agli autori del registro."
+    },
+    "download_file": {
+      "failed": "Non è stato possibile scaricare il file."
+    },
+    "download_game": {
+      "failed": "Impossibile scaricare il gioco."
+    },
+    "download_torrent": {
+      "failed": "Impossibile scaricare il torrent."
+    },
+    "end_patch": {
+      "failed": "Impossibile completare la modifica dei file del gioco."
+    },
+    "extract_zip": {
+      "failed": "Impossibile estrarre l'archivio scaricato."
+    },
+    "fetch_checksums": {
+      "failed": "Impossibile recuperare i checksum del registro. Riprova più tardi."
+    },
+    "fetch_manifest": {
+      "failed": "Impossibile ottenere il manifesto del gioco da Steam."
+    },
+    "fetch_registry": {
+      "address": "Questo non è un indirizzo http:// o https:// completo.",
+      "failed": "Impossibile raggiungere il server del registro. Controlla l'indirizzo e la connessione, poi riprova.",
+      "status": "Il server ha risposto con l'errore {status}. Controlla che l'indirizzo sia corretto.",
+      "too_large": "Il file a questo indirizzo è troppo grande per essere un registro."
+    },
+    "find_executables": {
+      "failed": "Impossibile cercare il gioco nella cartella di installazione."
+    },
+    "find_files": {
+      "failed": "Impossibile esaminare i file nella cartella del gioco. Controlla che sia leggibile e riprova."
+    },
+    "find_programs": {
+      "failed": "Impossibile cercare il programma del registro."
+    },
+    "find_saves": {
+      "failed": "Impossibile cercare i salvataggi."
+    },
+    "find_steam_games": {
+      "failed": "Impossibile cercare i giochi di Steam."
+    },
+    "finish_mod_files": {
+      "failed": "Impossibile registrare i file della mod."
+    },
+    "folder_sizes": {
+      "failed": "Impossibile controllare quanto spazio occupano i giochi."
+    },
+    "guide": {
+      "manager_not_found": "Gestore delle guide non trovato. Riavvia il launcher e segnala questo errore ai suoi sviluppatori."
+    },
+    "header": "Errore",
+    "hide_main": {
+      "failed": "Impossibile nascondere la finestra del launcher."
+    },
+    "install_local_mod": {
+      "failed": "Impossibile copiare la mod nella cartella del gioco."
+    },
+    "keep_awake": {
+      "failed": "Impossibile tenere acceso il computer."
+    },
+    "keep_files": {
+      "invalid_pattern": "L'elenco dei file conservati dal giocatore contiene un'espressione regolare non valida. Segnalalo agli autori del registro."
+    },
+    "keep_local_mod": {
+      "failed": "Impossibile aggiungere la tua mod. Controlla che i suoi file siano leggibili e riprova."
+    },
+    "launcher": {
+      "already_running": "Questo gioco è già in esecuzione. Chiudilo prima di continuare.",
+      "executable_missing": "Il file da avviare, {file}, non è nella cartella di installazione.",
+      "executable_not_found": "Nessun file nella cartella di {game} sembra il gioco. Scegli il file da avviare nelle impostazioni dell'istanza, in Installazione.",
+      "executable_outside": "Scegli un file nella cartella di installazione, {path}.",
+      "executable_refused": "Il launcher non può avviare {file}: è fuori dalla cartella di installazione o fa parte del sistema.",
+      "find_executable_failed": "Impossibile cercare il gioco nella cartella di installazione.",
+      "game_closed_early": "Il gioco si è chiuso subito dopo l'avvio.",
+      "game_exit_code": "Il gioco è crashato con un errore inaspettato.",
+      "game_exited": "Il gioco si è chiuso con il codice di errore {code}.",
+      "game_failed_early": "Il gioco si è chiuso subito dopo l'avvio, con codice di errore {code}.",
+      "launch_failed": "Impossibile avviare il gioco.",
+      "logs_failed": "Impossibile aprire o eliminare i log di avvio.",
+      "manager_not_found": "Il gestore dei giochi in esecuzione non è stato trovato. Perfavore riavvia il launcher e segnala questo errore agli sviluppatori.",
+      "missing_library": "{game} non è riuscito ad avviarsi: un componente di Windows necessario manca o non è adatto (codice {code}). Installa Microsoft Visual C++ Redistributable e DirectX, poi verifica i file del gioco.",
+      "no_tool": "Nessuno dei tuoi registry ha uno strumento che apre {game}.",
+      "open_folder_failed": "Impossibile aprire la cartella di installazione. Potrebbe essere stata spostata o eliminata.",
+      "process_scan_failed": "Impossibile verificare se il gioco è in esecuzione.",
+      "required_mod": "{game} ha bisogno di una delle mod in “{group}” per avviarsi. Scegline una nella pagina dell'istanza.",
+      "stop_failed": "Impossibile arrestare il gioco.",
+      "switch_busy": "La versione installata è ancora in download o in spostamento. Attendi che finisca, o annullala, e riprova.",
+      "switch_not_game": "La cartella della versione {version} non contiene il gioco, quindi non può essere rimossa per te. Disinstallala prima dalle sue impostazioni, poi installa questa.",
+      "switch_same_folder": "La nuova versione non può andare nella cartella della versione che sostituisce. Scegli un'altra cartella.",
+      "tool_installing": "{tool}, che apre {game}, è ancora in installazione. Avvia il gioco quando ha finito.",
+      "tool_missing": "{tool}, che apre {game}, non è nella sua cartella. Verificalo o reinstallalo.",
+      "tool_needs_update": "{tool} richiede una versione più recente del launcher.",
+      "tool_unsupported": "{tool} non funziona su questo sistema.",
+      "uninstall_failed": "Alcuni file non sono stati eliminati. Chiudi i programmi che li usano e riprova.",
+      "uninstall_not_game": "Il gioco non è stato trovato in questa cartella.",
+      "uninstall_protected": "Impossibile eliminare questa cartella: è la radice di un disco, una cartella di sistema, la cartella home o un'altra tua cartella (come Documenti o Download), una cartella del launcher oppure ne contiene una o un'altra istanza. Rimuovi i file del gioco manualmente.",
+      "unsupported_os": "Questa istanza è stata installata per un altro sistema e non può essere avviata qui.",
+      "upgrade_kept": "Impossibile scaricare {version}. La versione installata di {game} è rimasta com'era."
+    },
+    "library": {
+      "manager_not_found": "Il gestore della libreria non è stato trovato. Perfavore riavvia il launcher e segnala questo errore agli sviluppatori.",
+      "own_exists": "{game} è già nella libreria.",
+      "reserved_instance_id": "Questa istanza usa un nome riservato e non può essere aggiunta alla libreria.",
+      "save_failed": "Impossibile aggiungere il gioco alla libreria. Riavvia il launcher e riprova."
+    },
+    "list_accounts": {
+      "failed": "Impossibile caricare la lista account."
+    },
+    "list_local_mod": {
+      "failed": "Impossibile leggere i file della mod."
+    },
+    "list_logs": {
+      "failed": "Impossibile leggere i log."
+    },
+    "list_save_backups": {
+      "failed": "Impossibile elencare i backup dei salvataggi."
+    },
+    "list_seeding": {
+      "failed": "Impossibile caricare l'elenco dei torrent in condivisione."
+    },
+    "local_mod": {
+      "copy_failed": "Impossibile copiare i file della mod. Verifica che il launcher possa scrivere nella sua cartella e in quella del gioco.",
+      "failed": "Qualcosa è andato storto con la tua mod. Riprova.",
+      "not_kept": "Il launcher non ha più i file di questa mod. Rimuovila e aggiungila di nuovo.",
+      "source_missing": "Il file o la cartella che hai scelto non c'è più."
+    },
+    "local_mod_dir": {
+      "failed": "Impossibile creare la cartella per la mod."
+    },
+    "log_page_error": {
+      "failed": "Impossibile scrivere l'errore nel log del launcher."
+    },
+    "login_auto": {
+      "failed": "Impossibile leggere l'accesso dall'app Steam. Può succedere con più account collegati. Usa un altro metodo di accesso."
+    },
+    "login_creds": {
+      "failed": "Accesso con nome utente e password non riuscito."
+    },
+    "login_qr": {
+      "failed": "Accesso con codice QR non riuscito."
+    },
+    "manifest": {
+      "decompress_failed": "Impossibile decomprimere il manifesto del gioco.",
+      "decrypt_failed": "Impossibile decifrare il manifesto del gioco.",
+      "download_failed": "Impossibile scaricare il manifesto del gioco.",
+      "fetch_failed": "Impossibile ottenere il manifesto del gioco da Steam.",
+      "fetch_timeout": "Si è verificato un timeout durante il recupero del manifesto del gioco da Steam.",
+      "invalid_id": "L'ID del manifesto del gioco non è valido.",
+      "parse_failed": "Impossibile processare il manifesto del gioco.",
+      "request_code_failed": "Impossibile richiedere il codice del manifesto da Steam.",
+      "request_code_missing": "Il codice del manifesto è mancante."
+    },
+    "match_files": {
+      "failed": "Impossibile controllare quali file conserva il giocatore. Riprova."
+    },
+    "mod_files": {
+      "failed": "Impossibile leggere o salvare l'elenco dei file delle mod."
+    },
+    "mod_profile": {
+      "invalid": "Questo non è un profilo mod, oppure ne manca una parte. Copia tutto il codice o scegli un altro file.",
+      "other_game": "Questo profilo mod è per un altro gioco ({game})."
+    },
+    "mod_sites": {
+      "failed": "Impossibile leggere {site}. Controlla la connessione e riprova.",
+      "need_missing": "{name} richiede {needed}, che non si trova per questo gioco.",
+      "no_files": "{name} non ha file da aggiungere.",
+      "too_many": "Questa mod richiede troppe altre mod per aggiungerle insieme.",
+      "unsupported": "Né {site} né il registro indicano dove vanno le mod di questo gioco. Avvisa l'autore del registro."
+    },
+    "move": {
+      "failed": "Impossibile spostare {game}: resta dov'era. Problema con {path}: {reason}",
+      "leftover": "{game} è stato spostato, ma la vecchia cartella non può essere eliminata. Puoi eliminare {path} manualmente.",
+      "no_space": "Non c'è abbastanza spazio per {game}: servono {needed} e ne sono liberi {free}.",
+      "outside_games": "{game} si apre con uno strumento, quindi i suoi file devono stare nella cartella dei giochi di quello strumento: {path}",
+      "source": "La cartella {path} non può essere spostata: manca, oppure contiene anche un altro gioco o i file del launcher.",
+      "target_inside": "Un gioco non può essere spostato nella sua stessa cartella. Scegline un'altra.",
+      "target_used": "La cartella {path} contiene già dei file. Scegline una vuota."
+    },
+    "move_instance": {
+      "failed": "Impossibile spostare il gioco."
+    },
+    "open_path": {
+      "failed": "Impossibile aprire la cartella o il file.",
+      "missing": "{path} non esiste. Potrebbe essere stato spostato o eliminato.",
+      "refused": "{path} è un programma o uno script, che il launcher non apre."
+    },
+    "page_files": {
+      "failed": "Impossibile leggere i dettagli del file dalla pagina di download."
+    },
+    "patch": {
+      "backup_failed": "Impossibile conservare {file} per annullare la patch, quindi non è stato modificato. Controlla che il disco abbia spazio libero.",
+      "bad_metadata_magic": "I metadati del gioco sono corrotti o invalidi.",
+      "corrupt_metadata_file": "Il file dei metadati del gioco è corrotto.",
+      "create_failed": "Impossibile creare {file} nella cartella del gioco.",
+      "diff_invalid": "Il file di patch per {file} è danneggiato. La verifica dei file del gioco può scaricarlo di nuovo.",
+      "diff_missing": "Il file di patch {diff} non è nella cartella di installazione. Segnalalo agli autori del registro.",
+      "diff_result": "La patch di {file} ha dato un risultato sbagliato, quindi il file è rimasto com'era. Segnalalo agli autori del registro.",
+      "diff_source": "{file} non è la versione per cui è fatta la patch, quindi è rimasto com'era. Verifica i file del gioco e riprova.",
+      "diff_too_large": "La patch renderebbe {file} troppo grande.",
+      "diff_unsupported": "Il file di patch per {file} non è in un formato che questo launcher legge (bsdiff). Segnalalo agli autori del registro.",
+      "edit_failed": "La patch non è riuscita a modificare {file} in modo sicuro, quindi il file è rimasto com'era. Segnalalo agli autori del registro.",
+      "failed": "Modifica dei file del gioco non riuscita.",
+      "file_missing": "Un file che il registro modifica non è nella cartella di installazione. Segnalalo agli autori del registro.",
+      "files_failed": "La patch non è riuscita a copiare, spostare o eliminare {path}. Chiudi i programmi che lo usano, poi riprova.",
+      "files_in_the_way": "La patch non può mettere {path} al suo posto: c'è già un file o una cartella con quel nome.",
+      "files_missing": "{path}, che la patch copia o sposta, non è nella cartella di installazione. Segnalalo agli autori del registro.",
+      "files_needs_folder": "La patch non indica una cartella per i file di {path}. Segnalalo agli autori del registro.",
+      "games_dir": "Questa patch scrive la cartella dei giochi, che ha solo uno strumento.",
+      "invalid_regex": "La patch contiene un pattern non valido.",
+      "not_text": "{file} non è un file di testo UTF-8, quindi la patch non può modificarlo.",
+      "parse_assembly_failed": "Impossibile leggere l'assembly del gioco per applicare la patch.",
+      "parse_failed": "La patch non riesce a leggere {file}: la riga {line} non è valida. Il file potrebbe essere danneggiato; la verifica dei file del gioco può ripristinarlo.",
+      "patch_metadata_failed": "Impossibile applicare la patch ai metadati del gioco.",
+      "path_blocked": "La patch non riesce a raggiungere {path} in {file}: un elemento lungo il percorso non è un oggetto né un elenco. Segnalalo agli autori del registro.",
+      "regex_build_failed": "Impossibile creare un'espressione regolare per l'applicazione della patch.",
+      "replace_file_failed": "Impossibile sostituire il file del gioco.",
+      "reserved_path": "La patch indica {file}, che non può modificare. Segnalalo agli autori del registro.",
+      "save_assembly_failed": "Impossibile salvare l'assembly del gioco modificato.",
+      "too_large": "{file} è troppo grande perché la patch possa modificarlo.",
+      "undo_failed": "Impossibile riportare {file} com'era prima della patch. Chiudi il gioco e gli altri programmi che lo usano, poi riprova.",
+      "unsupported": "Questo registro usa un'operazione di patch di tipo “{type}” che questo launcher non sa eseguire. Aggiorna il launcher per usarla.",
+      "unsupported_value": "La patch non può scrivere {path} in {file}: questo tipo di file non può contenere quel valore. Segnalalo agli autori del registro.",
+      "unsupported_yaml": "La patch non può modificare {file} sul posto: usa ancore, alias, tag, chiavi di unione o più documenti (riga {line}). Segnalalo agli autori del registro."
+    },
+    "patch_assembly": {
+      "failed": "Impossibile applicare la patch all'assembly del gioco."
+    },
+    "patch_config": {
+      "failed": "Impossibile modificare il file di configurazione del gioco."
+    },
+    "patch_delta": {
+      "failed": "Impossibile applicare la patch a un file del gioco."
+    },
+    "patch_file": {
+      "failed": "Impossibile applicare la patch a un file del gioco."
+    },
+    "patch_files": {
+      "failed": "Impossibile modificare i file del gioco."
+    },
+    "patch_metadata": {
+      "failed": "Impossibile applicare la patch ai metadati del gioco."
+    },
+    "pick_download": {
+      "failed": "Impossibile ottenere il file dalla pagina di download. Riprova."
+    },
+    "power_off": {
+      "failed": "Impossibile sospendere o spegnere il computer."
+    },
+    "preferences": {
+      "get": "Impossibile caricare le tue preferenze.",
+      "speed_limit": "Un limite di velocità deve essere da 0,1 a 1000 MB/s.",
+      "torrent_port": "La porta deve essere un numero intero da 1024 a 65535.",
+      "unsupported_language": "La lingua selezionata non è supportata.",
+      "update": "Impossibile salvare le tue preferenze."
+    },
+    "prepare_script": {
+      "failed": "Impossibile preparare lo script del registro."
+    },
+    "presence_game": {
+      "failed": "Impossibile mostrare il gioco su Discord."
+    },
+    "presence_game_ended": {
+      "failed": "Impossibile rimuovere il gioco dall'attività su Discord."
+    },
+    "presence_sync": {
+      "failed": "Impossibile aggiornare l'attività su Discord."
+    },
+    "preview_patch": {
+      "failed": "Impossibile determinare cosa cambierebbero le patch."
+    },
+    "probe_download_size": {
+      "failed": "Impossibile controllare la dimensione del download."
+    },
+    "program": {
+      "bad_file": "{file} non è un file .exe, .bat o .cmd, quindi non può essere eseguito. Segnalalo agli autori del registro.",
+      "changed": "{file} è cambiato dopo il tuo consenso, quindi non è stato eseguito. Riprova.",
+      "failed": "{file} è terminato con un errore o è stato chiuso prima della fine (codice di uscita {code}). Riprova e, se continua a succedere, segnalalo agli autori del registro.",
+      "missing": "{file}, che il registro esegue, non è nella cartella di installazione. Segnalalo agli autori del registro.",
+      "not_allowed": "Il programma richiede i permessi di amministratore, che non sono stati concessi, quindi non è stato eseguito. Riprova e concedili.",
+      "not_found": "Il registro esegue un programma, ma nella cartella di installazione non ce n'è nessuno. Segnalalo agli autori del registro.",
+      "start_failed": "Impossibile avviare il programma. Controlla che l'antivirus non lo abbia bloccato.",
+      "unsupported": "Questo sistema non può eseguire il programma."
+    },
+    "proton": {
+      "canonicalize_prefix_failed": "Impossibile risolvere il percorso del prefisso Proton.",
+      "create_prefix_failed": "Impossibile creare il prefisso Proton.",
+      "executable_not_found": "L'eseguibile Proton non è stato trovato.",
+      "failed": "Il Proton non è riuscito a dare il via alla partita.",
+      "home_not_found": "Impossibile trovare la cartella home.",
+      "invalid_tool": "Nessuna versione di Proton trovata in {path}.",
+      "no_installations_found": "Nessun Proton trovato. Installalo in Steam, aggiungi GE-Proton a compatibilitytools.d o scegli una cartella nelle impostazioni.",
+      "not_a_prefix": "{path} non sembra un prefisso di Proton, quindi non è stato eliminato nulla.",
+      "only_supported_on_linux": "Proton è supportato solo su Linux.",
+      "parent_dir_not_found": "La cartella principale di Proton non è stata trovata.",
+      "prefix_not_created": "Avvia prima il gioco una volta: winetricks ha bisogno del prefisso creato da Proton.",
+      "prefix_not_directory": "Il percorso del prefisso Proton non è una cartella.",
+      "prefix_not_empty": "{path} contiene già altri file. Scegli una cartella vuota o nuova, oppure una che sia già un prefisso: il ripristino eliminerebbe tutto il resto al suo interno.",
+      "prefix_protected": "Il prefisso non può essere {path}: è, o contiene, la tua cartella home, la cartella del gioco o quella del launcher.",
+      "prefix_tool_exited": "Lo strumento è terminato con il codice di errore {code}. Ciò che ha scritto è salvato in {log}",
+      "prefix_tool_failed": "Impossibile avviare lo strumento nel prefisso.",
+      "reset_failed": "Impossibile reimpostare il prefisso.",
+      "tool_missing": "La versione di Proton scelta non c'è più: {path}. Scegline un'altra nelle impostazioni.",
+      "wine_not_found": "La build di Proton in {path} non ha un proprio Wine utilizzabile da winetricks.",
+      "winetricks_missing": "Winetricks non è stato trovato. Installalo dalla tua distribuzione, oppure usa umu-launcher con una build di Proton che lo include, come GE-Proton.",
+      "winetricks_verbs_needed": "Indica i componenti da installare. La finestra di winetricks richiede winetricks installato nel sistema."
+    },
+    "read_config": {
+      "failed": "Impossibile leggere il file di configurazione del gioco."
+    },
+    "read_log": {
+      "failed": "Impossibile leggere il log."
+    },
+    "registry": {
+      "asset_failed": "Non è stato possibile scaricare un'immagine del registro.",
+      "asset_unsafe": "Il registro indica un'immagine che il launcher non può conservare. Segnalalo agli autori del registro.",
+      "custom_disabled": "Questo launcher mostra solo il proprio registro, quindi non è possibile aggiungerne altri.",
+      "file_id_changed": "{path} ora contiene il registro con id “{id}”. Rimuovi questo registro e aggiungi di nuovo il file.",
+      "file_invalid": "{path} non è un registro valido: {detail}",
+      "file_missing": "Il file del registro {path} non esiste più. Ripristinalo o rimuovi il registro.",
+      "file_not_json": "{path} non è un JSON valido.",
+      "file_unreadable": "Il launcher non riesce a leggere {path}. Rimuovi il registro e aggiungi di nuovo il file con Scegli un file JSON.",
+      "manager_not_found": "Il gestore dei registri non è stato trovato. Perfavore riavvia il launcher e segnala questo errore agli sviluppatori.",
+      "no_file": "Non c'è nessun file in {path}.",
+      "remove_failed": "Impossibile rimuovere il registro. Riprova.",
+      "save_failed": "Impossibile salvare il registro. Verifica che la cartella del launcher sia scrivibile e riprova.",
+      "unreadable": "La copia salvata di questo registro è danneggiata. Ogni aggiornamento prova a ricaricarlo; se non torna, rimuovilo e aggiungilo di nuovo.",
+      "url_id_changed": "A questo indirizzo ora c'è un altro registro, con id {id}, quindi non viene aggiornato. Se lo ritieni affidabile, rimuovi questo registro e aggiungi di nuovo l'indirizzo.",
+      "url_invalid": "Il registro a questo indirizzo non è valido: {detail}",
+      "url_not_json": "A questo indirizzo non c'è un registro: non è un JSON valido."
+    },
+    "remove_files": {
+      "failed": "Impossibile rimuovere alcuni file della mod, quindi resta attiva. Chiudi tutto ciò che li usa e applica di nuovo.",
+      "invalid_pattern": "L'elenco dei file da rimuovere contiene un'espressione regolare non valida. Segnalalo agli autori del registro."
+    },
+    "remove_mod_files": {
+      "failed": "Impossibile rimuovere alcuni file della mod, quindi resta attiva. Chiudi tutto ciò che li usa e applica di nuovo."
+    },
+    "remove_shortcuts": {
+      "failed": "Impossibile rimuovere i collegamenti."
+    },
+    "rename_instance_data": {
+      "failed": "Impossibile spostare i dati delle mod nella nuova versione. Chiudi i programmi che li usano e riprova."
+    },
+    "resolve_actions": {
+      "failed": "Impossibile cercare la build su GitHub. Riprova più tardi."
+    },
+    "resolve_release": {
+      "failed": "Impossibile cercare la release su GitHub. Riprova più tardi."
+    },
+    "resolve_request": {
+      "failed": "Impossibile leggere l'indirizzo del file. Riprova più tardi."
+    },
+    "restore_files": {
+      "failed": "Impossibile riportare alcuni file conservati dopo il download. Restano nella cartella del gioco, in .launcher-kept; il launcher riproverà la prossima volta."
+    },
+    "restore_main": {
+      "failed": "Impossibile ripristinare la finestra del launcher."
+    },
+    "restore_saves": {
+      "failed": "Impossibile ripristinare i salvataggi."
+    },
+    "run_program": {
+      "failed": "Impossibile eseguire il programma del registro."
+    },
+    "run_script": {
+      "failed": "Impossibile eseguire lo script del registro."
+    },
+    "running_games": {
+      "failed": "Impossibile verificare se il gioco è in esecuzione."
+    },
+    "runtime": {
+      "install_failed": "Impossibile scaricare lo Steam Linux Runtime.",
+      "missing": "Questo gioco richiede lo Steam Linux Runtime ({runtime}), che non è stato trovato. Installa umu-launcher nelle impostazioni del launcher, oppure il runtime in Steam.",
+      "remove_failed": "Impossibile rimuovere lo Steam Linux Runtime.",
+      "scout_missing": "Questo gioco richiede lo Steam Linux Runtime 1.0 (scout), che non è stato trovato. Scaricalo nelle impostazioni del launcher, oppure installa Steam."
+    },
+    "save_backups_dir": {
+      "failed": "Impossibile aprire la cartella dei backup."
+    },
+    "saves": {
+      "damaged": "Il backup {file} è danneggiato o mancante.",
+      "failed": "Impossibile copiare i salvataggi in {path}: {reason}",
+      "folder_missing": "La cartella dei backup {path} non è raggiungibile. Collega la sua unità o scegli un'altra cartella nelle impostazioni del launcher.",
+      "folder_unsafe": "{path} si trova nella cartella di un gioco o del launcher, dove i backup potrebbero essere eliminati. Scegline un'altra.",
+      "other_paths": "Questo backup è di una cartella dei salvataggi diversa da quella usata ora.",
+      "protected": "{path} contiene più dei salvataggi di un gioco. Scegli la cartella con i soli salvataggi.",
+      "too_big": "In {path} c'è troppo per essere solo salvataggi.",
+      "unsafe_path": "Il percorso dei salvataggi del registro non è consentito: {path}"
+    },
+    "scoped_checksums": {
+      "failed": "Impossibile stabilire quali file verificare."
+    },
+    "scout_install": {
+      "failed": "Impossibile scaricare lo Steam Linux Runtime."
+    },
+    "scout_remove": {
+      "failed": "Impossibile rimuovere lo Steam Linux Runtime."
+    },
+    "script": {
+      "bad_file": "Il file di script ha un'estensione sbagliata per la sua shell (.bat o .cmd per cmd, .ps1 per PowerShell). Segnalalo agli autori del registro.",
+      "changed": "Lo script è cambiato dopo che hai accettato di eseguirlo, quindi non è stato eseguito. Riprova per vedere il nuovo script.",
+      "failed": "Uno script eseguito dal registro non è riuscito (codice di uscita {code}). Se succede ancora, segnalalo agli autori del registro.",
+      "invalid": "Uno script del registro non indica né il testo né un file, oppure entrambi. Segnalalo agli autori del registro.",
+      "manager_not_found": "Gestore degli script non trovato. Riavvia il launcher e segnala questo errore ai suoi sviluppatori.",
+      "missing": "Il file di script indicato dal registro non è nella cartella di installazione. Segnalalo agli autori del registro.",
+      "start_failed": "Impossibile avviare lo script. Controlla che la sua shell sia installata.",
+      "too_large": "Lo script eseguito dal registro è troppo grande per essere mostrato. Segnalalo agli autori del registro.",
+      "unsupported": "Questo sistema non può eseguire lo script."
+    },
+    "session_place": {
+      "failed": "Impossibile sapere dove è conservato l'accesso."
+    },
+    "set_error_reports": {
+      "failed": "Impossibile modificare l'impostazione delle segnalazioni di errori."
+    },
+    "set_quit_question": {
+      "failed": "Impossibile impostare la domanda prima dell'uscita."
+    },
+    "set_save_backups_dir": {
+      "failed": "Impossibile cambiare la cartella dei backup."
+    },
+    "set_transfer_settings": {
+      "failed": "Impossibile applicare le impostazioni di download."
+    },
+    "shared_mod_files": {
+      "failed": "Impossibile controllare i file in comune tra le mod."
+    },
+    "shortcut_places": {
+      "failed": "Impossibile controllare i collegamenti del gioco."
+    },
+    "shortcuts": {
+      "failed": "Impossibile modificare il collegamento a {game}.",
+      "no_steam": "Nessun account Steam trovato su questo computer. Avvia Steam, accedi e riprova.",
+      "steam_unreadable": "Impossibile leggere l'elenco dei giochi aggiunti a Steam, quindi il launcher non lo ha modificato: {path}.",
+      "taken": "C'è già un collegamento non creato dal launcher: {path}. Rinominalo o rimuovilo, poi riprova.",
+      "unsafe": "{game} non può avere un collegamento: il registro lo identifica in un modo che un collegamento non supporta.",
+      "unsupported": "I collegamenti non sono disponibili su questo sistema."
+    },
+    "sign_out": {
+      "failed": "Impossibile uscire dall'account. Riprova."
+    },
+    "solve_challenge": {
+      "failed": "Impossibile completare la verifica del sito del download. Riprova."
+    },
+    "staged_parts": {
+      "failed": "Impossibile leggere le parti dell'archivio scaricate finora."
+    },
+    "start_game": {
+      "failed": "Impossibile avviare il gioco."
+    },
+    "start_prefix_tool": {
+      "failed": "Impossibile avviare lo strumento nel prefisso."
+    },
+    "stash_files": {
+      "failed": "Impossibile mettere da parte i file conservati prima del download, quindi non è partito. Chiudi tutto ciò che li usa e riprova."
+    },
+    "steam": {
+      "connect_failed": "Impossibile connettersi a Steam. Controlla la connessione a Internet e riprova.",
+      "public_denied": "Steam non ha consentito di scaricare {game} senza un account, anche se il registro lo indica come pubblico. Segnalalo agli autori del registro."
+    },
+    "steam_copy": {
+      "failed": "Impossibile copiare il gioco da Steam in {path}: {reason}",
+      "gone": "Steam non ha più questo gioco installato per intero.",
+      "inside_steam": "Scegli una cartella fuori dalla libreria di Steam."
+    },
+    "steam_shortcuts_ready": {
+      "failed": "Impossibile verificare la presenza di Steam."
+    },
+    "stop_game": {
+      "failed": "Impossibile arrestare il gioco."
+    },
+    "stop_seeding": {
+      "failed": "Impossibile fermare la condivisione."
+    },
+    "submit_guard_code": {
+      "failed": "Impossibile inviare il codice Steam Guard."
+    },
+    "sync_assets": {
+      "failed": "Impossibile salvare un'immagine del registro."
+    },
+    "sync_tray": {
+      "failed": "Impossibile aggiornare l'icona nell'area di notifica."
+    },
+    "take_start_link": {
+      "failed": "Impossibile leggere il link con cui è stato aperto il launcher."
+    },
+    "theme": {
+      "empty": "Il tema non imposta nulla che il launcher possa usare.",
+      "install_failed": "Impossibile impostare il tema.",
+      "remove_failed": "Impossibile rimuovere il tema.",
+      "too_large": "Il file del tema supera i 5 MB."
+    },
+    "token_store": {
+      "keychain_kept": "Sei uscito, ma non è stato possibile rimuovere l'accesso salvato dal portachiavi di sistema. Sbloccalo, poi accedi ed esci di nuovo.",
+      "keychain_locked": "L'accesso salvato è nel portachiavi di sistema, che non è stato possibile aprire. Sbloccalo e riprova.",
+      "load_failed": "Impossibile caricare il token di accesso salvato.",
+      "save_failed": "Impossibile salvare il token di accesso."
+    },
+    "tray": {
+      "failed": "Impossibile mostrare l'icona nell'area di notifica, quindi chiudere la finestra chiude ancora il launcher."
+    },
+    "umu": {
+      "install_failed": "Impossibile installare umu-launcher.",
+      "remove_failed": "Impossibile rimuovere umu-launcher."
+    },
+    "umu_install": {
+      "failed": "Impossibile installare umu-launcher."
+    },
+    "umu_remove": {
+      "failed": "Impossibile rimuovere umu-launcher."
+    },
+    "undo_patches": {
+      "failed": "Impossibile annullare le modifiche della mod ai file del gioco."
+    },
+    "uninstall_instance": {
+      "failed": "Impossibile disinstallare il gioco. Chiudi tutto ciò che ne usa i file e riprova."
+    },
+    "unknown": "Si è verificato un errore sconosciuto.",
+    "unpack_parts": {
+      "failed": "Impossibile estrarre l'archivio scaricato. Controlla che ci sia spazio libero e riprova."
+    },
+    "update_mod_files": {
+      "failed": "Impossibile registrare i file della mod."
+    },
+    "updater": {
+      "check_failed": "Impossibile verificare la presenza di aggiornamenti del launcher.",
+      "install_failed": "Impossibile scaricare o installare l'aggiornamento del launcher. Riprova più tardi."
+    },
+    "watch_games": {
+      "failed": "Impossibile monitorare i giochi in esecuzione."
+    },
+    "watch_play": {
+      "failed": "Impossibile registrare il tempo di gioco."
+    },
+    "wine_running": {
+      "failed": "Impossibile verificare se Wine è in esecuzione."
+    }
+  },
+  "favourites": {
+    "add": "Aggiungi ai preferiti",
+    "empty": "Seleziona la stella di un gioco per aggiungerlo qui.",
+    "mark": "Preferito",
+    "remove": "Rimuovi dai preferiti",
+    "star": "Preferito: {name}",
+    "title": "Preferiti"
+  },
+  "guides": {
+    "close": "Chiudi",
+    "go_on": "Ho capito, scarica",
+    "once": "Lo vedrai solo una volta. Resta nelle impostazioni del launcher.",
+    "open": "Come funziona",
+    "page": {
+      "description": "Alcuni siti danno i file solo a una persona, quindi al launcher serve il tuo aiuto per un momento.",
+      "how": {
+        "text": "Supera la verifica, se c'è, poi fai clic sul pulsante di download del sito. La finestra si chiude quando il file parte, e il launcher lo scarica, lo controlla e lo estrae. Per i file in più parti le pagine si aprono una dopo l'altra, di solito all'inizio. Chiudere la finestra annulla il download.",
+        "title": "Cosa devi fare"
+      },
+      "risks": {
+        "text": "La pagina è del servizio di hosting, non del launcher, e può mostrare pubblicità e falsi pulsanti di download. Non inserire password o dati della carta, non consentire le notifiche e non installare ciò che propone. Il sito vede il tuo indirizzo IP, come ogni sito web.",
+        "title": "A cosa fare attenzione"
+      },
+      "title": "Come funzionano i download assistiti",
+      "what": {
+        "text": "I servizi di hosting spesso verificano che tu sia una persona o danno il file solo dopo un clic sulla loro pagina. Il launcher non lo fa mai al posto tuo: apre la pagina in una finestra a parte e aspetta.",
+        "title": "Perché si apre una finestra"
+      }
+    },
+    "registry": {
+      "description": "Ogni gioco nel launcher proviene da un registro.",
+      "how": {
+        "text": "Quali file vengono scaricati e da dove, quali patch vengono applicate e che cosa parte quando premi Avvia. Gli script ti vengono mostrati prima della prima esecuzione.",
+        "title": "Che cosa decide"
+      },
+      "risks": {
+        "text": "Chiunque può pubblicare un registro e nessuno lo controlla per te. I giochi vengono eseguiti con i permessi del tuo account, quindi un registro malevolo può danneggiare il computer o rubare dati. Il server del registro e quelli dei file vedono il tuo indirizzo IP.",
+        "title": "Aggiungi solo quelli fidati"
+      },
+      "title": "Come funzionano i registri",
+      "what": {
+        "text": "Un elenco di giochi pubblicato da qualcuno, con versioni, mod e provenienza dei file. Il launcher lo rilegge di tanto in tanto, quindi gli autori possono cambiarlo in seguito.",
+        "title": "Che cos'è un registro"
+      }
+    },
+    "steam": {
+      "description": "Serve solo per alcuni download, e il launcher lo chiede quando occorre.",
+      "how": {
+        "text": "Scansiona un codice QR con l'app Steam, inserisci nome utente e password oppure usa l'account già connesso a Steam su questo computer. Steam può chiedere anche un codice Steam Guard.",
+        "title": "Come accedere"
+      },
+      "risks": {
+        "text": "L'accesso serve solo a scaricare i file di gioco. È salvato su questo computer, quindi i programmi che esegui potrebbero leggerlo. Per rimuoverlo, esci dall'account nelle impostazioni del launcher. Se preferisci non digitare la password, usa il codice QR.",
+        "title": "Cosa sapere prima"
+      },
+      "title": "Come funziona l'accesso a Steam",
+      "what": {
+        "text": "I file di molti giochi arrivano direttamente da Steam, che li dà solo agli account che possiedono il gioco. I file pubblici non richiedono un account.",
+        "title": "Perché serve un account"
+      }
+    },
+    "torrent": {
+      "description": "In questo modo i file arrivano da altre persone e non da un solo server.",
+      "how": {
+        "text": "Durante il download il launcher invia anche agli altri peer i pezzi che hai già. Fare seeding significa continuare a condividere dopo il download, fino a un limite che puoi impostare. Entrambi usano la tua banda in upload e puoi disattivarli.",
+        "title": "Peer e seeding"
+      },
+      "risks": {
+        "text": "Il tuo indirizzo IP è visibile ai tracker e a chiunque condivida lo stesso torrent, anche con la condivisione disattivata. Condividere file di cui non hai i diritti può essere illegale nel tuo paese. Alcune reti bloccano i torrent e, con una connessione a consumo, conta anche l'upload. Scarica solo da registri di cui ti fidi.",
+        "title": "Cosa sapere prima"
+      },
+      "title": "Come funzionano i torrent",
+      "what": {
+        "text": "I file sono divisi in piccoli pezzi. Il launcher li raccoglie da molte persone che li hanno (i peer) e controlla ogni pezzo quando arriva. Più persone condividono, più è veloce; se non lo fa nessuno, il download aspetta.",
+        "title": "Che cos'è un torrent"
+      }
+    }
+  },
+  "history": {
+    "chart": "Ogni giorno, al massimo {time}",
+    "empty": "Niente negli ultimi 30 giorni. I giorni si contano da questa versione del launcher.",
+    "games": "I più giocati negli ultimi 30 giorni",
+    "month": "Ultimi 30 giorni",
+    "none": "Nessuno",
+    "open": "Mostra la cronologia di gioco",
+    "title": "Cronologia di gioco",
+    "total": "In totale",
+    "under_minute": "Meno di un minuto",
+    "week": "Ultimi 7 giorni"
+  },
+  "launch": {
+    "args": {
+      "default_hint": "Aggiunti prima dei tuoi",
+      "label": "Argomenti di avvio",
+      "placeholder": "Scrivi un argomento, poi uno spazio",
+      "remove": "Rimuovi {arg}",
+      "replace": "Sostituisci gli argomenti precedenti",
+      "replace_hint": "Usa solo i tuoi. Se disattivato, si aggiungono dopo quelli del gioco."
+    },
+    "effective": {
+      "args": "Argomenti",
+      "count": "{args, plural, one {# argomento} other {# argomenti}} · {env, plural, one {# variabile} other {# variabili}}",
+      "env": "Variabili",
+      "none": "Nessuno",
+      "source": {
+        "app": "Registro",
+        "app_user": "Impostazioni del gioco",
+        "instance": "Registro, questa istanza",
+        "instance_user": "Questa istanza",
+        "link": "Link",
+        "mod": "Mod {name}",
+        "mod_part": "Mod {name}: {part}",
+        "preset": "Preset {name}",
+        "steam": "Steam",
+        "user_preset": "Preset personalizzato {name}"
+      },
+      "title": "Con cosa si avvia il gioco"
+    },
+    "env": {
+      "add": "Aggiungi variabile",
+      "as_rows": "Modifica come elenco",
+      "as_text": "Modifica come testo",
+      "label": "Variabili d'ambiente",
+      "name": "NOME",
+      "raw_hint": "Non è una variabile; mantenuta come scritta",
+      "remove": "Rimuovi {name}",
+      "remove_line": "Rimuovi riga",
+      "value": "valore",
+      "value_of": "Valore di {name}"
+    },
+    "presets": {
+      "default": "Predefinito",
+      "delete": "Elimina {name}",
+      "description": "Descrizione",
+      "edit": "Modifica {name}",
+      "edit_title": "Modifica preset",
+      "name": "Nome",
+      "new": "Nuovo preset",
+      "none": "Nessuno",
+      "other": "Altri",
+      "save": "Salva",
+      "save_current": "Salva questi come preset",
+      "save_description": "Puoi sceglierlo in ogni istanza di questo gioco.",
+      "save_title": "Salva un preset",
+      "yours": "Personalizzati"
+    }
+  },
+  "library": {
+    "continue": "Continua a giocare",
+    "count": "{count, plural, one {# gioco} other {# giochi}}",
+    "empty": {
+      "browse": "Esplora i giochi",
+      "description": "I giochi che scarichi compaiono qui.",
+      "header": "Nessun gioco installato"
+    },
+    "installed": "Installati",
+    "just_now": "poco fa",
+    "launch_game": "Avvia {name}",
+    "launches": "{count, plural, one {Avviato # volta} other {Avviato # volte}}",
+    "never_played": "Mai avviato",
+    "not_installed": "Non installati",
+    "own": {
+      "add": "Aggiungi gioco",
+      "args": "Argomenti di avvio",
+      "change": "Modifica",
+      "cover": "Copertina",
+      "cover_hint": "Facoltativa. Meglio un'immagine orizzontale.",
+      "description": "Tempo di gioco, backup dei salvataggi, collegamenti e raccolte funzionano come sempre. Non riceve aggiornamenti e i suoi file non vengono mai modificati o eliminati.",
+      "edit": "Dettagli del gioco",
+      "edit_hint": "Il file da avviare, il nome e la copertina",
+      "file": "File da avviare",
+      "has_cover": "Quella attuale",
+      "images": "Immagini",
+      "label": "Da questo computer",
+      "missing": "Il file del gioco non c'è più",
+      "name": "Nome",
+      "no_cover": "Rimuovi",
+      "pick_cover": "Scegli un'immagine",
+      "pick_file": "Scegli il file",
+      "programs": "Programmi",
+      "remove": {
+        "button": "Rimuovi",
+        "confirm": "Rimuovere questo gioco dalla libreria? I suoi file restano dove sono.",
+        "hint": "I file del gioco restano sul computer.",
+        "label": "Rimuovi dalla libreria"
+      },
+      "save": "Salva",
+      "title": "Aggiungi un gioco dal computer"
+    },
+    "play_time": "{time} di gioco",
+    "played": "Avviato {when}",
+    "playing_now": "In gioco",
+    "recent": "Giocati prima",
+    "search": "Cerca nella libreria",
+    "search_empty": {
+      "browse": "Cerca in Esplora",
+      "header": "Nessun gioco della libreria corrisponde a «{query}»"
+    },
+    "show_all": "Mostra tutti i giochi",
+    "sort": {
+      "added": "Aggiunti di recente",
+      "label": "Ordina i giochi",
+      "name": "Nome",
+      "played": "Ultimo avvio",
+      "size": "Spazio su disco",
+      "time": "Più giocati"
+    },
+    "status": {
+      "downloading": "Download {percent}%",
+      "installed": "Installata",
+      "not_installed": "Non installato",
+      "playing": "In gioco",
+      "queued": "In coda"
+    },
+    "unlisted": {
+      "description": "Nessun registro li elenca più: puoi giocarci, ma non aggiornarli né scaricarli di nuovo.",
+      "no_file": "Il file da avviare non è noto",
+      "title": "Senza registro",
+      "uninstall": "Disinstallare {name}?",
+      "uninstall_hint": "Elimina {path} con tutto il contenuto, salvataggi compresi. Non potrai riscaricare questo gioco dai tuoi registri.",
+      "uninstall_unknown": "Controlla prima la cartella: il launcher non sa quali file sono del gioco. Viene eliminato tutto ciò che è in {path}, salvataggi compresi."
+    },
+    "updates": "Aggiornamenti",
+    "updates_empty": "È tutto aggiornato"
+  },
+  "logs": {
+    "copied": "Copiato",
+    "copy": "Copia",
+    "hint": "Nomi di utenti e account, password e token sono rimossi: puoi condividerlo.",
+    "none": "Non c'è ancora nessun log. Viene scritto quando si avvia un gioco.",
+    "of_game": "Log di {name}",
+    "pick": "Quale log",
+    "show": "Mostra",
+    "title": "Log"
+  },
+  "menu": {
+    "open_folder": "Apri cartella di installazione",
+    "open_page": "Vai alla pagina"
+  },
+  "move": {
+    "cancel": "Interrompi lo spostamento",
+    "game": {
+      "header": "Cambia la cartella di {game}",
+      "legend": "Cosa fare con i file del gioco?",
+      "move": {
+        "button": "Sposta i file",
+        "hint": "Funziona anche tra dischi. La vecchia cartella viene eliminata.",
+        "label": "Spostali lì"
+      },
+      "new_folder": "Nuova cartella",
+      "point": {
+        "button": "Cambia cartella",
+        "hint": "Per i file che hai già spostato tu.",
+        "label": "Cambia solo la cartella"
+      }
+    },
+    "games": {
+      "already_there": "Già lì",
+      "description": "Ogni gioco avrà lì una cartella propria. Durante lo spostamento non puoi giocarci.",
+      "header": "Sposta i giochi installati",
+      "hint": "Sposta i giochi scelti in un'altra cartella o disco.",
+      "in_queue": "In coda",
+      "label": "Sposta i giochi installati",
+      "moving": "{count, plural, one {# gioco in spostamento.} other {# giochi in spostamento.}}",
+      "open": "Scegli i giochi...",
+      "space": "Servono {needed}, liberi {free}",
+      "start": "{count, plural, =0 {Sposta} one {Sposta # gioco} other {Sposta # giochi}}",
+      "target": "Sposta in",
+      "tool_folder": "Va nella cartella dei giochi del suo strumento: {path}"
+    },
+    "in_progress": "Il gioco viene spostato in un'altra cartella. Le impostazioni torneranno al termine.",
+    "progress": "Vedi avanzamento"
+  },
+  "nav": {
+    "browse": "Esplora",
+    "library": "Libreria",
+    "your_apps": "Le tue app"
+  },
+  "news": {
+    "more": "Leggi di più",
+    "title": "Novità",
+    "unseen": "Novità (da leggere)"
+  },
+  "notifications": {
+    "download": {
+      "done": {
+        "body": "Download completato.",
+        "title": "{game} è pronto"
+      },
+      "failed": {
+        "body": "Apri il launcher per vedere cosa è andato storto.",
+        "title": "Impossibile scaricare {game}"
+      }
+    },
+    "move": {
+      "done": {
+        "body": "È pronto per giocare dalla nuova cartella.",
+        "title": "{game} è stato spostato"
+      }
+    }
+  },
+  "palette": {
+    "button": "Cerca ovunque (Ctrl K)",
+    "check": "Cerca aggiornamenti dei giochi",
+    "empty": "Nessun risultato per “{query}”",
+    "folder": "Apri cartella: {name}",
+    "launch": "Avvia {name}",
+    "pause": "Metti in pausa i download",
+    "placeholder": "Cerca giochi, impostazioni e comandi",
+    "resume": "Riprendi i download",
+    "settings": "Impostazioni: {name}",
+    "title": "Cerca ovunque",
+    "update_all": "Aggiorna tutti i giochi"
+  },
+  "power": {
+    "awake": "Download o installazione in corso",
+    "notice": "Apri il launcher per annullare.",
+    "shutdown": {
+      "text": "Tutto è stato scaricato. Il computer si spegnerà tra {seconds} s.",
+      "title": "Spegnimento del computer"
+    },
+    "sleep": {
+      "text": "Tutto è stato scaricato. Il computer verrà sospeso tra {seconds} s.",
+      "title": "Sospensione del computer"
+    }
+  },
+  "programs": {
+    "review": {
+      "description": "{app} vuole eseguire questo programma sul tuo computer.",
+      "every_time": "Ti verrà chiesto ogni volta.",
+      "file": "Programma",
+      "found": "Il registro non indica il file, quindi il launcher lo ha cercato. Controlla che sia quello giusto.",
+      "run": "Esegui programma",
+      "title": "Eseguire un programma?",
+      "warning": "I programmi vengono eseguiti con i permessi del tuo account, o di amministratore se lo consenti, e possono modificare o eliminare qualsiasi tuo file. Esegui solo programmi di registri di cui ti fidi."
+    },
+    "running": {
+      "text": "Completa l'operazione nella finestra del programma. Il launcher continua quando si chiude.",
+      "title": "Programma in esecuzione"
+    }
+  },
+  "queue": {
+    "down": "Sposta giù",
+    "front": "Sposta all'inizio",
+    "game": "In attesa che il gioco si chiuda",
+    "held": {
+      "game": "I download aspettano mentre un gioco è in esecuzione.",
+      "offline": "Nessuna rete. I download riprendono da soli quando torna."
+    },
+    "hours": "In attesa fino alle {from}",
+    "now": "Scarica ora",
+    "offline": "In attesa della rete",
+    "outside_hours": "I download partono solo tra le {from} e le {to}.",
+    "pause": "Metti in pausa",
+    "pause_all": "Metti tutto in pausa",
+    "paused": "In pausa",
+    "pausing": "Va in pausa dopo questo passaggio",
+    "resume": "Riprendi",
+    "resume_all": "Riprendi tutto",
+    "retrying": "Problema di connessione. Nuovo tentativo tra {seconds} s ({attempt} di {attempts})",
+    "try_now": "Prova ora",
+    "up": "Sposta su"
+  },
+  "saves": {
+    "back_up": "Esegui backup",
+    "backups": "Backup",
+    "backups_folder": {
+      "clear": "Usa la cartella del launcher",
+      "hint": "Per tutti i giochi. Una cartella sincronizzata, come OneDrive, li tiene anche altrove.",
+      "label": "Cartella dei backup",
+      "modal": "Scegli una cartella per i backup dei salvataggi",
+      "moving": "Spostamento dei backup...",
+      "placeholder": "La cartella del launcher"
+    },
+    "delete": "Elimina backup",
+    "delete_confirm": "Eliminare definitivamente questo backup?",
+    "delete_from": "Elimina il backup del {date}",
+    "files": "{count, plural, one {# file} other {# file}}",
+    "folder": {
+      "clear": "Dimentica la cartella",
+      "hint": "Scegli la cartella con i soli salvataggi di questo gioco.",
+      "label": "Cartella dei salvataggi",
+      "placeholder": "Non impostata"
+    },
+    "found": {
+      "label": "Salvataggi su questo computer",
+      "none": "Il gioco non ha ancora salvataggi."
+    },
+    "keep": {
+      "hint": "I più vecchi di una versione vengono eliminati.",
+      "label": "Backup da conservare"
+    },
+    "made": "Backup eseguito.",
+    "on_change": {
+      "hint": "Prima di aggiornare, verificare i file e disinstallare.",
+      "label": "Backup prima delle modifiche"
+    },
+    "on_exit": {
+      "hint": "A ogni chiusura del gioco, se i salvataggi sono cambiati.",
+      "label": "Backup dopo aver giocato"
+    },
+    "open_backups": "Apri la cartella dei backup",
+    "reason": {
+      "manual": "Eseguito da te",
+      "reset": "Prima del ripristino del prefisso",
+      "restore": "Prima di un ripristino",
+      "session": "Dopo aver giocato",
+      "uninstall": "Prima della disinstallazione",
+      "update": "Prima di un aggiornamento",
+      "verify": "Prima della verifica dei file"
+    },
+    "restore": "Ripristina",
+    "restore_confirm": "Sostituire i salvataggi? Prima ne viene fatto un backup.",
+    "restore_from": "Ripristina il backup del {date}",
+    "restored": "Salvataggi ripristinati. I precedenti sono in un nuovo backup.",
+    "running": "Chiudi il gioco per eseguire o ripristinare un backup.",
+    "title": "Salvataggi",
+    "total": "{count, plural, one {# backup} other {# backup}}, {size}",
+    "unchanged": "Nulla è cambiato dall'ultimo backup."
+  },
+  "screenshots": {
+    "failed": "Impossibile caricare l'immagine.",
+    "next": "Successivo",
+    "position": "{index} di {count}",
+    "previous": "Precedente",
+    "title": "Screenshot"
+  },
+  "scripts": {
+    "close": "Chiudi",
+    "done": {
+      "title": "Script completato"
+    },
+    "failed": {
+      "title": "Script non riuscito"
+    },
+    "output": {
+      "empty": "Ancora nessun output"
+    },
+    "review": {
+      "args": "Argomenti",
+      "decline": "Non eseguire",
+      "description": "{app} vuole eseguire questo script sul tuo computer.",
+      "inline": "Scritto nel registro",
+      "registry": "Registro",
+      "remember": "Non te lo chiederemo più, a meno che lo script cambi.",
+      "run": "Esegui script",
+      "shell": "Eseguito con",
+      "source": "Script",
+      "title": "Eseguire uno script?",
+      "warning": "Gli script vengono eseguiti con i permessi del tuo account e possono modificare o eliminare qualsiasi tuo file. Esegui solo script di registri di cui ti fidi."
+    },
+    "running": {
+      "title": "Script in esecuzione"
+    },
+    "shell": {
+      "bash": "bash",
+      "cmd": "Prompt dei comandi (cmd)",
+      "powershell": "PowerShell",
+      "sh": "sh"
+    },
+    "status": {
+      "done": "Completato",
+      "failed": "Uscito con codice {code}",
+      "running": "In esecuzione...",
+      "stopped": "Interrotto"
+    },
+    "stop": "Interrompi",
+    "stopped": {
+      "title": "Script interrotto"
+    }
+  },
+  "settings": {
+    "app": {
+      "args": {
+        "hint": "Usati da ogni istanza di questo gioco.",
+        "label": "Argomenti di avvio predefiniti"
+      },
+      "directory": {
+        "clear": "Usa la cartella predefinita del launcher",
+        "hint": "Se vuota, si usa quella del launcher. Le installazioni esistenti non vengono spostate.",
+        "label": "Cartella di installazione predefinita"
+      },
+      "env": {
+        "hint": "Usate da ogni istanza di questo gioco. $VAR non viene espanso.",
+        "label": "Variabili d'ambiente"
+      },
+      "games_directory": {
+        "hint": "Dove vengono installati i nuovi giochi che si aprono con questo strumento. Lo strumento cerca aggiornamenti e DLC dei giochi solo in questa cartella: dopo una modifica, i giochi rimasti nella vecchia si avviano senza.",
+        "hint_any": "Dove vengono installati i nuovi giochi che si aprono con questo strumento, se non scegli un'altra cartella per un gioco.",
+        "label": "Cartella dei giochi"
+      },
+      "presets": {
+        "hint": "Insiemi di argomenti e variabili con un nome, da scegliere in ogni istanza."
+      },
+      "proton_hint": "Proton si imposta nelle schede Launcher e Istanza."
+    },
+    "downloads": {
+      "activity": {
+        "footer": "Solo il traffico e l'attività sui file del launcher. Il traffico di Steam è stimato e può risultare più alto.",
+        "title": "Ultimi 2 minuti"
+      },
+      "chart": {
+        "ago": "{seconds} s fa",
+        "disk": "File del launcher",
+        "network": "Traffico dei download del launcher",
+        "no_disk": "Questo sistema non riporta le letture e scritture del launcher",
+        "now": "Ora",
+        "read": "Letture",
+        "received": "In entrata",
+        "sent": "In uscita",
+        "waiting": "Raccolta dati...",
+        "written": "Scritture"
+      },
+      "drives": {
+        "empty": "Nessun disco trovato.",
+        "footer": "Lo spazio necessario è un minimo: gli archivi occupano di più una volta estratti.",
+        "needs": "Servono ancora almeno {size}",
+        "removable": "Rimovibile",
+        "short": "Spazio insufficiente: servono ancora almeno {size}",
+        "space": "{free} liberi su {total}",
+        "title": "Dischi",
+        "used": "I download vanno qui"
+      },
+      "queue": {
+        "count": "{count, plural, one {# elemento} other {# elementi}}",
+        "empty": "Nessun download in corso.",
+        "files": "{done} di {total} file",
+        "game_files": "File del gioco",
+        "held": "In attesa del nuovo tentativo",
+        "mod_off": "Disattivazione della mod",
+        "mod_settings": "Impostazioni della mod",
+        "mod_tasks": "Attività della mod",
+        "mod_version": "Cambio di versione della mod",
+        "move": "Spostamento in",
+        "patch": "Patch",
+        "steam": "Depot Steam {depot}",
+        "steam_copy": "Copia da Steam",
+        "title": "Coda"
+      },
+      "seeding": {
+        "footer": "La condivisione si ferma al suo limite, quando il gioco si avvia o cambia, o quando il launcher si chiude.",
+        "shared": "Inviati {uploaded} di {target} · {rate}/s · al massimo {minutes} min",
+        "stop": "Ferma",
+        "title": "Condivisione"
+      },
+      "stats": {
+        "checking": "Verifica file: {speed}",
+        "disk": "Scrittura file",
+        "left": "Tempo rimanente",
+        "network": "Traffico download",
+        "read": "Letture: {speed}",
+        "sent": "In uscita: {speed}",
+        "speed": "Velocità di download",
+        "unavailable": "Non disponibile"
+      },
+      "when": {
+        "awake": {
+          "hint": "Durante download e installazioni. Lo schermo può comunque spegnersi.",
+          "label": "Tieni acceso il computer"
+        },
+        "continue": {
+          "hint": "Se disattivata, i download non finiti tornano in pausa.",
+          "label": "Continua i download all'avvio"
+        },
+        "done": {
+          "hint": "Una sola volta, con un minuto per annullare. Non durante un gioco o dopo un download fallito.",
+          "label": "Al termine di tutto",
+          "options": {
+            "none": "Non fare nulla",
+            "shutdown": "Spegni il computer",
+            "sleep": "Sospendi il computer"
+          }
+        },
+        "hours": {
+          "from": "Dalle",
+          "hint": "Fuori da questi orari la coda aspetta. “Aggiorna e avvia” funziona comunque.",
+          "label": "Scarica solo tra",
+          "to": "Alle"
+        },
+        "playing": {
+          "hint": "Cosa fanno i download finché non lo chiudi. “Aggiorna e avvia” funziona comunque.",
+          "label": "Mentre un gioco è in esecuzione",
+          "limit": "Limite di velocità durante il gioco",
+          "options": {
+            "limit": "Limita la velocità",
+            "none": "Scarica normalmente",
+            "pause": "Metti in pausa"
+          }
+        },
+        "title": "Quando scaricare",
+        "updates": {
+          "hint": "Cosa succede quando ne esce uno. Ogni gioco può fare a modo suo.",
+          "label": "Aggiornamenti dei giochi"
+        }
+      }
+    },
+    "global": {
+      "install_path": {
+        "label": "Cartella di installazione predefinita",
+        "modal": "Scegli la cartella di installazione predefinita"
+      },
+      "language": {
+        "hint": "Vale per il launcher, non per i giochi.",
+        "label": "Lingua",
+        "options": {
+          "sys": "Predefinito di sistema"
+        }
+      }
+    },
+    "instance": {
+      "args": {
+        "hint": "Passati al gioco all'avvio.",
+        "label": "Argomenti di avvio"
+      },
+      "choice": {
+        "confirm": "Passare a {name} e riscaricare ora i file del gioco?",
+        "hint": "Cambiando, i file si riscaricano sopra quelli che hai."
+      },
+      "directory": {
+        "hint": "Dove sono i file. Scegliendo un'altra cartella puoi spostarli lì.",
+        "label": "Cartella di installazione",
+        "outside": {
+          "hint": "Qui {tool} potrebbe non trovare aggiornamenti e DLC di questo gioco.",
+          "label": "Fuori dalla cartella dei giochi",
+          "move": "Sposta nella cartella dei giochi"
+        }
+      },
+      "env": {
+        "hint": "Sostituiscono le variabili del gioco con lo stesso nome.",
+        "label": "Variabili d'ambiente"
+      },
+      "executable": {
+        "browse": "Scegli...",
+        "filter": "Programmi",
+        "hint": "Trovato nei file del gioco. Scegline un altro se il gioco non si avvia.",
+        "label": "File da avviare",
+        "none": "Nulla nella cartella sembra il gioco."
+      },
+      "hidden": {
+        "hint": "La nasconde anche dalla libreria. Se è aperta, resta nella barra.",
+        "label": "Nascondi nella barra laterale"
+      },
+      "import": "Importa un'installazione esistente",
+      "log": {
+        "hint": "Ciò che il gioco ha stampato all'ultimo avvio.",
+        "label": "Log di avvio"
+      },
+      "not_in_library": "Questa istanza non è installata. Scaricala o importa qui sotto un'installazione esistente.",
+      "patches": {
+        "after": "Dopo:",
+        "before": "Prima:",
+        "close": "Chiudi",
+        "count": "{count, plural, one {# modifica} other {# modifiche}}",
+        "description": "Cosa farebbero le patch di questa versione ai suoi file così come sono ora. Le mod non sono incluse.",
+        "hint": "Mostra cosa cambierebbero ora le patch di questa versione. Non scrive nulla.",
+        "kind": {
+          "change": "Modifica",
+          "copy": "Copia",
+          "create": "Crea",
+          "delete": "Elimina",
+          "folder": "Nuova cartella",
+          "move": "Sposta"
+        },
+        "label": "Anteprima modifiche",
+        "line": "Riga {line}",
+        "loading": "Controllo dei file...",
+        "more_files": "{count, plural, one {E un altro} other {E altri #}}",
+        "none": "Niente da modificare",
+        "other_system": "Uno script o programma per un altro sistema, qui saltato",
+        "preview": "Anteprima...",
+        "program": "Le modifiche di un programma non si possono vedere in anteprima. Ecco cosa viene eseguito:",
+        "program_found": "Le modifiche di un programma non si possono vedere in anteprima. Sceglierai quale eseguire quando servirà, tra quelli trovati in quel momento. Trovati ora:",
+        "script": "Non si può vedere in anteprima cosa cambia uno script. Ecco cosa esegue:",
+        "skipped": "Saltato, il file non c'è",
+        "when": {
+          "install": "Dopo l'installazione, l'aggiornamento o la verifica",
+          "launch": "Prima di ogni avvio"
+        }
+      },
+      "prefix": {
+        "choose": "Scegli...",
+        "folder": {
+          "hint": "Impostazioni Windows e spesso salvataggi. Vuota: .proton nella cartella del gioco.",
+          "label": "Cartella del prefisso"
+        },
+        "header": "Prefisso Wine",
+        "pending": "Applica la nuova cartella del prefisso prima di usare questi strumenti.",
+        "reset": {
+          "button": "Reimposta prefisso",
+          "confirm": "Eliminare tutto il contenuto del prefisso, compresi i salvataggi conservati lì?"
+        },
+        "running": "Il gioco è in esecuzione. Chiudilo per modificarne il prefisso.",
+        "winecfg": {
+          "button": "Apri winecfg",
+          "hint": "Imposta la versione di Windows, la grafica, l'audio e le unità che il gioco vede.",
+          "label": "Configurazione di Wine"
+        },
+        "winetricks": {
+          "button": "Esegui",
+          "hint": "Installa componenti Windows, come i font. Vuoto apre winetricks.",
+          "label": "Winetricks"
+        }
+      },
+      "preset": {
+        "hint": "Insiemi di argomenti e variabili da attivare. Si aggiungono dopo i tuoi.",
+        "label": "Preset"
+      },
+      "proton": {
+        "hint": "Esegue su Linux i file Windows di questo gioco.",
+        "label": "Proton",
+        "legacy": "Impostazione precedente: {value}. Usata solo se la versione viene trovata."
+      },
+      "proton_log": {
+        "hint": "Scrive un log dettagliato ma rallenta il gioco. Poi disattivalo.",
+        "label": "Log di debug di Proton"
+      },
+      "running": "Il gioco è in esecuzione. Chiudilo per verificare, spostare o disinstallare questa istanza.",
+      "runtime": {
+        "hint": "Le librerie con cui gira il gioco. Cambialo se il gioco non si avvia.",
+        "label": "Steam Linux Runtime",
+        "registry": "Predefinito del registro ({name})"
+      },
+      "shortcuts": {
+        "create": "Aggiungi",
+        "desktop_hint": "Mette l'icona del gioco sul desktop.",
+        "hint": "I collegamenti avviano direttamente il gioco. Aggiornane uno per rinnovarne nome e icona.",
+        "made": "Aggiunto",
+        "menu_hint": "Elenca il gioco tra le app installate.",
+        "remove": "Rimuovi",
+        "steam_hint": "Elenca il gioco in Steam. Riavvia Steam per vederlo.",
+        "update": "Aggiorna"
+      },
+      "size": "Spazio su disco",
+      "tool": {
+        "auto": "Automatico ({tool})",
+        "hint": "Il programma in cui si apre questo gioco.",
+        "label": "Strumento",
+        "missing": "{tool} non è ancora installato: Avvia propone di installarlo.",
+        "none": "Nessuno dei tuoi registry ha uno strumento che apre questo gioco."
+      },
+      "uninstall": {
+        "hint": "Elimina la cartella di installazione con tutto il contenuto.",
+        "label": "Rimuovi da questo computer"
+      },
+      "uninstall_confirm": "Rimuovere tutti i file?",
+      "uninstall_not_game": "Il gioco non si trova in {path}. Eliminare comunque questa cartella e tutto il suo contenuto?",
+      "uninstall_tool": "{count, plural, =0 {Rimuovere lo strumento con le sue impostazioni e i salvataggi?} one {Rimuovere lo strumento con le sue impostazioni e i salvataggi? # gioco resta, ma non si avvierà finché non lo reinstalli.} other {Rimuovere lo strumento con le sue impostazioni e i salvataggi? # giochi restano, ma non si avvieranno finché non lo reinstalli.}}",
+      "updates": {
+        "default": "Come nel launcher",
+        "hint": "Non si scaricano mai durante una partita. Le mod le aggiorni tu.",
+        "label": "Aggiornamenti"
+      },
+      "variant": {
+        "hint": "Il sistema dei file. Non cambia dopo l'installazione.",
+        "label": "Piattaforma"
+      },
+      "verify": "Verifica i file",
+      "verify_hint": "Riscarica ciò che manca o è danneggiato.",
+      "verify_label": "Controllo dei file",
+      "verify_unlisted": "Questa versione non è più in elenco, quindi non c'è nulla con cui confrontare i suoi file.",
+      "wrapper": {
+        "hint": "Un comando attraverso cui si avvia il gioco. Se ne possono usare anche più di uno.",
+        "label": "Comando wrapper"
+      }
+    },
+    "launcher": {
+      "about": {
+        "available": "È disponibile la versione {version}.",
+        "check": "Cerca aggiornamenti",
+        "checking": "Ricerca in corso",
+        "header": "Informazioni",
+        "installed": "La versione {version} è installata. Riavvia il launcher per usarla.",
+        "latest": "Hai la versione più recente.",
+        "no_updater": "Questa build non può cercare aggiornamenti."
+      },
+      "account": {
+        "none": "Serve solo per alcuni download da Steam.",
+        "none_label": "Accesso non effettuato",
+        "sign_in": "Accedi",
+        "sign_out": "Esci",
+        "signed_in": "Accesso effettuato come {account}"
+      },
+      "background": {
+        "hint": "Chiudendo la finestra, {name} resta nell'area di notifica e i download continuano.",
+        "label": "Continua in background"
+      },
+      "check_updates": {
+        "hint": "Cerca una nuova versione del launcher all'avvio e ogni 6 ore.",
+        "label": "Cerca aggiornamenti automaticamente"
+      },
+      "controller": {
+        "hint": "Per muoverti nel launcher con un gamepad.",
+        "label": "Navigazione con il controller"
+      },
+      "data": {
+        "collections": "{count, plural, one {# raccolta} other {# raccolte}}",
+        "confirm": {
+          "description": "Si aggiungono a ciò che hai qui. Le impostazioni sono sostituite da quelle del file.",
+          "registries": "Vengono aggiunti anche questi registri. Continua solo se ti fidi:",
+          "title": "Importare questi dati?"
+        },
+        "export": "Salva in un file",
+        "exported": "I tuoi dati sono stati salvati.",
+        "games": "{count, plural, one {Dati di # gioco} other {Dati di # giochi}}",
+        "hint": "Impostazioni, registri, raccolte, tempo di gioco, preset e profili mod. Non giochi o salvataggi.",
+        "import": "Importa",
+        "imported": "I tuoi dati sono stati importati.",
+        "imported_without": "Importato, tranne questi registri: {names}",
+        "label": "Porta i tuoi dati su un altro computer",
+        "restart": "Riavvia per applicare",
+        "settings": "{count, plural, one {# impostazione} other {# impostazioni}}"
+      },
+      "directory": {
+        "hint": "Dove si installano i nuovi giochi. Le installazioni esistenti non vengono spostate."
+      },
+      "discord_activity": {
+        "hint": "Mostra sul tuo profilo Discord il gioco a cui stai giocando.",
+        "label": "Attività su Discord"
+      },
+      "error_reports": {
+        "hint": "Invia gli errori e gli arresti anomali del launcher ai suoi sviluppatori.",
+        "label": "Invia segnalazioni di errori"
+      },
+      "game_start": {
+        "hint": "Cosa fa la finestra. L'area di notifica richiede Continua in background.",
+        "label": "All'avvio di un gioco",
+        "options": {
+          "minimize": "Riduci a icona",
+          "none": "Non fare nulla",
+          "tray": "Nascondi nell'area di notifica"
+        }
+      },
+      "interface_size": {
+        "hint": "Ingrandisce o riduce tutto. Anche Ctrl con +, - o 0.",
+        "label": "Dimensione dell'interfaccia"
+      },
+      "logs": {
+        "delete": "Elimina log",
+        "deleted": "{count, plural, =0 {Non c'erano log da eliminare.} one {Eliminato # log.} other {Eliminati # log.}}",
+        "hint": "Ciò che ogni gioco ha stampato all'ultimo avvio.",
+        "label": "Log di avvio",
+        "open": "Apri cartella"
+      },
+      "notifications": {
+        "hint": "Ti avvisa quando un'installazione, un aggiornamento o una verifica finisce o non riesce.",
+        "label": "Notifiche dei download"
+      },
+      "registry": {
+        "add": {
+          "already_added": "Questo registro è già stato aggiunto.",
+          "button": "Aggiungi registro",
+          "description": "Inserisci un indirizzo http:// o https:// o il percorso di un file JSON, oppure scegli il file.",
+          "file": "Scegli un file JSON",
+          "header": "Aggiungi registro",
+          "hint": "Carica",
+          "insecure": "Questo indirizzo usa il semplice http://, quindi chiunque sulla rete potrebbe modificare il registro. Aggiungilo solo se ti fidi della rete e del server."
+        },
+        "apps": "{count, plural, one {# gioco} other {# giochi}}",
+        "builtin": "integrato",
+        "empty": "Nessun registro aggiunto.",
+        "header": "Registri",
+        "refresh": "Aggiorna ora",
+        "refreshed": "Aggiornato {when}",
+        "remove": "Rimuovi registro",
+        "remove_confirm": "Rimuovere questo registro? Serve il suo indirizzo per aggiungerlo di nuovo.",
+        "remove_confirm_games": "Rimuovere questo registro? Questi giochi installati restano su disco, ma senza altri aggiornamenti: {games}",
+        "saved_copy": "Viene mostrata la copia del {date}.",
+        "shadowed": "Per questi giochi si usa un altro registro che li contiene: {games}",
+        "skipped": "Esclusi per un errore nel registro: {games}",
+        "skipped_kept": "Mostrati come prima, per un errore nel registro: {games}",
+        "tools": "{count, plural, one {# strumento} other {# strumenti}}",
+        "unreachable": "Impossibile aggiornarlo: il server non è raggiungibile."
+      },
+      "registry_refresh": {
+        "hint": "Ogni quanto il launcher cerca nuovi giochi e aggiornamenti.",
+        "label": "Aggiorna i registri",
+        "options": {
+          "default": "Ogni {minutes} min (predefinito)",
+          "hours": "{hours, plural, one {Ogni ora} other {Ogni # ore}}",
+          "minutes": "Ogni {minutes} min",
+          "startup": "Solo all'avvio"
+        }
+      },
+      "report": {
+        "button": "Salva i dati",
+        "description": "Il file resta sul tuo computer finché non lo invii a qualcuno. Nomi di utenti e account, password e token sono rimossi.",
+        "details": "Versioni, sistema, impostazioni, registri, giochi con le mod, errori recenti",
+        "files": "Nel file:",
+        "hint": "Raccoglie log, versioni, impostazioni ed elenco dei giochi in un file.",
+        "label": "Segnala un problema",
+        "save": "Salva",
+        "saved": "I dati per la segnalazione sono stati salvati.",
+        "title": "Salvare i dati per la segnalazione?"
+      },
+      "seed": {
+        "hint": "Condivide i torrent completati. Richiede Condividi durante il download.",
+        "label": "Condividi dopo il download",
+        "until": {
+          "hint": "La prima delle due. Rapporto 1 = dimensione intera.",
+          "hours": "{hours, plural, one {# ora} other {# ore}}",
+          "label": "Condividi fino a",
+          "minutes": "{minutes} min",
+          "ratio": "Rapporto {ratio}",
+          "time": "Tempo"
+        }
+      },
+      "sign_in_storage": {
+        "credential_manager": "Conservato in Gestione credenziali di Windows su questo computer.",
+        "file": "Conservato in un file, perché non è stato possibile usare il portachiavi di sistema: {path}",
+        "keyring": "Conservato nel portachiavi di sistema su questo computer.",
+        "label": "Accesso salvato"
+      },
+      "speed_limit": {
+        "download": {
+          "hint": "Condiviso da questi download. Vale da subito.",
+          "label": "Limite di velocità di download"
+        },
+        "none": "Nessun limite",
+        "unit": "MB/s",
+        "upload": {
+          "hint": "Condiviso da tutti i torrent. Vale da subito.",
+          "label": "Limite di velocità di upload"
+        }
+      },
+      "steam_speed": {
+        "hint": "{workers} worker scaricano pezzi insieme, da {servers} server.",
+        "label": "Velocità di download da Steam",
+        "option": "{name} ({workers} worker)",
+        "options": {
+          "high": "Alta",
+          "low": "Bassa",
+          "normal": "Normale"
+        }
+      },
+      "theme": {
+        "choose": "Scegli file",
+        "hint": "Un file CSS che cambia l'aspetto del launcher.",
+        "label": "Tema personalizzato",
+        "remove": "Rimuovi"
+      },
+      "torrent": {
+        "dht": {
+          "hint": "Trova peer senza un tracker. Disattivalo se la tua rete lo blocca.",
+          "label": "Trova peer tramite DHT"
+        },
+        "footer": "Si applica al prossimo avvio del client torrent.",
+        "port": {
+          "any": "Qualsiasi",
+          "hint": "Dove si collegano gli altri peer. Vuota: una porta libera.",
+          "label": "Porta di ascolto"
+        },
+        "upload": {
+          "hint": "Invia pezzi agli altri peer. Senza, i download possono rallentare.",
+          "label": "Condividi durante il download"
+        },
+        "upnp": {
+          "hint": "Inoltra la porta di ascolto, così ti raggiungono più peer.",
+          "label": "Apri la porta sul router (UPnP)"
+        }
+      },
+      "web": {
+        "footer": "File da siti web, servizi di hosting e pagine delle release."
+      }
+    },
+    "leave": {
+      "description": "Alcune modifiche non sono ancora applicate. Uscendo andranno perse.",
+      "discard": "Scarta ed esci",
+      "header": "Uscire senza applicare?",
+      "stay": "Resta"
+    },
+    "mods": {
+      "all_off": {
+        "back": "Torna come prima",
+        "button": "Disattiva tutte le mod",
+        "done": "Hai disattivato tutte le mod. Lo stato precedente è salvato, quindi puoi ripristinarlo.",
+        "forget": "Lascia così",
+        "hint": "Per capire se un problema dipende da una mod. Poi puoi riattivarle insieme."
+      },
+      "apply": "Applica modifiche",
+      "applying": "Applicazione in corso",
+      "blocked": "Non compatibile con {names}",
+      "category": {
+        "other": "Altro"
+      },
+      "choice": {
+        "hint": "Cambiando, i file di questa opzione vengono rimossi e la mod si riscarica quando applichi.",
+        "pending": "I file della mod vengono riscaricati quando applichi."
+      },
+      "conflicts": {
+        "hint": "Non può essere attiva insieme a queste.",
+        "label": "Non compatibile con {names}"
+      },
+      "default": {
+        "hint": "Viene attivata automaticamente, a meno che tu non la disattivi.",
+        "label": "Attiva per impostazione predefinita"
+      },
+      "details": "Mostra i dettagli di {name}",
+      "discard": "Annulla",
+      "downloading": "Download in corso",
+      "enabled": "{enabled} di {total} attive",
+      "files": {
+        "archive": "Archivio, estratto in {path}",
+        "archive_root": "Archivio, estratto nella cartella del gioco",
+        "build": "{repo}, build {build}",
+        "depot": "Depot Steam {depot}",
+        "depot_into": "Depot Steam {depot}, in {path}",
+        "editable": {
+          "config": "Le tue impostazioni vengono scritte qui prima di ogni avvio",
+          "header": "File modificabili",
+          "kept": "Tuo: gli aggiornamenti non toccano le tue modifiche"
+        },
+        "header": "File",
+        "none": "Questa mod non aggiunge file.",
+        "release": "{repo}, release {release}",
+        "restore": {
+          "button": "Ripristina predefiniti",
+          "confirm": "Eliminare i file conservati e scaricare di nuovo le copie della mod?",
+          "confirm_off": "Eliminare i file conservati? La mod è disattivata, quindi niente li sostituisce.",
+          "hint": "Elimina le tue modifiche ai file conservati e riporta le copie della mod."
+        },
+        "torrent": "Torrent, nella cartella del gioco",
+        "torrent_into": "Torrent, in {path}",
+        "whole_depot": "Tutti i file del depot"
+      },
+      "filter": {
+        "all": "Tutte",
+        "label": "Mostra",
+        "on": "Attive",
+        "registry": "Dal registro",
+        "yours": "Personalizzate"
+      },
+      "group": {
+        "last": "Il gioco ne richiede una. Scegline un'altra per cambiare.",
+        "none": "Nessuna",
+        "required": "Richiesta"
+      },
+      "header": "Mod",
+      "issue": {
+        "choice": "{name}: un'opzione non è disponibile, si usa quella predefinita",
+        "custom": "{name}: una mod personalizzata da aggiungere a mano",
+        "custom_url": "{name}: una mod personalizzata da aggiungere a mano, da {url}",
+        "header": "Una parte di {name} non si può usare qui. Il resto aspetta che lo applichi.",
+        "missing": "{name}: non disponibile per questa versione del gioco",
+        "setting": "{name}: il valore di {setting} non è valido, si usa quello predefinito",
+        "unusable": "{name}: non può stare con le altre mod, o ne serve una che manca",
+        "version": "{name}: la versione {version} non è disponibile"
+      },
+      "kind": {
+        "dlc": "DLC",
+        "mod": "Mod",
+        "update": "Aggiornamenti"
+      },
+      "left": {
+        "changed": "{count, plural, one {# file è rimasto perché è cambiato dopo l'installazione della mod.} other {# file sono rimasti perché sono cambiati dopo l'installazione della mod.}}",
+        "close": "Chiudi",
+        "more": "{count, plural, one {e un altro} other {e altri #}}",
+        "replaced": "{count, plural, one {# file è rimasto perché può servire al gioco. È ancora la versione della mod; verifica i file per ripristinare l'originale.} other {# file sono rimasti perché possono servire al gioco. Sono ancora le versioni della mod; verifica i file per ripristinare gli originali.}}"
+      },
+      "local": {
+        "add": "Aggiungi mod",
+        "add_description": "Il launcher ne conserva una copia e la mette nella cartella del gioco finché la mod è attiva.",
+        "add_title": "Aggiungi una mod personalizzata",
+        "cancel": "Annulla",
+        "header": "Mod personalizzate",
+        "kind": {
+          "file": "File",
+          "folder": "Cartella",
+          "hint": "File da questo computer, o un download da un indirizzo.",
+          "label": "Cosa aggiungere",
+          "url": "Download",
+          "zip": "Archivio (zip, 7z, RAR)"
+        },
+        "name": "Nome",
+        "name_hint": "Come la mod appare in questo elenco.",
+        "none": "Aggiungi un tuo file, cartella, archivio o download.",
+        "remove": "Rimuovi {name}",
+        "remove_confirm": "Rimuovi",
+        "remove_description": "I suoi file vengono eliminati dalla cartella del gioco, e anche la copia del launcher.",
+        "remove_title": "Rimuovere {name}?",
+        "source": "Da",
+        "source_hint": "Il launcher ne conserva una copia: puoi eliminare l'originale.",
+        "strip_root": "Ignora la cartella principale dell'archivio",
+        "strip_root_hint": "Per archivi che contengono tutto in una cartella.",
+        "target": "Nella cartella",
+        "target_hint": "Una cartella dentro quella del gioco, come BepInEx/plugins.",
+        "target_placeholder": "La cartella del gioco stessa",
+        "unpack": "Estrai come archivio",
+        "unpack_hint": "Aggiunge il contenuto dell'archivio al posto dell'archivio stesso.",
+        "url": "Indirizzo",
+        "url_hint": "L'indirizzo https:// da cui scaricare il file.",
+        "warning": "Disattivare la mod rimuove i file che ha aggiunto. I file del gioco che ha sostituito restano; \"Verifica i file\" ripristina gli originali."
+      },
+      "no_filter_match": "Nessuna mod da mostrare con questo filtro.",
+      "no_match": "Nessuna mod corrisponde a “{query}”.",
+      "none": "Non ci sono mod disponibili per questa istanza.",
+      "not_in_library": "Questa istanza non è installata. Scaricala o importala nella scheda Istanza per gestirne le mod.",
+      "order": {
+        "apply_hint": "Vale quando applichi. Una mod viene sempre dopo quelle di cui ha bisogno.",
+        "description": "Le mod vengono messe nella cartella del gioco dall'alto in basso. Se due hanno lo stesso file, vince quella più in basso.",
+        "down": "Sposta giù {name}",
+        "hint": "L'ordine delle mod decide quali file riceve il gioco.",
+        "moved": "{name}: posizione {place} di {total}",
+        "none": "Nessuna mod è attiva.",
+        "overlap": "{files, plural, one {# file in comune} other {# file in comune}} con {names}; da questa mod: {won}",
+        "reset": "Ordine predefinito",
+        "title": "Ordine delle mod",
+        "up": "Sposta su {name}"
+      },
+      "pending": "{count, plural, one {# modifica non ancora applicata} other {# modifiche non ancora applicate}}",
+      "pending_off": "Si disattiva quando applichi",
+      "pending_on": "Si attiva quando applichi",
+      "profiles": {
+        "added": "{name} aggiunto",
+        "code": "Incolla qui il codice",
+        "copied": "Codice copiato",
+        "copy": "Copia il codice di {name}",
+        "copy_hint": "Copia come codice da incollare",
+        "count": "{count, plural, one {# mod attiva} other {# mod attive}}",
+        "delete": "Elimina {name}",
+        "delete_confirm": "Elimina",
+        "description": "Quali mod sono attive, con versioni, impostazioni e ordine, salvate per ogni versione di questo gioco.",
+        "export": "Salva {name} in un file",
+        "export_hint": "Salva in un file",
+        "import": "Importa",
+        "import_file": "Da un file",
+        "import_hint": "Lo aggiunge solo all'elenco. Le mod cambiano quando lo usi e applichi.",
+        "import_label": "Importa un profilo mod",
+        "name": "Nome",
+        "none": "Ancora nessun profilo mod. Salva le mod che usi ora o importa quelle di qualcun altro.",
+        "save": "Salva",
+        "save_hint": "Le modifiche non applicate non sono incluse.",
+        "save_label": "Salva le mod attuali",
+        "save_over": "Sostituisce il profilo mod con questo nome.",
+        "title": "Profili mod",
+        "use": "Usa",
+        "use_label": "Usa {name}"
+      },
+      "queued": "In coda",
+      "removal_hint": "Disattivare una mod rimuove i file che ha aggiunto. Quelli che ha sostituito o che hai modificato restano; \"Verifica i file\" nella scheda Istanza ripristina quelli del gioco.",
+      "remove": {
+        "header": "Rimossi anche alla disattivazione",
+        "none": "Disattivandola vengono rimossi i file che ha aggiunto. Restano se è stata installata prima che il launcher ne tenesse traccia."
+      },
+      "required_by": {
+        "hint": "Disattivandola si disattivano anche queste.",
+        "label": "Richiesta da {names}"
+      },
+      "requires": {
+        "hint": "Attivandola si attivano anche queste.",
+        "label": "Richiede {names}"
+      },
+      "running": "Il gioco è in esecuzione. Chiudilo per cambiare le sue mod.",
+      "search": "Cerca mod",
+      "setting": {
+        "changed": "Impostazioni modificate",
+        "current": "Il file contiene ora {value}",
+        "footer": "Solo i valori che cambi vengono scritti nei file del gioco, prima di ogni avvio. Il ripristino smette di cambiare un valore.",
+        "invalid": "Questo valore non va bene.",
+        "open": "Impostazioni di {name}",
+        "pending": "Non applicata",
+        "range": "Da {min} a {max}",
+        "reset": "Ripristina {name}",
+        "reset_hint": "Torna al predefinito",
+        "target": {
+          "args": "Argomenti di avvio",
+          "config": "File di configurazione · percorso",
+          "env": "Variabile d'ambiente"
+        }
+      },
+      "sites": {
+        "add": "Aggiungi",
+        "add_label": "Aggiungi {name}",
+        "added": "Aggiunta",
+        "also_adds": "{count, plural, one {Aggiunge anche # mod necessaria} other {Aggiunge anche # mod necessarie}}",
+        "browse": "Sfoglia le mod",
+        "category": {
+          "all": "Tutte le categorie",
+          "label": "Categoria"
+        },
+        "description": "Quello che aggiungi, con ciò di cui ha bisogno, va tra le tue mod personalizzate. Applica le modifiche per metterlo nel gioco.",
+        "downloads": "{count, plural, one {# download} other {# download}}",
+        "loading": "Ricerca delle mod",
+        "more": "Mostra altre",
+        "no_text": "L'autore non ha scritto nulla.",
+        "none": "Nessuna mod trovata.",
+        "open_page": "Apri {name} su {site}",
+        "pick_file": "Questa mod ha più file. Scegli quale aggiungere.",
+        "retry": "Riprova",
+        "search": "Cerca su {site}",
+        "see_files": "Scegli un file",
+        "sort": {
+          "label": "Ordina le mod",
+          "newest": "Più recenti",
+          "popular": "Più popolari",
+          "updated": "Aggiornate di recente"
+        },
+        "tabs": {
+          "about": "Descrizione",
+          "files": "File",
+          "needs": "Richiede",
+          "versions": "Versioni"
+        },
+        "title": "Sfoglia le mod",
+        "update": "Aggiorna",
+        "update_all": "Aggiorna tutte ({count})",
+        "update_label": "Aggiorna {name} a {version}",
+        "updated": "Aggiornata {when}",
+        "warning": "Le mod eseguono codice di altri giocatori. Aggiungi solo quelle di cui ti fidi."
+      },
+      "stage": {
+        "install": {
+          "hint": "Scaricata una volta, dopo l'installazione o la verifica.",
+          "label": "Dopo l'installazione"
+        },
+        "launch": {
+          "hint": "Scaricata prima di ogni avvio.",
+          "label": "Prima dell'avvio"
+        }
+      },
+      "tabs": {
+        "files": "File",
+        "label": "Dettagli della mod",
+        "overview": "Panoramica",
+        "settings": "Impostazioni",
+        "versions": "Versioni"
+      },
+      "toggle": "Usa {name}",
+      "unsupported": "Richiede un launcher più recente",
+      "unused": {
+        "conflicts": "Non in uso: non compatibile con {names}",
+        "needs": "Non in uso: richiede {names}"
+      },
+      "use": "Usa questa mod",
+      "use_hint": "Aggiunge la mod al gioco, o la toglie quando è disattivata.",
+      "version": {
+        "blocked": "Non compatibile con {names}",
+        "default": "Predefinita",
+        "hint": "Cambiando versione, i file di questa vengono rimossi e la nuova viene scaricata quando applichi.",
+        "label": "Versione di {name}",
+        "pending": "La nuova versione viene usata quando applichi."
+      }
+    },
+    "on_this_page": "In questa pagina",
+    "search": {
+      "empty": "Nessuna impostazione corrisponde a “{query}”",
+      "label": "Cerca nelle impostazioni"
+    },
+    "sections": {
+      "advanced": "Avanzate",
+      "background": "Esecuzione in background e notifiche",
+      "data": "I tuoi dati",
+      "display": "Visualizzazione",
+      "files": "File",
+      "install": "Installazione",
+      "launch": "Opzioni di avvio",
+      "logs": "Log e segnalazione di problemi",
+      "privacy": "Privacy",
+      "shortcuts": "Collegamenti e barra laterale",
+      "torrents": "Torrent",
+      "uninstall": "Disinstallazione",
+      "web": "Download dal web"
+    },
+    "tabs": {
+      "app": "App",
+      "downloads": "Download",
+      "instance": "Istanza",
+      "launcher": "Impostazioni del launcher",
+      "mods": "Mod"
+    }
+  },
+  "shortcuts": {
+    "app_menu": "Menu delle applicazioni",
+    "desktop": "Desktop",
+    "start_menu": "Menu Start",
+    "steam": "Libreria di Steam"
+  },
+  "start_failed": {
+    "added": "Attivate: {names}",
+    "changed": "Mod cambiate dall'ultima volta che il gioco ha funzionato:",
+    "log": "Mostra log",
+    "no_mods": "Avvia senza mod",
+    "no_mods_hint": "L'avvio senza mod le disattiva. Puoi riattivarle nelle impostazioni del gioco, in Mod.",
+    "removed": "Disattivate: {names}",
+    "title": "Problema con {game}",
+    "updated": "Aggiornate: {names}"
+  },
+  "steam_copy": {
+    "button": "Copia da Steam",
+    "cancel": "Interrompi la copia",
+    "found": "Trovato in Steam",
+    "from_settings": "Copia da Steam ({size})",
+    "hint": "Copia i file di Steam e poi li verifica. Steam conserva i suoi.",
+    "other_version": "È un'altra versione: i file diversi verranno scaricati.",
+    "same_version": "È la stessa versione.",
+    "space": "Servono {needed}, liberi {free}."
+  },
+  "tags": {
+    "2d": "2D",
+    "3d": "3D",
+    "action": "Azione",
+    "action roguelike": "Roguelike d'azione",
+    "action rpg": "Action RPG",
+    "adventure": "Avventura",
+    "anime": "Anime",
+    "arcade": "Arcade",
+    "atmospheric": "Atmosferico",
+    "base building": "Costruzione di basi",
+    "building": "Costruzione",
+    "card game": "Gioco di carte",
+    "casual": "Casual",
+    "city builder": "Costruzione di città",
+    "classic": "Classico",
+    "comedy": "Commedia",
+    "controller": "Supporto controller",
+    "coop": "Cooperativa",
+    "crafting": "Creazione oggetti",
+    "dating sim": "Simulatore di appuntamenti",
+    "driving": "Guida",
+    "dungeon crawler": "Dungeon crawler",
+    "exploration": "Esplorazione",
+    "fantasy": "Fantasy",
+    "fighting": "Picchiaduro",
+    "first-person": "Prima persona",
+    "funny": "Divertente",
+    "hack and slash": "Hack and slash",
+    "horror": "Horror",
+    "indie": "Indie",
+    "isometric": "Isometrico",
+    "jrpg": "JRPG",
+    "lan": "LAN",
+    "life sim": "Simulatore di vita",
+    "management": "Gestionale",
+    "multiplayer": "Multigiocatore",
+    "music": "Musica",
+    "mystery": "Mistero",
+    "online": "Online",
+    "open world": "Mondo aperto",
+    "party": "Party game",
+    "physics": "Fisica",
+    "pixel graphics": "Grafica pixel",
+    "platformer": "Platform",
+    "post-apocalyptic": "Post-apocalittico",
+    "psychological horror": "Horror psicologico",
+    "puzzle": "Rompicapo",
+    "racing": "Corse",
+    "realistic": "Realistico",
+    "relaxing": "Rilassante",
+    "roguelike": "Roguelike",
+    "roguelite": "Roguelite",
+    "rpg": "GDR",
+    "sandbox": "Sandbox",
+    "sci-fi": "Fantascienza",
+    "server": "Server",
+    "shooter": "Sparatutto",
+    "simulation": "Simulazione",
+    "singleplayer": "Giocatore singolo",
+    "sports": "Sport",
+    "stealth": "Stealth",
+    "story rich": "Ricco di trama",
+    "strategy": "Strategia",
+    "survival": "Sopravvivenza",
+    "survival horror": "Survival horror",
+    "tactical": "Tattico",
+    "third-person": "Terza persona",
+    "top-down": "Vista dall'alto",
+    "tower defense": "Tower defense",
+    "turn-based": "A turni",
+    "visual novel": "Visual novel",
+    "vr": "VR",
+    "walking simulator": "Simulatore di camminata",
+    "zombies": "Zombi"
+  },
+  "tools": {
+    "games": "{count, plural, =0 {Nessun gioco installato} one {# gioco installato} other {# giochi installati}}",
+    "games_folder": {
+      "hint": "I giochi per {tool} vengono sempre installati nella sua cartella dei giochi. Cambia quella cartella per usare un altro disco.",
+      "open": "Impostazioni di {tool}"
+    },
+    "install": {
+      "along": "Installa {tool} insieme al gioco",
+      "hint": "Se lo escludi, Avvia lo propone più tardi.",
+      "installed": "Installato",
+      "legend": "Strumento",
+      "missing": "Non installato",
+      "pick": "Più strumenti possono aprire questo gioco. Puoi cambiarlo in seguito."
+    },
+    "offer": {
+      "description": "{game} si apre in {tool}, che non è installato. Installalo e il gioco partirà appena è pronto.",
+      "header": "Installare {tool}?",
+      "install": "Installa {tool}"
+    },
+    "page": {
+      "available": "Non installati",
+      "description": "Emulatori e altri programmi in cui si aprono i giochi",
+      "empty": {
+        "description": "Emulatori e altri programmi compaiono qui quando un gioco ne ha bisogno.",
+        "header": "Nessuno strumento"
+      },
+      "installed": "Installati",
+      "none_installed": "Nessuno strumento installato. Installalo qui o insieme a un gioco che si apre al suo interno.",
+      "search": "Cerca strumenti",
+      "search_empty": "Nessuno strumento corrisponde a «{query}»"
+    },
+    "title": "Strumenti"
+  },
+  "tray": {
+    "busy": {
+      "quit": "Esci",
+      "stay": "Continua",
+      "text": "Sono in corso download o modifiche ai file di gioco. Uscendo verranno interrotti. I download incompleti attendono in Download fino al prossimo avvio.",
+      "title": "Uscire ora?"
+    },
+    "open": "Apri",
+    "quit": "Esci"
+  },
+  "updater": {
+    "available": "È disponibile la versione {version}. Scaricarla e installarla?",
+    "downloading": "Aggiornamento del launcher",
+    "downloading_percent": "Aggiornamento del launcher: {percent}%",
+    "out": "Aggiorna a {version}",
+    "restart": "Riavvia per aggiornare",
+    "title": "Aggiornamento del launcher"
+  },
+  "updates": {
+    "all": "Aggiorna tutto",
+    "changes": "Novità",
+    "check": "Controlla ora",
+    "count": "{count, plural, one {# aggiornamento disponibile} other {# aggiornamenti disponibili}}",
+    "none": "I tuoi giochi sono aggiornati.",
+    "playing": "In esecuzione. Chiudi il gioco per aggiornarlo.",
+    "policy": {
+      "auto": "Scaricali",
+      "never": "Mai",
+      "notify": "Avvisami soltanto"
+    },
+    "title": "Aggiornamenti"
+  },
+  "version": {
+    "actions": {
+      "discord": "Discord",
+      "more": "Altro",
+      "settings": "Impostazioni",
+      "website": "Sito web"
+    },
+    "checking": "Controllo dei file",
+    "download": {
+      "addons": {
+        "all": "Seleziona tutto",
+        "clear": "Deseleziona",
+        "none": "Nessun risultato per “{query}”.",
+        "search": "Cerca per nome",
+        "selected": "Selezionati: {on} di {total}"
+      },
+      "button": "Scarica",
+      "cancel": "Annulla download",
+      "cancel_confirm": {
+        "delete": {
+          "button": "Annulla ed elimina i file",
+          "label": "Elimina anche i file già scaricati"
+        },
+        "description": "I file completati restano sul disco, quindi un nuovo download riprende da lì.",
+        "description_delete": "Tutto ciò che è stato scaricato finora verrà eliminato. Non si può annullare.",
+        "header": "Annullare il download di {game}?",
+        "keep": "Continua il download"
+      },
+      "challenge": "Conferma di essere una persona nella finestra di {host}",
+      "checking": "Verifica di {file}",
+      "details": "Dettagli del download",
+      "directory": {
+        "label": "Cartella di installazione",
+        "modal": "Scegli una cartella di installazione"
+      },
+      "eta": {
+        "hours": "{hours} h {minutes} min rimanenti",
+        "minutes": "{minutes} min {seconds} s rimanenti",
+        "seconds": "{seconds} s rimanenti"
+      },
+      "header": "Dettagli dell'installazione",
+      "mods": {
+        "default": "{name} (predefinita)",
+        "hint": "Le loro versioni e da dove scaricarne i file",
+        "legend": "Mod",
+        "version": "Versione"
+      },
+      "page": "Fai clic su download nella finestra di {host}",
+      "page_part": "Fai clic su download nella finestra di {host} (parte {part} di {parts})",
+      "peers": "{connected} peer, di cui {seeders} seed",
+      "peers_found": "Peer trovati: {found} (tracker, DHT e peer exchange)",
+      "progress": "{done} di {total}",
+      "replace": {
+        "button": "Cambia versione",
+        "kept": "I file che il gioco conserva, come le tue impostazioni, passano a questa versione.",
+        "nothing_kept": "Niente di essa passa a questa versione.",
+        "warning": "Prima viene disinstallata la versione {version} e la sua cartella eliminata con tutto ciò che contiene, salvataggi compresi:"
+      },
+      "resume": "Riprendi download",
+      "retry": "Riprova",
+      "scripts": "Questo gioco esegue script o programmi durante l'installazione o l'avvio. Potrai controllarli uno per uno prima che vengano eseguiti.",
+      "sections": {
+        "content": "Installato insieme",
+        "location": "Posizione",
+        "version": "Versione"
+      },
+      "shortcuts": "Aggiungi collegamenti",
+      "shortcuts_hint": "Creati quando il gioco è installato",
+      "size": {
+        "disk": "Su disco",
+        "download": "Dimensione del download",
+        "free": "Spazio libero",
+        "freed": "Include i {size} liberati dalla vecchia versione",
+        "more_unknown": "Alcune dimensioni sono sconosciute, quindi potrebbe essere di più",
+        "more_unpacked": "Gli archivi occupano più spazio una volta estratti",
+        "unknown": "Sconosciuta"
+      },
+      "space": {
+        "calculating": "Calcolo dello spazio...",
+        "short": "Spazio libero insufficiente su questo disco"
+      },
+      "speed": "{speed}/s",
+      "step": "Passaggio {step} di {steps}"
+    },
+    "facts": {
+      "downloaded": "Scaricati finora",
+      "last_played": "Ultima partita",
+      "play_time": "Tempo di gioco",
+      "version": "Versione"
+    },
+    "install": "Installa",
+    "label": "Versione {version}",
+    "launch": "Avvia",
+    "launch_as_is": "Avvia senza aggiornare",
+    "launch_more": "Altri modi di avvio",
+    "launch_updated": "Aggiorna e avvia",
+    "newer_available": "Versione più recente disponibile",
+    "no_tool": "Nessuno strumento che lo apre funziona su {os}",
+    "open_with": "Si apre in {tool}: scegli un altro strumento",
+    "preparing_runtime": "Preparazione dello Steam Linux Runtime...",
+    "registry": {
+      "choose": "Disponibile in {count} registri. Scegline uno:",
+      "label": "Disponibile in {count} registri",
+      "source": {
+        "http": "Web",
+        "steam": "Steam",
+        "torrent": "Torrent"
+      }
+    },
+    "required_mod": {
+      "button": "Scegli {group}",
+      "description": "Scegline una da scaricare ora. Potrai cambiarla più tardi nella scheda Mod.",
+      "install": "Installa",
+      "title": "Scegli una mod per avviare il gioco"
+    },
+    "starting": "Avvio in corso",
+    "status": {
+      "challenge": "In attesa di te",
+      "copying": "Copia da Steam",
+      "downloading": "Download in corso",
+      "failed": "Non riuscito",
+      "moving": "Spostamento dei file",
+      "patching": "Patching",
+      "preparing": "Preparazione",
+      "queued": "In coda ({position} / {total})",
+      "restoring": "Ripristino dei file",
+      "unpacking": "Estrazione dei file",
+      "verifying": "Verifica dei file"
+    },
+    "stop": "Tieni premuto per arrestare",
+    "tool": "Strumento",
+    "unavailable": "Non disponibile su {os}",
+    "uninstall": {
+      "button": "Disinstalla"
+    },
+    "unlisted": {
+      "dialog": {
+        "description": "La nuova versione viene installata sopra questa, nella stessa cartella.",
+        "files": "I file diversi vengono sostituiti. Quelli già uguali non vengono scaricati di nuovo.",
+        "header": "Aggiornare {game}?",
+        "kept": "I salvataggi e la cartella user restano come sono. Se il download non riesce prima che un file venga sostituito, questa versione resta com'è.",
+        "pick": "Aggiorna a"
+      },
+      "no_current": "Non c'è una versione in elenco a cui aggiornarla.",
+      "notice": "Questa versione non è più in elenco. Puoi ancora giocarci, ma i suoi file non si possono verificare né scaricare di nuovo.",
+      "unfinished": "Questa versione non è più in elenco, quindi il download non può essere completato.",
+      "update_to": "Aggiorna a {version}"
+    },
+    "unsupported": {
+      "button": "Richiede un launcher più recente",
+      "hint": "Questa versione usa qualcosa che questo launcher non sa ancora fare. Aggiorna il launcher per installarla o verificarne i file."
+    },
+    "update": "Aggiorna",
+    "update_available": "Aggiornamento disponibile",
+    "variant": {
+      "hint": "La nativa gira direttamente; Proton avvia la versione Windows",
+      "label": "Piattaforma",
+      "native": "{os} (nativa)",
+      "proton": "Windows (Proton)"
+    }
+  }
+}

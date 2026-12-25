@@ -1,0 +1,509 @@
+{
+	"$schema": "../../public/registry.schema.json",
+	"id": "mods-test",
+	"name": "Mods test",
+	"description": "A registry to try mod groups, versions, settings, tasks and presets with. Its files are small text files from GitHub, so the game itself doesn't start: everything up to starting it does.",
+	"apps": [
+		{
+			"id": "modstest.game",
+			"name": "Mods test game",
+			"tags": ["singleplayer", "Testing"],
+			"assets": {
+				"logo": "/launchleg/logo.svg",
+				"card": "/launchleg/logo.svg",
+				"background": "/launchleg/logo.svg"
+			},
+			"singleInstance": true,
+			"launch": {
+				"executable": "Game.exe",
+				"args": "-console",
+				"env": [{ "name": "TEST_REGISTRY", "value": "1" }]
+			},
+			"presetGroups": [
+				{
+					"id": "quality",
+					"name": "Quality",
+					"description": "One of these, or neither.",
+					"exclusive": true
+				}
+			],
+			"presets": [
+				{
+					"id": "low",
+					"name": "Low",
+					"group": "quality",
+					"default": true,
+					"args": "-low",
+					"env": [{ "name": "QUALITY", "value": "low" }]
+				},
+				{
+					"id": "high",
+					"name": "High",
+					"group": "quality",
+					"args": "-high",
+					"env": [{ "name": "QUALITY", "value": "high" }]
+				},
+				{ "id": "windowed", "name": "Windowed", "args": "-windowed" }
+			],
+			"modGroups": [
+				{
+					"id": "client",
+					"name": "Game client",
+					"description": "The game starts its client: pick the one to use.",
+					"exclusive": true,
+					"required": true
+				}
+			],
+			"mods": [
+				{
+					"id": "client-a",
+					"name": "Client A",
+					"description": "The default client. Brings ClientA.exe.",
+					"group": "client",
+					"default": true,
+					"launch": { "executable": "ClientA.exe" },
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://raw.githubusercontent.com/github/gitignore/main/README.md",
+							"path": "ClientA.exe"
+						}
+					],
+					"remove": ["ClientA.exe"]
+				},
+				{
+					"id": "client-b",
+					"name": "Client B",
+					"description": "Another client. Brings ClientB.exe.",
+					"group": "client",
+					"launch": { "executable": "ClientB.exe" },
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://raw.githubusercontent.com/github/gitignore/main/LICENSE",
+							"path": "ClientB.exe"
+						}
+					],
+					"remove": ["ClientB.exe"]
+				},
+				{
+					"id": "tweaks",
+					"name": "Tweaks",
+					"description": "Versions, a choice of download source, settings for every target, and tasks.",
+					"tasks": [
+						{
+							"type": "patch",
+							"kind": "json",
+							"file": "cfg/tweaks.json",
+							"create": true,
+							"set": [{ "path": ["enabled"], "value": true }]
+						}
+					],
+					"versions": [
+						{
+							"id": "1",
+							"name": "1.0",
+							"launch": { "args": "-tweaks1" },
+							"tasks": [
+								{
+									"type": "choice",
+									"id": "source",
+									"name": "Download source",
+									"options": [
+										{
+											"id": "raw",
+											"name": "GitHub raw files",
+											"tasks": [
+												{
+													"type": "download",
+													"source": "https",
+													"url": "https://raw.githubusercontent.com/github/gitignore/main/Node.gitignore",
+													"path": "tweaks/v1.txt"
+												}
+											]
+										}
+									]
+								}
+							],
+							"remove": ["tweaks/"]
+						},
+						{
+							"id": "2",
+							"name": "2.0",
+							"default": true,
+							"launch": {
+								"env": [{ "name": "TWEAKS_VERSION", "value": "2" }]
+							},
+							"tasks": [
+								{
+									"type": "choice",
+									"id": "source",
+									"name": "Download source",
+									"options": [
+										{
+											"id": "raw",
+											"name": "GitHub raw files",
+											"tasks": [
+												{
+													"type": "download",
+													"source": "https",
+													"url": "https://raw.githubusercontent.com/github/gitignore/main/Rust.gitignore",
+													"path": "tweaks/v2.txt"
+												}
+											]
+										},
+										{
+											"id": "github",
+											"name": "GitHub",
+											"description": "Only for version 2.0. The same file, through github.com.",
+											"tasks": [
+												{
+													"type": "download",
+													"source": "https",
+													"url": "https://github.com/github/gitignore/raw/main/Rust.gitignore",
+													"path": "tweaks/v2.txt"
+												}
+											]
+										}
+									]
+								},
+								{
+									"type": "patch",
+									"kind": "json",
+									"file": "cfg/tweaks.json",
+									"create": true,
+									"set": [{ "path": ["v2"], "value": true }]
+								}
+							],
+							"remove": ["tweaks/"],
+							"cleanup": [
+								{
+									"type": "patch",
+									"kind": "json",
+									"file": "cfg/tweaks.json",
+									"optional": true,
+									"remove": [["v2"]]
+								}
+							]
+						}
+					],
+					"settingGroups": [
+						{
+							"id": "video",
+							"name": "Video",
+							"description": "How the game looks and how fast it runs."
+						}
+					],
+					"settings": [
+						{
+							"type": "toggle",
+							"id": "vsync",
+							"name": "VSync",
+							"group": "video",
+							"targets": [
+								{
+									"type": "env",
+									"name": "VSYNC",
+									"map": { "true": "1", "false": "0" }
+								}
+							]
+						},
+						{
+							"type": "select",
+							"id": "mode",
+							"name": "Mode",
+							"group": "video",
+							"options": [
+								{ "value": "fast", "name": "Fast" },
+								{ "value": "pretty", "name": "Pretty" }
+							],
+							"targets": [
+								{ "type": "args", "value": "-mode {value}" },
+								{
+									"type": "args",
+									"value": "-shaders",
+									"if": ["pretty"]
+								}
+							]
+						},
+						{
+							"type": "number",
+							"id": "fps",
+							"name": "FPS cap",
+							"group": "video",
+							"default": 60,
+							"min": 30,
+							"max": 240,
+							"step": 30,
+							"integer": true,
+							"targets": [
+								{
+									"type": "config",
+									"file": "cfg/game.ini",
+									"format": "ini",
+									"path": ["Video", "FPS"]
+								}
+							]
+						},
+						{
+							"type": "text",
+							"id": "nick",
+							"name": "Nickname",
+							"placeholder": "Player",
+							"targets": [
+								{
+									"type": "config",
+									"file": "cfg/tweaks.json",
+									"format": "json",
+									"path": ["player", "nick"]
+								}
+							]
+						}
+					],
+					"cleanup": [
+						{
+							"type": "patch",
+							"kind": "json",
+							"file": "cfg/tweaks.json",
+							"optional": true,
+							"set": [{ "path": ["enabled"], "value": false }]
+						}
+					]
+				},
+				{
+					"id": "tweaks-hud",
+					"name": "Tweaks HUD",
+					"description": "Needs Tweaks 2.0: turning it on picks that version, and going back to 1.0 turns it off. It replaces base/linux.txt, which comes back when it is off.",
+					"requires": [{ "mod": "tweaks", "versions": ["2"] }],
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://raw.githubusercontent.com/github/gitignore/main/Go.gitignore",
+							"path": "tweaks-hud/hud.txt"
+						},
+						{
+							"type": "patch",
+							"kind": "files",
+							"steps": [
+								{
+									"op": "copy",
+									"from": "tweaks-hud/hud.txt",
+									"to": "base/linux.txt"
+								}
+							]
+						}
+					],
+					"keep": ["tweaks-hud/hud.txt"],
+					"remove": ["tweaks-hud/"]
+				},
+				{
+					"id": "update",
+					"name": "Game update",
+					"type": "update",
+					"default": true,
+					"versions": [
+						{
+							"id": "1.1",
+							"name": "1.1",
+							"default": true,
+							"tasks": [
+								{
+									"type": "download",
+									"source": "https",
+									"url": "https://raw.githubusercontent.com/github/gitignore/main/Node.gitignore",
+									"path": "UPDATE/update-1.1.txt"
+								}
+							]
+						},
+						{
+							"id": "1.2",
+							"name": "1.2",
+							"tasks": [
+								{
+									"type": "download",
+									"source": "https",
+									"url": "https://raw.githubusercontent.com/github/gitignore/main/Python.gitignore",
+									"path": "UPDATE/update-1.2.txt"
+								}
+							]
+						}
+					],
+					"remove": ["UPDATE/"]
+				},
+				{
+					"id": "bonus",
+					"name": "Bonus pack",
+					"description": "DLC that needs update 1.2: checking it in the install dialog checks the update at 1.2.",
+					"type": "dlc",
+					"requires": [{ "mod": "update", "versions": ["1.2"] }],
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://raw.githubusercontent.com/github/gitignore/main/Rust.gitignore",
+							"path": "DLC/bonus/bonus.txt"
+						}
+					],
+					"remove": ["DLC/bonus/"]
+				}
+			],
+			"keep": ["cfg/game.ini"],
+			"instances": [
+				{
+					"version": "main",
+					"name": "Main",
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://raw.githubusercontent.com/github/gitignore/main/Global/Windows.gitignore",
+							"path": "base/readme.txt"
+						},
+						{
+							"type": "patch",
+							"kind": "text",
+							"file": "base/readme.txt",
+							"replace": [{ "from": "^# ", "to": "## ", "regex": true }]
+						},
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://raw.githubusercontent.com/github/gitignore/main/Global/Linux.gitignore",
+							"path": "base/linux.txt"
+						}
+					]
+				},
+				{
+					"version": "previous",
+					"name": "Previous",
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://raw.githubusercontent.com/github/gitignore/main/Global/Windows.gitignore",
+							"path": "base/readme.txt"
+						},
+						{
+							"type": "choice",
+							"id": "source",
+							"name": "Download source",
+							"description": "The same file from two addresses, to try changing an installed game's option.",
+							"options": [
+								{
+									"id": "raw",
+									"name": "GitHub raw files",
+									"default": true,
+									"tasks": [
+										{
+											"type": "download",
+											"source": "https",
+											"url": "https://raw.githubusercontent.com/github/gitignore/main/Global/Linux.gitignore",
+											"path": "base/extra-raw.txt"
+										}
+									]
+								},
+								{
+									"id": "github",
+									"name": "GitHub",
+									"tasks": [
+										{
+											"type": "download",
+											"source": "https",
+											"url": "https://github.com/github/gitignore/raw/main/Global/Linux.gitignore",
+											"path": "base/extra-github.txt"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "modstest.2048",
+			"name": "2048",
+			"description": "Bernardo Giordano's homebrew port of 2048 (MIT licence), opened in the Eden tool from this registry.",
+			"platform": "switch",
+			"tags": ["singleplayer"],
+			"assets": {
+				"logo": "/launchleg/logo.svg",
+				"card": "/launchleg/logo.svg",
+				"background": "/launchleg/logo.svg"
+			},
+			"links": { "website": "https://github.com/BernardoGiordano/2048" },
+			"launch": { "file": "BASE/2048.nro" },
+			"instances": [
+				{
+					"version": "1.1.0",
+					"tasks": [
+						{
+							"type": "download",
+							"source": "release",
+							"repo": "BernardoGiordano/2048",
+							"release": "1.1.0",
+							"file": "2048.nro",
+							"path": "BASE/2048.nro"
+						}
+					]
+				}
+			]
+		}
+	],
+	"tools": [
+		{
+			"id": "modstest.eden",
+			"name": "Eden",
+			"description": "A Nintendo Switch emulator, from its own forge. Its settings and saves stay in user/ next to it.",
+			"platforms": ["switch"],
+			"assets": { "logo": "/launchleg/logo.svg" },
+			"links": { "website": "https://eden-emu.dev" },
+			"launch": {
+				"executable": { "windows": "eden.exe", "linux": "eden.AppImage" }
+			},
+			"run": { "args": ["-f", "-g", "{file}"] },
+			"keep": ["user/"],
+			"tasks": [
+				{
+					"type": "download",
+					"source": "release",
+					"provider": "forgejo",
+					"host": "git.eden-emu.dev",
+					"repo": "eden-emu/eden",
+					"os": "windows",
+					"file": "regex:^Eden-Windows-.*-amd64-msvc-standard[.]zip$",
+					"extract": true
+				},
+				{
+					"type": "download",
+					"source": "release",
+					"provider": "forgejo",
+					"host": "git.eden-emu.dev",
+					"repo": "eden-emu/eden",
+					"os": "linux",
+					"file": "regex:^Eden-Linux-.*-amd64-gcc-standard[.]AppImage$",
+					"path": "eden.AppImage"
+				},
+				{
+					"type": "patch",
+					"kind": "ini",
+					"file": "user/config/qt-config.ini",
+					"create": true,
+					"set": [
+						{
+							"path": ["UI", "Paths\\external_content_dirs\\size"],
+							"value": 1
+						},
+						{
+							"path": ["UI", "Paths\\external_content_dirs\\1\\path"],
+							"value": "{gamesDir}"
+						}
+					]
+				}
+			]
+		}
+	]
+}

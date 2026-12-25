@@ -1,0 +1,56 @@
+import { z } from "zod";
+import { parseShelf } from "#lib/library/shelf.js";
+import { playRecordSchema, userPresetSchema } from "#schema/library.js";
+import { hasControls, modProfileSchema } from "#schema/modProfile.js";
+
+/*
+ * What the launcher knows of the player, in a file to take to another
+ * computer: see lib/data/transfer. A file is untrusted, so it holds nothing
+ * that acts by itself: no launch arguments, variables, scripts or paths.
+ */
+
+const DATA_FORMAT = "launcher-data";
+const DATA_VERSION = 1;
+
+/** Whether an app's id can name its folder in the library, and only that. */
+const isFolderName = (id: string): boolean =>
+	id.length > 0 &&
+	id.length <= 200 &&
+	!hasControls(id) &&
+	!/[\\/:*?"<>|]/.test(id) &&
+	!/[. ]$/.test(id);
+
+const gameDataSchema = z.object({
+	playtime: z.record(z.string(), playRecordSchema).optional(),
+	// An older release's record, over all versions
+	played: playRecordSchema.optional(),
+	userPresets: z.array(userPresetSchema).optional(),
+	modProfiles: z.array(modProfileSchema).optional(),
+	backupOnChange: z.boolean().optional(),
+	backupOnExit: z.boolean().optional(),
+	backupKeep: z.number().int().positive().optional(),
+});
+type GameData = z.infer<typeof gameDataSchema>;
+
+const launcherDataSchema = z.object({
+	format: z.literal(DATA_FORMAT),
+	version: z.literal(DATA_VERSION),
+	// See TRANSFERRED in lib/settings/preferences
+	settings: z
+		.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
+		.default({}),
+	registries: z
+		.array(
+			z.object({
+				name: z.string(),
+				url: z.url({ protocol: /^https$/ }),
+			}),
+		)
+		.default([]),
+	shelf: z.unknown().transform(parseShelf),
+	games: z.record(z.string().refine(isFolderName), gameDataSchema).default({}),
+});
+type LauncherData = z.infer<typeof launcherDataSchema>;
+
+export type { GameData, LauncherData };
+export { DATA_FORMAT, DATA_VERSION, launcherDataSchema };

@@ -1,0 +1,235 @@
+name: Release
+
+# Started by hand: runs the checks, builds the installers and puts them in a
+# GitHub release. See docs/development/releasing.md, "Publishing".
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Keep it a draft, to try the installers before players get them
+        type: boolean
+        default: true
+      prerelease:
+        description: Mark it as a pre-release, which no launcher updates to by itself
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22.24.0"
+
+# Actions are pinned to commits, and each secret goes only to the step that
+# uses it. Nothing is cached, so no earlier run can reach into a release.
+jobs:
+  # What would otherwise fail only after the builds
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the update key
+        env:
+          PUBKEY: ${{ vars.UPDATER_PUBKEY }}
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          if [ -z "$PUBKEY" ] || [ "$HAS_KEY" != true ]; then
+            echo "::error::Set the variable UPDATER_PUBKEY and the secret TAURI_SIGNING_PRIVATE_KEY. See docs/development/releasing.md."
+            exit 1
+          fi
+      - name: Check the version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/versions.mjs
+          version=$(node -p 'require("./package.json").version')
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" --silent 2>/dev/null; then
+            echo "::error::v$version is already released. Raise the version first."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: prepare
+    uses: ./.github/workflows/checks.yaml
+
+  build:
+    needs: [prepare, checks]
+    name: build (${{ matrix.name }})
+    strategy:
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            bundles: nsis
+            updates: true
+          # The oldest Ubuntu there is: what it builds also runs on newer
+          # systems, but not the other way round (glibc)
+          - name: linux-x64
+            os: ubuntu-22.04
+            bundles: deb,rpm,appimage
+            updates: true
+          - name: linux-arm64
+            os: ubuntu-22.04-arm
+            bundles: deb,rpm,appimage
+            updates: true
+          # On its own, without updates: Tauri's updater can't install Arch
+          # packages
+          - name: arch-x64
+            os: ubuntu-22.04
+            bundles: pacman
+            updates: false
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Only the built brand's files: no other brand's logo, registry or images
+      STRIP_OTHER_BRANDS: "true"
+      BRAND_UPDATER_ENDPOINT: ${{ matrix.updates && format('https://github.com/{0}/releases/latest/download/latest.json', github.repository) || '' }}
+      BRAND_UPDATER_PUBKEY: ${{ matrix.updates && vars.UPDATER_PUBKEY || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      # The same list as in checks.yaml
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config file \
+            libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev xdg-utils
+      - name: Install Rust
+        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+        with:
+          toolchain: stable
+          cache: false
+          # The action's own flags would deny warnings and rebuild every crate
+          rustflags: ""
+      - run: npm install -g yarn@1.22.22
+      - run: yarn install --frozen-lockfile
+
+      - name: Build
+        if: matrix.bundles != 'pacman'
+        run: yarn tauri build --bundles ${{ matrix.bundles }}
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Optional: without it, Windows warns about an unknown publisher
+          WINDOWS_SIGN_COMMAND: ${{ runner.os == 'Windows' && secrets.WINDOWS_SIGN_COMMAND || '' }}
+          AZURE_TENANT_ID: ${{ runner.os == 'Windows' && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ runner.os == 'Windows' && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ runner.os == 'Windows' && secrets.AZURE_CLIENT_SECRET || '' }}
+
+      # Tauri writes an archive and the PKGBUILD that downloads it from the
+      # release, which can go to the AUR as it is
+      - name: Build for Arch
+        if: matrix.bundles == 'pacman'
+        run: |
+          cat > "$RUNNER_TEMP/pacman.json" <<JSON
+          {
+            "bundle": {
+              "homepage": "https://github.com/$GITHUB_REPOSITORY",
+              "linux": {
+                "pacman": {
+                  "pkgname": "launchleg-bin",
+                  "source": ["https://github.com/$GITHUB_REPOSITORY/releases/download/v\${_pkgver}/LaunchLeg_\${_pkgver}_x86_64.tar.gz"]
+                }
+              }
+            }
+          }
+          JSON
+          yarn tauri build --bundles pacman --config "$RUNNER_TEMP/pacman.json"
+      # makepkg takes the archive beside the PKGBUILD instead of downloading it.
+      # Installing the package on a current Arch shows whether it runs there.
+      - name: Make the Arch package
+        if: matrix.bundles == 'pacman'
+        run: |
+          docker run --rm -v "$PWD/src-tauri/target/release/bundle/pacman:/out" archlinux:base-devel bash -ec '
+            pacman -Syu --noconfirm
+            useradd -m builder
+            cp /out/PKGBUILD /out/*.tar.gz /home/builder
+            chown -R builder: /home/builder
+            cd /home/builder
+            runuser -u builder -- makepkg --nodeps
+            pacman -U --noconfirm ./*.pkg.tar.zst
+            if ldd /usr/bin/launchleg | grep "not found"; then exit 1; fi
+            cp ./*.pkg.tar.zst /out
+          '
+
+      - name: Collect the files
+        run: |
+          mkdir out
+          shopt -s nullglob
+          cd src-tauri/target/release/bundle
+          cp nsis/*.exe{,.sig} deb/*.deb{,.sig} rpm/*.rpm{,.sig} appimage/*.AppImage{,.sig} \
+            pacman/*.pkg.tar.zst pacman/*.tar.gz pacman/PKGBUIL[D] "$GITHUB_WORKSPACE/out"
+          ls -l "$GITHUB_WORKSPACE/out"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: out
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      # Both for the attestation
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: out
+          merge-multiple: true
+      - name: Write latest.json, which launchers look for updates in
+        env:
+          BRAND_UPDATER_PUBKEY: ${{ vars.UPDATER_PUBKEY }}
+        run: |
+          node scripts/update-manifest.mjs out
+          rm out/*.sig
+      # Lets anyone check that a file was built here: gh attestation verify.
+      # GitHub has it only for public repositories.
+      - name: Attest where the files were built
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/*
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.prepare.outputs.version }}
+          DRAFT: ${{ inputs.draft }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          # A draft until every file is up, so no launcher finds half a release
+          gh release create "$TAG" out/* --draft --prerelease="$PRERELEASE" \
+            --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          if [ "$DRAFT" != true ]; then
+            gh release edit "$TAG" --draft=false
+          fi

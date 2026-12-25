@@ -1,0 +1,152 @@
+[package]
+name = "launchleg"
+version = "0.5.0"
+description = "An open-source launcher for installing and playing games from any registry"
+authors = ["simonb50"]
+license = "MIT"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "launchleg_lib"
+# Desktop only: the mobile targets would need staticlib and cdylib too
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2.11.4", features = ["protocol-asset", "tray-icon"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Git dependencies are pinned, so a build never picks up new commits by itself
+steamroom = { version = "0.4.0", features = ["serde"], git = "https://github.com/landaire/steamroom.git", rev = "21ba4f8b2117bd72f85b0f3ecde8825a8ca8f128" }
+steamroom-client = { version = "0.4.0", features = ["serde"], git = "https://github.com/landaire/steamroom.git", rev = "21ba4f8b2117bd72f85b0f3ecde8825a8ca8f128" }
+# The versions steamroom uses, for a chunk fetcher with timeouts (providers/steam/fetcher.rs)
+# cookies: the session a download site grants once its check is passed
+# (providers/page/challenge.rs)
+reqwest = { version = "0.13", default-features = false, features = ["cookies", "http2", "system-proxy", "rustls-no-provider"] }
+bytes = "1"
+# Encodes the Steam service request for CDN servers (providers/steam/servers.rs); the
+# version steamroom uses
+prost = "0.14"
+# process and io-util: the scripts registries run (patches/script.rs)
+tokio = { version = "1.52.3", features = ["fs", "io-util", "macros", "process", "rt", "sync", "time"] }
+sha2 = "0.10"
+# Reading archives: AES passwords, deflate (pure Rust), deflate64, LZMA and xz.
+# No bzip2, zstd or PPMd archives, and no zopfli for writing.
+zip = { version = "8.6.0", default-features = false, features = ["aes-crypto", "bzip2", "deflate-flate2-zlib-rs", "deflate64", "lzma", "xz", "zstd"] }
+# RAR archives (files/archive/rar.rs): RARLAB's UnRAR, built from source, used
+# only to extract. Its license allows that in any software; see README.md.
+unrar-ng-sys = "0.7.7"
+# 7z archives (files/archive/sevenz.rs), pure Rust: AES passwords, LZMA,
+# LZMA2, PPMd, bzip2 and deflate. Only to extract: no encoder.
+sevenz-rust2 = { version = "0.28.0", default-features = false, features = ["aes256", "bzip2", "deflate", "ppmd"] }
+# Reading bsdiff patches (patches/delta.rs), pure Rust; the version zip uses
+bzip2 = "0.6"
+# The torrent client behind "torrent" downloads (providers/torrent/). rustls, like
+# the rest: no OpenSSL to ship. disable-upload is only a switch, for the "share
+# while downloading" setting.
+librqbit = { version = "9.1.0", default-features = false, features = ["rust-tls", "disable-upload"] }
+regex = "1.12.4"
+# Positions of YAML values, for editing config files in place (patches/config)
+saphyr-parser = "0.4.1"
+tauri-plugin-http = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-deep-link = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-persisted-scope = "2"
+# Reading .tar.gz and .tar.xz archives (files/archive/tar.rs) and the umu-launcher
+# release the launcher can install (launch/compat/umu.rs)
+tar = { version = "0.4", default-features = false }
+# zlib-rs (pure Rust), as for zip
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+lzma-rust2 = "0.16"
+tauri-plugin-os = "2"
+fix-path-env = { git = "https://github.com/tauri-apps/fix-path-env-rs", version = "0.0.0", rev = "c4c45d503ea115a839aae718d02f79e7c7f0f673" }
+# Only reading and writing metadata (patches/assembly.rs): no emulation,
+# deobfuscation or x86 analysis
+dotscope = { git = "https://github.com/BinFlip/dotscope", rev = "3028b1ab92ec1b0ad15f046b3b70d5ee82336a00", default-features = false }
+tauri-plugin-process = "2"
+base64 = "0.22.1"
+# Base folders for moving the app's old folders (system/app_dirs.rs), before Tauri
+# can resolve paths
+dirs = "7"
+tauri-plugin-sentry = "0.5.0"
+# The default set with rustls in place of native-tls, so no OpenSSL on Linux
+sentry = { version = "0.42.0", default-features = false, features = ["backtrace", "contexts", "debug-images", "panic", "release-health", "reqwest", "rustls"] }
+# What the two stores of Steam sign-ins below share (providers/steam/keychain.rs)
+keyring-core = "1"
+fs4 = "1"
+tauri-plugin-store = "2"
+# "Download finished" notifications (src/lib/notify.ts)
+tauri-plugin-notification = "2"
+# Finding running games, and on the Downloads page the launcher's own file
+# activity (system) and every drive with its space (disk)
+sysinfo = { version = "0.40", default-features = false, features = ["disk", "system"] }
+discord-rich-presence = "1.1"
+# Plain paths in place of Windows' \\?\ ones, which shortcuts refuse
+# (system/shortcuts.rs); the version Tauri uses
+dunce = "1"
+
+# Whether the tray icon's library is there (system/background.rs): the tray panics
+# without it. The version the tray uses.
+[target.'cfg(target_os = "linux")'.dependencies]
+libloading = "0.7"
+# The Secret Service (GNOME Keyring, KWallet) for Steam sign-ins
+# (providers/steam/keychain.rs), over D-Bus in Rust: no libdbus or OpenSSL.
+# It runs on the zbus the desktop plugins bring.
+zbus-secret-service-keyring-store = { version = "1", features = ["crypto-rust"] }
+# Asking the desktop not to suspend (system/power.rs); the version the plugins
+# bring
+zbus = "5"
+
+# Desktop and Start menu shortcuts through the shell's own IShellLink
+# (system/shortcuts.rs), known folders (files/saves) and where Steam is
+# (providers/steam/library.rs); the version Tauri uses
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Power",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+# WebView2's crashes, for the log (system/crash_log.rs); the version Tauri uses
+webview2-com = "0.39"
+# Windows' Credential Manager for Steam sign-ins (providers/steam/keychain.rs)
+windows-native-keyring-store = { version = "1", default-features = false }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+tauri-plugin-updater = "2"
+tauri-plugin-window-state = "2"
+
+[dev-dependencies]
+# What the async tests use (#[tokio::test], a local TCP server)
+tokio = { version = "1.52.3", features = ["macros", "net", "rt-multi-thread", "test-util"] }
+# Writing the 7z archives the tests unpack
+sevenz-rust2 = { version = "0.28.0", default-features = false, features = ["aes256", "compress"] }
+
+[profile.release]
+# Thin LTO runs as fast as fat LTO with one codegen unit and rebuilds in a third
+# of the time, for a program about 8 MB larger. Not "off": without inlining
+# across crates, AES (Steam downloads) is some 10 times slower.
+codegen-units = 16
+lto = "thin"
+# Symbol names stay, for panic backtraces. opt-level stays 3, and panic stays
+# "unwind": spawn_blocking's join errors and Sentry's panic reports need it.
+strip = "debuginfo"
+
+[lints.clippy]
+# Leftovers from debugging; everything else is clippy's default set
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"

@@ -1,0 +1,151 @@
+{
+	"$schema": "../../public/registry.schema.json",
+	"id": "modhub",
+	"name": "Mod Hub",
+	"description": "Caverns with a mod loader and a set of plugins",
+	"apps": [
+		{
+			"id": "modhub.caverns",
+			"name": "Caverns",
+			"assets": {
+				"logo": "https://example.com/caverns/icon.png",
+				"card": "https://example.com/caverns/card.png",
+				"background": "https://example.com/caverns/background.png"
+			},
+			"launch": { "executable": "Caverns.exe" },
+			"presetGroups": [
+				{ "id": "display", "name": "Display mode", "exclusive": true }
+			],
+			"presets": [
+				{
+					"id": "windowed",
+					"name": "Windowed",
+					"group": "display",
+					"args": "-screen-fullscreen 0"
+				},
+				{
+					"id": "borderless",
+					"name": "Borderless",
+					"group": "display",
+					"args": "-popupwindow -screen-fullscreen 0"
+				}
+			],
+			"modGroups": [
+				{ "id": "loader", "name": "Mod loader", "exclusive": true },
+				{ "id": "gameplay", "name": "Gameplay" }
+			],
+			"mods": [
+				{
+					"id": "bepinex",
+					"name": "BepInEx",
+					"description": "Loads the plugins below",
+					"group": "loader",
+					"default": true,
+					"launch": {
+						"env": [
+							{
+								"name": "WINEDLLOVERRIDES",
+								"value": "winhttp=n,b",
+								"os": "linux"
+							}
+						]
+					},
+					"tasks": [
+						{
+							"type": "download",
+							"source": "release",
+							"repo": "BepInEx/BepInEx",
+							"release": "v5.4.23.2",
+							"file": "regex:^BepInEx_win_x64_.*[.]zip$",
+							"extract": true
+						}
+					],
+					"keep": ["BepInEx/config/"],
+					"remove": ["BepInEx/cache/", "BepInEx/LogOutput.log"]
+				},
+				{
+					"id": "melonloader",
+					"name": "MelonLoader",
+					"group": "loader",
+					"tasks": [
+						{
+							"type": "download",
+							"source": "release",
+							"repo": "LavaGang/MelonLoader",
+							"file": "MelonLoader.x64.zip",
+							"extract": true
+						}
+					],
+					"remove": ["MelonLoader/"]
+				},
+				{
+					"id": "bigger-parties",
+					"name": "Bigger parties",
+					"description": "Play with more than four people",
+					"group": "gameplay",
+					"requires": ["bepinex"],
+					"versions": [
+						{
+							"id": "2",
+							"name": "2.0",
+							"default": true,
+							"tasks": [
+								{
+									"type": "download",
+									"source": "https",
+									"url": "https://example.com/caverns/parties-2.0.dll",
+									"path": "BepInEx/plugins/BiggerParties.dll"
+								}
+							]
+						},
+						{
+							"id": "1",
+							"name": "1.0",
+							"description": "For servers that haven't updated",
+							"tasks": [
+								{
+									"type": "download",
+									"source": "https",
+									"url": "https://example.com/caverns/parties-1.0.dll",
+									"path": "BepInEx/plugins/BiggerParties.dll"
+								}
+							]
+						}
+					],
+					"settings": [
+						{
+							"type": "number",
+							"id": "max-players",
+							"name": "Players in a party",
+							"default": 8,
+							"min": 4,
+							"max": 16,
+							"integer": true,
+							"targets": [
+								{
+									"type": "config",
+									"file": "BepInEx/config/BiggerParties.cfg",
+									"format": "ini",
+									"path": ["General", "MaxPlayers"]
+								}
+							]
+						}
+					]
+				}
+			],
+			"instances": [
+				{
+					"version": "1.2",
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://example.com/caverns/caverns-1.2.zip",
+							"extract": true
+						}
+					]
+				}
+			]
+		}
+	]
+}

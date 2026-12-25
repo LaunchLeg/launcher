@@ -1,0 +1,82 @@
+{
+	"$schema": "../../public/registry.schema.json",
+	"id": "myserver",
+	"name": "My Server",
+	"description": "The client for play.example.com",
+	"apps": [
+		{
+			"id": "myserver.legends",
+			"name": "Legends",
+			"description": "Version 1.7, connected to our server",
+			"tags": ["online", "multiplayer"],
+			"assets": {
+				"logo": "https://example.com/legends/icon.png",
+				"card": "https://example.com/legends/card.png",
+				"background": "https://example.com/legends/background.png"
+			},
+			"links": {
+				"website": "https://example.com",
+				"discord": "https://discord.gg/example"
+			},
+			"launch": { "executable": "Legends.exe", "args": "-nointro" },
+			"keep": ["config/controls.ini"],
+			"patches": [
+				{
+					"id": "server",
+					"name": "Connect to our server",
+					"tasks": [
+						{
+							"type": "patch",
+							"kind": "assembly",
+							"file": "Legends_Data/Managed/Assembly-CSharp.dll",
+							"replace": [
+								{ "from": "login.legends.example", "to": "play.example.com" }
+							]
+						},
+						{
+							"type": "patch",
+							"kind": "ini",
+							"file": "config/network.ini",
+							"create": true,
+							"set": [
+								{ "path": ["Server", "Host"], "value": "play.example.com" },
+								{ "path": ["Server", "Port"], "value": 7777 }
+							]
+						}
+					]
+				}
+			],
+			"mods": [
+				{
+					"id": "anticheat",
+					"name": "Anti-cheat",
+					"description": "Checked before every launch, so it is always current",
+					"default": true,
+					"when": "launch",
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://example.com/legends/anticheat.dll",
+							"path": "plugins/"
+						}
+					]
+				}
+			],
+			"instances": [
+				{
+					"version": "1.7",
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://example.com/legends/legends-1.7.7z",
+							"extract": { "stripRoot": true },
+							"checksum": "https://example.com/legends/checksums-1.7.json"
+						}
+					]
+				}
+			]
+		}
+	]
+}

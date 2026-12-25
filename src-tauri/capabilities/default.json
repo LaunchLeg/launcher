@@ -1,0 +1,41 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "default",
+	"description": "What the main window may do: only what the page's code calls. Permissions are grouped by plugin in alphabetical order. Folders and files are opened by the open_path command, not the opener plugin. HTTP may reach any https:// address on any port (registries), never plain http.",
+	"windows": ["main"],
+	"permissions": [
+		"core:app:allow-tauri-version",
+		"core:app:allow-version",
+		"core:event:allow-listen",
+		"core:event:allow-unlisten",
+		"core:path:default",
+		"core:resources:default",
+		"core:webview:allow-internal-toggle-devtools",
+		"core:webview:allow-set-webview-zoom",
+		"dialog:allow-message",
+		"dialog:allow-open",
+		"dialog:allow-save",
+		"fs:default",
+		"fs:allow-copy-file",
+		"fs:allow-exists",
+		"fs:allow-remove",
+		"fs:allow-rename",
+		"fs:allow-stat",
+		"fs:allow-write-file",
+		"fs:allow-write-text-file",
+		"fs:scope-appconfig-recursive",
+		{
+			"identifier": "http:default",
+			"allow": [{ "url": "https://*:*" }]
+		},
+		"notification:allow-is-permission-granted",
+		"notification:allow-notify",
+		"notification:allow-request-permission",
+		"opener:allow-default-urls",
+		"opener:allow-open-url",
+		"os:allow-locale",
+		"process:allow-restart",
+		"sentry:default",
+		"store:default"
+	]
+}

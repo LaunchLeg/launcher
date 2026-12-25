@@ -1,0 +1,587 @@
+/**
+ * The launcher's branding, read from BRAND_* variables (process environment
+ * first, then .env files) when it is built. Vite (vite.config.ts) and the
+ * Tauri CLI wrapper (scripts/tauri.mjs) both read it from here, so the web
+ * page, the window, the installer and the Rust code agree.
+ *
+ * Every variable is optional; unset (or empty) means LaunchLeg's own value.
+ * See .env.example for what each one does.
+ *
+ * BRAND_ENV=<name> layers .env.<name> (like .env.acme) over the other
+ * .env files, so each brand can keep its values in a file of its own.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { loadEnv } from "vite";
+
+// LaunchLeg, the brand used when no BRAND_* variable is set
+const DEFAULT = {
+	name: "LaunchLeg",
+	shortName: "LaunchLeg",
+	description: "Open-source game launcher",
+	longDescription:
+		"An open-source launcher for installing and playing games from any registry",
+	scheme: "launchleg",
+	logo: "launchleg/logo.svg",
+	icons: "src-tauri/icons/launchleg",
+	// Empty: the app list then offers to add a registry
+	registry: "launchleg/registry.json",
+	// The Discord application LaunchLeg's activity is shown through, shared
+	// with the other brands; each has its own logo asset in it
+	discordClientId: "1580242137167958066",
+};
+const DEFAULT_IDENTIFIER = "app.launchleg.launcher";
+// The Cargo package name, which Tauri names the executable after by default
+const DEFAULT_BINARY = "launchleg";
+// The capability file with the default brand's install folder, left out of
+// branded builds (each gets its own folder inline)
+const DEFAULT_FOLDER_CAPABILITY = "default-folder";
+
+// The files Tauri bundles from an icon folder (tauri.conf.json bundle.icon)
+const ICON_FILES = ["32x32.png", "128x128.png", "128x128@2x.png", "icon.ico"];
+
+// Schemes a launcher must not claim
+const RESERVED_SCHEMES = new Set([
+	"http",
+	"https",
+	"file",
+	"ftp",
+	"mailto",
+	"data",
+	"javascript",
+	"about",
+	"blob",
+	"tauri",
+	"asset",
+	"ipc",
+]);
+
+class BrandError extends Error {}
+
+// What a brand file may set: the brand and the theme that goes with it
+const BRAND_FILE_PREFIXES = ["BRAND_", "VITE_THEME"];
+
+/**
+ * The environment a build sees in this mode: the process environment over
+ * the .env files, with the brand file named by BRAND_ENV over those.
+ * @param {string} mode Vite's mode, like development
+ * @param {string} root The project folder
+ * @returns {Record<string, string>}
+ */
+const loadBrandEnv = (mode, root) => {
+	const env = loadEnv(mode, root, "");
+	const name = env.BRAND_ENV?.trim();
+	if (!name) return env;
+	if (!/^[\w-]+$/.test(name) || name === "local")
+		throw new BrandError(
+			"BRAND_ENV: use the end of a brand file's name, like acme for .env.acme",
+		);
+	if (!fs.existsSync(path.join(root, `.env.${name}`)))
+		throw new BrandError(`BRAND_ENV: .env.${name} does not exist`);
+	// The process environment still wins, as it does over every .env file
+	return { ...env, ...loadEnv(name, root, BRAND_FILE_PREFIXES) };
+};
+
+/**
+ * @param {Record<string, string | undefined>} env
+ * @param {string} root The project folder
+ */
+const resolveBrand = (env, root) => {
+	const value = (key, fallback) => {
+		const raw = env[key]?.trim();
+		return raw ? raw : fallback;
+	};
+	const fail = (key, problem) => {
+		throw new BrandError(`${key}: ${problem}`);
+	};
+	const file = (key, relative, base = root) => {
+		const full = path.resolve(base, relative);
+		if (!fs.existsSync(full)) fail(key, `"${relative}" does not exist`);
+		return full;
+	};
+
+	// Also the name of the app's folders (appDirectories)
+	const name = value("BRAND_NAME", DEFAULT.name);
+	if (!/^[^\\/:*?"<>|]+$/.test(name) || /^\.+$|[. ]$/.test(name))
+		fail(
+			"BRAND_NAME",
+			"it names the app's folders: leave out \\ / : * ? \" < > | and don't end it with a dot or a space",
+		);
+	const shortName = value("BRAND_SHORT_NAME", DEFAULT.shortName);
+	const publisher = value("BRAND_PUBLISHER", shortName);
+	const description = value("BRAND_DESCRIPTION", DEFAULT.description);
+	const longDescription = value(
+		"BRAND_LONG_DESCRIPTION",
+		DEFAULT.longDescription,
+	);
+
+	const identifier = value("BRAND_IDENTIFIER", DEFAULT_IDENTIFIER);
+	if (!/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$/.test(identifier))
+		fail(
+			"BRAND_IDENTIFIER",
+			"use a reverse domain name of letters, digits and hyphens, like com.example.launcher",
+		);
+
+	const scheme = value("BRAND_SCHEME", DEFAULT.scheme).toLowerCase();
+	if (!/^[a-z][a-z0-9+.-]*$/.test(scheme) || RESERVED_SCHEMES.has(scheme))
+		fail(
+			"BRAND_SCHEME",
+			"use a lowercase word of your own, like acme (links become acme://)",
+		);
+
+	// Under LaunchLeg's identifier a rebranded launcher would share its
+	// settings and library
+	if (
+		identifier === DEFAULT_IDENTIFIER &&
+		(name !== DEFAULT.name ||
+			shortName !== DEFAULT.shortName ||
+			scheme !== DEFAULT.scheme)
+	)
+		fail(
+			"BRAND_IDENTIFIER",
+			"a rebranded launcher needs an identifier of its own, like com.example.launcher",
+		);
+	// The app's folders are named after the name: another app under
+	// LaunchLeg's would share them
+	if (identifier !== DEFAULT_IDENTIFIER && name === DEFAULT.name)
+		fail(
+			"BRAND_NAME",
+			`an app with its own identifier needs its own name: ${DEFAULT.name}'s folders are named after it`,
+		);
+
+	// The executable's file name, without .exe
+	const binary = value(
+		"BRAND_BINARY",
+		name
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, "-")
+			.replace(/^-+|-+$/g, "") || DEFAULT_BINARY,
+	);
+	if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(binary))
+		fail(
+			"BRAND_BINARY",
+			"use letters, digits, dots, hyphens and underscores, like acme-launcher",
+		);
+
+	// The default install folder: <home>/Games/<folder>
+	const folder = value("BRAND_FOLDER", shortName);
+	if (!/^[^\\/:*?"<>|]+$/.test(folder) || /^\.+$/.test(folder))
+		fail("BRAND_FOLDER", 'use a single folder name without \\ / : * ? " < > |');
+
+	// Where Steam sign-ins are kept: <home>/<dataDir>
+	const dataDir = value("BRAND_DATA_DIR", `.${scheme}`);
+	if (!/^[^\\/:*?"<>|]+$/.test(dataDir) || /^\.+$/.test(dataDir))
+		fail("BRAND_DATA_DIR", "use a single folder name, like .acme");
+
+	const userAgent = value(
+		"BRAND_USER_AGENT",
+		name.replace(/[^A-Za-z0-9]/g, "") || "Launcher",
+	);
+
+	// A file in public/, shown in the app and as the page icon
+	const logoFile = value("BRAND_LOGO", DEFAULT.logo);
+	file("BRAND_LOGO", logoFile, path.join(root, "public"));
+	const logo = `/${logoFile.replace(/\\/g, "/").replace(/^\/+/, "")}`;
+
+	// A folder made by `yarn tauri icon`, for the window and the installer
+	const iconsDir = file("BRAND_ICONS", value("BRAND_ICONS", DEFAULT.icons));
+	const icons = ICON_FILES.map((icon) =>
+		path
+			.relative(
+				path.join(root, "src-tauri"),
+				file("BRAND_ICONS", icon, iconsDir),
+			)
+			.replace(/\\/g, "/"),
+	);
+
+	// The built-in registry, read when the launcher runs: a registry JSON in
+	// public/ (shipped with the app, served at /<file>) or a hosted registry's
+	// https address
+	const registrySource = value("BRAND_REGISTRY", DEFAULT.registry);
+	let registry;
+	if (/^[a-z][a-z0-9+.-]*:/i.test(registrySource)) {
+		let url;
+		try {
+			url = new URL(registrySource);
+		} catch {}
+		if (url?.protocol !== "https:")
+			fail("BRAND_REGISTRY", "use an https:// address or a file in public/");
+		registry = registrySource;
+	} else {
+		const relative = registrySource
+			.replace(/\\/g, "/")
+			.replace(/^\/+/, "")
+			.replace(/^public\//, "");
+		if (!relative.endsWith(".json"))
+			fail("BRAND_REGISTRY", "use a registry .json file in public/");
+		const full = file("BRAND_REGISTRY", relative, path.join(root, "public"));
+		let id;
+		try {
+			({ id } = JSON.parse(fs.readFileSync(full, "utf8")));
+		} catch {
+			fail("BRAND_REGISTRY", `public/${relative} is not valid JSON`);
+		}
+		if (typeof id !== "string" || !id)
+			fail("BRAND_REGISTRY", `public/${relative} has no registry id`);
+		registry = `/${relative}`;
+	}
+
+	// Whether users may add registries of their own. Without, the launcher
+	// shows only the built-in one
+	const customRegistriesValue = value("BRAND_CUSTOM_REGISTRIES", "true");
+	const customRegistries = { true: true, false: false }[
+		customRegistriesValue.toLowerCase()
+	];
+	if (customRegistries === undefined)
+		fail("BRAND_CUSTOM_REGISTRIES", "use true or false");
+
+	// Whether users may add mods of their own to an instance. Without, only
+	// the registries' mods are offered
+	const customModsValue = value("BRAND_CUSTOM_MODS", "true");
+	const customMods = { true: true, false: false }[
+		customModsValue.toLowerCase()
+	];
+	if (customMods === undefined) fail("BRAND_CUSTOM_MODS", "use true or false");
+
+	// Whether the window opens maximized
+	const startMaximizedValue = value("BRAND_START_MAXIMIZED", "true");
+	const startMaximized = { true: true, false: false }[
+		startMaximizedValue.toLowerCase()
+	];
+	if (startMaximized === undefined)
+		fail("BRAND_START_MAXIMIZED", "use true or false");
+
+	// How the launcher is laid out: a library of many games, one game's
+	// versions, or one game alone. The last two can't reach games of
+	// registries the user adds, so they need custom registries off
+	const layout = value("BRAND_LAYOUT", "library").toLowerCase();
+	if (!["library", "versions", "game"].includes(layout))
+		fail("BRAND_LAYOUT", "use library, versions or game");
+	if (layout !== "library" && customRegistries)
+		fail(
+			"BRAND_LAYOUT",
+			`the ${layout} layout needs BRAND_CUSTOM_REGISTRIES=false`,
+		);
+
+	// How often registries refresh while the launcher runs, in minutes. At
+	// least a minute, and at most a week: a timer much longer than that never
+	// fires as set
+	const registryRefreshValue = value("BRAND_REGISTRY_REFRESH_MINUTES", "10");
+	const registryRefreshMinutes = Number(registryRefreshValue);
+	if (
+		!/^\d+(\.\d+)?$/.test(registryRefreshValue) ||
+		registryRefreshMinutes < 1 ||
+		registryRefreshMinutes > 7 * 24 * 60
+	)
+		fail(
+			"BRAND_REGISTRY_REFRESH_MINUTES",
+			"use a number of minutes from 1 to 10080 (a week), like 10",
+		);
+
+	// Discord activity: the Discord application it is shown through, and the
+	// brand's logo shown in the corner of the game's icon (an art asset
+	// uploaded to that application, or an https address). Brands can share
+	// one application: each one's logo is its own asset, named after its
+	// scheme unless set. "none": no activity
+	const discordValue = value(
+		"BRAND_DISCORD_CLIENT_ID",
+		DEFAULT.discordClientId,
+	);
+	const discordClientId = discordValue === "none" ? "" : discordValue;
+	if (discordClientId && !/^\d{17,20}$/.test(discordClientId))
+		fail(
+			"BRAND_DISCORD_CLIENT_ID",
+			"use the application ID from the Discord Developer Portal, all digits, or none",
+		);
+	const discordLogo = value(
+		"BRAND_DISCORD_LOGO",
+		scheme.replace(/[^a-z0-9_-]/g, "_").slice(0, 32),
+	);
+	if (!/^([a-z0-9_-]{1,32}|https:\/\/\S{1,500})$/.test(discordLogo))
+		fail(
+			"BRAND_DISCORD_LOGO",
+			"use the name of an art asset of the Discord application, like acme, or an https:// address",
+		);
+	const discord = discordClientId
+		? { clientId: discordClientId, logo: discordLogo }
+		: undefined;
+
+	// Where error reports go: a Sentry or GlitchTip project's DSN. No default,
+	// so a build made from this code reports to nobody unless it says so
+	const errorDsn = value("BRAND_ERROR_DSN", "");
+	if (
+		errorDsn &&
+		!/^https:\/\/[^\s/@:]+@[^\s/@]+(\/[^\s/]+)*\/\d+$/.test(errorDsn)
+	)
+		fail(
+			"BRAND_ERROR_DSN",
+			"use a Sentry or GlitchTip project's DSN, like https://key@errors.example.com/1",
+		);
+
+	// No brand, LaunchLeg included, updates unless it names its own server
+	const endpoint = value("BRAND_UPDATER_ENDPOINT", "");
+	const pubkey = value("BRAND_UPDATER_PUBKEY", "");
+	if (endpoint && !pubkey)
+		fail(
+			"BRAND_UPDATER_PUBKEY",
+			"an updater endpoint needs the public key its updates are signed with",
+		);
+	if (endpoint && !/^https:\/\//.test(endpoint))
+		fail("BRAND_UPDATER_ENDPOINT", "use an https:// address");
+	const updater = endpoint ? { endpoint, pubkey } : undefined;
+
+	return {
+		name,
+		shortName,
+		publisher,
+		description,
+		longDescription,
+		identifier,
+		scheme,
+		binary,
+		folder,
+		dataDir,
+		userAgent,
+		logo,
+		icons,
+		registry,
+		customRegistries,
+		customMods,
+		layout,
+		startMaximized,
+		registryRefreshMinutes,
+		updater,
+		discord,
+		errorDsn,
+	};
+};
+
+/**
+ * The brand as `yarn tauri dev` runs it: an app of its own, so it can run
+ * beside an installed build of the same brand. Everything two copies would
+ * share gets " Dev" or "-dev": the identifier (which keeps one copy running,
+ * see tauri-plugin-single-instance), the name (the window title and the
+ * settings, library and webview folders), the default games folder, the
+ * folder of Steam sign-ins and the link scheme (a dev run registers it for
+ * itself on Windows and Linux). The dev server's page uses it too
+ * (vite.config.ts), so its folder and scheme match the window's.
+ * @param {ReturnType<typeof resolveBrand>} brand
+ * @returns {ReturnType<typeof resolveBrand>}
+ */
+const devBrand = (brand) => ({
+	...brand,
+	name: `${brand.name} Dev`,
+	shortName: `${brand.shortName} Dev`,
+	identifier: `${brand.identifier}.dev`,
+	scheme: `${brand.scheme}-dev`,
+	folder: `${brand.folder} Dev`,
+	dataDir: `${brand.dataDir}-dev`,
+});
+
+/**
+ * What the web page needs to know, as `__BRAND__` (see src/lib/core/brand.ts).
+ * @param {ReturnType<typeof resolveBrand>} brand
+ */
+const pageBrand = (brand) => ({
+	name: brand.name,
+	shortName: brand.shortName,
+	scheme: brand.scheme,
+	folder: brand.folder,
+	logo: brand.logo,
+	registry: brand.registry,
+	customRegistries: brand.customRegistries,
+	customMods: brand.customMods,
+	layout: brand.layout,
+	registryRefreshMinutes: brand.registryRefreshMinutes,
+	updater: !!brand.updater,
+	discord: !!brand.discord,
+	errorReports: !!brand.errorDsn,
+});
+
+/**
+ * The identifiers of the capability files in src-tauri/capabilities, except
+ * the default brand's install folder (default-folder.json).
+ * @param {string} root The project folder
+ */
+const capabilityIds = (root) => {
+	const dir = path.join(root, "src-tauri", "capabilities");
+	return fs
+		.readdirSync(dir)
+		.filter((file) => !file.startsWith("."))
+		.map((file) => {
+			if (!file.endsWith(".json"))
+				throw new BrandError(
+					`src-tauri/capabilities/${file}: only .json capability files are supported`,
+				);
+			const { identifier } = JSON.parse(
+				fs.readFileSync(path.join(dir, file), "utf8"),
+			);
+			if (typeof identifier !== "string")
+				throw new BrandError(`src-tauri/capabilities/${file}: no identifier`);
+			return identifier;
+		})
+		.filter((identifier) => identifier !== DEFAULT_FOLDER_CAPABILITY)
+		.sort();
+};
+
+/**
+ * The app's folders, named after the app's full name rather than Tauri's
+ * default, the identifier: <config>/<name> for settings, the library and
+ * registries, and <local data>/<name>/Data for the webview, caches and logs.
+ * On Windows <local data>/<name> is where the per-user installer puts the
+ * app, hence the Data subfolder. src-tauri/src/system/app_dirs.rs moves folders an
+ * older build named after the identifier, and src-tauri/windows/hooks.nsh
+ * removes these on an uninstall that deletes app data.
+ * @param {string} name The full name, BRAND_NAME
+ */
+const appDirectories = (name) => ({
+	config: `$CONFIG/${name}`,
+	data: `$DATA/${name}`,
+	localData: `$LOCALDATA/${name}/Data`,
+	cache: `$LOCALDATA/${name}/Data/Cache`,
+	log: `$LOCALDATA/${name}/Data/Logs`,
+});
+
+/**
+ * Whether this build leaves out other brands' files in public/ (see
+ * brandPublicFiles). Off unless STRIP_OTHER_BRANDS=true, which the release workflow sets, so local builds
+ * and dev keep every brand's files at hand. Not a BRAND_ variable: it is how
+ * a build is made, not part of a brand, and a brand file can't set it.
+ * @param {Record<string, string | undefined>} env
+ */
+const stripsOtherBrands = (env) => {
+	const raw = env.STRIP_OTHER_BRANDS?.trim().toLowerCase() ?? "";
+	if (raw === "" || raw === "false") return false;
+	if (raw === "true") return true;
+	throw new BrandError("STRIP_OTHER_BRANDS: use true or false");
+};
+
+/**
+ * The Tauri configuration to merge over src-tauri/tauri.conf.json. Arrays
+ * replace the original ones whole, so the window is copied and retitled.
+ * @param {ReturnType<typeof resolveBrand>} brand
+ * @param {any} base The parsed tauri.conf.json
+ * @param {string[]} capabilities From capabilityIds
+ */
+const tauriBrandConfig = (brand, base, capabilities) => ({
+	productName: brand.name,
+	...(brand.binary !== DEFAULT_BINARY && { mainBinaryName: brand.binary }),
+	identifier: brand.identifier,
+	app: {
+		windows: base.app.windows.map((window) => ({
+			...window,
+			title: brand.name,
+			maximized: brand.startMaximized,
+		})),
+		appDirectoriesOverride: appDirectories(brand.name),
+		security: {
+			// Every capability file except default-folder.json, which holds the
+			// default brand's install folder; this brand's comes inline
+			capabilities: [
+				...capabilities,
+				{
+					identifier: "brand-folder",
+					description: "The brand's default install folder",
+					windows: ["main"],
+					permissions: [
+						{
+							identifier: "fs:scope",
+							allow: [{ path: `$HOME/Games/${brand.folder}/**` }],
+						},
+					],
+				},
+			],
+		},
+	},
+	bundle: {
+		publisher: brand.publisher,
+		shortDescription: brand.description,
+		longDescription: brand.longDescription,
+		icon: brand.icons,
+		createUpdaterArtifacts: !!brand.updater,
+	},
+	plugins: {
+		"deep-link": { desktop: { schemes: [brand.scheme] } },
+		updater: {
+			pubkey: brand.updater?.pubkey ?? "",
+			endpoints: brand.updater ? [brand.updater.endpoint] : [],
+		},
+	},
+});
+
+/**
+ * Values the Rust code reads at compile time (option_env!).
+ * @param {ReturnType<typeof resolveBrand>} brand
+ */
+const rustBrandEnv = (brand) => ({
+	BRAND_DATA_DIR: brand.dataDir,
+	BRAND_USER_AGENT: brand.userAgent,
+	BRAND_DISCORD_CLIENT_ID: brand.discord?.clientId ?? "",
+	BRAND_DISCORD_LOGO: brand.discord?.logo ?? "",
+	BRAND_ERROR_DSN: brand.errorDsn,
+});
+
+/**
+ * The files of public/ a build of this brand ships, as paths from public/
+ * with "/" slashes. Each brand keeps its files in a folder of its own
+ * (public/<brand>/), and a build carries only what this brand uses: its logo,
+ * its built-in registry when that ships with the app, and every file that
+ * registry names by a path the app serves (its images). Files at the top of
+ * public/ (registry.schema.json) are for every brand and always ship.
+ * @param {ReturnType<typeof resolveBrand>} brand
+ * @param {string} root The project folder
+ * @returns {string[]}
+ */
+const brandPublicFiles = (brand, root) => {
+	const publicDir = path.join(root, "public");
+	const files = new Set(
+		fs
+			.readdirSync(publicDir, { withFileTypes: true })
+			.filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+			.map((entry) => entry.name),
+	);
+	const fromPublic = (served) => served.replace(/^\/+/, "");
+	files.add(fromPublic(brand.logo));
+
+	// A hosted registry brings its own images
+	if (brand.registry.startsWith("/")) {
+		const registryFile = fromPublic(brand.registry);
+		files.add(registryFile);
+		// Every string in it that is a path the app serves
+		const served = [];
+		const collect = (value) => {
+			if (typeof value === "string") {
+				if (/^\/[^/]/.test(value)) served.push(value);
+			} else if (value && typeof value === "object")
+				for (const item of Object.values(value)) collect(item);
+		};
+		collect(
+			JSON.parse(fs.readFileSync(path.join(publicDir, registryFile), "utf8")),
+		);
+		for (const value of served) {
+			const relative = fromPublic(value.split(/[?#]/)[0]);
+			const full = path.resolve(publicDir, relative);
+			// Only files inside public/: a path elsewhere is not the app's to serve
+			if (!full.startsWith(publicDir + path.sep)) continue;
+			if (!fs.existsSync(full) || !fs.statSync(full).isFile())
+				throw new BrandError(
+					`BRAND_REGISTRY: public/${registryFile} names ${value}, which is not a file in public/`,
+				);
+			files.add(path.relative(publicDir, full).replace(/\\/g, "/"));
+		}
+	}
+	return [...files].sort();
+};
+
+export {
+	BrandError,
+	brandPublicFiles,
+	capabilityIds,
+	devBrand,
+	loadBrandEnv,
+	pageBrand,
+	resolveBrand,
+	rustBrandEnv,
+	stripsOtherBrands,
+	tauriBrandConfig,
+};

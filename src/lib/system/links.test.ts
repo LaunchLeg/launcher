@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+import {
+	type DeepLink,
+	launchLink,
+	parseDeepLink,
+	routeFor,
+} from "#lib/system/links.js";
+
+const link = (raw: string): DeepLink => {
+	const parsed = parseDeepLink(raw);
+	if (!parsed.ok) throw new Error(`refused: ${parsed.problem}`);
+	return parsed.link;
+};
+
+describe("parseDeepLink", () => {
+	it("reads the app list, an app and an instance", () => {
+		expect(link("launchleg://apps")).toEqual({ kind: "apps" });
+		expect(link("launchleg://apps/game")).toEqual({
+			kind: "app",
+			appId: "game",
+		});
+		expect(link("launchleg://apps/game/instances/1.0")).toEqual({
+			kind: "instance",
+			appId: "game",
+			instanceId: "1.0",
+		});
+	});
+
+	it("ignores the scheme's case, surrounding space and a fragment", () => {
+		expect(link("  LaunchLeg://apps/game#top ")).toEqual({
+			kind: "app",
+			appId: "game",
+		});
+	});
+
+	it("opens settings on the instance section by default", () => {
+		expect(link("launchleg://apps/game/instances/1/settings")).toMatchObject({
+			kind: "settings",
+			section: "instance",
+		});
+	});
+
+	it("opens every settings section by name", () => {
+		for (const section of ["instance", "mods", "app", "launcher", "downloads"])
+			expect(
+				link(`launchleg://apps/game/instances/1/settings/${section}`),
+			).toMatchObject({ kind: "settings", section });
+	});
+
+	it("refuses an unknown settings section", () => {
+		expect(
+			parseDeepLink("launchleg://apps/game/instances/1/settings/nope"),
+		).toEqual({ ok: false, problem: "invalid" });
+	});
+
+	it("opens a mod's details on the mods section", () => {
+		expect(link("launchleg://apps/game/instances/1/mods/bepinex")).toEqual({
+			kind: "settings",
+			appId: "game",
+			instanceId: "1",
+			section: "mods",
+			modId: "bepinex",
+		});
+	});
+
+	it("keeps + in launch parameters", () => {
+		expect(
+			link(
+				"launchleg://apps/game/instances/1/launch?args=+connect%20host:7777",
+			),
+		).toEqual({
+			kind: "launch",
+			appId: "game",
+			instanceId: "1",
+			args: ["+connect", "host:7777"],
+		});
+	});
+
+	it("refuses parameters cmd would treat specially", () => {
+		for (const args of ["a%26b", "a|b", "%25PATH%25", "%22quoted%22"])
+			expect(
+				parseDeepLink(`launchleg://apps/game/instances/1/launch?args=${args}`),
+			).toEqual({ ok: false, problem: "unsafe_args" });
+	});
+
+	it("adds only https registries", () => {
+		expect(
+			link("launchleg://registries/add?url=https%3A%2F%2Fexample.com%2Fr.json"),
+		).toEqual({ kind: "addRegistry", url: "https://example.com/r.json" });
+		expect(
+			parseDeepLink("launchleg://registries/add?url=http://example.com"),
+		).toEqual({ ok: false, problem: "unsafe_url" });
+	});
+
+	it("refuses other schemes, dot segments and control characters", () => {
+		for (const raw of [
+			"https://apps",
+			"other://apps",
+			"launchleg://apps/../secret",
+			"launchleg://apps/a%00b",
+			"launchleg://apps/game/instances/1/settings/mods/extra",
+			"launchleg://nothing",
+		])
+			expect(parseDeepLink(raw).ok).toBe(false);
+	});
+});
+
+describe("routeFor", () => {
+	it("routes every link that opens a page", () => {
+		expect(routeFor(link("launchleg://apps"))).toBe("/apps");
+		expect(routeFor(link("launchleg://apps/my%20game"))).toBe(
+			"/apps/my%20game",
+		);
+		expect(routeFor(link("launchleg://apps/g/instances/1/launch"))).toBe(
+			"/apps/g/instances/1",
+		);
+		expect(routeFor(link("launchleg://apps/g/instances/1/settings/app"))).toBe(
+			"/apps/g/instances/1/settings/app",
+		);
+		expect(routeFor(link("launchleg://apps/g/instances/1/mods/a%26b"))).toBe(
+			"/apps/g/instances/1/settings/mods?mod=a%26b",
+		);
+	});
+
+	it("routes nowhere for adding a registry", () => {
+		expect(
+			routeFor(link("launchleg://registries/add?url=https://example.com")),
+		).toBeUndefined();
+	});
+});
+
+describe("launchLink", () => {
+	it("reads back as a launch of the same instance, without parameters", () => {
+		for (const [appId, instanceId] of [
+			["example.game", "central"],
+			["a b", "1.0/x"],
+			["it's", "(beta)!*"],
+		]) {
+			const raw = launchLink(appId, instanceId);
+			expect(raw).toMatch(/^launchleg:\/\/[A-Za-z0-9%._~/:-]+$/);
+			expect(link(raw)).toEqual({
+				kind: "launch",
+				appId,
+				instanceId,
+				args: [],
+			});
+		}
+	});
+});

@@ -1,0 +1,84 @@
+export interface Brand {
+	name: string;
+	shortName: string;
+	publisher: string;
+	description: string;
+	longDescription: string;
+	identifier: string;
+	scheme: string;
+	/** Executable file name, without .exe */
+	binary: string;
+	folder: string;
+	dataDir: string;
+	userAgent: string;
+	/** Path the page serves it at, like /launchleg/logo.svg */
+	logo: string;
+	/** Icon files, relative to src-tauri/ */
+	icons: string[];
+	/** Where the built-in registry is read: /<file in public/> or an https address */
+	registry: string;
+	/** Whether users may add registries of their own */
+	customRegistries: boolean;
+	/** Whether users may add mods of their own to an instance */
+	customMods: boolean;
+	/** How the launcher is laid out: many games, one game's versions, or one game */
+	layout: "library" | "versions" | "game";
+	/** Whether the window opens maximized */
+	startMaximized: boolean;
+	/** How often registries refresh while the launcher runs, in minutes */
+	registryRefreshMinutes: number;
+	updater: { endpoint: string; pubkey: string } | undefined;
+	/** The Discord application for the activity, and the logo in its corner */
+	discord: { clientId: string; logo: string } | undefined;
+	/** The DSN error reports go to; empty without */
+	errorDsn: string;
+}
+
+export interface PageBrand {
+	name: string;
+	shortName: string;
+	scheme: string;
+	folder: string;
+	logo: string;
+	registry: string;
+	customRegistries: boolean;
+	customMods: boolean;
+	layout: "library" | "versions" | "game";
+	registryRefreshMinutes: number;
+	updater: boolean;
+	discord: boolean;
+	errorReports: boolean;
+}
+
+export class BrandError extends Error {}
+
+export function resolveBrand(
+	env: Record<string, string | undefined>,
+	root: string,
+): Brand;
+
+/** The brand as `yarn tauri dev` runs it, beside an installed build */
+export function devBrand(brand: Brand): Brand;
+
+export function pageBrand(brand: Brand): PageBrand;
+
+export function loadBrandEnv(
+	mode: string,
+	root: string,
+): Record<string, string>;
+
+export function capabilityIds(root: string): string[];
+
+export function brandPublicFiles(brand: Brand, root: string): string[];
+
+export function stripsOtherBrands(
+	env: Record<string, string | undefined>,
+): boolean;
+
+export function tauriBrandConfig(
+	brand: Brand,
+	base: unknown,
+	capabilities: string[],
+): Record<string, unknown>;
+
+export function rustBrandEnv(brand: Brand): Record<string, string>;

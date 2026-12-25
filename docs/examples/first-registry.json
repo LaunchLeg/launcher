@@ -1,0 +1,31 @@
+{
+	"$schema": "../../public/registry.schema.json",
+	"id": "example",
+	"name": "Example Games",
+	"description": "Classic builds of My Game",
+	"apps": [
+		{
+			"id": "example.mygame",
+			"name": "My Game",
+			"assets": {
+				"logo": "https://example.com/mygame/icon.png",
+				"card": "https://example.com/mygame/card.png",
+				"background": "https://example.com/mygame/background.png"
+			},
+			"launch": { "executable": "MyGame.exe" },
+			"instances": [
+				{
+					"version": "1.0",
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://example.com/mygame/mygame-1.0.zip",
+							"extract": true
+						}
+					]
+				}
+			]
+		}
+	]
+}

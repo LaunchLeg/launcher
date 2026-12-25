@@ -1,0 +1,11 @@
+{
+	"$schema": "https://inlang.com/schema/project-settings",
+	"baseLocale": "en",
+	"locales": ["en", "it", "pl", "ru"],
+	"modules": [
+		"https://cdn.jsdelivr.net/npm/@inlang/plugin-next-intl@2/dist/index.js"
+	],
+	"plugin.inlang.nextIntl": {
+		"pathPattern": "./src/locales/{locale}.json"
+	}
+}

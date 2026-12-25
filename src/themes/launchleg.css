@@ -1,0 +1,22 @@
+/* Fonts ship with the app (Fontsource): the weights the launcher uses, in
+   Latin, Latin Extended (Polish) and Cyrillic (Russian) */
+@import "@fontsource/roboto/latin-400.css";
+@import "@fontsource/roboto/latin-500.css";
+@import "@fontsource/roboto/latin-600.css";
+@import "@fontsource/roboto/latin-ext-400.css";
+@import "@fontsource/roboto/latin-ext-500.css";
+@import "@fontsource/roboto/latin-ext-600.css";
+@import "@fontsource/roboto/cyrillic-400.css";
+@import "@fontsource/roboto/cyrillic-500.css";
+@import "@fontsource/roboto/cyrillic-600.css";
+@import "@fontsource/roboto-mono/latin-400.css";
+@import "@fontsource/roboto-mono/latin-500.css";
+@import "@fontsource/roboto-mono/latin-ext-400.css";
+@import "@fontsource/roboto-mono/latin-ext-500.css";
+@import "@fontsource/roboto-mono/cyrillic-400.css";
+@import "@fontsource/roboto-mono/cyrillic-500.css";
+
+/*
+ * LaunchLeg: the launcher's default look, navy with the logo's blues. Its
+ * values are the defaults in src/app.css, so this file only loads its fonts.
+ */

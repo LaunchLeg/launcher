@@ -1,0 +1,15 @@
+# LF everywhere, whatever core.autocrlf says: Biome expects it, and the locale
+# files keep it
+* text=auto eol=lf
+
+# Binaries: never converted
+*.exe binary
+*.dll binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.rar binary
+*.zip binary

@@ -1,0 +1,437 @@
+import {
+	RiCheckLine,
+	RiCloseLine,
+	RiDeleteBinLine,
+	RiFolderOpenLine,
+	RiHistoryLine,
+	RiSave3Line,
+} from "@remixicon/react";
+import { open } from "@tauri-apps/plugin-dialog";
+import { useCallback, useEffect, useState } from "react";
+import { useLocale, useTranslations } from "use-intl";
+import { useDownload } from "#components/providers/download.js";
+import { useAppSettings } from "#components/providers/library.js";
+import Button from "#components/ui/button.js";
+import { PathField } from "#components/ui/field.js";
+import Select from "#components/ui/select.js";
+import {
+	SettingField,
+	SettingRow,
+	SettingsSection,
+} from "#components/ui/settings.js";
+import Switch from "#components/ui/switch.js";
+import { useErrors } from "#lib/core/hooks.js";
+import { bytesToSize } from "#lib/core/utils.js";
+import {
+	backsUpOnChange,
+	backupSaves,
+	backupsDir,
+	DEFAULT_KEEP,
+	deleteBackup,
+	type FoundSaves,
+	findSaves,
+	KEEP_CHOICES,
+	listBackups,
+	restoreBackup,
+	type SaveBackup,
+	type SavesRequest,
+} from "#lib/instance/saves.js";
+import { openPath } from "#lib/system/open.js";
+import { isPending } from "#schema/download.js";
+import type { AppSettings, LibraryEntry } from "#schema/library.js";
+
+const REASONS = [
+	"manual",
+	"update",
+	"verify",
+	"uninstall",
+	"reset",
+	"session",
+	"restore",
+] as const;
+
+interface SavesSectionProps {
+	entry: LibraryEntry;
+	// What there is to back up; undefined until the player picks a folder for
+	// a game whose registry names none
+	request: SavesRequest | undefined;
+	gameRunning: boolean;
+	// A new install folder is picked but not applied yet
+	folderPending: boolean;
+}
+
+/**
+ * The game's saves: where they are, when they are backed up, and the backups
+ * to go back to. Its settings are the game's, for every version of it.
+ */
+const SavesSection = ({
+	entry,
+	request,
+	gameRunning,
+	folderPending,
+}: SavesSectionProps) => {
+	const t = useTranslations();
+	const language = useLocale();
+	const { showError } = useErrors();
+	const { settings, update } = useAppSettings(entry.appId);
+	const { downloadState, isHeld } = useDownload();
+	const [found, setFound] = useState<FoundSaves>();
+	const [backups, setBackups] = useState<SaveBackup[]>([]);
+	const [busy, setBusy] = useState(false);
+	const [note, setNote] = useState<string>();
+	// What a second click confirms
+	const [asked, setAsked] = useState<{
+		what: "restore" | "delete";
+		file: string;
+	}>();
+
+	const { appId } = entry;
+	const requestKey = JSON.stringify(request);
+	const refresh = useCallback(async () => {
+		const wanted: SavesRequest | undefined =
+			requestKey && JSON.parse(requestKey);
+		const [now, list] = await Promise.all([
+			wanted &&
+				findSaves(wanted).catch((err) => {
+					console.warn("Looking for the saves failed:", err);
+					return undefined;
+				}),
+			listBackups(appId).catch(() => []),
+		]);
+		setFound(now);
+		setBackups(list);
+	}, [requestKey, appId]);
+	// Again once a game ends: it may have saved
+	// biome-ignore lint/correctness/useExhaustiveDependencies: see above
+	useEffect(() => {
+		refresh();
+	}, [refresh, gameRunning]);
+
+	const own = !!request?.folder || !request;
+	const writing =
+		isHeld(entry.installPath) ||
+		downloadState.some(
+			(item) => item.installDir === entry.installPath && isPending(item),
+		);
+	const blocked = busy || gameRunning || folderPending;
+
+	const save = (patch: Partial<AppSettings>) => {
+		update(patch).catch((err) =>
+			showError(err, { defaultKey: "errors.library.save_failed" }),
+		);
+	};
+	const act = async (work: () => Promise<string | undefined>) => {
+		setBusy(true);
+		setAsked(undefined);
+		setNote(undefined);
+		try {
+			setNote(await work());
+		} catch (err) {
+			await showError(err);
+		} finally {
+			await refresh();
+			setBusy(false);
+		}
+	};
+
+	const pickFolder = async () => {
+		const chosen = await open({
+			directory: true,
+			defaultPath: settings.savesFolder,
+		});
+		if (typeof chosen !== "string") return;
+		await tryFolder(chosen).catch((err) => showError(err));
+	};
+	// A folder that can't be backed up is not kept
+	const tryFolder = async (folder: string) => {
+		await findSaves({
+			appId,
+			instanceId: entry.instanceId,
+			installDir: entry.installPath,
+			variant: entry.os ?? "windows",
+			executable: "",
+			saves: [],
+			folder,
+		});
+		save({ savesFolder: folder });
+	};
+
+	const dateOf = (backup: SaveBackup) =>
+		new Date(backup.created).toLocaleString(language, {
+			dateStyle: "medium",
+			timeStyle: "short",
+		});
+	const reasonOf = (backup: SaveBackup) => {
+		const known = REASONS.find((reason) => reason === backup.reason);
+		return known && t(`saves.reason.${known}`);
+	};
+	const total = backups.reduce((sum, backup) => sum + backup.size, 0);
+
+	return (
+		<SettingsSection
+			title={t("saves.title")}
+			footer={
+				gameRunning
+					? t("saves.running")
+					: backups.length
+						? t("saves.total", {
+								count: backups.length,
+								size: bytesToSize(total),
+							})
+						: undefined
+			}
+		>
+			{own ? (
+				<SettingField
+					label={t("saves.folder.label")}
+					hint={t("saves.folder.hint")}
+					htmlFor="saves-folder"
+				>
+					<div className="flex flex-row gap-1.5">
+						<PathField
+							id="saves-folder"
+							value={settings.savesFolder ?? ""}
+							placeholder={t("saves.folder.placeholder")}
+							onPick={pickFolder}
+							onOpen={
+								settings.savesFolder
+									? () =>
+											openPath(settings.savesFolder ?? "").catch((err) =>
+												showError(err, {
+													defaultKey: "errors.launcher.open_folder_failed",
+												}),
+											)
+									: undefined
+							}
+							openLabel={t("common.open")}
+							disabled={busy}
+						/>
+						{settings.savesFolder && (
+							<Button
+								variant="ghost"
+								size="icon"
+								title={t("saves.folder.clear")}
+								aria-label={t("saves.folder.clear")}
+								onClick={() => save({ savesFolder: undefined })}
+							>
+								<RiCloseLine />
+							</Button>
+						)}
+					</div>
+				</SettingField>
+			) : (
+				<SettingRow
+					label={t("saves.found.label")}
+					hint={
+						found?.files ? (
+							<span className="wrap-anywhere">{found.folders.join(", ")}</span>
+						) : (
+							t("saves.found.none")
+						)
+					}
+				>
+					{!!found?.files && (
+						<>
+							<span className="text-xs text-fg-faint tabular-nums">
+								{bytesToSize(found.bytes)}
+							</span>
+							<Button
+								size="sm"
+								onClick={() =>
+									openPath(found.folders[0]).catch((err) =>
+										showError(err, {
+											defaultKey: "errors.launcher.open_folder_failed",
+										}),
+									)
+								}
+							>
+								{t("common.open")}
+							</Button>
+						</>
+					)}
+				</SettingRow>
+			)}
+			{request && (
+				<>
+					<SettingRow
+						label={t("saves.on_change.label")}
+						hint={t("saves.on_change.hint")}
+						htmlFor="saves-on-change"
+					>
+						<Switch
+							id="saves-on-change"
+							checked={backsUpOnChange(settings)}
+							onCheckedChange={(on) => save({ backupOnChange: on })}
+						/>
+					</SettingRow>
+					<SettingRow
+						label={t("saves.on_exit.label")}
+						hint={t("saves.on_exit.hint")}
+						htmlFor="saves-on-exit"
+					>
+						<Switch
+							id="saves-on-exit"
+							checked={settings.backupOnExit ?? false}
+							onCheckedChange={(on) => save({ backupOnExit: on })}
+						/>
+					</SettingRow>
+					<SettingRow
+						label={t("saves.keep.label")}
+						hint={t("saves.keep.hint")}
+						htmlFor="saves-keep"
+					>
+						<Select
+							id="saves-keep"
+							className="w-24"
+							value={String(settings.backupKeep ?? DEFAULT_KEEP)}
+							options={KEEP_CHOICES.map((count) => ({
+								value: String(count),
+								label: String(count),
+							}))}
+							onChange={(count) => save({ backupKeep: Number(count) })}
+						/>
+					</SettingRow>
+				</>
+			)}
+			<div className="flex flex-row flex-wrap items-center gap-1.5 px-3 py-2">
+				<Button
+					size="sm"
+					disabled={!request || blocked}
+					onClick={() =>
+						act(async () => {
+							if (!request) return undefined;
+							const made = await backupSaves(request, "manual", settings);
+							return !made
+								? t("saves.found.none")
+								: made.unchanged
+									? t("saves.unchanged")
+									: t("saves.made");
+						})
+					}
+				>
+					<RiSave3Line />
+					{t("saves.back_up")}
+				</Button>
+				{backups.length > 0 && (
+					<Button
+						variant="ghost"
+						size="sm"
+						onClick={() =>
+							backupsDir(appId)
+								.then((dir) => openPath(dir))
+								.catch((err) => showError(err))
+						}
+					>
+						<RiFolderOpenLine />
+						{t("saves.open_backups")}
+					</Button>
+				)}
+				{note && (
+					<span role="status" className="px-1 text-[13px] text-fg-muted">
+						{note}
+					</span>
+				)}
+			</div>
+			{backups.length > 0 && (
+				<ul
+					aria-label={t("saves.backups")}
+					className="flex max-h-72 flex-col divide-y divide-line-soft overflow-y-auto"
+				>
+					{backups.map((backup) => {
+						const date = dateOf(backup);
+						const confirming = asked?.file === backup.file && asked.what;
+						return (
+							<li
+								key={backup.file}
+								className="flex flex-row flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-3 py-2"
+							>
+								<div className="flex min-w-0 flex-col gap-0.5">
+									<span className="text-[13px] text-fg tabular-nums">
+										{date}
+									</span>
+									<span className="text-xs text-fg-subtle tabular-nums">
+										{[
+											reasonOf(backup),
+											backup.instanceId !== entry.instanceId &&
+												t("version.label", { version: backup.instanceId }),
+											t("saves.files", { count: backup.files }),
+											bytesToSize(backup.size),
+										]
+											.filter(Boolean)
+											.join(" · ")}
+									</span>
+								</div>
+								{confirming ? (
+									<div className="flex flex-row flex-wrap items-center gap-1.5">
+										<span className="px-1 text-[13px] text-fg-muted">
+											{confirming === "restore"
+												? t("saves.restore_confirm")
+												: t("saves.delete_confirm")}
+										</span>
+										<Button
+											size="sm"
+											variant={confirming === "restore" ? "primary" : "danger"}
+											disabled={
+												blocked || (confirming === "restore" && writing)
+											}
+											onClick={() =>
+												act(async () => {
+													if (confirming === "delete") {
+														await deleteBackup(appId, backup.file);
+														return undefined;
+													}
+													if (!request) return undefined;
+													await restoreBackup(request, backup.file, settings);
+													return t("saves.restored");
+												})
+											}
+										>
+											<RiCheckLine />
+											{t("common.confirm")}
+										</Button>
+										<Button
+											size="sm"
+											variant="ghost"
+											onClick={() => setAsked(undefined)}
+										>
+											{t("common.cancel")}
+										</Button>
+									</div>
+								) : (
+									<div className="flex flex-row items-center gap-1.5">
+										<Button
+											size="sm"
+											disabled={!request || blocked || writing}
+											aria-label={t("saves.restore_from", { date })}
+											onClick={() =>
+												setAsked({ what: "restore", file: backup.file })
+											}
+										>
+											<RiHistoryLine />
+											{t("saves.restore")}
+										</Button>
+										<Button
+											size="icon"
+											variant="ghost"
+											className="size-8!"
+											disabled={busy}
+											title={t("saves.delete")}
+											aria-label={t("saves.delete_from", { date })}
+											onClick={() =>
+												setAsked({ what: "delete", file: backup.file })
+											}
+										>
+											<RiDeleteBinLine />
+										</Button>
+									</div>
+								)}
+							</li>
+						);
+					})}
+				</ul>
+			)}
+		</SettingsSection>
+	);
+};
+
+export default SavesSection;

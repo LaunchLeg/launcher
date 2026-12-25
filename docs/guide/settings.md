@@ -1,0 +1,124 @@
+# Settings
+
+A game's **Settings** have five tabs. **Instance** and **Mods** are for the
+version you opened, **App** is for the whole game, and **Downloads** and
+**Launcher settings** are for everything. The last one is also **Settings** at the
+bottom of the main sidebar.
+
+**Search settings** (press **/**) finds a setting on the open tab by its name or
+description. **Ctrl K** finds one from anywhere, and [much more](playing.md#search-everything).
+
+Switches and lists save right away. Text, folders and presets wait for **Apply
+changes** at the bottom, and so does everything in **Mods** and **App**.
+
+- [Instance](#instance)
+- [App](#app)
+- [Launcher settings](#launcher-settings)
+- [Downloads](#downloads)
+
+**Mods** has [its own page](mods.md).
+
+## Instance
+
+| Setting | What it does |
+| --- | --- |
+| **Platform** | Which system's files are installed. To change it, uninstall and install again. |
+| **Tool** | The program the game opens in, for games that need one |
+| **A choice**, such as "Download source" | Where the files come from, if the registry offers several places. Switching downloads them again. |
+| **Install folder** | Where the game is. See [Moving a game](installing.md#moving-a-game). |
+| **Size on disk** | What the folder takes |
+| **Updates** | What happens when newer files are out, if not what **Game updates** says. See [Updates](installing.md#updates). |
+| **Verify files** | See [Repairing a game](installing.md#repairing-a-game) |
+| **Saves** | See [Save backups](playing.md#save-backups) |
+| **Shortcuts** | Add, update or remove them |
+| **Hide in sidebar** | Hides the version from the sidebar and the library |
+| **Presets**, **Launch arguments**, **Environment variables** | See [Launch options](playing.md#launch-options). **Replace the arguments before these** drops the registry's and the game-wide ones. |
+| **What the game starts with** | The final arguments and variables |
+| **File to start** | The program the launcher starts, when it had to guess |
+| **Preview changes** | What the registry's patches would change, without changing it |
+| **Uninstall** | See [Uninstalling](installing.md#uninstalling) |
+
+A [game you added yourself](playing.md#adding-a-game-from-your-computer) has **Game
+details** instead of what is about its files, and **Remove from library**.
+
+On Linux there's also [Proton, a wrapper command, the runtime and the Wine
+prefix](linux.md#options-for-one-game).
+
+## App
+
+These apply to every version of the game: **Default launch arguments**,
+**Environment variables**, your own **Presets**, and a **Default install folder**
+for new versions. For a tool, this tab also has its **Games folder**.
+
+## Launcher settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Language** | Your system's | English, Italian, Polish or Russian |
+| **Interface size** | 100% | From 80% to 150%. **Ctrl** with **+**, **-** or **0** does the same. |
+| **Controller navigation** | On | See [Using a controller](playing.md#using-a-controller) |
+| **Custom theme** | None | A CSS file with your own look. See [Custom themes](themes.md). |
+| **Keep running in the background** | Off | Closing the window keeps the launcher in the tray, so downloads go on. **Quit** is in the tray icon's menu, and asks first while something downloads. |
+| **Download notifications** | On | Tells you when an install, update or verify finishes or fails |
+| **When a game starts** | Do nothing | Minimize the window, or hide it to the tray |
+| **Discord activity** | On | Shows the game you're playing on your Discord profile |
+| **Default install folder** | `Games/<launcher>` | Where new games go |
+| **Move installed games** | | See [Moving a game](installing.md#moving-a-game) |
+| **Backups folder** | The launcher's own | Where [save backups](playing.md#save-backups) of every game are kept |
+| **Registries** | | See [Looking after your registries](getting-started.md#looking-after-your-registries) |
+| **Your data** | | [Take it to another computer](#your-data) |
+| **Game logs** | | What each game printed the last time it ran: read, copy or delete it |
+| **Report a problem** | | [Saves what a report needs](troubleshooting.md#reporting-a-problem) to one file |
+| **Send error reports** | On | Only in launchers that collect them. See [Privacy](files-and-privacy.md#error-reports). |
+| **Check for updates automatically** | On | Looks for a new version of the launcher at startup and every 6 hours. One you turn down stays in the sidebar. |
+| **About** | | The version, and **Check for updates** |
+
+### Your data
+
+**Save to a file** writes your settings, added registries, favourites, collections,
+play time, presets and mod profiles to one file. **Import** adds them on another
+computer. Importing the same file twice counts nothing twice.
+
+Not in the file: games, saves, folders, sign-ins, launch arguments and environment
+variables, and registries added from a file. The import lists the registries it would
+add: only go on if you trust them.
+
+### Steam, Torrents and Web downloads
+
+Each shows only when something you added uses it, and each has its own
+**Download speed limit**.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Steam download speed** | Normal | **High** for a fast connection and drive, **Low** to leave room for others |
+| **Share while downloading** | On | Sends pieces to other people while a torrent downloads |
+| **Seed after downloading** | Off | Goes on sharing finished torrents until **Seed until** is reached |
+| **Upload speed limit** | None | The most that torrents send |
+| **Find peers through DHT** | On | Turn it off if your network blocks it |
+| **Listening port**, **Open the port on the router (UPnP)** | Any, Off | Can help others reach you |
+
+Most torrent settings apply the next time the torrent client starts.
+
+## Downloads
+
+The Downloads page has:
+
+- **Updates:** installed games that have one. **What's new** says what changed, when
+  the registry does.
+- **Queue:** what's downloading, with **Pause**, **Resume**, **Cancel** and
+  **Retry**.
+- **Last 2 minutes:** charts of the launcher's own traffic and file activity.
+- **When to download:**
+  - **Continue downloads at startup**, and **Download only between** two times
+    of the day.
+  - **Game updates:** only tell you about them, download them on their own, or
+    neither. See [Updates](installing.md#updates).
+  - **While a game is running:** download normally, up to a speed you set, or
+    not at all.
+  - **Keep the computer awake** while something downloads or installs. It's on
+    by default, and the screen can still turn off.
+  - **When everything is done:** put the computer to sleep or shut it down,
+    once. You get a minute to cancel. It doesn't happen while a game is running
+    or after a failed download.
+- **Drives:** free space, and how much the queue still needs.
+- **Seeding:** the torrents you're sharing.

@@ -1,0 +1,2551 @@
+{
+  "a11y": {
+    "download_started": "Downloading {game}",
+    "game_nav": "Game links",
+    "interface_size": "Interface size {size}%",
+    "main_nav": "Main menu",
+    "settings_applied": "Changes applied",
+    "settings_nav": "Settings sections",
+    "skip": "Skip to content"
+  },
+  "apps": {
+    "empty": {
+      "description": "Games come from registries. Add one by its address to see its games here.",
+      "description_builtin": "This launcher's registry doesn't list any games yet. Check back later.",
+      "header": "No games yet"
+    }
+  },
+  "auth": {
+    "auto": {
+      "button": "Sign in automatically",
+      "description": "Pick an account signed in to the Steam app.",
+      "none": "No Steam accounts were found on this computer. Sign in to the Steam app first, or use another method."
+    },
+    "credentials": {
+      "button": "Sign in with password",
+      "password": {
+        "label": "Password",
+        "placeholder": "*******"
+      },
+      "submit": "Sign in",
+      "username": {
+        "label": "Username",
+        "placeholder": "username"
+      }
+    },
+    "header": "Sign in to Steam",
+    "mfa": {
+      "mobile": {
+        "details": "Or enter a Steam Guard code below.",
+        "title": "Confirm in the Steam app"
+      },
+      "token": {
+        "label": "Steam Guard code",
+        "placeholder": "*****",
+        "submit": "Confirm"
+      }
+    },
+    "privacy": "Your sign-in is only used to download game files from Steam and stays on this device.",
+    "qr_code": {
+      "button": "Sign in with QR code",
+      "expired": "QR code expired",
+      "loading": "Loading QR code",
+      "tutorial": "How to use this QR code"
+    },
+    "reason": {
+      "expired": "Your Steam session has expired. Sign in again to continue.",
+      "manual": "Sign in with the Steam account that owns your games. Only Steam downloads that need an account use it.",
+      "required": "This download comes from Steam and needs an account that owns the game. Sign in to continue."
+    }
+  },
+  "author": {
+    "first": "Only the first {count} are listed",
+    "found": "{errors, plural, =0 {No errors} one {# error} other {# errors}}, {warnings, plural, =0 {no warnings} one {# warning} other {# warnings}}",
+    "hint": "Reads the file again when you save it, and checks it",
+    "label": "Author mode",
+    "line": "Line {line}"
+  },
+  "browse": {
+    "all": "All games",
+    "empty": {
+      "filters": "No games match these filters",
+      "query": "No games match “{query}”"
+    },
+    "filter": {
+      "and": "and",
+      "any_platform": "All platforms",
+      "clear": "Clear filters",
+      "hide_library": "Hide games in your library",
+      "match": "Games need",
+      "match_all": "All tags",
+      "match_any": "Any tag",
+      "mods": "Has mods",
+      "or": "or",
+      "platform": "Platform",
+      "playable": "Runs on this PC",
+      "remove": "Remove {name}",
+      "tagged": "Tagged",
+      "tags": "Tags",
+      "tags_clear": "Clear",
+      "tags_none": "No tags match",
+      "tags_search": "Search tags"
+    },
+    "in_library": "In library",
+    "index": "Jump to letter",
+    "registries": "{count, plural, one {# registry} other {# registries}}",
+    "results_of": "{count} of {total, plural, one {# game} other {# games}}",
+    "search": {
+      "all": "Search all registries",
+      "clear": "Clear search",
+      "games": "Search games"
+    },
+    "sort": {
+      "label": "Sort games",
+      "name": "Name",
+      "registry": "Registry order"
+    },
+    "tag_link": "Show games tagged {tag}"
+  },
+  "cards": {
+    "back_up": "Back up",
+    "customize": "Customize cards",
+    "days": "Last {count, plural, one {# day} other {# days}}",
+    "done": "Finish customizing",
+    "empty": "Nothing to show for this game",
+    "free": "{free} free of {total}",
+    "hide": "Hide {card}",
+    "hint": "Drag a card to move it, or its edge to resize it. The layout is the same for every game.",
+    "last_backup": "Last backup {time}",
+    "last_played": "Last played {time}",
+    "manage_mods": "Mods settings",
+    "manage_saves": "Saves settings",
+    "measuring": "Measuring...",
+    "mods_on": "{count, plural, =0 {None on} other {# on}}",
+    "move": "Move {card}. Arrow keys move it, Shift and arrow keys resize it.",
+    "names": {
+      "activity": "Activity",
+      "folder": "On disk",
+      "mods": "Mods",
+      "news": "News",
+      "saves": "Saves",
+      "screenshots": "Screenshots"
+    },
+    "no_backups": "No backups yet",
+    "open_folder": "Open folder",
+    "reset": "Reset layout",
+    "show": "Show {card}",
+    "title": "About the game"
+  },
+  "collections": {
+    "all": "All",
+    "create": "Create",
+    "delete": "Delete",
+    "delete_hint": "Its games stay in your library.",
+    "delete_title": "Delete \"{name}\"?",
+    "empty": {
+      "description": "Right-click a game and select Collections to add it.",
+      "header": "No games here yet"
+    },
+    "menu": "Collections...",
+    "name": "Collection name",
+    "name_taken": "You already have a collection with this name.",
+    "new": "New collection",
+    "of_game": "Choose where {name} is listed.",
+    "rename": "Rename",
+    "title": "Collections"
+  },
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "done": "Done",
+    "open": "Open"
+  },
+  "compat": {
+    "proton": {
+      "automatic": "Automatic",
+      "automatic_named": "Automatic ({name})",
+      "custom": "Custom folder...",
+      "custom_title": "Choose a Proton folder",
+      "default": "Launcher default",
+      "default_hint": "Runs Windows games. Each can use its own.",
+      "default_label": "Default Proton",
+      "default_named": "Launcher default ({name})",
+      "missing": "Not found: {path}",
+      "none_found": "No Proton found. Install it in Steam or pick a folder.",
+      "refresh": "Look for Proton builds again"
+    },
+    "runtime": {
+      "header": "Steam Linux Runtime",
+      "hint": "Used by native Linux games that need it. Windows games get it through Proton.",
+      "kind": {
+        "scout": "1.0 (scout)",
+        "sniper": "3.0 (sniper)",
+        "soldier": "2.0 (soldier)",
+        "steamrt4": "4.0"
+      },
+      "none": "None",
+      "provider": {
+        "launcher": "Downloaded by the launcher, version {version}",
+        "none": "Not available. Install umu-launcher, or this runtime in Steam.",
+        "scout_none": "Not available. Download it here, or install Steam.",
+        "steam": "From Steam: {path}",
+        "steam_script": "From the Steam client: {path}",
+        "umu": "Through umu-launcher, which downloads it on the first launch."
+      },
+      "scout": {
+        "download": "Download (about 61 MB)",
+        "progress": "Downloading... {percent}%",
+        "remove": "Remove",
+        "unpacking": "Unpacking..."
+      }
+    },
+    "section": {
+      "header": "Compatibility",
+      "hint": "With umu-launcher, Proton runs inside the Steam Linux Runtime, as in Steam."
+    },
+    "source": {
+      "compatibilitytools": "compatibilitytools.d",
+      "custom": "Custom folder",
+      "heroic": "Heroic",
+      "lutris": "Lutris",
+      "steam": "Steam",
+      "system": "System"
+    },
+    "umu": {
+      "install": "Install {version}",
+      "label": "umu-launcher",
+      "managed": "Installed by the launcher, version {version}",
+      "needs_python": "umu-launcher needs Python 3.10 or newer.",
+      "none": "Not installed. Proton runs outside the Steam Linux Runtime.",
+      "offer": {
+        "description": "umu-launcher runs Proton inside the Steam Linux Runtime, as Steam does, so games behave the same on every distribution. The runtime downloads on the first launch. You can change this later in the launcher settings.",
+        "direct": "Run with Proton directly",
+        "header": "Install umu-launcher?",
+        "install": "Install umu-launcher {version}"
+      },
+      "remove": "Remove",
+      "system": "Installed with the system: {path}",
+      "update": "Update to {version}"
+    }
+  },
+  "crash": {
+    "details": "Error details",
+    "hint": "Something in the launcher's window failed. Restart the launcher to go on; downloads that were not finished stay in the queue.",
+    "logged": "The error is saved in launcher.log, in the logs folder. Attach that file when you report the problem.",
+    "logs": "Open logs folder",
+    "restart": "Restart the launcher",
+    "title": "The launcher ran into an error"
+  },
+  "deeplink": {
+    "launch": {
+      "description": "Only launch it if you trust where the link came from.",
+      "header": "Launch {game} with extra arguments?"
+    },
+    "registry": {
+      "description": "Registries decide what the launcher downloads and runs. Only add it if you trust where the link came from.",
+      "fetching": "Loading the registry...",
+      "header": "Add a registry from a link"
+    }
+  },
+  "details": {
+    "about_tool": "About the tool",
+    "browse": "Show {platform} games",
+    "less": "Show less",
+    "mods": "{count} to pick from",
+    "more": "Show more",
+    "pick_version": "Pick a version",
+    "registry": "Registry: {name}",
+    "system": "System"
+  },
+  "errors": {
+    "activity_stats": {
+      "failed": "Couldn't read the network and disk activity."
+    },
+    "allow_registry_file": {
+      "failed": "The launcher can't read this file. Check that your account can open it."
+    },
+    "asks_check": {
+      "failed": "Couldn't check whether the download site asks for verification."
+    },
+    "auth": {
+      "extract_token_failed": "Couldn't read the sign-in from the Steam app. This can happen with several accounts signed in. Use another sign-in method.",
+      "game_not_owned": "This Steam account doesn't own {game}. Sign in with an account that does.",
+      "invalid_credentials": "The username or password is incorrect.",
+      "invalid_guard_code": "The provided Steam Guard code is invalid.",
+      "login_failed": "Failed to sign in.",
+      "manager_not_found": "Auth manager was not found. Restart the launcher and report this error to its developers.",
+      "no_login_in_progress": "No sign-in is in progress.",
+      "no_supported_confirmation": "No supported confirmation method is available for this account.",
+      "required_credentials": "Enter your username and password.",
+      "required_token": "An authentication token is required.",
+      "send_code_failed": "Couldn't process the Steam Guard code. Try again or use another sign-in method.",
+      "session_expired": "Your Steam session has expired. Sign in again.",
+      "sign_in_cancelled": "The Steam sign-in was closed.",
+      "too_many_requests": "Too many requests. Please try again later."
+    },
+    "backup_saves": {
+      "failed": "The saves could not be backed up."
+    },
+    "begin_mod_files": {
+      "failed": "The mod's files couldn't be recorded."
+    },
+    "begin_patch": {
+      "failed": "Couldn't start patching the game files."
+    },
+    "build_report": {
+      "failed": "The report couldn't be put together."
+    },
+    "cancel_download": {
+      "failed": "Couldn't cancel the download."
+    },
+    "carry_kept": {
+      "failed": "Couldn't copy the files the game keeps to the new version, so nothing was removed. Check that the folder can be written to and try again."
+    },
+    "cdn": {
+      "get_servers_failed": "Failed to get the CDN server list from Steam.",
+      "http_client_error": "A network error occurred while connecting to the server.",
+      "no_servers_available": "No Steam download servers are currently available."
+    },
+    "check_disk_space": {
+      "failed": "Failed to read disk usage for the chosen folder."
+    },
+    "check_files": {
+      "failed": "Couldn't verify the game files."
+    },
+    "compat_check_prefix": {
+      "failed": "Couldn't check the prefix folder."
+    },
+    "compat_inspect": {
+      "failed": "Couldn't check the folder for a Proton version."
+    },
+    "compat_reset_prefix": {
+      "failed": "Couldn't reset the prefix."
+    },
+    "compat_status": {
+      "failed": "Couldn't check which Proton versions are installed."
+    },
+    "config": {
+      "disk_root": "Games can't be installed in the root of a drive. Pick or create a folder on it.",
+      "invalid_app_version": "The game version is invalid."
+    },
+    "copy_steam_game": {
+      "failed": "The game could not be copied from Steam."
+    },
+    "create_shortcuts": {
+      "failed": "Couldn't create the shortcuts."
+    },
+    "data": {
+      "failed": "Your data could not be saved or imported.",
+      "invalid": "This file has no launcher data in it."
+    },
+    "deeplink": {
+      "invalid": "This link can't be opened: the launcher doesn't recognise it.",
+      "manager_not_found": "Link handling was not found. Restart the launcher and report this error to its developers.",
+      "not_found": "This link points to {target}, which none of your registries offer.",
+      "not_installed": "{game} isn't installed yet. Download it, then open the link again.",
+      "registries_disabled": "This link asks to add a registry, but this launcher only shows its own registry, so it wasn't added.",
+      "unsafe_args": "This link asks to launch the game with arguments the launcher doesn't allow. Links can only use letters, digits, spaces and + - _ . , : / = @.",
+      "unsafe_url": "This link asks to add a registry from an address that isn't a secure https:// address, so it wasn't added."
+    },
+    "delete_local_mod": {
+      "failed": "Couldn't delete the mod. Close anything that uses its files and try again."
+    },
+    "delete_save_backup": {
+      "failed": "The backup could not be deleted."
+    },
+    "discard_partial": {
+      "failed": "Couldn't remove the unfinished download's files."
+    },
+    "discard_parts": {
+      "failed": "Couldn't remove the unfinished download's files."
+    },
+    "disk": {
+      "get_available_space_failed": "Failed to check free space for the chosen folder.",
+      "get_total_space_failed": "Failed to check the disk size for the chosen folder.",
+      "path_does_not_exist": "The selected path does not exist.",
+      "path_empty": "The selected path is empty."
+    },
+    "download": {
+      "actions_failed": "The builds of {repo} could not be looked up. Try again later: GitHub allows only a few lookups an hour.",
+      "actions_no_file": "The newest builds of {repo} on branch {branch} have no file that matches {file}. Report this to the registry's authors.",
+      "actions_not_found": "No successful build of {repo} by {workflow} on branch {branch} was found. Report this to the registry's authors if it keeps happening.",
+      "actions_unavailable": "The build of {repo} could not be downloaded: nightly.link, the service it comes through, is not responding. Check your internet connection or try again later.",
+      "build_job_failed": "Failed to prepare the download.",
+      "cancelled": "The download was cancelled.",
+      "challenge": "The download site asked to confirm you're human, and didn't accept the check. Try again later.",
+      "challenge_failed": "The verification window could not be opened.",
+      "checksum_fetch_failed": "The registry's checksums could not be fetched. Try again later.",
+      "checksum_mismatch": "The downloaded file does not match its checksum. Try again later, or report this to the registry's authors if it keeps happening.",
+      "connection_lost": "The connection was lost during the download. Check your internet connection, then try again.",
+      "create_install_dir_failed": "Failed to create the install folder.",
+      "extract_failed": "The downloaded archive could not be unpacked. It may be damaged; try downloading again.",
+      "failed": "The download failed.",
+      "folder_busy": "{game}'s folder is being used by another task. Try again once it finishes.",
+      "http_failed": "The server did not send the file. Try again later, or report this to the registry's authors if it keeps happening.",
+      "invalid_file_filter": "The list of files to download contains an invalid regular expression. Report this to the registry's authors.",
+      "manager_not_found": "Download manager was not found. Restart the launcher and report this error to its developers.",
+      "missing_part": "A part of the split archive is missing or in the wrong place, so it could not be unpacked. Report this to the registry's authors.",
+      "no_files_matched": "None of the files listed for download exist in the Steam depot or torrent. Report this to the registry's authors.",
+      "no_space": "There isn't enough free space on the drive. Free some up, then try again.",
+      "not_a_file": "The download site sent a web page instead of the file. Try again, or report this to the registry's authors if it keeps happening.",
+      "not_split": "The registry gives this download in parts, but the file is not a RAR or 7z archive split into parts. Report this to the registry's authors.",
+      "password_required": "The downloaded archive is password-protected, but the registry gives no password for it. Report this to the registry's authors.",
+      "queue_failed": "Failed to add the download to the queue.",
+      "release_bad_source": "The registry names the release of {repo} in a way the launcher can't read. Report this to the registry's authors.",
+      "release_failed": "The release of {repo} could not be looked up. Try again later: GitHub allows only a few lookups an hour.",
+      "release_no_file": "Release {release} of {repo} has no file that matches {file}. Report this to the registry's authors.",
+      "release_not_found": "Release {release} of {repo} was not found. Report this to the registry's authors if it keeps happening.",
+      "request_failed": "The address of the file could not be read from {url}. Try again later.",
+      "request_no_url": "The answer of {url} gives no file address at {key}. Report this to the registry's authors.",
+      "server_busy": "The server can't send the file right now. Try again later.",
+      "torrent_busy": "This torrent is already being downloaded for another installation. Wait for that download to finish, then try again.",
+      "torrent_client_failed": "The launcher's torrent client could not be started. Check that no firewall or antivirus blocks the launcher, then try again.",
+      "torrent_failed": "The torrent download failed. Check that there is free space and that nothing is using the game files, then try again.",
+      "torrent_invalid": "This torrent download has no valid magnet link or https:// address of a .torrent file. Report this to the registry's authors.",
+      "torrent_metadata_failed": "The torrent's file list could not be fetched. Nobody may be sharing it right now; try again later.",
+      "unknown_archive": "The downloaded file is not a zip, RAR, 7z, .tar.gz or .tar.xz archive, so it could not be unpacked. Report this to the registry's authors.",
+      "unsafe_path": "This download tried to save a file outside the install folder and was blocked.",
+      "verify_failed": "Failed to verify the game files.",
+      "write_failed": "The downloaded file couldn't be saved in the install folder. Check that there's free space and that nothing is using the file.",
+      "wrong_password": "The downloaded archive could not be opened with the password the registry gives. Report this to the registry's authors."
+    },
+    "download_file": {
+      "failed": "The file could not be downloaded."
+    },
+    "download_game": {
+      "failed": "Failed to download the game."
+    },
+    "download_torrent": {
+      "failed": "Couldn't download the torrent."
+    },
+    "end_patch": {
+      "failed": "Couldn't finish patching the game files."
+    },
+    "extract_zip": {
+      "failed": "Failed to extract the downloaded archive."
+    },
+    "fetch_checksums": {
+      "failed": "Couldn't get the registry's checksums. Try again later."
+    },
+    "fetch_manifest": {
+      "failed": "Failed to fetch the game manifest from Steam."
+    },
+    "fetch_registry": {
+      "address": "This isn't a full http:// or https:// address.",
+      "failed": "Couldn't reach the registry's server. Check the address and your connection, then try again.",
+      "status": "The server answered with error {status}. Check that the address is right.",
+      "too_large": "The file at this address is too large to be a registry."
+    },
+    "find_executables": {
+      "failed": "Couldn't search the install folder for the game."
+    },
+    "find_files": {
+      "failed": "Couldn't look through the game's folder for its files. Check that it can be read and try again."
+    },
+    "find_programs": {
+      "failed": "Couldn't look for the registry's program."
+    },
+    "find_saves": {
+      "failed": "The saves could not be looked for."
+    },
+    "find_steam_games": {
+      "failed": "Steam's games could not be looked for."
+    },
+    "finish_mod_files": {
+      "failed": "The mod's files couldn't be recorded."
+    },
+    "folder_sizes": {
+      "failed": "Couldn't check how much space the games take."
+    },
+    "guide": {
+      "manager_not_found": "Guide manager was not found. Restart the launcher and report this error to its developers."
+    },
+    "header": "Error",
+    "hide_main": {
+      "failed": "Couldn't hide the launcher window."
+    },
+    "install_local_mod": {
+      "failed": "Couldn't copy the mod to the game's folder."
+    },
+    "keep_awake": {
+      "failed": "The computer could not be kept awake."
+    },
+    "keep_files": {
+      "invalid_pattern": "The list of files the player keeps contains an invalid regular expression. Report this to the registry's authors."
+    },
+    "keep_local_mod": {
+      "failed": "Couldn't add your mod. Check that its files can be read and try again."
+    },
+    "launcher": {
+      "already_running": "This game is already running. Close it first.",
+      "executable_missing": "The file to start, {file}, is not in the install folder.",
+      "executable_not_found": "No file in {game}'s folder looks like the game. Pick the file to start in the instance settings, under Installation.",
+      "executable_outside": "Pick a file inside the install folder, {path}.",
+      "executable_refused": "The launcher can't start {file}: it is outside the install folder or part of the system.",
+      "find_executable_failed": "The install folder couldn't be searched for the game.",
+      "game_closed_early": "The game closed right after starting.",
+      "game_exit_code": "The game crashed with an unexpected error code.",
+      "game_exited": "The game closed with error code {code}.",
+      "game_failed_early": "The game closed right after starting, with error code {code}.",
+      "launch_failed": "Failed to launch the game.",
+      "logs_failed": "Failed to open or delete the launch logs.",
+      "manager_not_found": "Running games manager was not found. Restart the launcher and report this error to its developers.",
+      "missing_library": "{game} couldn't start: a Windows component it needs is missing or doesn't fit (code {code}). Install the Microsoft Visual C++ Redistributable and DirectX, then verify the game's files.",
+      "no_tool": "None of your registries has a tool that opens {game}.",
+      "open_folder_failed": "Failed to open the install folder. It may have been moved or deleted.",
+      "process_scan_failed": "Failed to check whether the game is running.",
+      "required_mod": "{game} needs one of the mods in “{group}” to start. Pick one on the instance page.",
+      "stop_failed": "Failed to stop the game.",
+      "switch_busy": "The installed version is still downloading or moving. Wait for it to finish, or cancel it, and try again.",
+      "switch_not_game": "Version {version}'s folder doesn't hold the game, so it can't be removed for you. Uninstall it from its settings first, then install this one.",
+      "switch_same_folder": "The new version can't go into the folder of the version it replaces. Pick another folder.",
+      "tool_installing": "{tool}, which opens {game}, is still installing. Launch the game once it is done.",
+      "tool_missing": "{tool}, which opens {game}, isn't in its folder. Verify or reinstall it.",
+      "tool_needs_update": "{tool} needs a newer version of the launcher.",
+      "tool_unsupported": "{tool} doesn't run on this system.",
+      "uninstall_failed": "Some files could not be deleted. Close any program using them and try again.",
+      "uninstall_not_game": "The game wasn't found in this folder.",
+      "uninstall_protected": "This folder can't be deleted: it is a disk root, a system folder, your home or another of your folders (such as Documents or Downloads), one of the launcher's folders, or it holds one of them or another instance. Remove the game's files yourself.",
+      "unsupported_os": "This instance was installed for another system and cannot be started here.",
+      "upgrade_kept": "{version} couldn't be downloaded. Your installed version of {game} stays as it was."
+    },
+    "library": {
+      "manager_not_found": "Library manager was not found. Restart the launcher and report this error to its developers.",
+      "own_exists": "{game} is already in your library.",
+      "reserved_instance_id": "This instance uses a reserved name and cannot be added to your library.",
+      "save_failed": "The game could not be added to your library. Restart the launcher and try again."
+    },
+    "list_accounts": {
+      "failed": "Failed to load the account list."
+    },
+    "list_local_mod": {
+      "failed": "Couldn't read the mod's files."
+    },
+    "list_logs": {
+      "failed": "The logs couldn't be read."
+    },
+    "list_save_backups": {
+      "failed": "The save backups could not be listed."
+    },
+    "list_seeding": {
+      "failed": "Couldn't load the list of seeding torrents."
+    },
+    "local_mod": {
+      "copy_failed": "The mod's files could not be copied. Check that the launcher can write to its folder and to the game folder.",
+      "failed": "Something went wrong with your mod. Try again.",
+      "not_kept": "The launcher no longer has this mod's files. Remove the mod and add it again.",
+      "source_missing": "The file or folder you picked is not there anymore."
+    },
+    "local_mod_dir": {
+      "failed": "Couldn't create the folder for the mod."
+    },
+    "log_page_error": {
+      "failed": "Couldn't write the error to the launcher's log."
+    },
+    "login_auto": {
+      "failed": "Couldn't read the sign-in from the Steam app. This can happen with several accounts signed in. Use another sign-in method."
+    },
+    "login_creds": {
+      "failed": "Failed to sign in with this username and password."
+    },
+    "login_qr": {
+      "failed": "Failed to sign in with the QR code."
+    },
+    "manifest": {
+      "decompress_failed": "Failed to decompress the game manifest.",
+      "decrypt_failed": "Failed to decrypt the game manifest.",
+      "download_failed": "Failed to download the game manifest.",
+      "fetch_failed": "Failed to fetch the game manifest from Steam.",
+      "fetch_timeout": "Timed out while fetching the game manifest from Steam.",
+      "invalid_id": "The game manifest ID is invalid.",
+      "parse_failed": "Failed to parse the game manifest.",
+      "request_code_failed": "Failed to request the manifest code from Steam.",
+      "request_code_missing": "The manifest code is missing."
+    },
+    "match_files": {
+      "failed": "Couldn't check which files the player keeps. Try again."
+    },
+    "mod_files": {
+      "failed": "The launcher's list of the mods' files couldn't be read or saved."
+    },
+    "mod_profile": {
+      "invalid": "This isn't a mod profile, or part of it is missing. Copy the whole code or pick another file.",
+      "other_game": "This mod profile is for another game ({game})."
+    },
+    "mod_sites": {
+      "failed": "{site} could not be read. Check your connection and try again.",
+      "need_missing": "{name} needs {needed}, which can't be found for this game.",
+      "no_files": "{name} has no files that can be added.",
+      "too_many": "This mod needs too many others to add them at once.",
+      "unsupported": "{site} doesn't say where this game's mods go, and neither does its registry. Let the registry's author know."
+    },
+    "move": {
+      "failed": "{game} couldn't be moved and stays where it was. Problem with {path}: {reason}",
+      "leftover": "{game} was moved, but its old folder couldn't be deleted. You can delete {path} yourself.",
+      "no_space": "There isn't enough space there for {game}: it needs {needed}, and {free} is free.",
+      "outside_games": "{game} opens in a tool, so its files have to be in that tool's Games folder: {path}",
+      "source": "The folder {path} can't be moved: it is missing, or also holds another game or the launcher's files.",
+      "target_inside": "A game can't be moved into its own folder. Pick another one.",
+      "target_used": "The folder {path} already has files in it. Pick an empty one."
+    },
+    "move_instance": {
+      "failed": "Couldn't move the game."
+    },
+    "open_path": {
+      "failed": "The folder or file could not be opened.",
+      "missing": "{path} doesn't exist. It may have been moved or deleted.",
+      "refused": "{path} is a program or script, which the launcher doesn't open."
+    },
+    "page_files": {
+      "failed": "Couldn't read the file details from the download page."
+    },
+    "patch": {
+      "backup_failed": "{file} could not be kept for undoing the patch, so it wasn't changed. Check that the drive has free space.",
+      "bad_metadata_magic": "The game metadata is invalid or corrupted.",
+      "corrupt_metadata_file": "The game metadata file is corrupted.",
+      "create_failed": "{file} could not be created in the game folder.",
+      "diff_invalid": "The patch file for {file} is damaged. Verifying the game files can bring it again.",
+      "diff_missing": "The patch file {diff} isn't in the installation folder. Report this to the registry's authors.",
+      "diff_result": "Patching {file} gave the wrong result, so it was left as it was. Report this to the registry's authors.",
+      "diff_source": "{file} isn't the version the patch is made for, so it was left as it was. Verify the game files and try again.",
+      "diff_too_large": "The patch would make {file} too large.",
+      "diff_unsupported": "The patch file for {file} isn't in a format this launcher reads (bsdiff). Report this to the registry's authors.",
+      "edit_failed": "The patch couldn't change {file} safely, so the file was left as it was. Report this to the registry's authors.",
+      "failed": "Patching the game files failed.",
+      "file_missing": "A file the registry patches isn't in the installation folder. Report this to the registry's authors.",
+      "files_failed": "The patch couldn't copy, move or delete {path}. Close programs that use it, then try again.",
+      "files_in_the_way": "The patch can't put {path} in place: a file or folder of that name is in the way.",
+      "files_missing": "{path}, which the patch copies or moves, isn't in the installation folder. Report this to the registry's authors.",
+      "files_needs_folder": "The patch gives no folder for the files of {path}. Report this to the registry's authors.",
+      "games_dir": "This patch writes the games folder, which only a tool has.",
+      "invalid_regex": "The patch contains an invalid pattern.",
+      "not_text": "{file} isn't a UTF-8 text file, so the patch can't edit it.",
+      "parse_assembly_failed": "Failed to read the game assembly for patching.",
+      "parse_failed": "The patch can't read {file}: line {line} isn't valid. The file may be damaged; verifying the game files can restore it.",
+      "patch_metadata_failed": "Failed to patch the game metadata.",
+      "path_blocked": "The patch can't reach {path} in {file}: something on the way isn't an object or a list. Report this to the registry's authors.",
+      "regex_build_failed": "Failed to build a regex for patching.",
+      "replace_file_failed": "Failed to replace the game file.",
+      "reserved_path": "The patch names {file}, which it can't change. Report this to the registry's authors.",
+      "save_assembly_failed": "Failed to save the patched game assembly.",
+      "too_large": "{file} is too large for the patch to edit.",
+      "undo_failed": "{file} could not be put back as it was before the patch. Close the game and other programs that use it, then try again.",
+      "unsupported": "This registry uses a “{type}” patch task, which this launcher can't run. Update the launcher to use it.",
+      "unsupported_value": "The patch can't write {path} in {file}: this kind of file can't hold that value. Report this to the registry's authors.",
+      "unsupported_yaml": "The patch can't edit {file} in place: it uses anchors, aliases, tags, merge keys or several documents (line {line}). Report this to the registry's authors."
+    },
+    "patch_assembly": {
+      "failed": "Failed to patch the game assembly."
+    },
+    "patch_config": {
+      "failed": "Couldn't change the game's configuration file."
+    },
+    "patch_delta": {
+      "failed": "Couldn't patch a game file."
+    },
+    "patch_file": {
+      "failed": "Couldn't patch a game file."
+    },
+    "patch_files": {
+      "failed": "Couldn't change the game's files."
+    },
+    "patch_metadata": {
+      "failed": "Failed to patch the game metadata."
+    },
+    "pick_download": {
+      "failed": "Couldn't get the file from the download page. Try again."
+    },
+    "power_off": {
+      "failed": "The computer could not be put to sleep or shut down."
+    },
+    "preferences": {
+      "get": "Failed to load your preferences.",
+      "speed_limit": "A speed limit must be from 0.1 to 1000 MB/s.",
+      "torrent_port": "The port must be a whole number from 1024 to 65535.",
+      "unsupported_language": "The selected language is not supported.",
+      "update": "Failed to save your preferences."
+    },
+    "prepare_script": {
+      "failed": "Couldn't prepare the registry's script."
+    },
+    "presence_game": {
+      "failed": "Couldn't show the game on Discord."
+    },
+    "presence_game_ended": {
+      "failed": "Couldn't clear the game from Discord."
+    },
+    "presence_sync": {
+      "failed": "Couldn't update the Discord activity."
+    },
+    "preview_patch": {
+      "failed": "Couldn't work out what the patches would change."
+    },
+    "probe_download_size": {
+      "failed": "Couldn't check the download size."
+    },
+    "program": {
+      "bad_file": "{file} isn't an .exe, .bat or .cmd file, so it can't be run. Report this to the registry's authors.",
+      "changed": "{file} changed after you agreed to run it, so it wasn't run. Try again.",
+      "failed": "{file} ended with an error or was closed early (exit code {code}). Try again, and report this to the registry's authors if it keeps happening.",
+      "missing": "{file}, which the registry runs, isn't in the installation folder. Report this to the registry's authors.",
+      "not_allowed": "The program needs administrator rights, which weren't given, so it wasn't run. Try again and allow them.",
+      "not_found": "The registry runs a program here, but the installation folder has none. Report this to the registry's authors.",
+      "start_failed": "The program could not be started. Check that your antivirus didn't block it.",
+      "unsupported": "This system can't run the program."
+    },
+    "proton": {
+      "canonicalize_prefix_failed": "Failed to resolve the Proton prefix path.",
+      "create_prefix_failed": "Failed to create the Proton prefix.",
+      "executable_not_found": "The Proton executable was not found.",
+      "failed": "Proton failed to start the game.",
+      "home_not_found": "Your home folder could not be found.",
+      "invalid_tool": "No Proton build was found in {path}.",
+      "no_installations_found": "No Proton found. Install it in Steam, add GE-Proton to compatibilitytools.d, or pick a folder in the settings.",
+      "not_a_prefix": "{path} does not look like a Proton prefix, so nothing was deleted.",
+      "only_supported_on_linux": "Proton is only supported on Linux.",
+      "parent_dir_not_found": "The Proton parent folder was not found.",
+      "prefix_not_created": "Launch the game once first: winetricks needs the prefix Proton makes.",
+      "prefix_not_directory": "The Proton prefix path is not a folder.",
+      "prefix_not_empty": "{path} already holds other files. Pick an empty or new folder, or one that is already a prefix: Reset would delete everything else in it.",
+      "prefix_protected": "The prefix cannot be {path}: it is, or holds, your home folder, the game's folder or the launcher's own.",
+      "prefix_tool_exited": "The tool ended with error code {code}. What it printed is saved in {log}",
+      "prefix_tool_failed": "Failed to start the tool in the prefix.",
+      "reset_failed": "Failed to reset the prefix.",
+      "tool_missing": "The chosen Proton build is no longer there: {path}. Pick another one in the settings.",
+      "wine_not_found": "The Proton build at {path} has no Wine of its own that winetricks could use.",
+      "winetricks_missing": "Winetricks was not found. Install it from your distribution, or use umu-launcher with a Proton build that ships it, such as GE-Proton.",
+      "winetricks_verbs_needed": "Name the components to install. Winetricks' own window needs winetricks installed on the system."
+    },
+    "read_config": {
+      "failed": "Couldn't read the game's configuration file."
+    },
+    "read_log": {
+      "failed": "The log couldn't be read."
+    },
+    "registry": {
+      "asset_failed": "An image of the registry could not be downloaded.",
+      "asset_unsafe": "The registry lists an image the launcher can't keep. Report this to the registry's authors.",
+      "custom_disabled": "This launcher only shows its own registry, so others can't be added.",
+      "file_id_changed": "{path} now holds the registry with id “{id}”. Remove this registry and add the file again.",
+      "file_invalid": "{path} isn't a valid registry: {detail}",
+      "file_missing": "The registry file {path} doesn't exist anymore. Put it back, or remove the registry.",
+      "file_not_json": "{path} isn't valid JSON.",
+      "file_unreadable": "The launcher can't read {path}. Remove the registry and add the file again with Choose a JSON file.",
+      "manager_not_found": "Registry manager was not found. Restart the launcher and report this error to its developers.",
+      "no_file": "There's no file at {path}.",
+      "remove_failed": "The registry could not be removed. Try again.",
+      "save_failed": "The registry could not be saved. Check that the launcher's folder can be written to and try again.",
+      "unreadable": "The saved copy of this registry is damaged. Each refresh tries to load it again; if it doesn't come back, remove it and add it again.",
+      "url_id_changed": "This address now serves another registry, with the id {id}, so it isn't refreshed. If you trust it, remove this registry and add the address again.",
+      "url_invalid": "The registry at this address isn't valid: {detail}",
+      "url_not_json": "What this address serves isn't a registry: it isn't valid JSON."
+    },
+    "remove_files": {
+      "failed": "Some of the mod's files couldn't be removed, so it stays on. Close anything that uses them and apply again.",
+      "invalid_pattern": "The list of files to remove contains an invalid regular expression. Report this to the registry's authors."
+    },
+    "remove_mod_files": {
+      "failed": "Some of the mod's files couldn't be removed, so it stays on. Close anything that uses them and apply again."
+    },
+    "remove_shortcuts": {
+      "failed": "Couldn't remove the shortcuts."
+    },
+    "rename_instance_data": {
+      "failed": "Couldn't move the mods' data to the new version. Close anything that uses it and try again."
+    },
+    "resolve_actions": {
+      "failed": "Couldn't look up the build on GitHub. Try again later."
+    },
+    "resolve_release": {
+      "failed": "Couldn't look up the release on GitHub. Try again later."
+    },
+    "resolve_request": {
+      "failed": "Couldn't read the file's address. Try again later."
+    },
+    "restore_files": {
+      "failed": "Couldn't bring back some of your kept files after the download. They wait in the game's folder, under .launcher-kept; the launcher tries again next time."
+    },
+    "restore_main": {
+      "failed": "Couldn't bring back the launcher window."
+    },
+    "restore_saves": {
+      "failed": "The saves could not be restored."
+    },
+    "run_program": {
+      "failed": "Couldn't run the registry's program."
+    },
+    "run_script": {
+      "failed": "Couldn't run the registry's script."
+    },
+    "running_games": {
+      "failed": "Failed to check whether the game is running."
+    },
+    "runtime": {
+      "install_failed": "Failed to download the Steam Linux Runtime.",
+      "missing": "This game needs the Steam Linux Runtime ({runtime}), which was not found. Install umu-launcher in the launcher settings, or the runtime in Steam.",
+      "remove_failed": "Failed to remove the Steam Linux Runtime.",
+      "scout_missing": "This game needs the Steam Linux Runtime 1.0 (scout), which was not found. Download it in the launcher settings, or install Steam."
+    },
+    "save_backups_dir": {
+      "failed": "The backups folder could not be opened."
+    },
+    "saves": {
+      "damaged": "The backup {file} is damaged or missing.",
+      "failed": "The saves at {path} could not be copied: {reason}",
+      "folder_missing": "The backups folder {path} can't be reached. Connect its drive, or pick another folder in the launcher's settings.",
+      "folder_unsafe": "{path} is in a folder of a game or the launcher, where the backups could be deleted. Pick another one.",
+      "other_paths": "This backup is of another save folder than the game uses now.",
+      "protected": "{path} holds more than one game's saves. Pick the folder with only the saves.",
+      "too_big": "There is too much in {path} for it to be only saves.",
+      "unsafe_path": "The registry's path for saves is not allowed: {path}"
+    },
+    "scoped_checksums": {
+      "failed": "Couldn't work out which files to verify."
+    },
+    "scout_install": {
+      "failed": "Couldn't download the Steam Linux Runtime."
+    },
+    "scout_remove": {
+      "failed": "Couldn't remove the Steam Linux Runtime."
+    },
+    "script": {
+      "bad_file": "The script file has the wrong extension for its shell (.bat or .cmd for cmd, .ps1 for PowerShell). Report this to the registry's authors.",
+      "changed": "The script changed after you agreed to run it, so it wasn't run. Try again to see the new script.",
+      "failed": "A script the registry runs failed (exit code {code}). Report this to the registry's authors if it keeps happening.",
+      "invalid": "A script in the registry gives neither its text nor a file, or both. Report this to the registry's authors.",
+      "manager_not_found": "Script manager was not found. Restart the launcher and report this error to its developers.",
+      "missing": "The script file the registry names isn't in the installation folder. Report this to the registry's authors.",
+      "start_failed": "The script could not be started. Check that its shell is installed.",
+      "too_large": "The script the registry runs is too large to show. Report this to the registry's authors.",
+      "unsupported": "This system can't run the script."
+    },
+    "session_place": {
+      "failed": "Couldn't find out where the sign-in is kept."
+    },
+    "set_error_reports": {
+      "failed": "Couldn't change the error reports setting."
+    },
+    "set_quit_question": {
+      "failed": "Couldn't set the question asked before quitting."
+    },
+    "set_save_backups_dir": {
+      "failed": "The backups folder could not be changed."
+    },
+    "set_transfer_settings": {
+      "failed": "Couldn't apply the download settings."
+    },
+    "shared_mod_files": {
+      "failed": "The files the mods share couldn't be checked."
+    },
+    "shortcut_places": {
+      "failed": "Couldn't check the game's shortcuts."
+    },
+    "shortcuts": {
+      "failed": "The shortcut for {game} could not be changed.",
+      "no_steam": "No Steam account was found on this computer. Start Steam and sign in, then try again.",
+      "steam_unreadable": "Steam's list of added games could not be read, so the launcher left it as it is: {path}.",
+      "taken": "A shortcut the launcher didn't make is already there: {path}. Rename or remove it, then try again.",
+      "unsafe": "{game} can't have a shortcut: its registry names it in a way a shortcut can't hold.",
+      "unsupported": "Shortcuts aren't available on this system."
+    },
+    "sign_out": {
+      "failed": "Couldn't sign out of the account. Try again."
+    },
+    "solve_challenge": {
+      "failed": "Couldn't complete the download site's verification. Try again."
+    },
+    "staged_parts": {
+      "failed": "The parts of the archive downloaded so far could not be read."
+    },
+    "start_game": {
+      "failed": "Failed to launch the game."
+    },
+    "start_prefix_tool": {
+      "failed": "Failed to start the tool in the prefix."
+    },
+    "stash_files": {
+      "failed": "Couldn't put your kept files aside before the download, so it didn't start. Close anything that uses them and try again."
+    },
+    "steam": {
+      "connect_failed": "Could not connect to Steam. Check your internet connection and try again.",
+      "public_denied": "Steam did not allow downloading {game} without an account, although the registry marks it as public. Report this to the registry's authors."
+    },
+    "steam_copy": {
+      "failed": "The game could not be copied from Steam at {path}: {reason}",
+      "gone": "Steam no longer has this game fully installed.",
+      "inside_steam": "Pick a folder outside of Steam's library."
+    },
+    "steam_shortcuts_ready": {
+      "failed": "Couldn't check for Steam."
+    },
+    "stop_game": {
+      "failed": "Failed to stop the game."
+    },
+    "stop_seeding": {
+      "failed": "Couldn't stop seeding."
+    },
+    "submit_guard_code": {
+      "failed": "Failed to submit the Steam Guard code."
+    },
+    "sync_assets": {
+      "failed": "Couldn't save an image from the registry."
+    },
+    "sync_tray": {
+      "failed": "Couldn't update the tray icon."
+    },
+    "take_start_link": {
+      "failed": "Couldn't read the link the launcher was opened with."
+    },
+    "theme": {
+      "empty": "The theme sets nothing the launcher can use.",
+      "install_failed": "Failed to set the theme.",
+      "remove_failed": "Failed to remove the theme.",
+      "too_large": "The theme file is larger than 5 MB."
+    },
+    "token_store": {
+      "keychain_kept": "You're signed out, but the saved sign-in couldn't be removed from your system's keychain. Unlock it, then sign in and out again.",
+      "keychain_locked": "The saved sign-in is in your system's keychain, which couldn't be opened. Unlock it and try again.",
+      "load_failed": "Failed to load the saved sign-in.",
+      "save_failed": "Failed to save the sign-in."
+    },
+    "tray": {
+      "failed": "The tray icon could not be shown, so closing the window still quits the launcher."
+    },
+    "umu": {
+      "install_failed": "Failed to install umu-launcher.",
+      "remove_failed": "Failed to remove umu-launcher."
+    },
+    "umu_install": {
+      "failed": "Couldn't install umu-launcher."
+    },
+    "umu_remove": {
+      "failed": "Couldn't remove umu-launcher."
+    },
+    "undo_patches": {
+      "failed": "Couldn't undo the mod's changes to the game files."
+    },
+    "uninstall_instance": {
+      "failed": "Couldn't uninstall the game. Close anything that uses its files and try again."
+    },
+    "unknown": "An unknown error occurred.",
+    "unpack_parts": {
+      "failed": "Couldn't unpack the downloaded archive. Check that there is free space and try again."
+    },
+    "update_mod_files": {
+      "failed": "The mod's files couldn't be recorded."
+    },
+    "updater": {
+      "check_failed": "Failed to check for launcher updates.",
+      "install_failed": "The launcher update could not be downloaded or installed. Try again later."
+    },
+    "watch_games": {
+      "failed": "Couldn't watch for running games."
+    },
+    "watch_play": {
+      "failed": "Couldn't track the play time."
+    },
+    "wine_running": {
+      "failed": "Couldn't check whether Wine is running."
+    }
+  },
+  "favourites": {
+    "add": "Add to favourites",
+    "empty": "Select the star on a game to add it here.",
+    "mark": "Favourite",
+    "remove": "Remove from favourites",
+    "star": "Favourite: {name}",
+    "title": "Favourites"
+  },
+  "guides": {
+    "close": "Close",
+    "go_on": "Got it, download",
+    "once": "You'll see this only once. It stays in the launcher's settings.",
+    "open": "How it works",
+    "page": {
+      "description": "Some files sit on a site that gives them only to a person, so the launcher needs your help for a moment.",
+      "how": {
+        "text": "Pass the check if there is one, then click the site's download button. The window closes once the file starts, and the launcher downloads, checks and unpacks it. Files in several parts open one page after another, mostly at the start. Closing the window cancels the download.",
+        "title": "What you do"
+      },
+      "risks": {
+        "text": "The page belongs to the file host, not to the launcher, and may show ads and fake download buttons. Don't enter passwords or card details, allow notifications or install anything it offers. The site sees your IP address, like any website.",
+        "title": "What to watch out for"
+      },
+      "title": "How assisted downloads work",
+      "what": {
+        "text": "File hosts often check that you're human or give the file only after a click on their page. The launcher never gets past that for you: it opens the page in a window of its own and waits.",
+        "title": "Why a window opens"
+      }
+    },
+    "registry": {
+      "description": "Every game in the launcher comes from a registry.",
+      "how": {
+        "text": "Which files are downloaded, from where, how they are patched and what starts when you press Launch. Scripts are shown to you before they first run.",
+        "title": "What it decides"
+      },
+      "risks": {
+        "text": "Anyone can publish a registry, and nobody checks it for you. Games run with your account's rights, so a bad one can harm your computer or steal data. The registry's server and those its files come from see your IP address.",
+        "title": "Add only those you trust"
+      },
+      "title": "How registries work",
+      "what": {
+        "text": "A list of games someone publishes, with their versions, mods and where the files come from. The launcher reads it again from time to time, so its authors can change it later.",
+        "title": "What a registry is"
+      }
+    },
+    "steam": {
+      "description": "Only some downloads need it, and the launcher asks when one does.",
+      "how": {
+        "text": "Scan a QR code with the Steam app, enter your username and password, or reuse the account signed in to Steam on this computer. Steam may also ask for a Steam Guard code.",
+        "title": "How you sign in"
+      },
+      "risks": {
+        "text": "The sign-in is used only to download game files. It's saved on this computer, so programs you run could read it. Sign out in the launcher's settings to remove it. If you'd rather not type your password, use the QR code.",
+        "title": "What to know first"
+      },
+      "title": "How Steam sign-in works",
+      "what": {
+        "text": "Many games' files come straight from Steam, which gives them only to accounts that own the game. Public files need no account.",
+        "title": "Why an account is needed"
+      }
+    },
+    "torrent": {
+      "description": "This way of downloading gets files from other people instead of one server.",
+      "how": {
+        "text": "While downloading, the launcher also sends the pieces you already have to other peers. Seeding means going on with that after the download finished, until a limit you can set. Both use your upload, and you can turn them off.",
+        "title": "Peers and seeding"
+      },
+      "risks": {
+        "text": "Your IP address is visible to the trackers and to everyone sharing the same torrent, even with sharing off. Sharing files you have no rights to may be illegal where you live. Some networks block torrents, and on a metered connection uploads count too. Only download from registries you trust.",
+        "title": "What to know first"
+      },
+      "title": "How torrents work",
+      "what": {
+        "text": "The files are cut into small pieces. The launcher collects them from many people who have them (peers) and checks each piece as it arrives. The more people share, the faster it goes; when nobody does, the download waits.",
+        "title": "What a torrent is"
+      }
+    }
+  },
+  "history": {
+    "chart": "Each day, {time} at most",
+    "empty": "Nothing in the last 30 days. Days are counted from this version of the launcher on.",
+    "games": "Most played in the last 30 days",
+    "month": "Last 30 days",
+    "none": "None",
+    "open": "Show play history",
+    "title": "Play history",
+    "total": "In total",
+    "under_minute": "Under a minute",
+    "week": "Last 7 days"
+  },
+  "launch": {
+    "args": {
+      "default_hint": "Added before yours",
+      "label": "Launch arguments",
+      "placeholder": "Type an argument, then a space",
+      "remove": "Remove {arg}",
+      "replace": "Replace the arguments before these",
+      "replace_hint": "Uses only yours. When off, they're added after the game's own."
+    },
+    "effective": {
+      "args": "Arguments",
+      "count": "{args, plural, one {# argument} other {# arguments}} · {env, plural, one {# variable} other {# variables}}",
+      "env": "Variables",
+      "none": "None",
+      "source": {
+        "app": "Registry",
+        "app_user": "Game settings",
+        "instance": "Registry, this instance",
+        "instance_user": "This instance",
+        "link": "Link",
+        "mod": "Mod {name}",
+        "mod_part": "Mod {name}: {part}",
+        "preset": "Preset {name}",
+        "steam": "Steam",
+        "user_preset": "Custom preset {name}"
+      },
+      "title": "What the game starts with"
+    },
+    "env": {
+      "add": "Add variable",
+      "as_rows": "Edit as list",
+      "as_text": "Edit as text",
+      "label": "Environment variables",
+      "name": "NAME",
+      "raw_hint": "Not a variable; kept as written",
+      "remove": "Remove {name}",
+      "remove_line": "Remove line",
+      "value": "value",
+      "value_of": "Value of {name}"
+    },
+    "presets": {
+      "default": "Default",
+      "delete": "Delete {name}",
+      "description": "Description",
+      "edit": "Edit {name}",
+      "edit_title": "Edit preset",
+      "name": "Name",
+      "new": "New preset",
+      "none": "None",
+      "other": "Other",
+      "save": "Save",
+      "save_current": "Save these as a preset",
+      "save_description": "Pick it on any instance of this game.",
+      "save_title": "Save a preset",
+      "yours": "Custom"
+    }
+  },
+  "library": {
+    "continue": "Continue playing",
+    "count": "{count, plural, one {# game} other {# games}}",
+    "empty": {
+      "browse": "Browse games",
+      "description": "Games you download show up here.",
+      "header": "No games installed yet"
+    },
+    "installed": "Installed",
+    "just_now": "just now",
+    "launch_game": "Launch {name}",
+    "launches": "{count, plural, one {Launched # time} other {Launched # times}}",
+    "never_played": "Never played",
+    "not_installed": "Not installed",
+    "own": {
+      "add": "Add game",
+      "args": "Launch arguments",
+      "change": "Change",
+      "cover": "Cover",
+      "cover_hint": "Optional. A wide image fits best.",
+      "description": "Play time, save backups, shortcuts and collections work as usual. It gets no updates, and its files are never changed or deleted.",
+      "edit": "Game details",
+      "edit_hint": "The file it starts, its name and cover",
+      "file": "File to start",
+      "has_cover": "The current one",
+      "images": "Images",
+      "label": "From this computer",
+      "missing": "The game's file is gone",
+      "name": "Name",
+      "no_cover": "Remove",
+      "pick_cover": "Choose an image",
+      "pick_file": "Choose the file",
+      "programs": "Programs",
+      "remove": {
+        "button": "Remove",
+        "confirm": "Remove this game from your library? Its files stay where they are.",
+        "hint": "The game's files stay on your computer.",
+        "label": "Remove from library"
+      },
+      "save": "Save",
+      "title": "Add a game from this computer"
+    },
+    "play_time": "{time} played",
+    "played": "Played {when}",
+    "playing_now": "Playing now",
+    "recent": "Played before",
+    "search": "Search your library",
+    "search_empty": {
+      "browse": "Search in Browse",
+      "header": "No games in your library match “{query}”"
+    },
+    "show_all": "Show all games",
+    "sort": {
+      "added": "Recently added",
+      "label": "Sort games",
+      "name": "Name",
+      "played": "Last played",
+      "size": "Size on disk",
+      "time": "Most played"
+    },
+    "status": {
+      "downloading": "Downloading {percent}%",
+      "installed": "Installed",
+      "not_installed": "Not installed",
+      "playing": "Playing",
+      "queued": "Queued"
+    },
+    "unlisted": {
+      "description": "No registry lists them any more: they can be played, but not updated or downloaded again.",
+      "no_file": "The file to start isn't known",
+      "title": "Without a registry",
+      "uninstall": "Uninstall {name}?",
+      "uninstall_hint": "Deletes {path} with everything in it, saves too. You can't download this game again from your registries.",
+      "uninstall_unknown": "Check the folder first: the launcher doesn't know which files are the game's. Everything in {path} is deleted, saves too."
+    },
+    "updates": "Updates",
+    "updates_empty": "Everything is up to date"
+  },
+  "logs": {
+    "copied": "Copied",
+    "copy": "Copy",
+    "hint": "Names of users and accounts, passwords and tokens are left out, so you can share it.",
+    "none": "There is no log yet. It's written when a game is launched.",
+    "of_game": "Log of {name}",
+    "pick": "Which log",
+    "show": "Show",
+    "title": "Logs"
+  },
+  "menu": {
+    "open_folder": "Open install folder",
+    "open_page": "Go to page"
+  },
+  "move": {
+    "cancel": "Stop moving",
+    "game": {
+      "header": "Change the folder of {game}",
+      "legend": "What about the game's files?",
+      "move": {
+        "button": "Move files",
+        "hint": "Works between drives too. The old folder is deleted.",
+        "label": "Move them there"
+      },
+      "new_folder": "New folder",
+      "point": {
+        "button": "Change folder",
+        "hint": "For files you moved there yourself.",
+        "label": "Only change the folder"
+      }
+    },
+    "games": {
+      "already_there": "Already there",
+      "description": "Each game gets a folder of its own there. You can't play a game while it moves.",
+      "header": "Move installed games",
+      "hint": "Moves the games you pick to another folder or drive.",
+      "in_queue": "In the queue",
+      "label": "Move installed games",
+      "moving": "{count, plural, one {# game is being moved.} other {# games are being moved.}}",
+      "open": "Choose games...",
+      "space": "Needs {needed}, {free} free",
+      "start": "{count, plural, =0 {Move} one {Move # game} other {Move # games}}",
+      "target": "Move to",
+      "tool_folder": "Goes into its tool's Games folder: {path}"
+    },
+    "in_progress": "This game is being moved to another folder. Its settings come back once that's done.",
+    "progress": "See progress"
+  },
+  "nav": {
+    "browse": "Browse",
+    "library": "Library",
+    "your_apps": "Your apps"
+  },
+  "news": {
+    "more": "Read more",
+    "title": "News",
+    "unseen": "News (unread)"
+  },
+  "notifications": {
+    "download": {
+      "done": {
+        "body": "The download finished.",
+        "title": "{game} is ready"
+      },
+      "failed": {
+        "body": "Open the launcher to see what went wrong.",
+        "title": "{game} could not be downloaded"
+      }
+    },
+    "move": {
+      "done": {
+        "body": "It's ready to play from its new folder.",
+        "title": "{game} was moved"
+      }
+    }
+  },
+  "palette": {
+    "button": "Search everything (Ctrl K)",
+    "check": "Check for game updates",
+    "empty": "Nothing found for “{query}”",
+    "folder": "Open folder: {name}",
+    "launch": "Launch {name}",
+    "pause": "Pause downloads",
+    "placeholder": "Search games, settings and commands",
+    "resume": "Resume downloads",
+    "settings": "Settings: {name}",
+    "title": "Search everything",
+    "update_all": "Update all games"
+  },
+  "power": {
+    "awake": "Downloading or installing",
+    "notice": "Open the launcher to cancel.",
+    "shutdown": {
+      "text": "Everything has downloaded. The computer shuts down in {seconds} s.",
+      "title": "Shutting down"
+    },
+    "sleep": {
+      "text": "Everything has downloaded. The computer goes to sleep in {seconds} s.",
+      "title": "Going to sleep"
+    }
+  },
+  "programs": {
+    "review": {
+      "description": "{app} wants to run this program on your computer.",
+      "every_time": "You'll be asked every time.",
+      "file": "Program",
+      "found": "The registry doesn't name the file, so the launcher looked for it. Check that it's the right one.",
+      "run": "Run program",
+      "title": "Run a program?",
+      "warning": "Programs run with your account's rights, or an administrator's if you allow it, and can change or delete any of your files. Only run programs from registries you trust."
+    },
+    "running": {
+      "text": "Finish in the program's window. The launcher continues once it closes.",
+      "title": "Program running"
+    }
+  },
+  "queue": {
+    "down": "Move down",
+    "front": "Move to the front",
+    "game": "Waits until the game closes",
+    "held": {
+      "game": "Downloads wait while a game is running.",
+      "offline": "There is no network. Downloads go on by themselves once it is back."
+    },
+    "hours": "Waits until {from}",
+    "now": "Download now",
+    "offline": "Waiting for the network",
+    "outside_hours": "Downloads run only between {from} and {to}.",
+    "pause": "Pause",
+    "pause_all": "Pause all",
+    "paused": "Paused",
+    "pausing": "Pauses after this step",
+    "resume": "Resume",
+    "resume_all": "Resume all",
+    "retrying": "Connection problem. Next try in {seconds} s ({attempt} of {attempts})",
+    "try_now": "Try now",
+    "up": "Move up"
+  },
+  "saves": {
+    "back_up": "Back up saves",
+    "backups": "Backups",
+    "backups_folder": {
+      "clear": "Use the launcher's own folder",
+      "hint": "For every game. A synced folder, such as OneDrive's, keeps them off this computer too.",
+      "label": "Backups folder",
+      "modal": "Choose a folder for save backups",
+      "moving": "Moving the backups...",
+      "placeholder": "The launcher's own folder"
+    },
+    "delete": "Delete backup",
+    "delete_confirm": "Delete this backup for good?",
+    "delete_from": "Delete the backup from {date}",
+    "files": "{count, plural, one {# file} other {# files}}",
+    "folder": {
+      "clear": "Forget the folder",
+      "hint": "Pick the folder with only this game's saves to back them up.",
+      "label": "Save folder",
+      "placeholder": "Not set"
+    },
+    "found": {
+      "label": "Saves on this computer",
+      "none": "The game has no saves yet."
+    },
+    "keep": {
+      "hint": "The oldest ones of a version are deleted.",
+      "label": "Backups to keep"
+    },
+    "made": "Backup made.",
+    "on_change": {
+      "hint": "Before an update, a file check and uninstalling.",
+      "label": "Back up before changes"
+    },
+    "on_exit": {
+      "hint": "Each time the game closes, if the saves changed.",
+      "label": "Back up after playing"
+    },
+    "open_backups": "Open backups folder",
+    "reason": {
+      "manual": "Made by you",
+      "reset": "Before a prefix reset",
+      "restore": "Before a restore",
+      "session": "After playing",
+      "uninstall": "Before uninstalling",
+      "update": "Before an update",
+      "verify": "Before a file check"
+    },
+    "restore": "Restore",
+    "restore_confirm": "Replace the saves? They are backed up first.",
+    "restore_from": "Restore the backup from {date}",
+    "restored": "Saves restored. The previous ones are in a new backup.",
+    "running": "Close the game to back up or restore its saves.",
+    "title": "Saves",
+    "total": "{count, plural, one {# backup} other {# backups}}, {size}",
+    "unchanged": "Nothing changed since the last backup."
+  },
+  "screenshots": {
+    "failed": "The picture could not be loaded.",
+    "next": "Next",
+    "position": "{index} of {count}",
+    "previous": "Previous",
+    "title": "Screenshots"
+  },
+  "scripts": {
+    "close": "Close",
+    "done": {
+      "title": "Script finished"
+    },
+    "failed": {
+      "title": "Script failed"
+    },
+    "output": {
+      "empty": "No output yet"
+    },
+    "review": {
+      "args": "Arguments",
+      "decline": "Don't run",
+      "description": "{app} wants to run this script on your computer.",
+      "inline": "Written in the registry",
+      "registry": "Registry",
+      "remember": "You won't be asked again unless the script changes.",
+      "run": "Run script",
+      "shell": "Runs with",
+      "source": "Script",
+      "title": "Run a script?",
+      "warning": "Scripts run with your account's rights and can change or delete any of your files. Only run scripts from registries you trust."
+    },
+    "running": {
+      "title": "Running script"
+    },
+    "shell": {
+      "bash": "bash",
+      "cmd": "Command Prompt (cmd)",
+      "powershell": "PowerShell",
+      "sh": "sh"
+    },
+    "status": {
+      "done": "Finished",
+      "failed": "Exited with code {code}",
+      "running": "Running...",
+      "stopped": "Stopped"
+    },
+    "stop": "Stop",
+    "stopped": {
+      "title": "Script stopped"
+    }
+  },
+  "settings": {
+    "app": {
+      "args": {
+        "hint": "Used by every instance of this game.",
+        "label": "Default launch arguments"
+      },
+      "directory": {
+        "clear": "Use the launcher's default",
+        "hint": "Empty uses the launcher's default. Existing installations don't move.",
+        "label": "Default install folder"
+      },
+      "env": {
+        "hint": "Used by every instance of this game. $VAR isn't expanded.",
+        "label": "Environment variables"
+      },
+      "games_directory": {
+        "hint": "Where new games that open in this tool are installed. The tool finds games' updates and DLC in this folder only: after a change, games left in the old one start without them.",
+        "hint_any": "Where new games that open in this tool are installed, unless you pick another folder for one.",
+        "label": "Games folder"
+      },
+      "presets": {
+        "hint": "Named sets of arguments and variables to pick on any instance."
+      },
+      "proton_hint": "Proton is set in the Launcher and Instance tabs."
+    },
+    "downloads": {
+      "activity": {
+        "footer": "Only the launcher's own traffic and file activity. Steam traffic is estimated and can read high.",
+        "title": "Last 2 minutes"
+      },
+      "chart": {
+        "ago": "{seconds} s ago",
+        "disk": "Launcher's file activity",
+        "network": "Launcher's download traffic",
+        "no_disk": "This system doesn't report the launcher's reads and writes",
+        "now": "Now",
+        "read": "Reads",
+        "received": "In",
+        "sent": "Out",
+        "waiting": "Collecting data...",
+        "written": "Writes"
+      },
+      "drives": {
+        "empty": "No drives were found.",
+        "footer": "Space needed is a minimum: archives take more once unpacked.",
+        "needs": "Downloads still need at least {size}",
+        "removable": "Removable",
+        "short": "Not enough space: downloads still need at least {size}",
+        "space": "{free} free of {total}",
+        "title": "Drives",
+        "used": "Downloads go here"
+      },
+      "queue": {
+        "count": "{count, plural, one {# item} other {# items}}",
+        "empty": "Nothing is downloading.",
+        "files": "{done} of {total} files",
+        "game_files": "Game files",
+        "held": "Waits for the retry",
+        "mod_off": "Turning the mod off",
+        "mod_settings": "Mod settings",
+        "mod_tasks": "Mod tasks",
+        "mod_version": "Switching the mod's version",
+        "move": "Moving to",
+        "patch": "Patch",
+        "steam": "Steam depot {depot}",
+        "steam_copy": "Copying from Steam",
+        "title": "Queue"
+      },
+      "seeding": {
+        "footer": "Seeding stops at its limit, when the game starts or changes, or when the launcher quits.",
+        "shared": "Shared {uploaded} of {target} · {rate}/s · {minutes} min left at most",
+        "stop": "Stop",
+        "title": "Seeding"
+      },
+      "stats": {
+        "checking": "Checking files: {speed}",
+        "disk": "File writes",
+        "left": "Time left",
+        "network": "Download traffic",
+        "read": "Reads: {speed}",
+        "sent": "Out: {speed}",
+        "speed": "Download speed",
+        "unavailable": "Not available"
+      },
+      "when": {
+        "awake": {
+          "hint": "While something downloads or installs. The screen can still turn off.",
+          "label": "Keep the computer awake"
+        },
+        "continue": {
+          "hint": "Off, unfinished downloads come back paused.",
+          "label": "Continue downloads at startup"
+        },
+        "done": {
+          "hint": "Once, after a minute to cancel. Not while a game is running or after a failed download.",
+          "label": "When everything is done",
+          "options": {
+            "none": "Do nothing",
+            "shutdown": "Shut down the computer",
+            "sleep": "Put the computer to sleep"
+          }
+        },
+        "hours": {
+          "from": "From",
+          "hint": "Outside these hours the queue waits. “Update and launch” still works.",
+          "label": "Download only between",
+          "to": "Until"
+        },
+        "playing": {
+          "hint": "What downloads do until you close it. “Update and launch” still works.",
+          "label": "While a game is running",
+          "limit": "Speed limit during a game",
+          "options": {
+            "limit": "Limit the speed",
+            "none": "Download normally",
+            "pause": "Pause downloads"
+          }
+        },
+        "title": "When to download",
+        "updates": {
+          "hint": "What happens when one is out. Each game can have its own setting.",
+          "label": "Game updates"
+        }
+      }
+    },
+    "global": {
+      "install_path": {
+        "label": "Default install folder",
+        "modal": "Choose the default install folder"
+      },
+      "language": {
+        "hint": "For the launcher, not for your games.",
+        "label": "Language",
+        "options": {
+          "sys": "System default"
+        }
+      }
+    },
+    "instance": {
+      "args": {
+        "hint": "Passed to the game when it starts.",
+        "label": "Launch arguments"
+      },
+      "choice": {
+        "confirm": "Switch to {name} and download the game's files again now?",
+        "hint": "Switching downloads the files again, over the ones you have."
+      },
+      "directory": {
+        "hint": "Where the files are. Picking another folder can move them there.",
+        "label": "Install folder",
+        "outside": {
+          "hint": "{tool} may not find this game's updates and DLC here.",
+          "label": "Outside the Games folder",
+          "move": "Move to the Games folder"
+        }
+      },
+      "env": {
+        "hint": "Override the game's variables with the same name.",
+        "label": "Environment variables"
+      },
+      "executable": {
+        "browse": "Choose...",
+        "filter": "Programs",
+        "hint": "Found in the game's files. Pick another if the game doesn't start.",
+        "label": "File to start",
+        "none": "Nothing in the folder looks like the game."
+      },
+      "hidden": {
+        "hint": "Hides it from the library too. While open, it stays in the sidebar.",
+        "label": "Hide in sidebar"
+      },
+      "import": "Import existing installation",
+      "log": {
+        "hint": "What the game printed on its last launch.",
+        "label": "Launch log"
+      },
+      "not_in_library": "This instance isn't installed. Download it, or import an existing installation below.",
+      "patches": {
+        "after": "After:",
+        "before": "Before:",
+        "close": "Close",
+        "count": "{count, plural, one {# change} other {# changes}}",
+        "description": "What this version's patches would do to its files as they are now. Mods aren't included.",
+        "hint": "See what this version's patches would change now. Nothing is written.",
+        "kind": {
+          "change": "Change",
+          "copy": "Copy",
+          "create": "Create",
+          "delete": "Delete",
+          "folder": "New folder",
+          "move": "Move"
+        },
+        "label": "Preview changes",
+        "line": "Line {line}",
+        "loading": "Checking the files...",
+        "more_files": "{count, plural, one {And # more} other {And # more}}",
+        "none": "Nothing to change",
+        "other_system": "A script or program for another system, skipped here",
+        "preview": "Preview...",
+        "program": "What a program changes can't be previewed. This is what it runs:",
+        "program_found": "What a program changes can't be previewed. You pick the one to run when it's needed, from those found then. Found now:",
+        "script": "What a script changes can't be previewed. This is what it runs:",
+        "skipped": "Skipped, the file isn't there",
+        "when": {
+          "install": "After installing, updating or verifying",
+          "launch": "Before every launch"
+        }
+      },
+      "prefix": {
+        "choose": "Choose...",
+        "folder": {
+          "hint": "Windows settings and often saves. Empty uses .proton in the game folder.",
+          "label": "Prefix folder"
+        },
+        "header": "Wine prefix",
+        "pending": "Apply the new prefix folder before using these tools.",
+        "reset": {
+          "button": "Reset prefix",
+          "confirm": "Delete everything in the prefix, including saves kept there?"
+        },
+        "running": "The game is running. Close it to change its prefix.",
+        "winecfg": {
+          "button": "Open winecfg",
+          "hint": "Sets the Windows version, graphics, audio and drives the game sees.",
+          "label": "Wine configuration"
+        },
+        "winetricks": {
+          "button": "Run",
+          "hint": "Installs Windows components, such as fonts. Empty opens winetricks.",
+          "label": "Winetricks"
+        }
+      },
+      "preset": {
+        "hint": "Sets of arguments and variables to turn on. They come after yours.",
+        "label": "Presets"
+      },
+      "proton": {
+        "hint": "Runs this game's Windows files on Linux.",
+        "label": "Proton",
+        "legacy": "Earlier setting: {value}. Used only if that build is found."
+      },
+      "proton_log": {
+        "hint": "Writes a detailed log but slows the game down. Turn it off when done.",
+        "label": "Proton debug log"
+      },
+      "running": "The game is running. Close it to verify, move or uninstall.",
+      "runtime": {
+        "hint": "The libraries the game runs with. Change it if the game doesn't start.",
+        "label": "Steam Linux Runtime",
+        "registry": "Registry default ({name})"
+      },
+      "shortcuts": {
+        "create": "Add",
+        "desktop_hint": "Puts the game's icon on your desktop.",
+        "hint": "Shortcuts launch the game directly. Update one to refresh its name and icon.",
+        "made": "Added",
+        "menu_hint": "Lists the game with your installed apps.",
+        "remove": "Remove",
+        "steam_hint": "Lists the game in Steam. Restart Steam to see it.",
+        "update": "Update"
+      },
+      "size": "Size on disk",
+      "tool": {
+        "auto": "Automatic ({tool})",
+        "hint": "The program this game opens in.",
+        "label": "Tool",
+        "missing": "{tool} isn't installed yet: Launch offers to install it.",
+        "none": "None of your registries has a tool that opens this game."
+      },
+      "uninstall": {
+        "hint": "Deletes the install folder with everything in it.",
+        "label": "Remove from this computer"
+      },
+      "uninstall_confirm": "Remove all files?",
+      "uninstall_not_game": "The game isn't in {path}. Delete this folder and everything in it anyway?",
+      "uninstall_tool": "{count, plural, =0 {Remove the tool with its settings and saves?} one {Remove the tool with its settings and saves? # game stays, but won't start until it is installed again.} other {Remove the tool with its settings and saves? # games stay, but won't start until it is installed again.}}",
+      "updates": {
+        "default": "As in launcher settings",
+        "hint": "They never download during a game. Mods wait for you to update them.",
+        "label": "Updates"
+      },
+      "variant": {
+        "hint": "The system the files are for. Fixed once installed.",
+        "label": "Platform"
+      },
+      "verify": "Verify files",
+      "verify_hint": "Downloads again what is missing or damaged.",
+      "verify_label": "File check",
+      "verify_unlisted": "This version is no longer listed, so there is nothing to check its files against.",
+      "wrapper": {
+        "hint": "A command the game runs through. Several work too.",
+        "label": "Wrapper command"
+      }
+    },
+    "launcher": {
+      "about": {
+        "available": "Version {version} is available.",
+        "check": "Check for updates",
+        "checking": "Checking",
+        "header": "About",
+        "installed": "Version {version} is installed. Restart the launcher to use it.",
+        "latest": "You have the latest version.",
+        "no_updater": "This build can't check for updates."
+      },
+      "account": {
+        "none": "Only needed for some Steam downloads.",
+        "none_label": "Not signed in",
+        "sign_in": "Sign in",
+        "sign_out": "Sign out",
+        "signed_in": "Signed in as {account}"
+      },
+      "background": {
+        "hint": "Closing the window keeps {name} in the tray, so downloads continue.",
+        "label": "Keep running in the background"
+      },
+      "check_updates": {
+        "hint": "Looks for a new version of the launcher when it starts and every 6 hours.",
+        "label": "Check for updates automatically"
+      },
+      "controller": {
+        "hint": "Move through the launcher with a gamepad.",
+        "label": "Controller navigation"
+      },
+      "data": {
+        "collections": "{count, plural, one {# collection} other {# collections}}",
+        "confirm": {
+          "description": "It's added to what you have here. Settings are replaced by the file's.",
+          "registries": "These registries are added too. Only go on if you trust them:",
+          "title": "Import this data?"
+        },
+        "export": "Save to a file",
+        "exported": "Your data was saved.",
+        "games": "{count, plural, one {# game's data} other {# games' data}}",
+        "hint": "Settings, registries, collections, play time, presets and mod profiles. Not games or saves.",
+        "import": "Import",
+        "imported": "Your data was imported.",
+        "imported_without": "Imported, except for these registries: {names}",
+        "label": "Take your data to another computer",
+        "restart": "Restart to apply settings",
+        "settings": "{count, plural, one {# setting} other {# settings}}"
+      },
+      "directory": {
+        "hint": "Where new games are installed. Existing installations don't move."
+      },
+      "discord_activity": {
+        "hint": "Shows the game you're playing on your Discord profile.",
+        "label": "Discord activity"
+      },
+      "error_reports": {
+        "hint": "Sends errors and crashes of the launcher to its developers.",
+        "label": "Send error reports"
+      },
+      "game_start": {
+        "hint": "What the window does. The tray needs Keep running in the background.",
+        "label": "When a game starts",
+        "options": {
+          "minimize": "Minimize",
+          "none": "Do nothing",
+          "tray": "Hide to the tray"
+        }
+      },
+      "interface_size": {
+        "hint": "Makes everything bigger or smaller. Ctrl with +, - or 0 too.",
+        "label": "Interface size"
+      },
+      "logs": {
+        "delete": "Delete logs",
+        "deleted": "{count, plural, =0 {There were no logs to delete.} one {Deleted # log.} other {Deleted # logs.}}",
+        "hint": "What each game printed on its last launch.",
+        "label": "Launch logs",
+        "open": "Open folder"
+      },
+      "notifications": {
+        "hint": "Tells you when an install, update or verification finishes or fails.",
+        "label": "Download notifications"
+      },
+      "registry": {
+        "add": {
+          "already_added": "This registry is already added.",
+          "button": "Add registry",
+          "description": "Enter an http:// or https:// address or the path of a JSON file, or choose the file.",
+          "file": "Choose a JSON file",
+          "header": "Add registry",
+          "hint": "Load",
+          "insecure": "This address uses plain http://, so anyone on the network could change the registry. Only add it if you trust the network and the server."
+        },
+        "apps": "{count, plural, one {# game} other {# games}}",
+        "builtin": "built-in",
+        "empty": "No registries added.",
+        "header": "Registries",
+        "refresh": "Refresh now",
+        "refreshed": "Refreshed {when}",
+        "remove": "Remove registry",
+        "remove_confirm": "Remove this registry? You need its address to add it again.",
+        "remove_confirm_games": "Remove this registry? These installed games stay on disk, but get no more updates: {games}",
+        "saved_copy": "Using the copy from {date}.",
+        "shadowed": "Another registry with the same games is used for: {games}",
+        "skipped": "Left out for a mistake in the registry: {games}",
+        "skipped_kept": "Shown as before, for a mistake in the registry: {games}",
+        "tools": "{count, plural, one {# tool} other {# tools}}",
+        "unreachable": "Couldn't refresh it: its server can't be reached."
+      },
+      "registry_refresh": {
+        "hint": "How often the launcher looks for new games and updates.",
+        "label": "Refresh registries",
+        "options": {
+          "default": "Every {minutes} min (default)",
+          "hours": "{hours, plural, one {Every hour} other {Every # hours}}",
+          "minutes": "Every {minutes} min",
+          "startup": "Only at startup"
+        }
+      },
+      "report": {
+        "button": "Save report data",
+        "description": "The file stays on your computer until you send it to someone. Names of users and accounts, passwords and tokens are left out.",
+        "details": "Versions, system, settings, registries, games with their mods, recent errors",
+        "files": "In the file:",
+        "hint": "Puts the logs, versions, settings and your list of games in one file.",
+        "label": "Report a problem",
+        "save": "Save",
+        "saved": "The report data was saved.",
+        "title": "Save data for a report?"
+      },
+      "seed": {
+        "hint": "Keeps sharing finished torrents. Needs Share while downloading.",
+        "label": "Seed after downloading",
+        "until": {
+          "hint": "Whichever comes first. Ratio 1 is the full size.",
+          "hours": "{hours, plural, one {# hour} other {# hours}}",
+          "label": "Seed until",
+          "minutes": "{minutes} min",
+          "ratio": "Ratio {ratio}",
+          "time": "Time"
+        }
+      },
+      "sign_in_storage": {
+        "credential_manager": "Kept in Windows Credential Manager on this computer.",
+        "file": "Kept in a file, as no system keychain could be used: {path}",
+        "keyring": "Kept in your system's keyring on this computer.",
+        "label": "Saved sign-in"
+      },
+      "speed_limit": {
+        "download": {
+          "hint": "Shared by these downloads. Applies right away.",
+          "label": "Download speed limit"
+        },
+        "none": "No limit",
+        "unit": "MB/s",
+        "upload": {
+          "hint": "Shared by all torrents. Applies right away.",
+          "label": "Upload speed limit"
+        }
+      },
+      "steam_speed": {
+        "hint": "{workers} workers download pieces at once, from {servers} servers.",
+        "label": "Steam download speed",
+        "option": "{name} ({workers, plural, one {# worker} other {# workers}})",
+        "options": {
+          "high": "High",
+          "low": "Low",
+          "normal": "Normal"
+        }
+      },
+      "theme": {
+        "choose": "Choose file",
+        "hint": "A CSS file that changes the launcher's look.",
+        "label": "Custom theme",
+        "remove": "Remove"
+      },
+      "torrent": {
+        "dht": {
+          "hint": "Finds peers without a tracker. Turn it off if your network blocks it.",
+          "label": "Find peers through DHT"
+        },
+        "footer": "Applies the next time the torrent client starts.",
+        "port": {
+          "any": "Any",
+          "hint": "Where other peers connect. Empty uses any free port.",
+          "label": "Listening port"
+        },
+        "upload": {
+          "hint": "Sends pieces to other peers. Without it, downloads can be slower.",
+          "label": "Share while downloading"
+        },
+        "upnp": {
+          "hint": "Forwards the listening port, so more peers can reach you.",
+          "label": "Open the port on the router (UPnP)"
+        }
+      },
+      "web": {
+        "footer": "Files from websites, file hosts and release pages."
+      }
+    },
+    "leave": {
+      "description": "Some of your changes aren't applied yet. Leaving discards them.",
+      "discard": "Discard and leave",
+      "header": "Leave without applying?",
+      "stay": "Stay"
+    },
+    "mods": {
+      "all_off": {
+        "back": "Back as before",
+        "button": "Turn off all mods",
+        "done": "You turned off all mods. Their earlier state is kept, so you can bring it back.",
+        "forget": "Keep as it is now",
+        "hint": "To see whether a mod causes a problem. You can turn them back on together."
+      },
+      "apply": "Apply changes",
+      "applying": "Applying",
+      "blocked": "Can't be used with {names}",
+      "category": {
+        "other": "Other"
+      },
+      "choice": {
+        "hint": "Switching removes this option's files and downloads the mod again when you apply.",
+        "pending": "The mod's files download again once you apply."
+      },
+      "conflicts": {
+        "hint": "Can't be on at the same time as these.",
+        "label": "Can't be used with {names}"
+      },
+      "default": {
+        "hint": "Enabled automatically unless you turn it off.",
+        "label": "On by default"
+      },
+      "details": "Show details of {name}",
+      "discard": "Discard",
+      "downloading": "Downloading",
+      "enabled": "{enabled} of {total} enabled",
+      "files": {
+        "archive": "Archive, unpacked into {path}",
+        "archive_root": "Archive, unpacked into the game folder",
+        "build": "{repo}, build {build}",
+        "depot": "Steam depot {depot}",
+        "depot_into": "Steam depot {depot}, into {path}",
+        "editable": {
+          "config": "Your settings are written into it before every launch",
+          "header": "Files you can edit",
+          "kept": "Yours: updates leave your changes alone"
+        },
+        "header": "Files",
+        "none": "This mod adds no files.",
+        "release": "{repo}, release {release}",
+        "restore": {
+          "button": "Restore defaults",
+          "confirm": "Delete your kept files and download the mod's own copies again?",
+          "confirm_off": "Delete your kept files? The mod is off, so nothing replaces them.",
+          "hint": "Deletes your changes to the kept files and brings the mod's own copies again."
+        },
+        "torrent": "Torrent, into the game folder",
+        "torrent_into": "Torrent, into {path}",
+        "whole_depot": "Every file in the depot"
+      },
+      "filter": {
+        "all": "All",
+        "label": "Show",
+        "on": "On",
+        "registry": "From the registry",
+        "yours": "Custom"
+      },
+      "group": {
+        "last": "The game needs one of these. Pick another to switch.",
+        "none": "None",
+        "required": "Required"
+      },
+      "header": "Mods",
+      "issue": {
+        "choice": "{name}: an option isn't offered, so the default is used",
+        "custom": "{name}: a custom mod you have to add yourself",
+        "custom_url": "{name}: a custom mod to add yourself, from {url}",
+        "header": "Some of {name} can't be used here. The rest waits for you to apply it.",
+        "missing": "{name}: not offered for this version of the game",
+        "setting": "{name}: the value of {setting} doesn't fit, so the default is used",
+        "unusable": "{name}: can't be on with the other mods, or needs one that's missing",
+        "version": "{name}: version {version} isn't offered"
+      },
+      "kind": {
+        "dlc": "DLC",
+        "mod": "Mods",
+        "update": "Updates"
+      },
+      "left": {
+        "changed": "{count, plural, one {# file stayed because it changed since the mod was installed.} other {# files stayed because they changed since the mod was installed.}}",
+        "close": "Dismiss",
+        "more": "{count, plural, other {and # more}}",
+        "replaced": "{count, plural, one {# file stayed because the game may need it. It's still the mod's version; verify the files to restore the original.} other {# files stayed because the game may need them. They're still the mod's versions; verify the files to restore the originals.}}"
+      },
+      "local": {
+        "add": "Add mod",
+        "add_description": "The launcher keeps a copy and adds it to the game folder while the mod is on.",
+        "add_title": "Add a custom mod",
+        "cancel": "Cancel",
+        "header": "Custom mods",
+        "kind": {
+          "file": "File",
+          "folder": "Folder",
+          "hint": "Files from this computer, or a download from an address.",
+          "label": "What to add",
+          "url": "Download",
+          "zip": "Archive (zip, 7z, RAR)"
+        },
+        "name": "Name",
+        "name_hint": "How the mod is listed here.",
+        "none": "Add your own file, folder, archive or download.",
+        "remove": "Remove {name}",
+        "remove_confirm": "Remove",
+        "remove_description": "Its files are removed from the game folder, along with the launcher's copy.",
+        "remove_title": "Remove {name}?",
+        "source": "From",
+        "source_hint": "The launcher keeps a copy, so you can delete the original.",
+        "strip_root": "Leave out the archive's top folder",
+        "strip_root_hint": "For archives that hold everything in one folder.",
+        "target": "Into the folder",
+        "target_hint": "A folder inside the game folder, such as BepInEx/plugins.",
+        "target_placeholder": "The game folder itself",
+        "unpack": "Unpack it as an archive",
+        "unpack_hint": "Adds what's in the archive instead of the archive itself.",
+        "url": "Address",
+        "url_hint": "The https:// address the file downloads from.",
+        "warning": "Turning the mod off removes the files it added. Files of the game it replaced stay; Verify files restores the originals."
+      },
+      "no_filter_match": "No mods to show with this filter.",
+      "no_match": "No mods match “{query}”.",
+      "none": "No mods are available for this instance.",
+      "not_in_library": "This instance isn't installed. Download it, or import it in the Instance tab, to manage its mods.",
+      "order": {
+        "apply_hint": "Used once you apply. A mod always comes after the ones it needs.",
+        "description": "Mods go into the game folder from top to bottom. When two have the same file, the lower one wins.",
+        "down": "Move {name} down",
+        "hint": "The load order decides whose files the game gets.",
+        "moved": "{name}: place {place} of {total}",
+        "none": "No mods are on.",
+        "overlap": "{files, plural, one {Shares # file with {names}} other {Shares # files with {names}}}; {won, plural, =0 {none from this mod} other {# from this mod}}",
+        "reset": "Default order",
+        "title": "Load order",
+        "up": "Move {name} up"
+      },
+      "pending": "{count, plural, one {# change not applied yet} other {# changes not applied yet}}",
+      "pending_off": "Turns off when you apply",
+      "pending_on": "Turns on when you apply",
+      "profiles": {
+        "added": "{name} was added",
+        "code": "Paste the code here",
+        "copied": "Code copied",
+        "copy": "Copy the code of {name}",
+        "copy_hint": "Copy as a code to paste",
+        "count": "{count, plural, one {# mod on} other {# mods on}}",
+        "delete": "Delete {name}",
+        "delete_confirm": "Delete",
+        "description": "Which mods are on, with their versions, settings and order, saved for every version of this game.",
+        "export": "Save {name} to a file",
+        "export_hint": "Save to a file",
+        "import": "Import",
+        "import_file": "From a file",
+        "import_hint": "Only adds it to the list. Your mods change once you use it and apply.",
+        "import_label": "Import a mod profile",
+        "name": "Name",
+        "none": "No mod profiles yet. Save the mods you use now, or import someone else's.",
+        "save": "Save",
+        "save_hint": "Changes you haven't applied aren't included.",
+        "save_label": "Save the current mods",
+        "save_over": "This replaces the mod profile with that name.",
+        "title": "Mod profiles",
+        "use": "Use",
+        "use_label": "Use {name}"
+      },
+      "queued": "Waiting in queue",
+      "removal_hint": "Turning a mod off removes the files it added. Files it replaced or you changed stay; Verify files in the Instance tab restores the game's own.",
+      "remove": {
+        "header": "Also removed when turned off",
+        "none": "Turning it off removes the files it added. If it was installed before the launcher kept track of them, they stay."
+      },
+      "required_by": {
+        "hint": "Turning it off turns these off too.",
+        "label": "Needed by {names}"
+      },
+      "requires": {
+        "hint": "Turning it on turns these on too.",
+        "label": "Needs {names}"
+      },
+      "running": "The game is running. Close it to change its mods.",
+      "search": "Search mods",
+      "setting": {
+        "changed": "Settings changed",
+        "current": "The file holds {value} now",
+        "footer": "Only values you change are written to the game's files, before every launch. Reset stops changing a value.",
+        "invalid": "This value doesn't fit.",
+        "open": "Settings of {name}",
+        "pending": "Not applied",
+        "range": "From {min} to {max}",
+        "reset": "Reset {name}",
+        "reset_hint": "Back to default",
+        "target": {
+          "args": "Launch arguments",
+          "config": "Config file · path",
+          "env": "Environment variable"
+        }
+      },
+      "sites": {
+        "add": "Add",
+        "add_label": "Add {name}",
+        "added": "Added",
+        "also_adds": "{count, plural, one {Also adds # mod it needs} other {Also adds # mods it needs}}",
+        "browse": "Browse mods",
+        "category": {
+          "all": "All categories",
+          "label": "Category"
+        },
+        "description": "What you add, and anything it needs, joins your custom mods. Apply changes to put it in the game.",
+        "downloads": "{count, plural, one {# download} other {# downloads}}",
+        "loading": "Looking for mods",
+        "more": "Show more",
+        "no_text": "Its author didn't write anything about it.",
+        "none": "No mods found.",
+        "open_page": "Open {name} on {site}",
+        "pick_file": "This mod has several files. Pick the one to add.",
+        "retry": "Try again",
+        "search": "Search {site}",
+        "see_files": "Choose a file",
+        "sort": {
+          "label": "Sort mods",
+          "newest": "Newest",
+          "popular": "Most popular",
+          "updated": "Recently updated"
+        },
+        "tabs": {
+          "about": "Description",
+          "files": "Files",
+          "needs": "Needs",
+          "versions": "Versions"
+        },
+        "title": "Browse mods",
+        "update": "Update",
+        "update_all": "Update all ({count})",
+        "update_label": "Update {name} to {version}",
+        "updated": "Updated {when}",
+        "warning": "Mods run code made by other players. Add only ones you trust."
+      },
+      "stage": {
+        "install": {
+          "hint": "Downloaded once, after installing or verifying.",
+          "label": "After install"
+        },
+        "launch": {
+          "hint": "Downloaded before every launch.",
+          "label": "Before launch"
+        }
+      },
+      "tabs": {
+        "files": "Files",
+        "label": "Mod details",
+        "overview": "Overview",
+        "settings": "Settings",
+        "versions": "Versions"
+      },
+      "toggle": "Use {name}",
+      "unsupported": "Needs a newer launcher",
+      "unused": {
+        "conflicts": "Not in use: can't be used with {names}",
+        "needs": "Not in use: needs {names}"
+      },
+      "use": "Use this mod",
+      "use_hint": "Adds the mod to the game, or takes it out when off.",
+      "version": {
+        "blocked": "Can't be used with {names}",
+        "default": "Default",
+        "hint": "Switching removes this version's files and downloads the new one when you apply.",
+        "label": "Version of {name}",
+        "pending": "The new version is used once you apply."
+      }
+    },
+    "on_this_page": "On this page",
+    "search": {
+      "empty": "No settings match “{query}”",
+      "label": "Search settings"
+    },
+    "sections": {
+      "advanced": "Advanced",
+      "background": "Background and notifications",
+      "data": "Your data",
+      "display": "Display",
+      "files": "Files",
+      "install": "Installation",
+      "launch": "Launch options",
+      "logs": "Logs and reporting problems",
+      "privacy": "Privacy",
+      "shortcuts": "Shortcuts and sidebar",
+      "torrents": "Torrents",
+      "uninstall": "Uninstalling",
+      "web": "Web downloads"
+    },
+    "tabs": {
+      "app": "App",
+      "downloads": "Downloads",
+      "instance": "Instance",
+      "launcher": "Launcher settings",
+      "mods": "Mods"
+    }
+  },
+  "shortcuts": {
+    "app_menu": "Applications menu",
+    "desktop": "Desktop",
+    "start_menu": "Start menu",
+    "steam": "Steam library"
+  },
+  "start_failed": {
+    "added": "Turned on: {names}",
+    "changed": "Mods changed since the game last worked:",
+    "log": "Show log",
+    "no_mods": "Launch without mods",
+    "no_mods_hint": "Launching without mods turns them off. You can turn them back on in the game's settings, under Mods.",
+    "removed": "Turned off: {names}",
+    "title": "A problem with {game}",
+    "updated": "Updated: {names}"
+  },
+  "steam_copy": {
+    "button": "Copy from Steam",
+    "cancel": "Stop copying",
+    "found": "Found in Steam",
+    "from_settings": "Copy from Steam ({size})",
+    "hint": "Copies Steam's files, then checks them. Steam keeps its own.",
+    "other_version": "It's another version: files that differ will be downloaded.",
+    "same_version": "It's the same version.",
+    "space": "Needs {needed}, {free} free."
+  },
+  "tags": {
+    "2d": "2D",
+    "3d": "3D",
+    "action": "Action",
+    "action roguelike": "Action roguelike",
+    "action rpg": "Action RPG",
+    "adventure": "Adventure",
+    "anime": "Anime",
+    "arcade": "Arcade",
+    "atmospheric": "Atmospheric",
+    "base building": "Base building",
+    "building": "Building",
+    "card game": "Card game",
+    "casual": "Casual",
+    "city builder": "City builder",
+    "classic": "Classic",
+    "comedy": "Comedy",
+    "controller": "Controller support",
+    "coop": "Co-op",
+    "crafting": "Crafting",
+    "dating sim": "Dating sim",
+    "driving": "Driving",
+    "dungeon crawler": "Dungeon crawler",
+    "exploration": "Exploration",
+    "fantasy": "Fantasy",
+    "fighting": "Fighting",
+    "first-person": "First-person",
+    "funny": "Funny",
+    "hack and slash": "Hack and slash",
+    "horror": "Horror",
+    "indie": "Indie",
+    "isometric": "Isometric",
+    "jrpg": "JRPG",
+    "lan": "LAN",
+    "life sim": "Life sim",
+    "management": "Management",
+    "multiplayer": "Multiplayer",
+    "music": "Music",
+    "mystery": "Mystery",
+    "online": "Online",
+    "open world": "Open world",
+    "party": "Party",
+    "physics": "Physics",
+    "pixel graphics": "Pixel graphics",
+    "platformer": "Platformer",
+    "post-apocalyptic": "Post-apocalyptic",
+    "psychological horror": "Psychological horror",
+    "puzzle": "Puzzle",
+    "racing": "Racing",
+    "realistic": "Realistic",
+    "relaxing": "Relaxing",
+    "roguelike": "Roguelike",
+    "roguelite": "Roguelite",
+    "rpg": "RPG",
+    "sandbox": "Sandbox",
+    "sci-fi": "Sci-fi",
+    "server": "Server",
+    "shooter": "Shooter",
+    "simulation": "Simulation",
+    "singleplayer": "Singleplayer",
+    "sports": "Sports",
+    "stealth": "Stealth",
+    "story rich": "Story rich",
+    "strategy": "Strategy",
+    "survival": "Survival",
+    "survival horror": "Survival horror",
+    "tactical": "Tactical",
+    "third-person": "Third-person",
+    "top-down": "Top-down",
+    "tower defense": "Tower defense",
+    "turn-based": "Turn-based",
+    "visual novel": "Visual novel",
+    "vr": "VR",
+    "walking simulator": "Walking simulator",
+    "zombies": "Zombies"
+  },
+  "tools": {
+    "games": "{count, plural, =0 {No games installed for it} one {# game installed for it} other {# games installed for it}}",
+    "games_folder": {
+      "hint": "Games for {tool} always install into its Games folder. Change that folder to use another drive.",
+      "open": "{tool} settings"
+    },
+    "install": {
+      "along": "Install {tool} with the game",
+      "hint": "Left out, Launch offers it later.",
+      "installed": "Installed",
+      "legend": "Tool",
+      "missing": "Not installed",
+      "pick": "Several tools can open this game. You can change it later."
+    },
+    "offer": {
+      "description": "{game} opens in {tool}, which isn't installed. Install it, and the game starts once it's there.",
+      "header": "Install {tool}?",
+      "install": "Install {tool}"
+    },
+    "page": {
+      "available": "Not installed",
+      "description": "Emulators and other programs your games open in",
+      "empty": {
+        "description": "Emulators and other programs show up here when a game needs one.",
+        "header": "No tools yet"
+      },
+      "installed": "Installed",
+      "none_installed": "No tools installed yet. Install one here, or along with a game that opens in it.",
+      "search": "Search tools",
+      "search_empty": "No tools match “{query}”"
+    },
+    "title": "Tools"
+  },
+  "tray": {
+    "busy": {
+      "quit": "Quit",
+      "stay": "Keep running",
+      "text": "Downloads or changes to game files are still running. Quitting stops them. Unfinished downloads wait in Downloads for the next start.",
+      "title": "Quit now?"
+    },
+    "open": "Open",
+    "quit": "Quit"
+  },
+  "updater": {
+    "available": "Version {version} is available. Download and install it?",
+    "downloading": "Updating the launcher",
+    "downloading_percent": "Updating the launcher: {percent}%",
+    "out": "Update to {version}",
+    "restart": "Restart to update",
+    "title": "Launcher update"
+  },
+  "updates": {
+    "all": "Update all",
+    "changes": "What's new",
+    "check": "Check now",
+    "count": "{count, plural, one {# update available} other {# updates available}}",
+    "none": "Your games are up to date.",
+    "playing": "Playing now. Close the game to update it.",
+    "policy": {
+      "auto": "Download them",
+      "never": "Never",
+      "notify": "Only tell me"
+    },
+    "title": "Updates"
+  },
+  "version": {
+    "actions": {
+      "discord": "Discord",
+      "more": "More",
+      "settings": "Settings",
+      "website": "Website"
+    },
+    "checking": "Checking files",
+    "download": {
+      "addons": {
+        "all": "Select all",
+        "clear": "Clear",
+        "none": "Nothing matches “{query}”.",
+        "search": "Search by name",
+        "selected": "{on} of {total} selected"
+      },
+      "button": "Download",
+      "cancel": "Cancel download",
+      "cancel_confirm": {
+        "delete": {
+          "button": "Cancel and delete files",
+          "label": "Also delete the files downloaded so far"
+        },
+        "description": "Finished files stay on disk, so downloading again resumes from there.",
+        "description_delete": "Everything downloaded so far will be deleted. This can't be undone.",
+        "header": "Cancel downloading {game}?",
+        "keep": "Keep downloading"
+      },
+      "challenge": "Confirm you're human in the {host} window",
+      "checking": "Checking {file}",
+      "details": "Download details",
+      "directory": {
+        "label": "Install folder",
+        "modal": "Choose an install folder"
+      },
+      "eta": {
+        "hours": "{hours} h {minutes} min left",
+        "minutes": "{minutes} min {seconds} s left",
+        "seconds": "{seconds} s left"
+      },
+      "header": "Installation details",
+      "mods": {
+        "default": "{name} (default)",
+        "hint": "Their versions and where their files download from",
+        "legend": "Mods",
+        "version": "Version"
+      },
+      "page": "Click download in the {host} window",
+      "page_part": "Click download in the {host} window (part {part} of {parts})",
+      "peers": "{connected, plural, one {# peer} other {# peers}}, {seeders} seeding",
+      "peers_found": "{found, plural, one {# peer} other {# peers}} found through trackers, DHT and peer exchange",
+      "progress": "{done} of {total}",
+      "replace": {
+        "button": "Switch version",
+        "kept": "The files the game keeps, such as your settings, go along to this version.",
+        "nothing_kept": "Nothing in it goes along to this version.",
+        "warning": "Version {version} is uninstalled first, and its folder deleted with everything in it, saves too:"
+      },
+      "resume": "Resume download",
+      "retry": "Retry",
+      "scripts": "This game runs scripts or programs when installing or launching. You'll review each one before it runs.",
+      "sections": {
+        "content": "Installed with it",
+        "location": "Location",
+        "version": "Version"
+      },
+      "shortcuts": "Add shortcuts",
+      "shortcuts_hint": "Made once the game is installed",
+      "size": {
+        "disk": "On disk",
+        "download": "Download size",
+        "free": "Free space",
+        "freed": "Counts the {size} the old version frees",
+        "more_unknown": "Some sizes are unknown, so it may be more",
+        "more_unpacked": "Archives take more space once unpacked",
+        "unknown": "Unknown"
+      },
+      "space": {
+        "calculating": "Calculating space...",
+        "short": "Not enough free space on this disk"
+      },
+      "speed": "{speed}/s",
+      "step": "Step {step} of {steps}"
+    },
+    "facts": {
+      "downloaded": "Downloaded so far",
+      "last_played": "Last played",
+      "play_time": "Play time",
+      "version": "Version"
+    },
+    "install": "Install",
+    "label": "Version {version}",
+    "launch": "Launch",
+    "launch_as_is": "Launch without updating",
+    "launch_more": "More ways to launch",
+    "launch_updated": "Update and launch",
+    "newer_available": "Newer version available",
+    "no_tool": "No tool that opens it runs on {os}",
+    "open_with": "Opens in {tool}: pick another tool",
+    "preparing_runtime": "Preparing the Steam Linux Runtime...",
+    "registry": {
+      "choose": "Available in {count} registries. Choose one:",
+      "label": "Available in {count} registries",
+      "source": {
+        "http": "Web",
+        "steam": "Steam",
+        "torrent": "Torrent"
+      }
+    },
+    "required_mod": {
+      "button": "Choose {group}",
+      "description": "Pick one to download now. You can switch later in the Mods tab.",
+      "install": "Install",
+      "title": "Choose a mod to start the game"
+    },
+    "starting": "Starting",
+    "status": {
+      "challenge": "Waiting for you",
+      "copying": "Copying from Steam",
+      "downloading": "Downloading",
+      "failed": "Failed",
+      "moving": "Moving files",
+      "patching": "Patching",
+      "preparing": "Preparing",
+      "queued": "Queued ({position} / {total})",
+      "restoring": "Restoring files",
+      "unpacking": "Unpacking",
+      "verifying": "Verifying files"
+    },
+    "stop": "Hold to stop",
+    "tool": "Tool",
+    "unavailable": "Not available on {os}",
+    "uninstall": {
+      "button": "Uninstall"
+    },
+    "unlisted": {
+      "dialog": {
+        "description": "The new version is installed over this one, in the same folder.",
+        "files": "Files that differ are replaced. Files that are already the same aren't downloaded again.",
+        "header": "Update {game}?",
+        "kept": "Your saves and the user folder stay as they are. If the download fails before any file is replaced, this version stays as it is.",
+        "pick": "Update to"
+      },
+      "no_current": "There is no listed version to update it to.",
+      "notice": "This version is no longer listed. You can still play it, but its files can't be checked or downloaded again.",
+      "unfinished": "This version is no longer listed, so its download can't be finished.",
+      "update_to": "Update to {version}"
+    },
+    "unsupported": {
+      "button": "Needs a newer launcher",
+      "hint": "This version uses something this launcher can't do yet. Update the launcher to install it or verify its files."
+    },
+    "update": "Update",
+    "update_available": "Update available",
+    "variant": {
+      "hint": "Native runs directly; Proton runs the Windows version",
+      "label": "Platform",
+      "native": "{os} (native)",
+      "proton": "Windows (Proton)"
+    }
+  }
+}

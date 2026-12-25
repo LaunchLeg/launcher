@@ -1,0 +1,16 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "default-folder",
+	"description": "The default install folder of the LaunchLeg build. Builds run through scripts/tauri.mjs leave this file out and grant their own BRAND_FOLDER instead.",
+	"windows": ["main"],
+	"permissions": [
+		{
+			"identifier": "fs:scope",
+			"allow": [
+				{
+					"path": "$HOME/Games/LaunchLeg/**"
+				}
+			]
+		}
+	]
+}

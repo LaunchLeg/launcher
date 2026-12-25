@@ -1,0 +1,118 @@
+// @vitest-environment happy-dom
+import { waitFor, within } from "@testing-library/react";
+import { expect, test } from "vitest";
+import { renderApp } from "#/test/app.js";
+import { games } from "#/test/games.js";
+
+const [alpha] = games.apps;
+const twoVersions = {
+	...games,
+	apps: [
+		{
+			...alpha,
+			name: "Żółta Łódź",
+			instances: ["2.0", "1.0"].map((version) => ({
+				...alpha.instances[0],
+				version,
+				name: undefined,
+			})),
+		},
+	],
+};
+
+const version = (instanceId: string, settings: object) => ({
+	[`C:\\Config\\library\\alpha\\${instanceId}.json`]: {
+		appId: "alpha",
+		instanceId,
+		appName: "Alpha",
+		os: "windows",
+		installPath: `C:\\Games\\alpha\\${instanceId}`,
+		status: "installed",
+		...settings,
+	},
+	[`C:\\Games\\alpha\\${instanceId}\\Game.exe`]: "game",
+});
+
+test.each([
+	["installed too", { status: "installed" }],
+	["not finished", { status: "incomplete" }],
+])(
+	"continues the version played last, with a newer one %s",
+	async (_, newer) => {
+		const { screen, user, backend } = await renderApp("/library", {
+			registry: twoVersions,
+			files: {
+				...version("2.0", newer),
+				...version("1.0", { lastLaunchedAt: "2026-12-20T10:00:00.000Z" }),
+			},
+		});
+		const hero = (await screen.findByText("Continue playing")).closest(
+			"section",
+		);
+		if (!hero) throw new Error("no hero");
+		expect(within(hero).getByText(/Version 1\.0/)).toBeTruthy();
+		await user.click(within(hero).getByRole("button", { name: "Launch" }));
+		await waitFor(() => expect(backend.callsOf("start_game")).toHaveLength(1));
+		expect(JSON.stringify(backend.callsOf("start_game")[0])).toContain(
+			"alpha\\\\1.0",
+		);
+	},
+);
+
+test("finds a game typed without its Polish letters", async () => {
+	const { screen, user } = await renderApp("/library", {
+		registry: twoVersions,
+		files: version("1.0", {}),
+	});
+	const search = await screen.findByRole("searchbox");
+	await user.type(search, "lodz");
+	const mark = await waitFor(() => {
+		const found = document.querySelector("main mark");
+		if (!found) throw new Error("nothing marked");
+		return found;
+	});
+	expect(mark.textContent).toBe("Łódź");
+	await user.clear(search);
+	await user.type(search, "nothing like it");
+	await waitFor(() => expect(document.querySelector("main mark")).toBeNull());
+});
+
+test("writes only what changes when many games have to", async () => {
+	const versions = ["1", "2", "3", "4", "5", "6"];
+	let written = 0;
+	const { backend } = await renderApp("/library", {
+		registry: {
+			...games,
+			apps: [
+				{
+					...alpha,
+					name: "Renamed",
+					instances: versions.map((version) => ({
+						...alpha.instances[0],
+						version,
+					})),
+				},
+			],
+		},
+		files: Object.assign({}, ...versions.map((id) => version(id, {}))),
+		commands: {
+			// As slow as a disk, so the changes wait for each other
+			"plugin:fs|rename": async ({ oldPath, newPath }) => {
+				await new Promise((resolve) => setTimeout(resolve, 5));
+				const text = backend.files.read(String(oldPath)) ?? "";
+				backend.files.remove(String(oldPath));
+				backend.files.write(String(newPath), text);
+				if (String(newPath).includes("\\library\\")) written++;
+			},
+		},
+	});
+	await waitFor(() => {
+		for (const id of versions)
+			expect(
+				backend.files.json(`C:\\Config\\library\\alpha\\${id}.json`),
+			).toMatchObject({ appName: "Renamed", registryId: "games" });
+	});
+	await new Promise((resolve) => setTimeout(resolve, 200));
+	// Its registry, and what it is remembered by
+	expect(written).toBe(versions.length * 2);
+});

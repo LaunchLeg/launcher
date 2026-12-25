@@ -1,0 +1,167 @@
+import { invokeCommand } from "#lib/core/errors.js";
+import { entryExecutable } from "#lib/instance/uninstall.js";
+import { entryVariant } from "#lib/instance/variants.js";
+import { forVariant } from "#lib/launch/options.js";
+import type { GameProcess } from "#lib/launch/running.js";
+import type { AppSettings, LibraryEntry } from "#schema/library.js";
+import {
+	type AppDetails,
+	isSaveBase,
+	type Os,
+	type SaveBase,
+} from "#schema/registry.js";
+
+/*
+ * Backups of a game's saves (src-tauri/src/files/saves): which files they
+ * are comes from the registry's `saves`, or from a folder the player picked
+ * for a game whose registry names none.
+ */
+
+/** Why a backup was made, shown next to it. */
+type BackupReason =
+	| "manual"
+	| "update"
+	| "verify"
+	| "uninstall"
+	| "reset"
+	| "session"
+	| "restore";
+
+const DEFAULT_KEEP = 10;
+const KEEP_CHOICES = [3, 5, 10, 20, 50] as const;
+
+interface SavesRequest {
+	appId: string;
+	instanceId: string;
+	installDir: string;
+	variant: Os;
+	executable: string;
+	prefix?: string;
+	saves: { base: SaveBase; path: string }[];
+	folder?: string;
+	running?: GameProcess;
+}
+
+/** A backup, as the backend lists it. */
+interface SaveBackup {
+	file: string;
+	instanceId: string;
+	reason: string;
+	// Milliseconds since 1970
+	created: number;
+	size: number;
+	files: number;
+	// Nothing changed since it was made, so no new one was
+	unchanged: boolean;
+}
+
+/** The saves there are now. */
+interface FoundSaves {
+	files: number;
+	bytes: number;
+	folders: string[];
+}
+
+/** What the registry says of an instance's saves, for the files installed. */
+const registrySaves = (
+	app: AppDetails,
+	instanceId: string,
+	os: Os,
+): SavesRequest["saves"] => {
+	const instance = app.instances.find((i) => i.version === instanceId);
+	return (instance?.saves ?? app.saves ?? [])
+		.filter(forVariant(os))
+		.flatMap(({ base = "install", path }) =>
+			isSaveBase(base) ? [{ base, path }] : [],
+		);
+};
+
+/**
+ * What to back up for an installed instance; undefined when neither the
+ * registry nor the player says where its saves are.
+ */
+const savesRequest = (
+	app: AppDetails,
+	entry: LibraryEntry,
+	settings: AppSettings,
+	running?: GameProcess,
+): SavesRequest | undefined => {
+	const variant = entryVariant(entry) ?? "windows";
+	const saves = registrySaves(app, entry.instanceId, variant);
+	const folder = saves.length ? undefined : settings.savesFolder;
+	if (!saves.length && !folder) return undefined;
+	return {
+		appId: entry.appId,
+		instanceId: entry.instanceId,
+		installDir: entry.installPath,
+		variant,
+		executable: entryExecutable(app, entry),
+		prefix: entry.protonPrefix?.trim() || undefined,
+		saves,
+		folder,
+		running,
+	};
+};
+
+/** Whether a backup is made before the game's files change or go. */
+const backsUpOnChange = (settings: AppSettings) =>
+	settings.backupOnChange ?? true;
+
+const findSaves = (request: SavesRequest) =>
+	invokeCommand<FoundSaves>("find_saves", { request });
+
+/** Resolves with nothing when the game has no saves yet. */
+const backupSaves = async (
+	request: SavesRequest,
+	reason: BackupReason,
+	settings: AppSettings,
+): Promise<SaveBackup | undefined> =>
+	(await invokeCommand<SaveBackup | null>("backup_saves", {
+		request,
+		reason,
+		keep: settings.backupKeep ?? DEFAULT_KEEP,
+	})) ?? undefined;
+
+const listBackups = (appId: string) =>
+	invokeCommand<SaveBackup[]>("list_save_backups", { appId });
+
+const restoreBackup = (
+	request: SavesRequest,
+	file: string,
+	settings: AppSettings,
+) =>
+	invokeCommand<void>("restore_saves", {
+		request,
+		file,
+		keep: settings.backupKeep ?? DEFAULT_KEEP,
+	});
+
+const deleteBackup = (appId: string, file: string) =>
+	invokeCommand<void>("delete_save_backup", { appId, file });
+
+const backupsDir = (appId: string) =>
+	invokeCommand<string>("save_backups_dir", { appId });
+
+/**
+ * Keeps every game's backups in `folder`, or in the launcher's own without
+ * one, and moves those there are. The backend saves the setting itself (see
+ * getSaveBackupsFolder). `installed`: the games' folders, to stay out of.
+ */
+const setBackupsFolder = (folder: string | undefined, installed: string[]) =>
+	invokeCommand<void>("set_save_backups_dir", { folder, installed });
+
+export type { BackupReason, FoundSaves, SaveBackup, SavesRequest };
+export {
+	backsUpOnChange,
+	backupSaves,
+	backupsDir,
+	DEFAULT_KEEP,
+	deleteBackup,
+	findSaves,
+	KEEP_CHOICES,
+	listBackups,
+	registrySaves,
+	restoreBackup,
+	savesRequest,
+	setBackupsFolder,
+};

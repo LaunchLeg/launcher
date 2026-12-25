@@ -1,0 +1,841 @@
+@import "tailwindcss";
+@import "tailwindcss-animated";
+
+/*
+ * THEMING
+ *
+ * Every colour, font, radius, shadow and layout choice the launcher makes is
+ * a CSS variable declared in this file, with the default ("launchleg") look as
+ * its value. A theme is a plain CSS file in src/themes/ that overrides any of
+ * them on :root, without Tailwind directives:
+ *
+ *   :root { --color-surface: #1b2531; --radius-button: 0; }
+ *
+ * Theme rules are unlayered, so they win over these defaults (which live in
+ * Tailwind's theme and base layers) whatever order the files load in. A
+ * theme may also set variables on one element, or inside a media or
+ * container query, to change them in one place only.
+ *
+ * The build picks one theme with the VITE_THEME environment variable (the
+ * file name without .css); unset means src/themes/launchleg.css. A theme also
+ * loads its own fonts (see launchleg.css). Over it comes the theme the user
+ * picked in the settings, if any (src/lib/settings/theme.ts, docs/guide/themes.md).
+ *
+ * Two kinds of variables:
+ * - The @theme block below: Tailwind tokens. Each one is also a utility
+ *   (--color-surface → bg-surface, --radius-card → rounded-card), and the
+ *   components use only these, never Tailwind's raw palette.
+ * - The :root block in @layer base: component and layout settings that are
+ *   not a single utility (text case, the instance page's dock layout).
+ */
+
+@theme static {
+	/* --- Fonts -------------------------------------------------------- */
+	--font-body: "Roboto", sans-serif;
+	/* Headings and buttons; see the type-* utilities */
+	--font-display: var(--font-body);
+	--font-mono: "Roboto Mono", monospace;
+	--default-font-family: var(--font-body);
+
+	/* --- Backgrounds -------------------------------------------------- */
+	/* The page, the cards and dialogs on it, the controls and menus on
+	   those, and the strongest edge (scrollbars). Each step is a clear lift
+	   from the one under it; the sidebar sits a shade below the page */
+	--color-canvas: #0a0f1c;
+	--color-surface: #131b2d;
+	--color-raised: #1b2539;
+	--color-edge: #2a3650;
+	/* The recessed well behind text fields, selects and read-only values */
+	--color-well: color-mix(in oklab, var(--color-canvas) 70%, transparent);
+	--color-sidebar: color-mix(in oklab, var(--color-canvas) 80%, #000);
+	/* Keeps a QR code scannable: stays light in every theme */
+	--color-qr: #fff;
+
+	/* --- Text, strongest to faintest --------------------------------- */
+	--color-fg-strong: #fff;
+	--color-fg: #eef1f8;
+	--color-fg-soft: #d6dcea;
+	--color-fg-muted: #b0bad0;
+	--color-fg-subtle: #8f9bb6;
+	--color-fg-faint: #808daa;
+	/* Text and icons on a filled accent or danger control */
+	--color-on-accent: #fff;
+
+	/* --- Hairlines ---------------------------------------------------- */
+	/* Rows inside a card */
+	--color-line-soft: rgb(255 255 255 / 6%);
+	/* Cards, sidebars, page dividers */
+	--color-line: rgb(255 255 255 / 8%);
+	/* Fields, menus, dialogs */
+	--color-line-field: rgb(255 255 255 / 10%);
+	/* Controls floating on artwork, floating bars */
+	--color-line-overlay: rgb(255 255 255 / 12%);
+	/* A hovered card */
+	--color-line-strong: rgb(255 255 255 / 14%);
+	/* A hovered field or overlay control */
+	--color-line-hover: rgb(255 255 255 / 18%);
+	/* A hovered app card */
+	--color-line-bright: rgb(255 255 255 / 24%);
+
+	/* --- Tints laid over a background -------------------------------- */
+	--color-tint-faint: rgb(255 255 255 / 3%);
+	/* Hovered rows and links */
+	--color-tint: rgb(255 255 255 / 5%);
+	/* Chips, highlighted options */
+	--color-tint-strong: rgb(255 255 255 / 7%);
+	--color-tint-hover: rgb(255 255 255 / 10%);
+
+	/* --- Accent ------------------------------------------------------- */
+	/* Primary actions and active states: the logo's blues. 500 fills
+	   buttons (white text 5:1 on it); 400, the bright face, marks focus,
+	   progress and the open page */
+	--color-accent-200: #a9c8ff;
+	--color-accent-300: #74a5fb;
+	--color-accent-400: #4689f7;
+	--color-accent-500: #2563eb;
+	--color-accent-600: #1f54c9;
+	--color-accent-700: #1a45a3;
+	/* Keyboard focus rings and focused fields */
+	--color-focus: var(--color-accent-400);
+	/* Text that calls attention: an update, a change not applied yet */
+	--color-highlight: var(--color-accent-200);
+
+	/* --- Status ------------------------------------------------------- */
+	/* Actions that stop or remove something, muted to the accent's
+	   saturation */
+	--color-danger-400: #c95962;
+	--color-danger-500: #b3434d;
+	/* Error text */
+	--color-danger-fg: oklch(80.8% 0.114 19.571);
+	--color-warning: oklch(87.9% 0.169 91.605);
+
+	/* --- Progress ----------------------------------------------------- */
+	--color-progress: var(--color-accent-400);
+	--color-track: rgb(255 255 255 / 8%);
+	--color-spinner: var(--color-accent-300);
+	--color-spinner-track: rgb(255 255 255 / 10%);
+
+	/* --- Charts ------------------------------------------------------- */
+	/* The Downloads page's speed charts: two series each, told apart by
+	   hue for every kind of colour vision on the dark surfaces (checked
+	   with the dataviz palette validator against all three themes) */
+	--color-chart-1: #4f8cf5;
+	--color-chart-2: #d4892a;
+	/* The chart's grid and the hover line */
+	--color-chart-grid: rgb(255 255 255 / 6%);
+	--color-chart-cursor: rgb(255 255 255 / 25%);
+
+	/* --- Shadows ------------------------------------------------------ */
+	/* Used as shadow-(--shadow-...), so a theme's value reaches them. To drop
+	   one, use 0 0 #0000, not none: these join a box-shadow list. */
+	--color-drop: #000;
+	/* Controls on the artwork: overlay buttons, the main action */
+	--shadow-overlay:
+		0 10px 15px -3px color-mix(in oklab, var(--color-drop) 30%, transparent),
+		0 4px 6px -4px color-mix(in oklab, var(--color-drop) 30%, transparent);
+	--shadow-hero: var(--shadow-overlay);
+	--shadow-dialog: 0 25px 50px -12px
+		color-mix(in oklab, var(--color-drop) 50%, transparent);
+	--shadow-menu:
+		0 20px 25px -5px color-mix(in oklab, var(--color-drop) 50%, transparent),
+		0 8px 10px -6px color-mix(in oklab, var(--color-drop) 50%, transparent);
+	/* Bars floating over a page, like unapplied settings */
+	--shadow-float:
+		0 20px 25px -5px color-mix(in oklab, var(--color-drop) 40%, transparent),
+		0 8px 10px -6px color-mix(in oklab, var(--color-drop) 40%, transparent);
+	--shadow-thumb:
+		0 1px 3px 0 color-mix(in oklab, var(--color-drop) 30%, transparent),
+		0 1px 2px -1px color-mix(in oklab, var(--color-drop) 30%, transparent);
+	/* Settings cards, notices and the hero: a faint top highlight and a soft
+	   drop, so a card reads as lifted off the page */
+	--shadow-card:
+		inset 0 1px 0 0 rgb(255 255 255 / 3%),
+		0 1px 2px 0 color-mix(in oklab, var(--color-drop) 25%, transparent);
+
+	/* --- Buttons ------------------------------------------------------ */
+	--color-button-primary: var(--color-accent-500);
+	--color-button-primary-hover: #2f6de6;
+	--color-button-primary-fg: var(--color-on-accent);
+	--color-button-primary-fg-hover: var(--color-on-accent);
+	--color-button-primary-border: var(--color-line-overlay);
+
+	--color-button-secondary: var(--color-tint-strong);
+	--color-button-secondary-hover: var(--color-tint-hover);
+	--color-button-secondary-fg: var(--color-fg-soft);
+	--color-button-secondary-fg-hover: var(--color-fg-strong);
+	--color-button-secondary-border: var(--color-line-overlay);
+
+	--color-button-danger: var(--color-danger-500);
+	--color-button-danger-hover: #c04f59;
+	--color-button-danger-fg: var(--color-on-accent);
+	--color-button-danger-fg-hover: var(--color-on-accent);
+	--color-button-danger-border: var(--color-line-overlay);
+	/* Fills a button that has to be held down, like Stop */
+	--color-button-hold: rgb(0 0 0 / 25%);
+
+	/* Looks like secondary until hovered */
+	--color-button-destructive: var(--color-button-secondary);
+	--color-button-destructive-hover: color-mix(
+		in oklab,
+		oklch(63.7% 0.237 25.331) 15%,
+		transparent
+	);
+	--color-button-destructive-fg: var(--color-button-secondary-fg);
+	--color-button-destructive-fg-hover: oklch(88.5% 0.062 18.334);
+	--color-button-destructive-border: var(--color-button-secondary-border);
+
+	--color-button-ghost: transparent;
+	--color-button-ghost-hover: var(--color-tint-strong);
+	--color-button-ghost-fg: var(--color-fg-subtle);
+	--color-button-ghost-fg-hover: var(--color-fg);
+	--color-button-ghost-border: transparent;
+
+	/* --- Navigation --------------------------------------------------- */
+	--color-nav-hover: var(--color-tint);
+	--color-nav-active: var(--color-tint-strong);
+	--color-nav-marker: var(--color-accent-400);
+
+	/* --- Browse ------------------------------------------------------- */
+	/* The letters of the jump index: with games, without, and the one the
+	   list is at */
+	--color-index: var(--color-fg-muted);
+	--color-index-empty: color-mix(
+		in oklab,
+		var(--color-fg-faint) 45%,
+		transparent
+	);
+	--color-index-active: var(--color-nav-marker);
+	/* Behind the part of a name a search found */
+	--color-match: color-mix(in oklab, var(--color-accent-500) 45%, transparent);
+
+	/* --- Switch ------------------------------------------------------- */
+	--color-switch-on: var(--color-accent-500);
+	--color-switch-off: rgb(255 255 255 / 12%);
+	--color-switch-off-hover: rgb(255 255 255 / 18%);
+	--color-switch-thumb-on: #fff;
+	--color-switch-thumb-off: oklch(87.2% 0.01 258.338);
+
+	/* --- Scrollbar ---------------------------------------------------- */
+	--color-scrollbar: var(--color-edge);
+	--color-scrollbar-hover: #3a4a6e;
+
+	/* --- Corner radii ------------------------------------------------- */
+	/* The scale: override these three to reshape everything at once */
+	--radius-sm: 0.25rem;
+	--radius-md: 0.375rem;
+	--radius-lg: 0.5rem;
+	--radius-pill: 9999px;
+	/* One per element, to reshape a single one */
+	--radius-button: var(--radius-md);
+	/* Icon buttons and the logo link floating on the artwork */
+	--radius-icon-button: var(--radius-lg);
+	/* Text fields, selects, path pickers, read-only values */
+	--radius-field: var(--radius-md);
+	--radius-switch: var(--radius-pill);
+	--radius-switch-thumb: var(--radius-pill);
+	/* A select's open list and its options */
+	--radius-menu: var(--radius-md);
+	--radius-menu-item: var(--radius-sm);
+	--radius-dialog: var(--radius-lg);
+	/* Settings cards, notices, mod tiles, floating bars */
+	--radius-card: var(--radius-lg);
+	/* Boxes inside a dialog or card, like a registry preview */
+	--radius-inset: var(--radius-md);
+	/* The instance page's bottom area and its download card */
+	--radius-dock: 0;
+	--radius-progress-card: var(--radius-lg);
+	--radius-progress: var(--radius-pill);
+	/* The speed charts' tooltip on the Downloads page */
+	--radius-tooltip: var(--radius-md);
+	/* Sidebar links and settings tabs, and the bar marking the open one */
+	--radius-nav-item: var(--radius-lg);
+	--radius-nav-marker: var(--radius-pill);
+	/* Game cards on the Library and Browse pages */
+	--radius-app-card: var(--radius-lg);
+	/* Their shape: every card image is cropped to it (aspect-app-card) */
+	--aspect-app-card: 467 / 181;
+	/* The last played game at the top of the Library page */
+	--radius-hero: var(--radius-card);
+	/* A letter of Browse's jump index */
+	--radius-index: var(--radius-sm);
+	/* App logos in sidebars */
+	--radius-logo: var(--radius-md);
+	/* Startup parameter chips */
+	--radius-chip: var(--radius-sm);
+	/* A game's tags on its page */
+	--radius-tag: var(--radius-pill);
+	/* Small status dots */
+	--radius-dot: var(--radius-pill);
+	--radius-scrollbar: var(--radius-pill);
+
+	/* The one easing curve for every transition */
+	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+	/* --- Entrances ---------------------------------------------------- */
+	/* Nothing appears from nothing: each starts slightly smaller or lower
+	   and fades in, fast and decelerating. Dialogs stay centred; a select's
+	   list grows from the field (its transform-origin is set when placed) */
+	--animate-dialog-in: dialog-in 200ms var(--ease-out-quint);
+	--animate-menu-in: menu-in 150ms var(--ease-out-quint);
+	/* Bars and cards that come up from below, like unapplied settings */
+	--animate-rise-in: rise-in 200ms var(--ease-out-quint);
+	--animate-backdrop-in: backdrop-in 200ms var(--ease-out-quint);
+
+	/* A progress bar that can't say how far it is, and the light that passes
+	   over one that may stand still for a while */
+	--animate-progress-unknown: progress-unknown 1.4s ease-in-out infinite;
+	--animate-progress-busy: progress-busy 1.6s linear infinite;
+
+	@keyframes progress-unknown {
+		from {
+			transform: translateX(-100%);
+		}
+		to {
+			transform: translateX(250%);
+		}
+	}
+
+	@keyframes progress-busy {
+		from {
+			transform: translateX(-100%);
+		}
+		to {
+			transform: translateX(100%);
+		}
+	}
+
+	@keyframes dialog-in {
+		from {
+			opacity: 0;
+			scale: 0.97;
+			translate: 0 4px;
+		}
+	}
+
+	@keyframes menu-in {
+		from {
+			opacity: 0;
+			scale: 0.97;
+		}
+	}
+
+	@keyframes rise-in {
+		from {
+			opacity: 0;
+			translate: 0 8px;
+		}
+	}
+
+	@keyframes backdrop-in {
+		from {
+			opacity: 0;
+		}
+	}
+}
+
+@layer base {
+	:root {
+		color-scheme: dark;
+
+		/* --- Type roles (the type-* utilities) ------------------------ */
+		--button-font: var(--font-body);
+		--button-weight: 500;
+		--button-case: none;
+		--button-tracking: normal;
+		/* 0 draws no edge; large buttons (the main action) have their own */
+		--button-border-width: 0px;
+		--button-lg-border-width: 1px;
+		--button-lg-height: 2.75rem;
+		--button-lg-padding: 1.5rem;
+		--button-lg-text: 15px;
+
+		/* Dialog titles, page titles */
+		--heading-font: var(--font-body);
+		--heading-weight: 500;
+		--heading-case: none;
+		--heading-tracking: normal;
+
+		/* Section headers in settings and dialogs */
+		--label-font: var(--font-body);
+		--label-weight: 500;
+		--label-case: none;
+		--label-tracking: normal;
+
+		/* --- Missing artwork ------------------------------------------ */
+		/* Behind a registry's backgrounds and card art, showing while one
+		   loads and in its place when it is missing or fails to load */
+		--art-fallback:
+			radial-gradient(
+				ellipse 80% 70% at 75% 20%,
+				color-mix(in oklab, var(--color-accent-500) 22%, transparent),
+				transparent 70%
+			),
+			linear-gradient(160deg, var(--color-raised), var(--color-canvas));
+
+		/* --- Library and Browse -------------------------------------- */
+		/* The letter over each group of games on the Browse page */
+		--index-heading-size: 1.375rem;
+
+		/* --- Dialog backdrop ------------------------------------------ */
+		--backdrop-color: var(--color-canvas);
+		--backdrop-opacity: 0.75;
+
+		/* --- Instance page --------------------------------------------- */
+		/* The shades over the artwork, so text and controls read on it */
+		--shade-top-opacity: 1;
+		--shade-bottom-opacity: 1;
+		/* The logo link and icon buttons at the top: flex or none */
+		--instance-header-display: flex;
+		/* Grows with the page in a large or maximized window: cqi is a
+		   hundredth of the dock's width (the title) or of the game's column
+		   (the dock's padding) */
+		--instance-title-size: clamp(2.25rem, 3cqi, 3.5rem);
+		/* The artwork with the name takes what the cards under it leave of
+		   the window, and this much at least */
+		--instance-hero-min-height: 60vh;
+		/* The cards under the name: block or none */
+		--instance-cards-display: block;
+		/* Play time and last played among the figures under the name, for a
+		   theme without the cards: flex or none */
+		--instance-played-display: none;
+		/* A row of the cards' grid */
+		--instance-card-height: 7.5rem;
+		/* How much bigger the dock's buttons are once it is 80rem wide */
+		--dock-actions-wide-zoom: 1.15;
+
+		/* The dock: the bottom area with the instance's name (info), its
+		   download (progress) and its buttons (actions), as grid areas.
+		   The download only exists while something downloads; by default it
+		   takes a row of its own under the rest, spanning every column. */
+		--dock-columns: minmax(0, 1fr) auto;
+		--dock-areas: "info actions";
+		--dock-info-area: info;
+		--dock-progress-area: auto / 1 / auto / -1;
+		--dock-column-gap: 2rem;
+		--dock-row-gap: 1rem;
+		--dock-align: end;
+		--dock-margin: 0;
+		--dock-padding: 0 clamp(1.5rem, 2.2cqi, 3rem) clamp(1.5rem, 2.2cqi, 3rem);
+		--dock-bg: transparent;
+		--dock-border: none;
+		--dock-shadow: none;
+		/* A fade from the dock's colour into the artwork just above it;
+		   a height of 0 draws none */
+		--dock-fade-height: 0;
+		--dock-fade-color: transparent;
+		/* The name while something downloads: block or none */
+		--dock-info-busy-display: block;
+		/* A Settings button among the actions: contents or none */
+		--dock-settings-display: none;
+		/* While downloading, Cancel as a large action (dock) or a small
+		   button inside the download card (progress): contents or none */
+		--dock-cancel-display: none;
+		--progress-cancel-display: contents;
+
+		/* The download card. Its two rows are flex rows; set
+		   --progress-row-display to contents to lay their parts out on the
+		   card's own grid instead, with the areas below. */
+		--progress-card-bg: color-mix(
+			in oklab,
+			var(--color-surface) 95%,
+			transparent
+		);
+		--progress-card-border: 1px solid var(--color-line-overlay);
+		--progress-card-padding: 0.75rem 1rem;
+		--progress-card-shadow: 0 25px 50px -12px
+			color-mix(in oklab, var(--color-drop) 40%, transparent);
+		--progress-row-display: flex;
+		/* minmax(0, ...) lets a long file name truncate instead of widening
+		   the card */
+		--progress-columns: minmax(0, 1fr);
+		--progress-areas: none;
+		--progress-row-gap: 0.625rem;
+		--progress-column-gap: 0.75rem;
+		/* Grid areas of the parts, used once the rows are contents */
+		--progress-status-area: auto;
+		--progress-stats-area: auto;
+		--progress-bar-area: auto;
+		/* The details link and Cancel; a negative margin keeps the
+		   buttons from making their line taller */
+		--progress-actions-area: auto;
+		--progress-actions-margin: 0;
+		/* The file being worked on and the percentage: inline or none */
+		--progress-file-display: inline;
+		--progress-percent-display: inline;
+		--progress-status-size: 0.875rem;
+		--progress-status-weight: 500;
+		--progress-stats-size: 0.75rem;
+		/* Where the figures sit in their grid area: start or end */
+		--progress-stats-justify: end;
+		--progress-height: 0.375rem;
+		--progress-track-border: none;
+	}
+}
+
+@layer components {
+	.dock {
+		/* Themes can adapt the dock to its width with @container dock (...) */
+		container: dock / inline-size;
+		display: grid;
+		grid-template-columns: var(--dock-columns);
+		grid-template-areas: var(--dock-areas);
+		column-gap: var(--dock-column-gap);
+		row-gap: var(--dock-row-gap);
+		align-items: var(--dock-align);
+		margin: var(--dock-margin);
+		padding: var(--dock-padding);
+		background: var(--dock-bg);
+		border-top: var(--dock-border);
+		border-radius: var(--radius-dock);
+		box-shadow: var(--dock-shadow);
+	}
+
+	.dock::before {
+		content: "";
+		position: absolute;
+		inset-inline: 0;
+		bottom: 100%;
+		height: var(--dock-fade-height);
+		background: linear-gradient(to top, var(--dock-fade-color), transparent);
+		pointer-events: none;
+	}
+
+	.dock-info {
+		grid-area: var(--dock-info-area);
+	}
+
+	.dock[data-busy] .dock-info {
+		display: var(--dock-info-busy-display);
+	}
+
+	.dock-progress {
+		grid-area: var(--dock-progress-area);
+	}
+
+	.dock-actions {
+		grid-area: actions;
+	}
+
+	/* A wide dock (a large or maximized window): bigger buttons */
+	@container dock (width >= 80rem) {
+		.dock-actions {
+			zoom: var(--dock-actions-wide-zoom);
+		}
+	}
+
+	/* The cards line up with the dock */
+	.instance-cards {
+		--card-columns: 2;
+		display: var(--instance-cards-display);
+		padding: 0 clamp(1.5rem, 2.2cqi, 3rem) clamp(1.5rem, 2.2cqi, 3rem);
+	}
+
+	.instance-cards-grid {
+		display: grid;
+		grid-template-columns: repeat(var(--card-columns), minmax(0, 1fr));
+		grid-auto-rows: var(--instance-card-height);
+		grid-auto-flow: row dense;
+		gap: 0.5rem;
+	}
+
+	/* Never wider than the page has columns */
+	.instance-card {
+		grid-column: span min(var(--card-width), var(--card-columns));
+		grid-row: span var(--card-height);
+	}
+
+	@container (width >= 40rem) {
+		.instance-cards {
+			--card-columns: 3;
+		}
+	}
+
+	@container (width >= 56rem) {
+		.instance-cards {
+			--card-columns: 4;
+		}
+	}
+
+	/* A narrow page (a small window, a large interface size): the dock's parts
+	   go under each other, whatever the theme's areas */
+	@container (width < 36rem) {
+		.dock {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: none;
+			row-gap: 1rem;
+			padding-inline: 1.5rem;
+		}
+
+		.dock-info,
+		.dock-progress,
+		.dock-actions {
+			grid-area: auto;
+		}
+
+		.dock-actions {
+			flex-wrap: wrap;
+		}
+	}
+
+	.progress-card {
+		display: grid;
+		grid-template-columns: var(--progress-columns);
+		grid-template-areas: var(--progress-areas);
+		row-gap: var(--progress-row-gap);
+		column-gap: var(--progress-column-gap);
+		align-items: center;
+		padding: var(--progress-card-padding);
+		background: var(--progress-card-bg);
+		border: var(--progress-card-border);
+		border-radius: var(--radius-progress-card);
+		box-shadow: var(--progress-card-shadow);
+	}
+
+	.progress-row {
+		display: var(--progress-row-display);
+	}
+
+	.progress-status {
+		grid-area: var(--progress-status-area);
+		font-size: var(--progress-status-size);
+		font-weight: var(--progress-status-weight);
+	}
+
+	.progress-file {
+		display: var(--progress-file-display);
+	}
+
+	.progress-percent {
+		display: var(--progress-percent-display);
+	}
+
+	.progress-stats {
+		grid-area: var(--progress-stats-area);
+		justify-self: var(--progress-stats-justify);
+		font-size: var(--progress-stats-size);
+	}
+
+	.progress-actions {
+		grid-area: var(--progress-actions-area);
+		margin: var(--progress-actions-margin);
+	}
+
+	.progress-track {
+		grid-area: var(--progress-bar-area);
+		height: var(--progress-height);
+		overflow: hidden;
+		background-color: var(--color-track);
+		border: var(--progress-track-border);
+		border-radius: var(--radius-progress);
+	}
+
+	.progress-fill {
+		height: 100%;
+		transform-origin: left;
+		background-color: var(--color-progress);
+		border-radius: var(--radius-progress);
+	}
+
+	.progress-unknown {
+		width: 40%;
+		animation: var(--animate-progress-unknown);
+	}
+
+	.progress-busy {
+		position: relative;
+		overflow: hidden;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.progress-busy::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			background-image: linear-gradient(
+				90deg,
+				transparent,
+				color-mix(in srgb, var(--color-fg) 45%, transparent),
+				transparent
+			);
+			animation: var(--animate-progress-busy);
+		}
+	}
+}
+
+@utility type-button {
+	font-family: var(--button-font);
+	font-weight: var(--button-weight);
+	text-transform: var(--button-case);
+	letter-spacing: var(--button-tracking);
+}
+
+/* Search fields clear with their own button */
+input[type="search"]::-webkit-search-cancel-button {
+	appearance: none;
+}
+
+@utility type-heading {
+	font-family: var(--heading-font);
+	font-weight: var(--heading-weight);
+	text-transform: var(--heading-case);
+	letter-spacing: var(--heading-tracking);
+}
+
+@utility type-label {
+	font-family: var(--label-font);
+	font-weight: var(--label-weight);
+	text-transform: var(--label-case);
+	letter-spacing: var(--label-tracking);
+}
+
+html,
+body {
+	background-color: var(--color-canvas);
+	-webkit-font-smoothing: antialiased;
+}
+
+dialog {
+	animation: var(--animate-dialog-in);
+}
+
+/* Only dialogs dim the page; dropdown lists are popovers too */
+dialog::backdrop {
+	background-color: var(--backdrop-color);
+	opacity: var(--backdrop-opacity);
+	animation: var(--animate-backdrop-in);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	/* Spinners keep turning, and what is held down keeps filling: they report
+	   progress, not decoration. Progress bars only jump between their values. */
+	*:not(.animate-spin, [data-shows-progress]),
+	*::before,
+	*::after,
+	*::backdrop {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat every utility */
+		animation-duration: 0.01ms !important;
+		/* biome-ignore lint/complexity/noImportantStyles: must beat every utility */
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* A page's heading takes focus when the page opens, to go on from there: it
+   is no control, so it shows no ring */
+:is(h1, main)[tabindex="-1"] {
+	outline: none;
+}
+
+/* While a controller is used (components/shell/controller.ts), focus shows on
+   whatever has it */
+:root[data-controller]
+:is(:focus:not([tabindex="-1"]), label:has(> input.sr-only:focus)) {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+/* Inside lists that scroll, which would cut off a ring around them */
+:root[data-controller] :is(nav, [popover]) :focus:not([tabindex="-1"]) {
+	outline-offset: -2px;
+}
+
+/* Windows high contrast replaces every colour and drops shadows, which is
+   what focus rings, selected items, switches and bars are made of */
+@media (forced-colors: active) {
+	:focus-visible:not([tabindex="-1"]),
+	label:has(> input.sr-only:focus-visible),
+	[role="menuitem"]:focus {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat outline-none */
+		outline: 2px solid Highlight !important;
+		outline-offset: 2px;
+	}
+
+	:is(nav, [popover]) :focus-visible,
+	[role="menuitem"]:focus {
+		outline-offset: -2px;
+	}
+
+	.type-button {
+		border: 1px solid ButtonBorder;
+	}
+
+	[role="switch"] {
+		forced-color-adjust: none;
+		background-color: ButtonFace;
+		box-shadow: inset 0 0 0 1px ButtonBorder;
+	}
+
+	[role="switch"] > span {
+		background-color: ButtonText;
+	}
+
+	[role="switch"][aria-checked="true"] {
+		background-color: Highlight;
+	}
+
+	[role="switch"][aria-checked="true"] > span {
+		background-color: HighlightText;
+	}
+
+	/* The bar beside the open page's link, and a letter of Browse's index */
+	[aria-current]::before {
+		background-color: Highlight;
+	}
+
+	[aria-current="true"] {
+		color: Highlight;
+	}
+
+	[role="tab"] {
+		border-color: Canvas;
+	}
+
+	[role="tab"][aria-selected="true"] {
+		border-color: Highlight;
+	}
+
+	/* Filters that are on, and a list's highlighted option */
+	[aria-pressed="true"],
+	[role="option"][data-active],
+	label:has(> input.sr-only:checked) {
+		outline: 1px solid Highlight;
+		outline-offset: -1px;
+	}
+
+	.bg-track,
+	.progress-track {
+		outline: 1px solid CanvasText;
+	}
+
+	.bg-progress,
+	.progress-fill,
+	/* Status dots */
+	.bg-highlight {
+		background-color: Highlight;
+	}
+}
+
+@layer utilities {
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-scrollbar) transparent;
+	}
+
+	::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+	}
+
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	::-webkit-scrollbar-thumb {
+		background-color: var(--color-scrollbar);
+		border-radius: var(--radius-scrollbar);
+		border: 2px solid var(--color-canvas);
+	}
+
+	::-webkit-scrollbar-thumb:hover {
+		background-color: var(--color-scrollbar-hover);
+	}
+}

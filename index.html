@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="%BRAND_LOGO%" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Registry images load from their own servers, some of which refuse a
+         page from another site (hotlink protection): the launcher's address
+         (localhost, tauri.localhost) is never sent with them -->
+    <meta name="referrer" content="no-referrer" />
+    <title>%BRAND_NAME%</title>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

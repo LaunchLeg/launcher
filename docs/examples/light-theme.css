@@ -1,0 +1,60 @@
+/*
+ * A light theme for the launcher. Pick it under Settings > Launcher >
+ * Display > Custom theme. See docs/guide/themes.md.
+ */
+
+:root {
+	color-scheme: light;
+
+	/* Backgrounds */
+	--color-canvas: #f3f5f9;
+	--color-surface: #ffffff;
+	--color-raised: #ffffff;
+	--color-edge: #c3cbd9;
+	--color-well: #eef1f6;
+	--color-sidebar: #e9edf4;
+
+	/* Text, strongest to faintest */
+	--color-fg-strong: #0b1220;
+	--color-fg: #1a2333;
+	--color-fg-soft: #2c374b;
+	--color-fg-muted: #445068;
+	--color-fg-subtle: #56627a;
+	--color-fg-faint: #636f87;
+
+	/* Lines and tints: dark on light */
+	--color-line-soft: rgb(15 23 42 / 8%);
+	--color-line: rgb(15 23 42 / 11%);
+	--color-line-field: rgb(15 23 42 / 16%);
+	--color-line-overlay: rgb(15 23 42 / 16%);
+	--color-line-strong: rgb(15 23 42 / 22%);
+	--color-line-hover: rgb(15 23 42 / 28%);
+	--color-line-bright: rgb(15 23 42 / 34%);
+	--color-tint-faint: rgb(15 23 42 / 3%);
+	--color-tint: rgb(15 23 42 / 5%);
+	--color-tint-strong: rgb(15 23 42 / 8%);
+	--color-tint-hover: rgb(15 23 42 / 12%);
+
+	/* Accent and status */
+	--color-accent-200: #1a45a3;
+	--color-accent-300: #1f54c9;
+	--color-accent-400: #2563eb;
+	--color-accent-500: #2563eb;
+	--color-button-primary-hover: #1f54c9;
+	--color-danger-fg: #a32632;
+	--color-button-destructive-fg-hover: #a32632;
+	--color-warning: #8a5a00;
+
+	/* Progress, charts, switches, scrollbars */
+	--color-track: rgb(15 23 42 / 10%);
+	--color-spinner-track: rgb(15 23 42 / 12%);
+	--color-chart-grid: rgb(15 23 42 / 8%);
+	--color-chart-cursor: rgb(15 23 42 / 30%);
+	--color-switch-off: rgb(15 23 42 / 22%);
+	--color-switch-off-hover: rgb(15 23 42 / 30%);
+	--color-switch-thumb-off: #ffffff;
+	--color-scrollbar-hover: #9aa6ba;
+
+	/* Softer shadows */
+	--color-drop: rgb(15 23 42 / 45%);
+}

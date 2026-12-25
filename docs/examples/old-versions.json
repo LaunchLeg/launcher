@@ -1,0 +1,91 @@
+{
+	"$schema": "../../public/registry.schema.json",
+	"id": "classics",
+	"name": "Classics",
+	"description": "Old builds of Arena, as they were on Steam",
+	"apps": [
+		{
+			"id": "classics.arena",
+			"name": "Arena",
+			"tags": ["multiplayer", "lan"],
+			"assets": {
+				"logo": "https://example.com/arena/icon.png",
+				"card": "https://example.com/arena/card.png",
+				"background": "https://example.com/arena/background.png"
+			},
+			"launch": {
+				"executable": { "windows": "Arena.exe", "linux": "Arena.x86_64" },
+				"steam": { "appId": 480, "runtime": "sniper" }
+			},
+			"saves": [{ "base": "documents", "path": "My Games/Arena" }],
+			"instances": [
+				{
+					"version": "2.0",
+					"name": "Big Update",
+					"tasks": [
+						{
+							"type": "download",
+							"source": "steam",
+							"os": "windows",
+							"appId": 480,
+							"depotId": 481,
+							"manifestId": "3183503801510301321"
+						},
+						{
+							"type": "download",
+							"source": "steam",
+							"os": "linux",
+							"appId": 480,
+							"depotId": 482,
+							"manifestId": "7424811181640291902"
+						}
+					]
+				},
+				{
+					"version": "1.4",
+					"name": "Tournament Build",
+					"size": 5368709120,
+					"tasks": [
+						{
+							"type": "choice",
+							"id": "source",
+							"name": "Download source",
+							"options": [
+								{
+									"id": "steam",
+									"name": "Steam",
+									"description": "Needs a Steam account that owns the game",
+									"default": true,
+									"tasks": [
+										{
+											"type": "download",
+											"source": "steam",
+											"os": "windows",
+											"appId": 480,
+											"depotId": 481,
+											"manifestId": "1002003004005006007"
+										}
+									]
+								},
+								{
+									"id": "torrent",
+									"name": "Torrent",
+									"description": "No account needed",
+									"tasks": [
+										{
+											"type": "download",
+											"source": "torrent",
+											"os": "windows",
+											"url": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Arena-1.4",
+											"size": 5368709120
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

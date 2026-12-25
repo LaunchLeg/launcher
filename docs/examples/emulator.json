@@ -1,0 +1,119 @@
+{
+	"$schema": "../../public/registry.schema.json",
+	"id": "homebrew",
+	"name": "Homebrew",
+	"description": "Homebrew games for the Switch, with an emulator to play them",
+	"tools": [
+		{
+			"id": "homebrew.eden",
+			"name": "Eden",
+			"platforms": ["switch"],
+			"assets": { "logo": "https://example.com/eden/icon.png" },
+			"launch": {
+				"executable": { "windows": "eden.exe", "linux": "eden.AppImage" }
+			},
+			"run": { "args": ["-f", "-g", "{file}"] },
+			"keep": ["user/"],
+			"tasks": [
+				{
+					"type": "download",
+					"source": "release",
+					"os": "windows",
+					"provider": "forgejo",
+					"host": "git.eden-emu.dev",
+					"repo": "eden-emu/eden",
+					"file": "regex:^Eden-Windows-.*-amd64-msvc-standard[.]zip$",
+					"extract": true
+				},
+				{
+					"type": "download",
+					"source": "release",
+					"os": "linux",
+					"provider": "forgejo",
+					"host": "git.eden-emu.dev",
+					"repo": "eden-emu/eden",
+					"file": "regex:^Eden-Linux-.*-amd64-gcc-standard[.]AppImage$",
+					"path": "eden.AppImage"
+				},
+				{
+					"type": "patch",
+					"kind": "ini",
+					"file": "user/config/qt-config.ini",
+					"create": true,
+					"set": [
+						{
+							"path": ["UI", "Paths\\external_content_dirs\\size"],
+							"value": 1
+						},
+						{
+							"path": ["UI", "Paths\\external_content_dirs\\1\\path"],
+							"value": "{gamesDir}"
+						}
+					]
+				}
+			]
+		}
+	],
+	"apps": [
+		{
+			"id": "homebrew.starhopper",
+			"name": "Star Hopper",
+			"platform": "switch",
+			"assets": {
+				"logo": "https://example.com/starhopper/icon.png",
+				"card": "https://example.com/starhopper/card.png",
+				"background": "https://example.com/starhopper/background.png"
+			},
+			"launch": { "file": "regex:^BASE/.*[.](nsp|xci)$" },
+			"mods": [
+				{
+					"id": "update",
+					"name": "Game update",
+					"type": "update",
+					"default": true,
+					"versions": [
+						{
+							"id": "1.1.0",
+							"name": "1.1.0",
+							"tasks": [
+								{
+									"type": "download",
+									"source": "https",
+									"url": "https://example.com/starhopper/update-1.1.0.nsp",
+									"path": "UPDATE/"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "moon-pack",
+					"name": "Moon pack",
+					"type": "dlc",
+					"requires": [{ "mod": "update", "versions": ["1.1.0"] }],
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://example.com/starhopper/moon-pack.nsp",
+							"path": "DLC/"
+						}
+					]
+				}
+			],
+			"instances": [
+				{
+					"version": "1.0.0",
+					"tasks": [
+						{
+							"type": "download",
+							"source": "https",
+							"url": "https://example.com/starhopper/starhopper-1.0.0.nsp",
+							"path": "BASE/"
+						}
+					]
+				}
+			]
+		}
+	]
+}

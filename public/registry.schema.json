@@ -1,0 +1,3652 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$comment": "Made from src/schema/registry.ts by `yarn registry-schema`: edit that, not this file",
+	"title": "Launcher registry",
+	"description": "A list of apps the launcher can install and start, fetched from an http:// or https:// address or read from a JSON file the user picks",
+	"type": "object",
+	"required": [
+		"id",
+		"name",
+		"description",
+		"apps"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"$schema": {
+			"type": "string",
+			"description": "This file's JSON Schema, for editors: registry.schema.json from the launcher",
+			"examples": [
+				"../registry.schema.json"
+			]
+		},
+		"id": {
+			"type": "string",
+			"description": "Unique among registries; adding a registry with the same id replaces the one the user has",
+			"examples": [
+				"example"
+			]
+		},
+		"name": {
+			"type": "string"
+		},
+		"description": {
+			"type": "string"
+		},
+		"apps": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/App"
+			}
+		},
+		"tools": {
+			"description": "Programs installed once and shared by games, such as emulators. Listed apart from the games.",
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/Tool"
+			}
+		}
+	},
+	"$defs": {
+		"App": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Unique across every registry the user has; prefix it with the registry's id. Used in addresses and folder names, so keep it once released.",
+					"examples": [
+						"example.game"
+					]
+				},
+				"name": {
+					"type": "string"
+				},
+				"description": {
+					"description": "Shown under its title on its instances' pages, unless the instance has its own",
+					"type": "string"
+				},
+				"platform": {
+					"anyOf": [
+						{
+							"type": "string",
+							"enum": [
+								"switch",
+								"3ds",
+								"nds",
+								"wiiu",
+								"wii",
+								"gamecube",
+								"n64",
+								"snes",
+								"nes",
+								"gba",
+								"gb",
+								"ps1",
+								"ps2",
+								"ps3",
+								"ps4",
+								"ps5",
+								"psp",
+								"psvita",
+								"xbox",
+								"xbox360",
+								"dos"
+							]
+						},
+						{
+							"type": "string",
+							"minLength": 1
+						}
+					],
+					"description": "The console or system the game was made for, when it isn't a PC game: shown on its card and page and filtered by in Browse and the library. Compared whatever its case. A game with a platform is shown apart from one of the same name without it, or with another.",
+					"examples": [
+						"switch",
+						"ps2"
+					]
+				},
+				"steamAppId": {
+					"description": "The game's app id on Steam, to recognise it by: games with the same one and the same platform in several registries show as one, whatever they are called, and games with different ones never do. Only needed when launch.steam.appId is not set or is another app, such as 480 (Spacewar): that one counts when this is not set. Nothing about launching depends on it.",
+					"examples": [
+						730
+					],
+					"type": "integer",
+					"exclusiveMinimum": 0,
+					"maximum": 9007199254740991
+				},
+				"tags": {
+					"description": "What kind of game it is, shown on its page and filtered by in Browse. Use a known tag where one fits; any other is shown as written. Tags only describe the game: nothing about installing or launching it depends on them.",
+					"type": "array",
+					"items": {
+						"anyOf": [
+							{
+								"type": "string",
+								"enum": [
+									"singleplayer",
+									"multiplayer",
+									"online",
+									"coop",
+									"lan",
+									"vr",
+									"controller",
+									"server",
+									"action",
+									"adventure",
+									"rpg",
+									"strategy",
+									"simulation",
+									"shooter",
+									"horror",
+									"survival",
+									"puzzle",
+									"platformer",
+									"racing",
+									"sports",
+									"fighting",
+									"arcade",
+									"stealth",
+									"visual novel",
+									"roguelike",
+									"roguelite",
+									"casual",
+									"indie",
+									"classic",
+									"open world",
+									"sandbox",
+									"exploration",
+									"building",
+									"crafting",
+									"management",
+									"fantasy",
+									"sci-fi",
+									"anime",
+									"first-person",
+									"third-person",
+									"story rich",
+									"atmospheric",
+									"realistic",
+									"relaxing",
+									"funny",
+									"action rpg",
+									"action roguelike",
+									"jrpg",
+									"hack and slash",
+									"turn-based",
+									"tactical",
+									"card game",
+									"city builder",
+									"base building",
+									"tower defense",
+									"dungeon crawler",
+									"life sim",
+									"dating sim",
+									"walking simulator",
+									"survival horror",
+									"psychological horror",
+									"post-apocalyptic",
+									"zombies",
+									"mystery",
+									"comedy",
+									"music",
+									"party",
+									"driving",
+									"physics",
+									"isometric",
+									"top-down",
+									"2d",
+									"3d",
+									"pixel graphics"
+								]
+							},
+							{
+								"type": "string",
+								"minLength": 1
+							}
+						]
+					}
+				},
+				"assets": {
+					"type": "object",
+					"properties": {
+						"logo": {
+							"type": "string",
+							"description": "Square icon. A path the launcher serves, like /<brand>/assets/<app>/<file>, or an https:// address (downloaded and kept while the game is installed)"
+						},
+						"background": {
+							"type": "string",
+							"description": "Behind the instance page. A path the launcher serves, like /<brand>/assets/<app>/<file>, or an https:// address (downloaded and kept while the game is installed)"
+						},
+						"card": {
+							"type": "string",
+							"description": "Tile in the app list. A path the launcher serves, like /<brand>/assets/<app>/<file>, or an https:// address (downloaded and kept while the game is installed)"
+						},
+						"icon": {
+							"description": "The program's square icon, shown in Discord activity and on desktop and Start menu shortcuts (logo stands in on shortcuts when it is missing). Discord fetches it itself, so use an https:// address to a PNG, JPEG or WebP of 512 to 1024 px; without one, logo is used when it is an https:// address. A path the launcher serves, like /<brand>/assets/<app>/<file>, or an https:// address (downloaded and kept while the game is installed)",
+							"type": "string"
+						}
+					},
+					"required": [
+						"logo",
+						"background",
+						"card"
+					],
+					"additionalProperties": false
+				},
+				"links": {
+					"type": "object",
+					"properties": {
+						"website": {
+							"description": "Opened from the instance page",
+							"type": "string",
+							"format": "uri"
+						},
+						"discord": {
+							"description": "Invite opened from the instance page",
+							"type": "string",
+							"format": "uri"
+						}
+					},
+					"additionalProperties": false
+				},
+				"screenshots": {
+					"description": "Pictures of the game, shown on its page, in this order. Each is a path the launcher serves, like /<brand>/assets/<app>/<file>, or an https:// address. They are loaded when the page shows them and never kept.",
+					"examples": [
+						[
+							"https://example.com/shot-1.webp"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"news": {
+					"description": "Announcements and lists of changes, shown on the game's page. A new one is marked until the player opens them.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/News"
+					}
+				},
+				"singleInstance": {
+					"description": "Only one of the app's instances installed at a time, such as a game whose versions share a save folder or a server. Installing another one removes the installed one first, after the user agrees; the files in the app's keep go along to the new one.",
+					"type": "boolean"
+				},
+				"launch": {
+					"description": "How the game starts. Arguments the user sets come after the app's and the instance's, unless the user chooses to replace them.",
+					"$ref": "#/$defs/Launch"
+				},
+				"presetGroups": {
+					"description": "Headings the presets are listed under. A preset in an exclusive group is picked instead of the others in it.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Group"
+					}
+				},
+				"presets": {
+					"description": "Startup presets the user picks from per instance, such as a windowed or a safe mode. Several can be picked; a preset adds its arguments and variables rather than replacing the others.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Preset"
+					}
+				},
+				"modGroups": {
+					"description": "Headings the mods settings list the app's mods under, in this order; mods without a group come last, under Other. In an exclusive group only one mod is on at a time, such as the game clients to pick from, and a required one needs one of its mods before the instance can be played.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Group"
+					}
+				},
+				"mods": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Mod"
+					}
+				},
+				"modSources": {
+					"description": "Sites players can look for more mods on: Thunderstore (\"type\": \"thunderstore\"), GameBanana (\"gamebanana\") or Modrinth (\"modrinth\"). What they add is listed with their custom mods, so it needs a launcher that allows those.",
+					"type": "array",
+					"items": {
+						"oneOf": [
+							{
+								"$ref": "#/$defs/ThunderstoreSource"
+							},
+							{
+								"$ref": "#/$defs/GameBananaSource"
+							},
+							{
+								"$ref": "#/$defs/ModrinthSource"
+							}
+						]
+					}
+				},
+				"patches": {
+					"description": "Changes made to instances' files after they download or before they launch. Each runs for the instances it lists, or every instance when it lists none.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Patch"
+					}
+				},
+				"keep": {
+					"description": "Files that belong to the player once they are in the instance directory, such as a config file they edit or their saves, listed like remove. One that is not there yet comes with the download that brings it; one that is stays as it is when the files are updated or verified, and when a mod is turned off or changes version. Patch tasks of the mods and the instance change one only when it just came. Uninstalling the game removes them too.",
+					"examples": [
+						[
+							"BepInEx/config/",
+							"regex:^saves/"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"saves": {
+					"description": "Where the game keeps its saves, so the launcher can back them up and restore them: files and folders in the instance directory or in the user's known folders. Backups are made before an update and before uninstalling, and when the user asks.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/SaveLocation"
+					}
+				},
+				"instances": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Instance"
+					}
+				}
+			},
+			"required": [
+				"id",
+				"name",
+				"assets",
+				"instances"
+			],
+			"title": "App",
+			"description": "A game or program",
+			"additionalProperties": false
+		},
+		"News": {
+			"type": "object",
+			"properties": {
+				"title": {
+					"type": "string",
+					"examples": [
+						"Version 1.1 is out"
+					]
+				},
+				"date": {
+					"type": "string",
+					"format": "date",
+					"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+					"description": "The day it was published, as YYYY-MM-DD: newest first",
+					"examples": [
+						"2026-12-23"
+					]
+				},
+				"text": {
+					"description": "Plain text. Line breaks are kept.",
+					"type": "string"
+				},
+				"url": {
+					"description": "Where to read more, opened in the browser",
+					"type": "string",
+					"format": "uri"
+				},
+				"version": {
+					"description": "The version of the instance it is about, for a list of changes. Shown next to the date.",
+					"examples": [
+						"13.5.1"
+					],
+					"type": "string"
+				}
+			},
+			"required": [
+				"title",
+				"date"
+			],
+			"title": "News",
+			"description": "An announcement or a list of changes",
+			"additionalProperties": false
+		},
+		"Launch": {
+			"type": "object",
+			"properties": {
+				"executable": {
+					"description": "The file to start, by its path from the instance directory. A plain string is the Windows one; a map names one per system. Without it in the app and the instance the launcher looks for the game's executable in the installed files, and the user can pick another; the downloads then need their os set for any system other than Windows.",
+					"$ref": "#/$defs/Executable"
+				},
+				"args": {
+					"$ref": "#/$defs/LaunchArgs"
+				},
+				"env": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/EnvVar"
+					}
+				},
+				"steam": {
+					"$ref": "#/$defs/Steam"
+				},
+				"file": {
+					"description": "The file a tool opens to play the game, such as a ROM, instead of an executable: its path from the instance directory, or \"regex:\" and a pattern tested against the paths with \"/\" slashes (the first match, in order of path). The game then starts in a tool (see tool) and is not searched for an executable.",
+					"examples": [
+						"game.nsp",
+						"regex:^BASE/.*[.](nsp|xci)$"
+					],
+					"type": "string"
+				},
+				"tool": {
+					"description": "The id of the tool that opens file, from any registry. Without it, the tools listing the game's platform; with several, the user picks.",
+					"examples": [
+						"example.eden"
+					],
+					"type": "string"
+				}
+			},
+			"title": "Launch",
+			"description": "How the game starts. An instance's adds to the app's: its executable replaces the app's for the systems it names, its arguments and variables come after the app's, and its steam replaces the app's field by field.",
+			"additionalProperties": false
+		},
+		"Executable": {
+			"title": "Executable",
+			"anyOf": [
+				{
+					"type": "string",
+					"examples": [
+						"Game.exe",
+						"bin/game.exe"
+					]
+				},
+				{
+					"type": "object",
+					"propertyNames": {
+						"examples": [
+							"windows",
+							"linux"
+						]
+					},
+					"additionalProperties": {
+						"type": "string"
+					},
+					"examples": [
+						{
+							"windows": "game.exe",
+							"linux": "game.x86_64"
+						}
+					]
+				}
+			]
+		},
+		"LaunchArgs": {
+			"title": "Startup arguments",
+			"description": "A string for every system, or a list of strings and { \"value\", \"os\" } entries for some systems. Each one is split into arguments like a command line (quotes keep spaces in one), and {installDir} stands for the instance's directory.",
+			"anyOf": [
+				{
+					"type": "string"
+				},
+				{
+					"type": "array",
+					"items": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/$defs/LaunchArg"
+							}
+						]
+					}
+				}
+			]
+		},
+		"LaunchArg": {
+			"type": "object",
+			"properties": {
+				"value": {
+					"type": "string",
+					"description": "Several arguments in one string are fine; {installDir} stands for the instance's directory",
+					"examples": [
+						"-nographics -batchmode"
+					]
+				},
+				"os": {
+					"description": "The variants it applies to. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				}
+			},
+			"required": [
+				"value"
+			],
+			"title": "Startup arguments for some systems",
+			"description": "Startup arguments used only for the variants in os",
+			"additionalProperties": false
+		},
+		"OsList": {
+			"title": "Systems",
+			"description": "One system or a list of them: windows, linux. Names are not case-sensitive; one this launcher doesn't know is ignored.",
+			"anyOf": [
+				{
+					"type": "string",
+					"examples": [
+						"windows",
+						"linux"
+					]
+				},
+				{
+					"type": "array",
+					"items": {
+						"type": "string",
+						"examples": [
+							"windows",
+							"linux"
+						]
+					}
+				}
+			]
+		},
+		"EnvVar": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"examples": [
+						"LD_PRELOAD",
+						"PATH"
+					]
+				},
+				"value": {
+					"type": "string",
+					"description": "{installDir} stands for the instance's directory",
+					"examples": [
+						"{installDir}/bin"
+					]
+				},
+				"append": {
+					"description": "Without it the value replaces what an earlier entry set. With it, the value is added after that one, joined with this separator (\":\" for LD_PRELOAD or PATH on Linux, for instance).",
+					"examples": [
+						":",
+						";"
+					],
+					"type": "string"
+				},
+				"os": {
+					"description": "The variants it applies to. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				}
+			},
+			"required": [
+				"name",
+				"value"
+			],
+			"title": "Environment variable",
+			"description": "An environment variable for the launched game",
+			"additionalProperties": false
+		},
+		"Steam": {
+			"type": "object",
+			"properties": {
+				"appId": {
+					"$ref": "#/$defs/SteamAppId"
+				},
+				"runtime": {
+					"$ref": "#/$defs/SteamRuntime"
+				}
+			},
+			"title": "Steam",
+			"description": "How the game runs alongside Steam. In an instance, each field set replaces the app's.",
+			"additionalProperties": false
+		},
+		"SteamAppId": {
+			"title": "Steam app id",
+			"description": "The Steam app the game runs as, for a game that needs the Steam client running (Steamworks): sets SteamAppId and SteamGameId, as Steam does. On Linux it also runs Proton directly instead of through umu-launcher while Steam is installed, since umu cuts Proton off from the Steam client. Leave it out for a game that does not use Steam.",
+			"examples": [
+				730
+			],
+			"type": "integer",
+			"exclusiveMinimum": 0,
+			"maximum": 9007199254740991
+		},
+		"SteamRuntime": {
+			"title": "Steam Linux Runtime",
+			"description": "The Steam Linux Runtime the native Linux variant runs in: scout (1.0, which most older native games such as CS:GO are built for), soldier (2.0), sniper (3.0) or steamrt4 (4.0). none, or not set, runs it directly. The Windows variant gets its runtime from Proton. The user can change it per instance.",
+			"examples": [
+				"scout"
+			],
+			"type": "string",
+			"enum": [
+				"none",
+				"scout",
+				"soldier",
+				"sniper",
+				"steamrt4"
+			]
+		},
+		"Group": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Named by the group of the presets or mods in it",
+					"examples": [
+						"display",
+						"client"
+					]
+				},
+				"name": {
+					"type": "string",
+					"examples": [
+						"Display mode",
+						"Game client"
+					]
+				},
+				"description": {
+					"type": "string"
+				},
+				"exclusive": {
+					"default": false,
+					"description": "Only one of its presets or mods can be on at a time, so picking one unpicks the others. Not set: any number.",
+					"type": "boolean"
+				},
+				"required": {
+					"description": "Mod groups only, and only exclusive ones: one of its mods has to be on, and its files installed, before the instance can be played. The user picks it when installing; the group's default mod is picked first. Its mods download with the instance, whatever their when.",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"id",
+				"name"
+			],
+			"title": "Group",
+			"description": "A heading the app's presets or mods are listed under, in the order of the list. In an exclusive group only one of them is on at a time.",
+			"additionalProperties": false
+		},
+		"Preset": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Identifies the preset within the app; the user's choice is kept by it, so keep it once released",
+					"examples": [
+						"windowed"
+					]
+				},
+				"name": {
+					"type": "string",
+					"description": "Shown in the preset list",
+					"examples": [
+						"Windowed"
+					]
+				},
+				"description": {
+					"description": "Shown under its name, to say what it is for",
+					"examples": [
+						"Starts in a 1280×720 window instead of full screen"
+					],
+					"type": "string"
+				},
+				"args": {
+					"description": "The startup arguments it adds",
+					"$ref": "#/$defs/LaunchArgs"
+				},
+				"env": {
+					"description": "Environment variables it sets, after the app's and the instance's and before the mods' and the user's own",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/EnvVar"
+					}
+				},
+				"group": {
+					"description": "The id of one of the app's presetGroups it is listed under. In an exclusive group, picking it unpicks the others.",
+					"examples": [
+						"display"
+					],
+					"type": "string"
+				},
+				"default": {
+					"description": "Picked on every instance until the user changes the instance's presets",
+					"type": "boolean"
+				},
+				"os": {
+					"description": "The variants it is offered for. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				}
+			},
+			"required": [
+				"id",
+				"name"
+			],
+			"title": "Startup preset",
+			"description": "A named set of startup arguments and environment variables the user can pick for an instance; several can be picked. Its arguments come after the instance's startup arguments (the app's args, or what the user set) and before the mods' own.",
+			"anyOf": [
+				{
+					"required": [
+						"args"
+					]
+				},
+				{
+					"required": [
+						"env"
+					]
+				}
+			],
+			"additionalProperties": false
+		},
+		"Mod": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Unique within the app; the user's choices are kept by it, so keep it once released"
+				},
+				"name": {
+					"type": "string"
+				},
+				"description": {
+					"type": "string"
+				},
+				"type": {
+					"description": "What it is. mod: a change to the game (the default). update: the game's own update, usually one mod with a version per update. dlc: downloadable content. Updates and DLC are listed apart from the mods, and can be picked in the install dialog. Only how it is shown depends on it; another value counts as \"mod\".",
+					"anyOf": [
+						{
+							"type": "string",
+							"enum": [
+								"update",
+								"dlc",
+								"mod"
+							]
+						},
+						{
+							"type": "string"
+						}
+					]
+				},
+				"group": {
+					"description": "The id of one of the app's modGroups, to list the mod under. In an exclusive group only one mod can be on at a time; turning one on turns the others off.",
+					"examples": [
+						"client"
+					],
+					"type": "string"
+				},
+				"default": {
+					"description": "Enabled on every instance that offers it, until the user turns it off",
+					"type": "boolean"
+				},
+				"when": {
+					"default": "install",
+					"description": "When the mod's files are downloaded. install: once, after the instance is installed or verified. launch: every time, right before the instance is launched.",
+					"type": "string",
+					"enum": [
+						"install",
+						"launch"
+					]
+				},
+				"instances": {
+					"description": "The versions of the instances that offer it. Every instance when not set.",
+					"examples": [
+						[
+							"13.5.1",
+							"13.4.0c"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"requires": {
+					"description": "Other mods of the app this one needs, at any version or at one of the versions listed. Turning it on turns them on too, at a version it accepts (the default when it is listed, else the first one offered), and turning one of them off, or to a version it doesn't accept, turns it off. It is only used while all of them are on at such a version, and is not offered where one of them isn't (not for the instance, no files or no such version for its system). Make the mods a default mod needs default too, at a version it accepts.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ModRef"
+					}
+				},
+				"conflicts": {
+					"description": "Other mods of the app that can't be on together with this one, either way round: while one of them is on (at one of the versions listed, when there are some), this one can't be turned on, and the other way round. Ids the app doesn't have are ignored.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ModRef"
+					}
+				},
+				"launch": {
+					"$ref": "#/$defs/ModLaunch"
+				},
+				"tasks": {
+					"description": "What every version of the mod gets, after the version's own tasks: files to download, patch tasks, and choices between them, such as where to download from. The patch tasks run when it is turned on, installed or verified, and after its files update; a launch mod runs them before every launch. A script is shown and asked about before it first runs, a program before every run.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Task"
+					}
+				},
+				"versions": {
+					"description": "Versions the user picks between, each with its own files. Switching removes the old one's files (its remove, else the mod's) and downloads the new one's.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ModVersion"
+					}
+				},
+				"settingGroups": {
+					"description": "Headings the mod's settings are listed under, in this order, after the settings without a group",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/SettingGroup"
+					}
+				},
+				"settings": {
+					"description": "Values the user picks for the mod, and where they go",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ModSetting"
+					}
+				},
+				"keep": {
+					"description": "Files of the mod that belong to the player once they are there, kept for the whole instance: see the app's keep. remove leaves them where they are.",
+					"examples": [
+						[
+							"BepInEx/config/",
+							"regex:^saves/"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"remove": {
+					"description": "Files removed from the instance directory when the user turns the mod off. Entries are like a Steam download's files: a path from the instance directory matched whole (any case, either slash), or \"regex:\" and a pattern tested against the path with \"/\" slashes. A path that ends with a slash is a folder, removed with everything in it. Only files inside the instance directory can match. Nothing is removed when not set.",
+					"examples": [
+						[
+							"BepInEx/",
+							"winhttp.dll"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"cleanup": {
+					"description": "Run in order when the user turns the mod off, after its files are removed (and after its version's cleanup): to undo what its tasks or settings changed in files that stay",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/PatchTask"
+					}
+				}
+			},
+			"required": [
+				"id",
+				"name"
+			],
+			"title": "Mod",
+			"description": "An optional modification, defined per app",
+			"additionalProperties": false
+		},
+		"ModRef": {
+			"title": "Mod reference",
+			"description": "Another mod of the app, by id (\"bepinex\"), or with the versions of it that count ({ \"mod\": \"update\", \"versions\": [\"1.2.0\"] })",
+			"anyOf": [
+				{
+					"type": "string"
+				},
+				{
+					"type": "object",
+					"properties": {
+						"mod": {
+							"type": "string",
+							"description": "The other mod's id"
+						},
+						"versions": {
+							"description": "The ids of the other mod's versions that count. Every version when not set.",
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						}
+					},
+					"required": [
+						"mod"
+					],
+					"additionalProperties": false
+				}
+			]
+		},
+		"ModLaunch": {
+			"type": "object",
+			"properties": {
+				"executable": {
+					"description": "The file to start, by its path from the instance directory. A plain string is the Windows one; a map names one per system. Without it in the app and the instance the launcher looks for the game's executable in the installed files, and the user can pick another; the downloads then need their os set for any system other than Windows.",
+					"$ref": "#/$defs/Executable"
+				},
+				"args": {
+					"$ref": "#/$defs/LaunchArgs"
+				},
+				"env": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/EnvVar"
+					}
+				}
+			},
+			"title": "Mod launch",
+			"description": "What a mod changes in how the game starts while it is on: an executable it brings (a game client, say) replaces the instance's, and its arguments and variables come after the presets'. A version's comes on top of its mod's: its executable first, its arguments and variables after the mod's.",
+			"additionalProperties": false
+		},
+		"Task": {
+			"anyOf": [
+				{
+					"$ref": "#/$defs/Download"
+				},
+				{
+					"$ref": "#/$defs/Choice"
+				},
+				{
+					"oneOf": [
+						{
+							"$ref": "#/$defs/BinaryPatch"
+						},
+						{
+							"$ref": "#/$defs/TextPatch"
+						},
+						{
+							"$ref": "#/$defs/ConfigPatch"
+						},
+						{
+							"$ref": "#/$defs/DeltaPatch"
+						},
+						{
+							"$ref": "#/$defs/FilesPatch"
+						},
+						{
+							"$ref": "#/$defs/ScriptPatch"
+						},
+						{
+							"$ref": "#/$defs/ProgramPatch"
+						}
+					]
+				}
+			],
+			"title": "Task",
+			"description": "One step: files to download (\"type\": \"download\"), a patch task (\"type\": \"patch\") or a choice between steps (\"type\": \"choice\")"
+		},
+		"Download": {
+			"oneOf": [
+				{
+					"$ref": "#/$defs/SteamDownload"
+				},
+				{
+					"$ref": "#/$defs/HttpsDownload"
+				},
+				{
+					"$ref": "#/$defs/PageDownload"
+				},
+				{
+					"$ref": "#/$defs/ReleaseDownload"
+				},
+				{
+					"$ref": "#/$defs/ActionsDownload"
+				},
+				{
+					"$ref": "#/$defs/RequestDownload"
+				},
+				{
+					"$ref": "#/$defs/TorrentDownload"
+				}
+			],
+			"title": "Download",
+			"description": "Files to download: from Steam (\"source\": \"steam\"), an https:// address (\"source\": \"https\"), a file host's download page (\"source\": \"page\"), a GitHub, Gitea or Forgejo release (\"source\": \"release\"), a GitHub Actions build (\"source\": \"actions\"), an address read from a JSON answer (\"source\": \"request\") or a torrent (\"source\": \"torrent\")"
+		},
+		"SteamDownload": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "download"
+				},
+				"source": {
+					"type": "string",
+					"const": "steam",
+					"description": "Files from Steam"
+				},
+				"os": {
+					"description": "The variant these files belong to. Not the machine: Linux running the Windows variant through Proton uses the Windows files. Without it the download is part of every variant.",
+					"$ref": "#/$defs/OsList"
+				},
+				"appId": {
+					"type": [
+						"integer",
+						"string"
+					],
+					"description": "The Steam app the depot belongs to",
+					"pattern": "^[0-9]+$",
+					"examples": [
+						700330
+					]
+				},
+				"depotId": {
+					"type": [
+						"integer",
+						"string"
+					],
+					"description": "The depot to download from",
+					"pattern": "^[0-9]+$",
+					"examples": [
+						700331
+					]
+				},
+				"branch": {
+					"description": "The branch the manifest belongs to. \"public\" when not set.",
+					"examples": [
+						"public",
+						"beta"
+					],
+					"type": "string"
+				},
+				"manifestId": {
+					"type": "string",
+					"description": "The depot manifest to download: the depot as it was at one point. A string, since manifest ids are too large for JSON numbers.",
+					"pattern": "^[0-9]+$",
+					"examples": [
+						"8324447856335036777"
+					]
+				},
+				"files": {
+					"description": "Only these files of the depot, in DepotDownloader's file list format. An entry is either a path from the depot's root, matched whole (any case, either slash; a folder name alone matches nothing), or \"regex:\" and a Rust regex. A regex is tested against the path with \"/\" slashes, is case-sensitive and is not anchored, so \"regex:^bin/.*[.]dll$\" picks the DLLs in bin. The whole depot when not set.",
+					"examples": [
+						[
+							"Game.exe",
+							"regex:^Game_Data/"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"path": {
+					"description": "Folder inside the instance directory to install the files into. The instance directory itself when not set.",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"anonymous": {
+					"description": "Steam lets anyone download this depot (free-to-play games and the like), so it downloads anonymously and needs no Steam sign-in. Without it the user signs in when the download is about to start.",
+					"type": "boolean"
+				},
+				"checksum": {
+					"description": "SHA-256 checksums of the files this download installs, as a map of hashes by path from the instance directory (either slash), or an https:// address serving one (a JSON object or sha256sum output). Only the entries inside the folder it installs into count. When every one of them is already on disk with its hash, the download is skipped (a Steam one without signing in to Steam, though the install dialog still signs in to show the download's size); after downloading, each is checked, and one with another hash fails the download. An installed instance whose recorded checksum differs has an update. List the files as downloaded, before any patch changes them. `yarn checksums` makes them.",
+					"examples": [
+						{
+							"Game.exe": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+						},
+						"https://example.com/releases/checksums.txt"
+					],
+					"$ref": "#/$defs/FilesChecksum"
+				}
+			},
+			"required": [
+				"type",
+				"source",
+				"appId",
+				"depotId",
+				"manifestId"
+			],
+			"title": "Steam download",
+			"description": "Files from a Steam depot, at one manifest",
+			"additionalProperties": false
+		},
+		"RelativePath": {
+			"type": "string",
+			"title": "Path in the instance directory",
+			"description": "A path relative to the instance directory, with either slash. No leading slash or drive, and no \"..\" segments: nothing is ever written outside the instance directory.",
+			"pattern": "^(?![\\\\/]|\\w:)(?!(?:.*[\\\\/])?\\s*\\.\\.\\s*(?:[\\\\/]|$)).*\\S",
+			"examples": [
+				"bin",
+				"BepInEx/plugins/"
+			]
+		},
+		"FilesChecksum": {
+			"anyOf": [
+				{
+					"type": "string",
+					"pattern": "^https://",
+					"description": "An https:// address serving a map of hashes (a JSON object or sha256sum output)"
+				},
+				{
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"type": "string",
+						"pattern": "^(sha256:)?[0-9a-fA-F]{64}$"
+					},
+					"description": "SHA-256 hashes by path from the instance directory (either slash)",
+					"examples": [
+						{
+							"bin/mod.dll": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+						}
+					]
+				}
+			],
+			"title": "Files checksum",
+			"description": "A map of SHA-256 hashes by path, or an https:// address serving one"
+		},
+		"HttpsDownload": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "download"
+				},
+				"source": {
+					"type": "string",
+					"const": "https",
+					"description": "A file from an https:// address"
+				},
+				"os": {
+					"description": "The variant these files belong to. Not the machine: Linux running the Windows variant through Proton uses the Windows files. Without it the download is part of every variant.",
+					"$ref": "#/$defs/OsList"
+				},
+				"url": {
+					"type": "string",
+					"format": "uri",
+					"description": "Where to download the file from",
+					"pattern": "^https://",
+					"examples": [
+						"https://example.com/releases/mod-1.0.zip"
+					]
+				},
+				"path": {
+					"description": "Where to put the file, in any folder inside the instance directory (missing folders are created). \"bin/mod.dll\" is that file, under that name; \"BepInEx/plugins/\" (ending with a slash) is that folder, under the URL's file name. The URL's file name in the instance directory when not set. With extract, the folder to extract into (the instance directory when not set).",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"extract": {
+					"description": "Treat the file as a zip, RAR, 7z, .tar.gz or .tar.xz archive (told apart by its contents): extract it, then delete the archive. true, or the options: { \"stripRoot\": true, \"keepArchive\": true, \"password\": \"...\" }. A RAR or 7z archive split into parts lists the others in parts.",
+					"anyOf": [
+						{
+							"type": "boolean"
+						},
+						{
+							"$ref": "#/$defs/ExtractOptions"
+						}
+					]
+				},
+				"size": {
+					"description": "What this downloads, in bytes (with parts, all of them together), shown before installing. Only a fallback: the launcher asks the server for the size itself, and uses this one when it gives none, so it never overrides a size the launcher found.",
+					"examples": [
+						734003200
+					],
+					"type": "integer",
+					"exclusiveMinimum": 0,
+					"maximum": 9007199254740991
+				},
+				"parts": {
+					"description": "With extract, for a RAR or 7z archive split into parts (.part1.rar, .part2.rar... or .rar, .r00... or .7z.001, .7z.002...): where to download the parts after the first, in order. url is the first. All of them are downloaded, then the archive is extracted from them and they are deleted.",
+					"examples": [
+						[
+							"https://example.com/game.part2.rar",
+							"https://example.com/game.part3.rar"
+						]
+					],
+					"minItems": 1,
+					"maxItems": 998,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"format": "uri",
+						"pattern": "^https://"
+					}
+				},
+				"checksum": {
+					"description": "SHA-256 checksum. A hash checks the downloaded file (with extract, the archive itself). A map of hashes by path from the instance directory: a plain download checks the entry for its own destination; with extract, every entry inside the folder it extracts into, so one map can serve all of an instance's downloads. An https:// address is fetched along with the registry and holds either of those: a JSON string or object, a plain hash, or sha256sum output (\"<hash>  <path>\" lines). A file already there with the right hash is not downloaded again, one that arrives with another hash fails the download, and an installed instance whose recorded checksum differs has an update. `yarn checksums` makes them.",
+					"examples": [
+						"sha256:0000000000000000000000000000000000000000000000000000000000000000",
+						"https://example.com/releases/checksums.json"
+					],
+					"$ref": "#/$defs/FileChecksum"
+				}
+			},
+			"required": [
+				"type",
+				"source",
+				"url"
+			],
+			"title": "HTTPS download",
+			"description": "One file from an https:// address",
+			"additionalProperties": false
+		},
+		"ExtractOptions": {
+			"type": "object",
+			"properties": {
+				"stripRoot": {
+					"description": "Drop the archive's single top-level folder",
+					"type": "boolean"
+				},
+				"keepArchive": {
+					"description": "Keep the archive next to what it extracted, under its own name, instead of deleting it: a RAR archive in parts keeps all its parts. When the archive holds a file of its own name, that file stays and the archive goes.",
+					"type": "boolean"
+				},
+				"password": {
+					"$ref": "#/$defs/ArchivePassword"
+				}
+			},
+			"title": "Extract options",
+			"description": "How the archive is extracted",
+			"additionalProperties": false
+		},
+		"ArchivePassword": {
+			"type": "string",
+			"title": "Archive password",
+			"description": "Password of an encrypted zip, RAR or 7z archive (zip: ZipCrypto or AES; RAR and 7z: contents and file names), used when extracting. Entries that are not encrypted ignore it. Anyone who has the registry can read it: it keeps hosts and scanners out of the archive, not users.",
+			"examples": [
+				"game-files"
+			]
+		},
+		"FileChecksum": {
+			"anyOf": [
+				{
+					"type": "string",
+					"description": "A SHA-256 hash as hex, optionally prefixed \"sha256:\"; or an https:// address to fetch the checksum from",
+					"pattern": "^(sha256:)?[0-9a-fA-F]{64}$|^https://"
+				},
+				{
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"type": "string",
+						"pattern": "^(sha256:)?[0-9a-fA-F]{64}$"
+					},
+					"description": "SHA-256 hashes by path from the instance directory (either slash)",
+					"examples": [
+						{
+							"bin/mod.dll": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+						}
+					]
+				}
+			],
+			"title": "File checksum",
+			"description": "A SHA-256 hash, a map of hashes by path, or an https:// address serving either"
+		},
+		"PageDownload": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "download"
+				},
+				"source": {
+					"type": "string",
+					"const": "page",
+					"description": "A file behind a download page's button, on a file host such as VikingFile, FilesYard, Mocha, AkiraBox, DataVaults, Pixeldrain, FileKeeper, FileQ, Buzzheavier, DataNodes, Gofile or FileDitch"
+				},
+				"os": {
+					"description": "The variant these files belong to. Not the machine: Linux running the Windows variant through Proton uses the Windows files. Without it the download is part of every variant.",
+					"$ref": "#/$defs/OsList"
+				},
+				"url": {
+					"type": "string",
+					"format": "uri",
+					"description": "The download page. It opens in a window of its own, where the user passes the host's check, if it has one, and clicks its download button: the file that starts is the one downloaded.",
+					"pattern": "^https://",
+					"examples": [
+						"https://vikingfile.com/f/AbCdEf1234"
+					]
+				},
+				"path": {
+					"description": "Where to put the file, like an HTTPS download's path: \"bin/mod.dll\" is that file, under that name; \"BepInEx/plugins/\" (ending with a slash) is that folder, under the file's own name. With extract, the folder to extract into. The file's own name is read from the page's address (FileDitch), or the host is asked for it when the file is installed (VikingFile, FilesYard, Mocha, AkiraBox, DataVaults, Pixeldrain, FileKeeper, DataNodes, Buzzheavier, FileQ), or else it is the name the file comes with. A map of checksums names the file by where it goes.",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"extract": {
+					"description": "Treat the file as a zip, RAR, 7z, .tar.gz or .tar.xz archive (told apart by its contents): extract it, then delete the archive. true, or the options: { \"stripRoot\": true, \"keepArchive\": true, \"password\": \"...\" }. A RAR or 7z archive split into parts lists the others in parts.",
+					"anyOf": [
+						{
+							"type": "boolean"
+						},
+						{
+							"$ref": "#/$defs/ExtractOptions"
+						}
+					]
+				},
+				"size": {
+					"description": "What this downloads, in bytes (with parts, all of them together), shown before installing. Only a fallback: the launcher asks the file host for the size itself, and uses this one when it gives none, so it never overrides a size the launcher found.",
+					"examples": [
+						734003200
+					],
+					"type": "integer",
+					"exclusiveMinimum": 0,
+					"maximum": 9007199254740991
+				},
+				"parts": {
+					"description": "With extract, for a RAR or 7z archive split into parts: the download pages of the parts after the first, in order. url is the first. Each one's page opens right after the first's, for the user to start its file there too; once all are downloaded the archive is extracted from them and they are deleted.",
+					"examples": [
+						[
+							"https://vikingfile.com/f/GhIjKl5678"
+						]
+					],
+					"minItems": 1,
+					"maxItems": 998,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"format": "uri",
+						"pattern": "^https://"
+					}
+				},
+				"referer": {
+					"description": "Sent as the Referer header with the file the user starts from the page (and its parts'), for a host that gives its files only to requests from a given page. None is sent when not set.",
+					"pattern": "^https://",
+					"examples": [
+						"https://vikingfile.com/"
+					],
+					"type": "string",
+					"format": "uri"
+				},
+				"checksum": {
+					"description": "SHA-256 checksum, as for an HTTPS download. Strongly advised: file hosts show ads, and only a checksum tells their downloads from the file. With one, a file already there with the right hash skips the page, and an installed instance has an update when the checksum changes; without one, verifying the files opens the page again.",
+					"examples": [
+						"sha256:0000000000000000000000000000000000000000000000000000000000000000"
+					],
+					"$ref": "#/$defs/FileChecksum"
+				}
+			},
+			"required": [
+				"type",
+				"source",
+				"url"
+			],
+			"title": "Download page",
+			"description": "One file from a file host's download page. The user opens the file from the page themselves, in a window the launcher opens: the launcher never passes a host's check or clicks its button for them.",
+			"additionalProperties": false
+		},
+		"ReleaseDownload": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "download"
+				},
+				"source": {
+					"type": "string",
+					"const": "release",
+					"description": "A file attached to a release on GitHub, Gitea or Forgejo"
+				},
+				"os": {
+					"description": "The variant these files belong to. Not the machine: Linux running the Windows variant through Proton uses the Windows files. Without it the download is part of every variant.",
+					"$ref": "#/$defs/OsList"
+				},
+				"provider": {
+					"description": "Where the repository is hosted. \"github\" when not set. Gitea and Forgejo (Codeberg among them) share one API, so either name works for both.",
+					"type": "string",
+					"enum": [
+						"github",
+						"gitea",
+						"forgejo"
+					]
+				},
+				"host": {
+					"description": "The forge's address: a host name (\"codeberg.org\"), or an https:// address when it lives under a path (\"https://example.com/git\"). Required for Gitea and Forgejo. With GitHub it is a GitHub Enterprise server; github.com when not set. Only https is supported.",
+					"examples": [
+						"codeberg.org",
+						"https://git.example.com"
+					],
+					"type": "string",
+					"pattern": "^(https:\\/\\/|(?![\\w+.-]+:\\/\\/))[^\\s/?#]+(\\/[^\\s?#]*)?$"
+				},
+				"repo": {
+					"type": "string",
+					"pattern": "^[\\w.-]+\\/[\\w.-]+$",
+					"description": "The repository, as \"owner/name\"",
+					"examples": [
+						"BepInEx/BepInEx"
+					]
+				},
+				"release": {
+					"description": "Which release: \"latest\", or the tag of one. \"latest\" when not set. The latest release moves on when a new one is published: installed instances then have an update.",
+					"examples": [
+						"latest",
+						"v5.4.23.2"
+					],
+					"type": "string",
+					"minLength": 1
+				},
+				"prerelease": {
+					"description": "With \"latest\", a pre-release counts as the latest too. Drafts never do.",
+					"type": "boolean"
+				},
+				"older": {
+					"description": "With \"latest\", when the latest release lacks file (or one of parts), take them from the newest of the last 30 releases that has them all. For projects whose releases sometimes come without a build for every system. Without it there is then nothing to download.",
+					"type": "boolean"
+				},
+				"file": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Which of the release's files: its name, matched whole in any case, or \"regex:\" and a Rust regex tested against the name. A regex is case-sensitive and not anchored, so \"regex:^BepInEx_win_x64_.*[.]zip$\" picks the 64-bit Windows zip whatever its version. When several files match, the first one the forge lists wins.",
+					"examples": [
+						"mod.dll",
+						"regex:^BepInEx_win_x64_.*[.]zip$"
+					]
+				},
+				"path": {
+					"description": "Where to put the file, like an HTTPS download's path: \"bin/mod.dll\" is that file, under that name; \"BepInEx/plugins/\" (ending with a slash) is that folder, under the file's own name. The file's own name in the instance directory when not set. With extract, the folder to extract into (the instance directory when not set).",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"extract": {
+					"description": "Treat the file as a zip, RAR, 7z, .tar.gz or .tar.xz archive (told apart by its contents): extract it, then delete the archive. true, or the options: { \"stripRoot\": true, \"keepArchive\": true, \"password\": \"...\" }. A RAR or 7z archive split into parts lists the others in parts.",
+					"anyOf": [
+						{
+							"type": "boolean"
+						},
+						{
+							"$ref": "#/$defs/ExtractOptions"
+						}
+					]
+				},
+				"parts": {
+					"description": "With extract, for a RAR or 7z archive split into parts: the release's files that hold the parts after the first, in order, each picked like file. file is the first. All of them are downloaded, then the archive is extracted from them and they are deleted.",
+					"examples": [
+						[
+							"regex:^Game[.]part2[.]rar$",
+							"regex:^Game[.]part3[.]rar$"
+						]
+					],
+					"minItems": 1,
+					"maxItems": 998,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"checksum": {
+					"description": "SHA-256 checksum, as for an HTTPS download. Without it, the hash GitHub gives for the file is used when there is one. An installed instance has an update when the checksum changes, or, when there is none, when the file's download address does (a new release).",
+					"examples": [
+						"https://example.com/releases/checksums.json"
+					],
+					"$ref": "#/$defs/FileChecksum"
+				}
+			},
+			"required": [
+				"type",
+				"source",
+				"repo",
+				"file"
+			],
+			"title": "Release download",
+			"description": "One file from a release on GitHub, Gitea or Forgejo, picked by name or regex from the latest release or a tagged one. The release is looked up whenever the registry is fetched.",
+			"additionalProperties": false
+		},
+		"ActionsDownload": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "download"
+				},
+				"source": {
+					"type": "string",
+					"const": "actions",
+					"description": "An artifact of a GitHub Actions build"
+				},
+				"os": {
+					"description": "The variant these files belong to. Not the machine: Linux running the Windows variant through Proton uses the Windows files. Without it the download is part of every variant.",
+					"$ref": "#/$defs/OsList"
+				},
+				"repo": {
+					"type": "string",
+					"pattern": "^[\\w.-]+\\/[\\w.-]+$",
+					"description": "The repository, as \"owner/name\"",
+					"examples": [
+						"BepInEx/BepInEx"
+					]
+				},
+				"workflow": {
+					"type": "string",
+					"pattern": "^[\\w.-]+$",
+					"description": "The workflow that builds it: its file's name in .github/workflows",
+					"examples": [
+						"build.yml"
+					]
+				},
+				"branch": {
+					"type": "string",
+					"minLength": 1,
+					"description": "The branch to take builds of. Only builds of the repository's own branch count, started by a push, a schedule, by hand or by a release: never a pull request's.",
+					"examples": [
+						"main"
+					]
+				},
+				"artifact": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Which of the build's artifacts: its name, matched whole in any case, or \"regex:\" and a Rust regex tested against the name (case-sensitive, not anchored). Taken from the newest of the last 3 successful builds that has it.",
+					"examples": [
+						"app-windows",
+						"regex:^app-windows-"
+					]
+				},
+				"path": {
+					"description": "Where to put the artifact, which is always a zip. With extract, the folder to extract it into (the instance directory when not set). Without, like an HTTPS download's path, under the artifact's name.",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"extract": {
+					"description": "Treat the file as a zip, RAR, 7z, .tar.gz or .tar.xz archive (told apart by its contents): extract it, then delete the archive. true, or the options: { \"stripRoot\": true, \"keepArchive\": true, \"password\": \"...\" }. A RAR or 7z archive split into parts lists the others in parts.",
+					"anyOf": [
+						{
+							"type": "boolean"
+						},
+						{
+							"$ref": "#/$defs/ExtractOptions"
+						}
+					]
+				},
+				"checksum": {
+					"description": "SHA-256 checksum, as for an HTTPS download. Rarely needed: the hash GitHub gives for the artifact is used without it. An installed instance has an update when it changes, so with every new build.",
+					"examples": [
+						"https://example.com/builds/checksums.json"
+					],
+					"$ref": "#/$defs/FileChecksum"
+				}
+			},
+			"required": [
+				"type",
+				"source",
+				"repo",
+				"workflow",
+				"branch",
+				"artifact"
+			],
+			"title": "Actions download",
+			"description": "An artifact of a branch's newest successful GitHub Actions build, for projects that publish no releases. The build is looked up whenever the registry is fetched. The file comes through nightly.link, since GitHub gives artifacts only to signed-in users, and is checked against the hash GitHub gives. GitHub deletes artifacts after 90 days or less.",
+			"additionalProperties": false
+		},
+		"RequestDownload": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "download"
+				},
+				"source": {
+					"type": "string",
+					"const": "request",
+					"description": "A file whose address an https:// request answers with, in a JSON key"
+				},
+				"os": {
+					"description": "The variant these files belong to. Not the machine: Linux running the Windows variant through Proton uses the Windows files. Without it the download is part of every variant.",
+					"$ref": "#/$defs/OsList"
+				},
+				"url": {
+					"type": "string",
+					"format": "uri",
+					"description": "Where to ask for the file's address: fetched with GET, answered with JSON",
+					"pattern": "^https://",
+					"examples": [
+						"https://example.com/api/latest"
+					]
+				},
+				"key": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Where the answer holds the file's address: keys separated by \".\", with a number picking from a list. \"files.0.url\" is the url of the first of files. The address is an https:// one, or one relative to url.",
+					"examples": [
+						"url",
+						"data.download.url",
+						"files.0.url"
+					]
+				},
+				"match": {
+					"description": "Picks the file from a list in the answer by what it is called rather than by its place, for lists whose order changes. key, checksumKey and sizeKey are then read from the first item that matches.",
+					"examples": [
+						{
+							"list": "assets",
+							"field": "name",
+							"value": "regex:^App-Windows-.*[.]zip$"
+						}
+					],
+					"type": "object",
+					"properties": {
+						"list": {
+							"description": "Where the answer holds the list, written like key. The answer itself when not set.",
+							"examples": [
+								"assets",
+								"data.files"
+							],
+							"type": "string",
+							"minLength": 1
+						},
+						"field": {
+							"type": "string",
+							"minLength": 1,
+							"description": "The key in each item to compare, written like key from the item",
+							"examples": [
+								"name"
+							]
+						},
+						"value": {
+							"type": "string",
+							"minLength": 1,
+							"description": "What the field has to be: a text matched whole in any case, or \"regex:\" and a Rust regex tested against it. A regex is case-sensitive and not anchored.",
+							"examples": [
+								"regex:^App-Windows-.*[.]zip$"
+							]
+						}
+					},
+					"required": [
+						"field",
+						"value"
+					],
+					"additionalProperties": false
+				},
+				"checksumKey": {
+					"description": "Where the answer holds the file's SHA-256 hash, written like key: hex, optionally prefixed \"sha256:\". Used as the checksum when checksum is not set.",
+					"examples": [
+						"sha256",
+						"digest"
+					],
+					"type": "string",
+					"minLength": 1
+				},
+				"sizeKey": {
+					"description": "Where the answer holds the file's size in bytes, written like key. Without it the launcher asks the file's server.",
+					"examples": [
+						"size"
+					],
+					"type": "string",
+					"minLength": 1
+				},
+				"path": {
+					"description": "Where to put the file, like an HTTPS download's path: \"bin/mod.dll\" is that file, under that name; \"BepInEx/plugins/\" (ending with a slash) is that folder, under the file name of the address the answer gives. With extract, the folder to extract into (the instance directory when not set).",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"extract": {
+					"description": "Treat the file as a zip, RAR, 7z, .tar.gz or .tar.xz archive (told apart by its contents): extract it, then delete the archive. true, or the options: { \"stripRoot\": true, \"keepArchive\": true, \"password\": \"...\" }. A RAR or 7z archive split into parts lists the others in parts.",
+					"anyOf": [
+						{
+							"type": "boolean"
+						},
+						{
+							"$ref": "#/$defs/ExtractOptions"
+						}
+					]
+				},
+				"size": {
+					"description": "What this downloads, in bytes (the file), shown before installing. Only a fallback: the launcher asks the file's server for the size itself, and uses this one when it gives none, so it never overrides a size the launcher found.",
+					"examples": [
+						734003200
+					],
+					"type": "integer",
+					"exclusiveMinimum": 0,
+					"maximum": 9007199254740991
+				},
+				"checksum": {
+					"description": "SHA-256 checksum, as for an HTTPS download. Without it, the hash at checksumKey is used when there is one. An installed instance has an update when the checksum changes, or, when there is none and updates is not false, when the address the answer gives does.",
+					"examples": [
+						"https://example.com/releases/checksums.json"
+					],
+					"$ref": "#/$defs/FileChecksum"
+				},
+				"updates": {
+					"description": "false when a new address is no new version, as with links that expire: only a changed checksum is then an update, and the address is asked for again whenever the file downloads. true when not set.",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"type",
+				"source",
+				"url",
+				"key"
+			],
+			"title": "Request download",
+			"description": "One file whose address comes from a JSON answer: url is fetched and the address read from its key, whenever the registry is fetched. The file then downloads like an HTTPS one.",
+			"additionalProperties": false
+		},
+		"TorrentDownload": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "download"
+				},
+				"source": {
+					"type": "string",
+					"const": "torrent",
+					"description": "Files shared over BitTorrent"
+				},
+				"os": {
+					"description": "The variant these files belong to. Not the machine: Linux running the Windows variant through Proton uses the Windows files. Without it the download is part of every variant.",
+					"$ref": "#/$defs/OsList"
+				},
+				"url": {
+					"type": "string",
+					"description": "A magnet: link, or the https:// address of a .torrent file. Only BitTorrent v1 (btih) torrents are supported.",
+					"pattern": "^\\s*(?:[mM][aA][gG][nN][eE][tT]:\\?|https://)",
+					"examples": [
+						"magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Game",
+						"https://example.com/releases/game-1.0.torrent"
+					]
+				},
+				"files": {
+					"description": "Only these files of the torrent, in the same format as a Steam download's files: a path from the torrent's root (inside its top-level folder) matched whole, any case and either slash, or \"regex:\" and a Rust regex tested against the path with \"/\" slashes. The whole torrent when not set. Torrents come in pieces that can span two files, so a left-out file next to a picked one can get part of its torrent content written into it.",
+					"examples": [
+						[
+							"game.exe",
+							"regex:^data/"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"size": {
+					"description": "What this downloads, in bytes (with files, only those), shown before installing. Set it for a magnet: link: the launcher never asks peers for a size, since some networks don't allow torrents. Without it, a link's own xl= is used when there are no files, and the size is unknown otherwise. An https:// .torrent file gives its size itself.",
+					"examples": [
+						48318382080
+					],
+					"type": "integer",
+					"exclusiveMinimum": 0,
+					"maximum": 9007199254740991
+				},
+				"path": {
+					"description": "Folder inside the instance directory to download into. The torrent's own top-level folder is not created: its contents go straight into this folder (the instance directory when not set).",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"extract": {
+					"description": "Extract every zip, RAR and 7z archive (.zip, .rar, .7z) the torrent brings into the folder it is in, then delete the archive, with the options (keepArchive keeps them all, stripRoot drops each one's single top-level folder, password opens encrypted ones). A RAR or 7z archive split into parts (.part1.rar, .part2.rar... or .rar, .r00, .r01... or .7z.001, .7z.002...) is extracted from all of them, which have to be in the same folder. Verifying the files downloads the archives again, unless they are kept.",
+					"anyOf": [
+						{
+							"type": "boolean"
+						},
+						{
+							"$ref": "#/$defs/ExtractOptions"
+						}
+					]
+				},
+				"checksum": {
+					"description": "SHA-256 checksums of the files this download installs, as a map of hashes by path from the instance directory (either slash), or an https:// address serving one (a JSON object or sha256sum output). Only the entries inside the folder it installs into count. When every one of them is already on disk with its hash, the download is skipped (a Steam one without signing in to Steam, though the install dialog still signs in to show the download's size); after downloading, each is checked, and one with another hash fails the download. An installed instance whose recorded checksum differs has an update. List the files as downloaded, before any patch changes them. `yarn checksums` makes them. With extract, list the extracted files, not the archives.",
+					"examples": [
+						{
+							"game.exe": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+						},
+						"https://example.com/releases/checksums.txt"
+					],
+					"$ref": "#/$defs/FilesChecksum"
+				}
+			},
+			"required": [
+				"type",
+				"source",
+				"url"
+			],
+			"title": "Torrent download",
+			"description": "Files from a torrent, downloaded by the launcher's own torrent client. It shares pieces with other peers while downloading, unless the user turns that off, and seeds afterwards only if the user turns that on.",
+			"additionalProperties": false
+		},
+		"Choice": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "choice"
+				},
+				"id": {
+					"type": "string",
+					"pattern": "^[\\w.-]+$",
+					"description": "Unique within the instance, or within the mod and its versions, whose choices with one id are one: the user picks once for both. Keep it once released.",
+					"examples": [
+						"source"
+					]
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"examples": [
+						"Download source"
+					]
+				},
+				"description": {
+					"type": "string"
+				},
+				"os": {
+					"description": "The variants it is for. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"options": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ChoiceOption"
+					}
+				}
+			},
+			"required": [
+				"type",
+				"id",
+				"name",
+				"options"
+			],
+			"title": "Choice",
+			"description": "Options the user picks one of, such as where to download the files from: the picked option's tasks run in its place. Picked when installing, and changed in the instance's settings or the mod's details.",
+			"additionalProperties": false
+		},
+		"ChoiceOption": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"pattern": "^[\\w.-]+$",
+					"description": "Unique within the choice; the user's pick is kept by it, so keep it once released",
+					"examples": [
+						"steam"
+					]
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Shown where the user picks it",
+					"examples": [
+						"Steam"
+					]
+				},
+				"description": {
+					"description": "Shown under the choice, while it is picked",
+					"examples": [
+						"Needs a Steam account that owns the game"
+					],
+					"type": "string"
+				},
+				"default": {
+					"description": "Picked until the user picks another. The first one offered when none is.",
+					"type": "boolean"
+				},
+				"os": {
+					"description": "The variants it is offered for. Every one when not set; also, it is offered only where one of its tasks is.",
+					"$ref": "#/$defs/OsList"
+				},
+				"tasks": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/OptionTask"
+					},
+					"description": "What it does in place of the choice, in order"
+				}
+			},
+			"required": [
+				"id",
+				"name",
+				"tasks"
+			],
+			"title": "Choice option",
+			"description": "One of the options of a choice",
+			"additionalProperties": false
+		},
+		"OptionTask": {
+			"anyOf": [
+				{
+					"$ref": "#/$defs/Download"
+				},
+				{
+					"oneOf": [
+						{
+							"$ref": "#/$defs/BinaryPatch"
+						},
+						{
+							"$ref": "#/$defs/TextPatch"
+						},
+						{
+							"$ref": "#/$defs/ConfigPatch"
+						},
+						{
+							"$ref": "#/$defs/DeltaPatch"
+						},
+						{
+							"$ref": "#/$defs/FilesPatch"
+						},
+						{
+							"$ref": "#/$defs/ScriptPatch"
+						},
+						{
+							"$ref": "#/$defs/ProgramPatch"
+						}
+					]
+				}
+			],
+			"title": "Option task",
+			"description": "A download or a patch task: what an option of a choice does"
+		},
+		"BinaryPatch": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "patch"
+				},
+				"os": {
+					"description": "The variants it runs for, like a download's os. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"kind": {
+					"type": "string",
+					"enum": [
+						"metadata",
+						"assembly"
+					],
+					"description": "What the file is. metadata: a Unity IL2CPP game's global-metadata.dat (in <Game>_Data/il2cpp_data/Metadata/), whose string literals are patched. assembly: a .NET assembly, such as a Unity Mono game's Assembly-CSharp.dll, whose string literals and const string fields are patched."
+				},
+				"file": {
+					"description": "The file to patch, by its path from the instance directory",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"replace": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Replacement"
+					},
+					"description": "Applied in order to every string in the file, each to the result of the one before"
+				},
+				"optional": {
+					"description": "Skip the task when the file isn't there. Without it, a missing file fails the patch.",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"type",
+				"kind",
+				"file",
+				"replace"
+			],
+			"title": "Game file patch",
+			"description": "Replaces text in the strings of a compiled game file",
+			"additionalProperties": false
+		},
+		"Replacement": {
+			"type": "object",
+			"properties": {
+				"from": {
+					"type": "string",
+					"minLength": 1,
+					"description": "The text to find. Taken literally, or as a Rust regular expression with regex.",
+					"examples": [
+						"api.example.com",
+						"^https://api\\.example\\.com/"
+					]
+				},
+				"to": {
+					"type": "string",
+					"description": "What it becomes, as written: $1 and the like are not expanded",
+					"examples": [
+						"api.my-server.net"
+					]
+				},
+				"regex": {
+					"description": "from is a Rust regular expression. Not anchored: ^ and $ match the start and end of each string in the file.",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"from",
+				"to"
+			],
+			"title": "Replacement",
+			"description": "Replaces text in every string of the file. Every match in a string is replaced.",
+			"additionalProperties": false
+		},
+		"TextPatch": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "patch"
+				},
+				"os": {
+					"description": "The variants it runs for, like a download's os. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"kind": {
+					"type": "string",
+					"const": "text"
+				},
+				"file": {
+					"description": "The file to patch, by its path from the instance directory",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"replace": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Replacement"
+					},
+					"description": "Applied in order over the whole file, each to the result of the one before. In a regex, ^ and $ match at the start and end of every line."
+				},
+				"optional": {
+					"description": "Skip the task when the file isn't there. Without it, a missing file fails the patch.",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"type",
+				"kind",
+				"file",
+				"replace"
+			],
+			"title": "Text file patch",
+			"description": "Replaces text in a plain text file (UTF-8), such as an .ini or .cfg file",
+			"additionalProperties": false
+		},
+		"ConfigPatch": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "patch"
+				},
+				"os": {
+					"description": "The variants it runs for, like a download's os. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"kind": {
+					"type": "string",
+					"enum": [
+						"json",
+						"yaml",
+						"keyvalues",
+						"ini"
+					],
+					"description": "The file's format. json: JSON, comments allowed. yaml: a YAML file (.yaml or .yml) with a single document; files with anchors (&), aliases (*), tags (!) or merge keys (<<) can't be edited. keyvalues: Valve's KeyValues, such as a .vdf or .acf file; keys match whatever their case, and with a key written twice the first counts. ini: an INI file (.ini, .cfg and the like); a path is [key] for a key before any section, or [section, key], sections and keys match whatever their case, values are written as text and comments (; and #) stay."
+				},
+				"file": {
+					"description": "The file to patch, by its path from the instance directory",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"set": {
+					"description": "Values to put in place, in order",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/SetEdit"
+					}
+				},
+				"remove": {
+					"description": "Keys or list items to remove, in order. One that isn't there is skipped.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ValuePath"
+					}
+				},
+				"replace": {
+					"description": "Applied in order to every string value in the file (not to keys), each to the result of the one before",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Replacement"
+					}
+				},
+				"optional": {
+					"description": "Skip the task when the file isn't there. Without it, a missing file fails the patch.",
+					"type": "boolean"
+				},
+				"create": {
+					"description": "Create the file, and the folders on the way, when it isn't there, then make the changes in it. A JSON file starts as {}, the others empty.",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"type",
+				"kind",
+				"file"
+			],
+			"title": "Config file patch",
+			"description": "Edits a JSON, YAML, KeyValues or INI file. Only the values that change are rewritten: comments, key order and formatting stay. Runs in this order: replace, then set, then remove. The file is read again after each change and has to hold what was asked; otherwise it is left as it was and the patch fails.",
+			"anyOf": [
+				{
+					"required": [
+						"set"
+					]
+				},
+				{
+					"required": [
+						"remove"
+					]
+				},
+				{
+					"required": [
+						"replace"
+					]
+				}
+			],
+			"additionalProperties": false
+		},
+		"SetEdit": {
+			"type": "object",
+			"properties": {
+				"path": {
+					"$ref": "#/$defs/ValuePath"
+				},
+				"value": {
+					"description": "The value to put there: a string, number, true or false, null, a list or an object. In a KeyValues file, numbers are written as text, true and false as 1 and 0, and null and lists can't be used.",
+					"examples": [
+						7777,
+						"eu",
+						{
+							"level": "info"
+						}
+					],
+					"$ref": "#/$defs/JsonValue"
+				}
+			},
+			"required": [
+				"path",
+				"value"
+			],
+			"title": "Set",
+			"description": "Puts a value at a path. Keys missing on the way are added, with the objects they need. A list can grow by one item: the position right after its last.",
+			"additionalProperties": false
+		},
+		"ValuePath": {
+			"minItems": 1,
+			"type": "array",
+			"items": {
+				"anyOf": [
+					{
+						"type": "string"
+					},
+					{
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
+					}
+				]
+			},
+			"title": "Value path",
+			"description": "Where a value is: the keys leading to it, and a number for a position in a list (0 is the first)",
+			"examples": [
+				[
+					"server",
+					"port"
+				],
+				[
+					"mods",
+					0
+				]
+			]
+		},
+		"JsonValue": {
+			"anyOf": [
+				{
+					"type": "string"
+				},
+				{
+					"type": "number"
+				},
+				{
+					"type": "boolean"
+				},
+				{
+					"type": "null"
+				},
+				{
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/JsonValue"
+					}
+				},
+				{
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"$ref": "#/$defs/JsonValue"
+					}
+				}
+			],
+			"title": "JSON value"
+		},
+		"DeltaPatch": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "patch"
+				},
+				"os": {
+					"description": "The variants it runs for, like a download's os. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"kind": {
+					"type": "string",
+					"const": "delta"
+				},
+				"file": {
+					"description": "The file to turn into another version of it, by its path from the instance directory",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"diff": {
+					"description": "The patch file, in bsdiff's format (it starts with BSDIFF40), by its path from the instance directory: one a download before this task brought",
+					"examples": [
+						"patches/game.bsdiff"
+					],
+					"$ref": "#/$defs/RelativePath"
+				},
+				"source": {
+					"description": "SHA-256 hash of the file the patch was made for. Another file fails the patch and stays as it is. Strongly advised: without it, a patch applied to another version of the file breaks it.",
+					"type": "string",
+					"pattern": "^(sha256:)?[0-9a-fA-F]{64}$",
+					"examples": [
+						"sha256:0000000000000000000000000000000000000000000000000000000000000000"
+					]
+				},
+				"result": {
+					"description": "SHA-256 hash of the patched file. A file that has it already is left alone, and a patch that makes anything else fails.",
+					"type": "string",
+					"pattern": "^(sha256:)?[0-9a-fA-F]{64}$",
+					"examples": [
+						"sha256:0000000000000000000000000000000000000000000000000000000000000000"
+					]
+				},
+				"optional": {
+					"description": "Skip the task when the file isn't there. Without it, a missing file fails the patch.",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"type",
+				"kind",
+				"file",
+				"diff"
+			],
+			"title": "Binary difference",
+			"description": "Turns a game file into another version of it with a bsdiff patch, which is far smaller than the file",
+			"additionalProperties": false
+		},
+		"FilesPatch": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "patch"
+				},
+				"os": {
+					"description": "The variants it runs for, like a download's os. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"kind": {
+					"type": "string",
+					"const": "files"
+				},
+				"steps": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/FileStep"
+					},
+					"description": "What to do, in order"
+				}
+			},
+			"required": [
+				"type",
+				"kind",
+				"steps"
+			],
+			"title": "File operations",
+			"description": "Copies, moves and deletes files of the instance and creates folders in it. Links are left alone, and so are the files the player keeps (keep).",
+			"additionalProperties": false
+		},
+		"FileStep": {
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"op": {
+							"type": "string",
+							"const": "copy"
+						},
+						"from": {
+							"type": "string",
+							"minLength": 1,
+							"description": "What to take, as in a remove list: a file by its path from the instance directory, a folder with everything in it (the path ends in \"/\"), or \"regex:\" and a pattern tested against each file's path with \"/\" slashes. Upper and lower case are the same, but in a pattern.",
+							"examples": [
+								"mods/loader.dll",
+								"extras/",
+								"regex:^logs/.*[.]log$"
+							]
+						},
+						"to": {
+							"description": "Where it goes: a folder when it ends in \"/\", else the new path of a single file. A folder's files keep their places inside it, and those of a pattern their whole path.",
+							"examples": [
+								"BepInEx/plugins/",
+								"winhttp.dll"
+							],
+							"$ref": "#/$defs/RelativePath"
+						},
+						"overwrite": {
+							"description": "false leaves a file that is already there, and the one that would replace it, as they are. A file the player keeps (keep) is never replaced.",
+							"type": "boolean"
+						},
+						"optional": {
+							"description": "Skip the step when the file or folder isn't there. Without it, one that is missing fails the patch, unless it was moved already. A pattern may match nothing.",
+							"type": "boolean"
+						}
+					},
+					"required": [
+						"op",
+						"from",
+						"to"
+					],
+					"title": "Copy",
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"op": {
+							"type": "string",
+							"const": "move"
+						},
+						"from": {
+							"type": "string",
+							"minLength": 1,
+							"description": "What to take, as in a remove list: a file by its path from the instance directory, a folder with everything in it (the path ends in \"/\"), or \"regex:\" and a pattern tested against each file's path with \"/\" slashes. Upper and lower case are the same, but in a pattern.",
+							"examples": [
+								"mods/loader.dll",
+								"extras/",
+								"regex:^logs/.*[.]log$"
+							]
+						},
+						"to": {
+							"description": "Where it goes: a folder when it ends in \"/\", else the new path of a single file. A folder's files keep their places inside it, and those of a pattern their whole path.",
+							"examples": [
+								"BepInEx/plugins/",
+								"winhttp.dll"
+							],
+							"$ref": "#/$defs/RelativePath"
+						},
+						"overwrite": {
+							"description": "false leaves a file that is already there, and the one that would replace it, as they are. A file the player keeps (keep) is never replaced.",
+							"type": "boolean"
+						},
+						"optional": {
+							"description": "Skip the step when the file or folder isn't there. Without it, one that is missing fails the patch, unless it was moved already. A pattern may match nothing.",
+							"type": "boolean"
+						}
+					},
+					"required": [
+						"op",
+						"from",
+						"to"
+					],
+					"title": "Move or rename",
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"op": {
+							"type": "string",
+							"const": "delete"
+						},
+						"files": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "string",
+								"minLength": 1
+							},
+							"description": "The files to delete, as in a remove list: paths from the instance directory, folders (ending in \"/\") or \"regex:\" patterns. One that isn't there is skipped, and so is one the player keeps.",
+							"examples": [
+								[
+									"intro.mp4",
+									"Movies/",
+									"regex:[.]log$"
+								]
+							]
+						}
+					},
+					"required": [
+						"op",
+						"files"
+					],
+					"title": "Delete",
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"op": {
+							"type": "string",
+							"const": "folder"
+						},
+						"path": {
+							"description": "The folder to create, with those on the way",
+							"examples": [
+								"saves"
+							],
+							"$ref": "#/$defs/RelativePath"
+						}
+					},
+					"required": [
+						"op",
+						"path"
+					],
+					"title": "Create a folder",
+					"additionalProperties": false
+				}
+			],
+			"title": "File step",
+			"description": "One file operation: copy, move or delete files, or create a folder"
+		},
+		"ScriptPatch": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "patch"
+				},
+				"os": {
+					"description": "The variants it runs for, like a download's os. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"kind": {
+					"type": "string",
+					"const": "script"
+				},
+				"shell": {
+					"type": "string",
+					"enum": [
+						"cmd",
+						"powershell",
+						"sh",
+						"bash"
+					],
+					"description": "What runs the script. cmd (a .bat script) and powershell run only on Windows, sh and bash only on Linux; elsewhere the script is skipped, so give one for each system it should run on. That is the system the launcher runs on, not the variant: Linux playing the Windows variant through Proton runs the sh and bash ones."
+				},
+				"run": {
+					"description": "The script itself (a .bat script for cmd). Give either this or file.",
+					"examples": [
+						"@echo off\r\necho Setting up\r\nmkdir saves"
+					],
+					"type": "string",
+					"minLength": 1
+				},
+				"file": {
+					"description": "A script file in the instance directory, such as one this download or an earlier one brought, by its path from the instance directory. A cmd script must end in .bat or .cmd, a powershell one in .ps1. Give either this or run.",
+					"examples": [
+						"tools/setup.bat"
+					],
+					"$ref": "#/$defs/RelativePath"
+				},
+				"args": {
+					"description": "Arguments passed to the script",
+					"examples": [
+						[
+							"--quiet"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"type",
+				"kind",
+				"shell"
+			],
+			"title": "Script",
+			"description": "Runs a script on the user's computer, in the instance directory (its path is also in the LAUNCHER_INSTANCE_DIR environment variable). It runs with the user's rights, so the launcher shows it and asks before it first runs, and again whenever it changes; the user sees its output while it runs and can stop it. A script that exits with a code other than 0 fails the patch.",
+			"oneOf": [
+				{
+					"required": [
+						"run"
+					]
+				},
+				{
+					"required": [
+						"file"
+					]
+				}
+			],
+			"additionalProperties": false
+		},
+		"ProgramPatch": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "patch"
+				},
+				"os": {
+					"description": "The variants it runs for, like a download's os. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"kind": {
+					"type": "string",
+					"const": "program"
+				},
+				"file": {
+					"description": "The .exe, .bat or .cmd file to run, by its path from the instance directory. When not set, the launcher looks for one in the instance directory and the user picks or confirms what it found: for downloads that name their installer differently each time.",
+					"examples": [
+						"setup.exe"
+					],
+					"type": "string",
+					"pattern": "[.]([eE][xX][eE]|[bB][aA][tT]|[cC][mM][dD])$"
+				},
+				"folder": {
+					"description": "The folder in the instance directory that holds only the installer, such as the path of the download before this task. Without file, the launcher looks for the program only there, not in the whole instance directory. Pick a name the game doesn't use, so neither overwrites the other's files.",
+					"examples": [
+						"_launcher-setup/"
+					],
+					"type": "string"
+				},
+				"cleanup": {
+					"description": "Delete the folder with everything in it once the program finished without an error. Files the player keeps (keep) stay. Needs folder.",
+					"type": "boolean"
+				},
+				"args": {
+					"description": "Arguments passed to the program. {installDir} in one becomes the instance directory's full path.",
+					"examples": [
+						[
+							"/DIR={installDir}"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"optional": {
+					"description": "Skip the task when there is no such file, or none is found. Without it, that fails the patch.",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"type",
+				"kind"
+			],
+			"title": "Program",
+			"description": "Runs a program or batch file of the instance in a window of its own, such as an installer, and waits for it to close. It runs with the user's rights, or an administrator's when it asks Windows for them, so the launcher asks before every run. Only on Windows; elsewhere the task is skipped. An exit code other than 0 fails the patch, except 3010 and 1641, with which installers ask for a restart.",
+			"dependentRequired": {
+				"cleanup": [
+					"folder"
+				]
+			},
+			"additionalProperties": false
+		},
+		"ModVersion": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Unique within the mod; the user's pick is kept by it, so keep it once released",
+					"examples": [
+						"5.4"
+					]
+				},
+				"name": {
+					"type": "string",
+					"examples": [
+						"5.4 (stable)"
+					]
+				},
+				"description": {
+					"type": "string"
+				},
+				"default": {
+					"description": "Picked until the user picks another. The first one offered when none is.",
+					"type": "boolean"
+				},
+				"os": {
+					"description": "The variants it is offered for. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"launch": {
+					"$ref": "#/$defs/ModLaunch"
+				},
+				"tasks": {
+					"description": "Its own files and tasks, before the mod's: the mod's tasks find its files in place. Its choices are one with the mod's choices of the same id.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Task"
+					}
+				},
+				"remove": {
+					"description": "Replaces the mod's remove while this version is installed. See the mod's remove.",
+					"examples": [
+						[
+							"BepInEx/",
+							"winhttp.dll"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"cleanup": {
+					"description": "Run in order once this version's files are removed: when the user picks another version, and before the mod's cleanup when the mod is turned off",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/PatchTask"
+					}
+				}
+			},
+			"required": [
+				"id",
+				"name"
+			],
+			"title": "Mod version",
+			"description": "One of the versions of a mod the user picks between. It adds its files, tasks and launch to the mod's own.",
+			"additionalProperties": false
+		},
+		"PatchTask": {
+			"title": "Patch task",
+			"description": "One step of a patch, marked \"type\": \"patch\", with its kind: replacing text in game files (\"kind\": \"metadata\" or \"assembly\"), editing a text, JSON, YAML, KeyValues or INI file (\"kind\": \"text\", \"json\", \"yaml\", \"keyvalues\" or \"ini\"), applying a binary difference (\"kind\": \"delta\"), copying, moving and deleting files (\"kind\": \"files\"), running a script (\"kind\": \"script\") or running a program such as an installer (\"kind\": \"program\")",
+			"oneOf": [
+				{
+					"$ref": "#/$defs/BinaryPatch"
+				},
+				{
+					"$ref": "#/$defs/TextPatch"
+				},
+				{
+					"$ref": "#/$defs/ConfigPatch"
+				},
+				{
+					"$ref": "#/$defs/DeltaPatch"
+				},
+				{
+					"$ref": "#/$defs/FilesPatch"
+				},
+				{
+					"$ref": "#/$defs/ScriptPatch"
+				},
+				{
+					"$ref": "#/$defs/ProgramPatch"
+				}
+			]
+		},
+		"SettingGroup": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Named by the group of the settings in it",
+					"examples": [
+						"video"
+					]
+				},
+				"name": {
+					"type": "string",
+					"examples": [
+						"Video"
+					]
+				},
+				"description": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"id",
+				"name"
+			],
+			"title": "Setting group",
+			"description": "A heading a mod's settings are listed under",
+			"additionalProperties": false
+		},
+		"ModSetting": {
+			"title": "Mod setting",
+			"description": "A value the user picks for a mod: on or off (\"type\": \"toggle\"), one of a list (\"select\"), text (\"text\") or a number (\"number\"). Its targets say where the value goes.",
+			"oneOf": [
+				{
+					"$ref": "#/$defs/ToggleSetting"
+				},
+				{
+					"$ref": "#/$defs/SelectSetting"
+				},
+				{
+					"$ref": "#/$defs/TextSetting"
+				},
+				{
+					"$ref": "#/$defs/NumberSetting"
+				}
+			]
+		},
+		"ToggleSetting": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "toggle"
+				},
+				"id": {
+					"type": "string",
+					"description": "Unique within the mod; the user's value is kept by it, so keep it once released"
+				},
+				"name": {
+					"type": "string"
+				},
+				"description": {
+					"type": "string"
+				},
+				"os": {
+					"description": "The variants it is offered for. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"group": {
+					"description": "The id of one of the mod's settingGroups, to list the setting under. Listed first, under no heading, when not set.",
+					"type": "string"
+				},
+				"targets": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/SettingTarget"
+					}
+				},
+				"default": {
+					"default": false,
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"type",
+				"id",
+				"name",
+				"targets"
+			],
+			"title": "Toggle setting",
+			"additionalProperties": false
+		},
+		"SettingTarget": {
+			"title": "Setting target",
+			"description": "Where a setting's value goes: an environment variable (\"type\": \"env\"), startup arguments (\"args\") or a config file (\"config\")",
+			"oneOf": [
+				{
+					"$ref": "#/$defs/EnvTarget"
+				},
+				{
+					"$ref": "#/$defs/ArgsTarget"
+				},
+				{
+					"$ref": "#/$defs/ConfigTarget"
+				}
+			]
+		},
+		"EnvTarget": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "env"
+				},
+				"name": {
+					"type": "string",
+					"examples": [
+						"FPS_CAP"
+					]
+				},
+				"value": {
+					"description": "What the variable is set to. {value} stands for the setting's value; the value itself when not set.",
+					"examples": [
+						"{value}"
+					],
+					"type": "string"
+				},
+				"append": {
+					"description": "Without it the value replaces what an earlier entry set. With it, the value is added after that one, joined with this separator (\":\" for LD_PRELOAD or PATH on Linux, for instance).",
+					"examples": [
+						":",
+						";"
+					],
+					"type": "string"
+				},
+				"if": {
+					"description": "Used only while the setting has one of these values. Always when not set.",
+					"examples": [
+						[
+							true
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": [
+							"string",
+							"number",
+							"boolean"
+						]
+					}
+				},
+				"map": {
+					"description": "What each value of the setting (as text: \"true\", \"eu\", \"60\") becomes here. A value it maps to null skips the target; a value it doesn't list is used as it is.",
+					"examples": [
+						{
+							"true": "1",
+							"false": "0"
+						}
+					],
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"$ref": "#/$defs/JsonValue"
+					}
+				}
+			},
+			"required": [
+				"type",
+				"name"
+			],
+			"title": "Environment variable target",
+			"description": "Sets an environment variable for the launched game",
+			"additionalProperties": false
+		},
+		"ArgsTarget": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "args"
+				},
+				"value": {
+					"type": "string",
+					"description": "The startup arguments it adds, after the mod's own. {value} stands for the setting's value, and stays one argument even with spaces in it.",
+					"examples": [
+						"-fps {value}"
+					]
+				},
+				"if": {
+					"description": "Used only while the setting has one of these values. Always when not set.",
+					"examples": [
+						[
+							true
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": [
+							"string",
+							"number",
+							"boolean"
+						]
+					}
+				},
+				"map": {
+					"description": "What each value of the setting (as text: \"true\", \"eu\", \"60\") becomes here. A value it maps to null skips the target; a value it doesn't list is used as it is.",
+					"examples": [
+						{
+							"true": "1",
+							"false": "0"
+						}
+					],
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"$ref": "#/$defs/JsonValue"
+					}
+				}
+			},
+			"required": [
+				"type",
+				"value"
+			],
+			"title": "Startup arguments target",
+			"description": "Adds startup arguments",
+			"additionalProperties": false
+		},
+		"ConfigTarget": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "config"
+				},
+				"file": {
+					"description": "The file, by its path from the instance directory. It is created when it isn't there.",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"format": {
+					"type": "string",
+					"enum": [
+						"json",
+						"yaml",
+						"keyvalues",
+						"ini"
+					]
+				},
+				"path": {
+					"$ref": "#/$defs/ValuePath"
+				},
+				"value": {
+					"description": "What is written there. In text, {value} stands for the setting's value. The value itself when not set: true or false for a toggle, a number for a number.",
+					"$ref": "#/$defs/JsonValue"
+				},
+				"if": {
+					"description": "Used only while the setting has one of these values. Always when not set.",
+					"examples": [
+						[
+							true
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": [
+							"string",
+							"number",
+							"boolean"
+						]
+					}
+				},
+				"map": {
+					"description": "What each value of the setting (as text: \"true\", \"eu\", \"60\") becomes here. A value it maps to null skips the target; a value it doesn't list is used as it is.",
+					"examples": [
+						{
+							"true": "1",
+							"false": "0"
+						}
+					],
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"$ref": "#/$defs/JsonValue"
+					}
+				}
+			},
+			"required": [
+				"type",
+				"file",
+				"format",
+				"path"
+			],
+			"title": "Config file target",
+			"description": "Writes the value into a JSON, YAML, KeyValues or INI file in the instance directory, before every launch. Only a value the user picked is written: until then the file keeps its own.",
+			"additionalProperties": false
+		},
+		"SelectSetting": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "select"
+				},
+				"id": {
+					"type": "string",
+					"description": "Unique within the mod; the user's value is kept by it, so keep it once released"
+				},
+				"name": {
+					"type": "string"
+				},
+				"description": {
+					"type": "string"
+				},
+				"os": {
+					"description": "The variants it is offered for. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"group": {
+					"description": "The id of one of the mod's settingGroups, to list the setting under. Listed first, under no heading, when not set.",
+					"type": "string"
+				},
+				"targets": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/SettingTarget"
+					}
+				},
+				"options": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"value": {
+								"type": "string"
+							},
+							"name": {
+								"type": "string"
+							},
+							"description": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"value",
+							"name"
+						],
+						"additionalProperties": false
+					}
+				},
+				"default": {
+					"description": "The value of one of the options. The first when not set.",
+					"type": "string"
+				}
+			},
+			"required": [
+				"type",
+				"id",
+				"name",
+				"targets",
+				"options"
+			],
+			"title": "Select setting",
+			"additionalProperties": false
+		},
+		"TextSetting": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "text"
+				},
+				"id": {
+					"type": "string",
+					"description": "Unique within the mod; the user's value is kept by it, so keep it once released"
+				},
+				"name": {
+					"type": "string"
+				},
+				"description": {
+					"type": "string"
+				},
+				"os": {
+					"description": "The variants it is offered for. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"group": {
+					"description": "The id of one of the mod's settingGroups, to list the setting under. Listed first, under no heading, when not set.",
+					"type": "string"
+				},
+				"targets": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/SettingTarget"
+					}
+				},
+				"default": {
+					"default": "",
+					"type": "string"
+				},
+				"pattern": {
+					"description": "A JavaScript regular expression the whole value has to match",
+					"examples": [
+						"^[A-Za-z0-9_]{3,16}$"
+					],
+					"type": "string"
+				},
+				"placeholder": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"type",
+				"id",
+				"name",
+				"targets"
+			],
+			"title": "Text setting",
+			"additionalProperties": false
+		},
+		"NumberSetting": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "number"
+				},
+				"id": {
+					"type": "string",
+					"description": "Unique within the mod; the user's value is kept by it, so keep it once released"
+				},
+				"name": {
+					"type": "string"
+				},
+				"description": {
+					"type": "string"
+				},
+				"os": {
+					"description": "The variants it is offered for. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"group": {
+					"description": "The id of one of the mod's settingGroups, to list the setting under. Listed first, under no heading, when not set.",
+					"type": "string"
+				},
+				"targets": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/SettingTarget"
+					}
+				},
+				"default": {
+					"type": "number"
+				},
+				"min": {
+					"type": "number"
+				},
+				"max": {
+					"type": "number"
+				},
+				"step": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"integer": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"type",
+				"id",
+				"name",
+				"targets",
+				"default"
+			],
+			"title": "Number setting",
+			"additionalProperties": false
+		},
+		"ThunderstoreSource": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "thunderstore"
+				},
+				"community": {
+					"description": "The game's name in its Thunderstore address, thunderstore.io/c/<community>. Found by the game's Steam app id when not set.",
+					"examples": [
+						"lethal-company"
+					],
+					"type": "string",
+					"pattern": "^[a-z0-9-]+$"
+				},
+				"steamAppId": {
+					"description": "The Steam app id to find the game on Thunderstore by, when community isn't set. The apps the instance downloads from or runs as when not set. 480 (Spacewar), which some games run as, is never looked for.",
+					"examples": [
+						1966720
+					],
+					"type": "integer",
+					"exclusiveMinimum": 0,
+					"maximum": 9007199254740991
+				},
+				"bundled": {
+					"description": "Packages the game or one of the registry's own mods already brings, as team-name without a version. They are not added when a mod needs them.",
+					"examples": [
+						[
+							"BepInEx-BepInExPack"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"folder": {
+					"description": "Puts every package whole in a folder of its own in here. Without it, Thunderstore's rules for the game say where files go, which covers BepInEx, MelonLoader and Unreal's shimloader; games with another loader need it.",
+					"examples": [
+						"Mods"
+					],
+					"$ref": "#/$defs/RelativePath"
+				},
+				"instances": {
+					"description": "The versions of the instances it is for. Every instance when not set.",
+					"examples": [
+						[
+							"13.5.1",
+							"13.4.0c"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"type"
+			],
+			"title": "Thunderstore",
+			"additionalProperties": false
+		},
+		"GameBananaSource": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "gamebanana"
+				},
+				"game": {
+					"type": "integer",
+					"exclusiveMinimum": 0,
+					"maximum": 9007199254740991,
+					"description": "The game's number in its GameBanana address, gamebanana.com/games/<number>",
+					"examples": [
+						6498
+					]
+				},
+				"folder": {
+					"description": "The folder in the instance directory mods are unpacked into. The instance directory when not set.",
+					"examples": [
+						"mods"
+					],
+					"$ref": "#/$defs/RelativePath"
+				},
+				"stripRoot": {
+					"description": "Drop an archive's single top-level folder",
+					"type": "boolean"
+				},
+				"instances": {
+					"description": "The versions of the instances it is for. Every instance when not set.",
+					"examples": [
+						[
+							"13.5.1",
+							"13.4.0c"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"type",
+				"game"
+			],
+			"title": "GameBanana",
+			"additionalProperties": false
+		},
+		"ModrinthSource": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "modrinth"
+				},
+				"loader": {
+					"description": "Only mods for this loader",
+					"examples": [
+						"fabric"
+					],
+					"type": "string"
+				},
+				"gameVersion": {
+					"description": "Only mods for this version of the game",
+					"examples": [
+						"1.21.1"
+					],
+					"type": "string"
+				},
+				"folder": {
+					"description": "The folder in the instance directory mods go into. mods when not set.",
+					"examples": [
+						"mods"
+					],
+					"$ref": "#/$defs/RelativePath"
+				},
+				"instances": {
+					"description": "The versions of the instances it is for. Every instance when not set.",
+					"examples": [
+						[
+							"13.5.1",
+							"13.4.0c"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"type"
+			],
+			"title": "Modrinth",
+			"additionalProperties": false
+		},
+		"Patch": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Unique within the app; instances list it in their patches to use it"
+				},
+				"name": {
+					"description": "Shown while the patch runs",
+					"examples": [
+						"Server list"
+					],
+					"type": "string"
+				},
+				"description": {
+					"type": "string"
+				},
+				"when": {
+					"default": "install",
+					"description": "When the patch runs. install: after the instance's own files are downloaded (installing, verifying, and updating them). launch: before every launch, once the instance and its mods are up to date.",
+					"type": "string",
+					"enum": [
+						"install",
+						"launch"
+					]
+				},
+				"instances": {
+					"description": "The versions of the instances that use it. Every instance when not set.",
+					"examples": [
+						[
+							"13.5.1",
+							"13.4.0c"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"os": {
+					"description": "The variants it applies to, like a download's os. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"tasks": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/PatchTask"
+					},
+					"description": "What the patch does, in order. A task that fails stops the patch, and the install or launch with it. Tasks for other variants are skipped."
+				}
+			},
+			"required": [
+				"id",
+				"tasks"
+			],
+			"title": "Patch",
+			"description": "Changes the launcher makes to an instance's files, defined per app: text, values and bytes changed in game files, files moved or deleted, and scripts and programs run",
+			"additionalProperties": false
+		},
+		"SaveLocation": {
+			"type": "object",
+			"properties": {
+				"base": {
+					"description": "The folder the path starts from: install (the instance directory), home, documents, savedGames, appData (Roaming), localAppData, localLow, publicDocuments (C:\\Users\\Public\\Documents), programData (C:\\ProgramData), and on Linux config (~/.config) and data (~/.local/share). For the Windows files on Linux they are the folders in the game's Proton prefix. One this launcher or system doesn't know is ignored.",
+					"default": "install",
+					"anyOf": [
+						{
+							"type": "string",
+							"enum": [
+								"install",
+								"home",
+								"documents",
+								"savedGames",
+								"appData",
+								"localAppData",
+								"localLow",
+								"publicDocuments",
+								"programData",
+								"config",
+								"data"
+							]
+						},
+						{
+							"type": "string"
+						}
+					]
+				},
+				"path": {
+					"type": "string",
+					"description": "A file or a folder (all of it) in the base folder, with either slash. \"*\" stands for any characters in one name and \"?\" for any one, such as a folder named after the player. No leading slash or drive, no \"..\", and never the whole base folder: outside of install, the first name is written out.",
+					"pattern": "^(?![\\\\/]|\\w:)(?!(?:.*[\\\\/])?\\s*\\.\\.\\s*(?:[\\\\/]|$)).*\\S",
+					"examples": [
+						"My Games/Example",
+						"saves/*.sav"
+					]
+				},
+				"os": {
+					"description": "The variants (the systems the files are for) it applies to. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				}
+			},
+			"required": [
+				"path"
+			],
+			"title": "Save location",
+			"additionalProperties": false
+		},
+		"Instance": {
+			"type": "object",
+			"properties": {
+				"version": {
+					"type": "string",
+					"description": "Identifies the instance within the app, in its address and on disk, and is shown as its version: a version number, a build id or a channel like beta. Keep it once released.",
+					"examples": [
+						"13.5.1",
+						"beta"
+					]
+				},
+				"name": {
+					"description": "Shown as its title. The app's name when not set.",
+					"examples": [
+						"Refracted Reality"
+					],
+					"type": "string"
+				},
+				"description": {
+					"description": "Shown under its title on its page, in place of the app's",
+					"type": "string"
+				},
+				"assets": {
+					"type": "object",
+					"properties": {
+						"background": {
+							"description": "Replaces the app's behind this instance's page",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
+				"hidden": {
+					"description": "Left out of the instance list, unless it is the one open. Still reachable through a link.",
+					"default": false,
+					"type": "boolean"
+				},
+				"size": {
+					"description": "What the installed instance takes on disk, in bytes, once everything is downloaded and unpacked. Shown before installing, in place of the sizes worked out from the downloads (a download's own size is what it transfers).",
+					"examples": [
+						4294967296
+					],
+					"type": "number"
+				},
+				"launch": {
+					"description": "Adds to the app's launch for this instance: its executable replaces the app's for the systems it names, its arguments and variables come after the app's, and its steam replaces the app's field by field",
+					"$ref": "#/$defs/Launch"
+				},
+				"saves": {
+					"description": "Where this instance keeps its saves, in place of the app's list",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/SaveLocation"
+					}
+				},
+				"tasks": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Task"
+					},
+					"description": "What installing it does, in order: the files to download, and choices between them, such as where to download from. Each variant gets the tasks without os and the ones for it. Its variants are the systems its downloads are for."
+				}
+			},
+			"required": [
+				"version",
+				"tasks"
+			],
+			"title": "Instance",
+			"description": "A version of the app the user can install and play, on its own",
+			"additionalProperties": false
+		},
+		"Tool": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Unique across every registry the user has, apps included; prefix it with the registry's id. Used in addresses and folder names, so keep it once released.",
+					"examples": [
+						"example.eden"
+					]
+				},
+				"name": {
+					"type": "string"
+				},
+				"description": {
+					"description": "Shown on its page",
+					"type": "string"
+				},
+				"platforms": {
+					"description": "The platforms whose games it opens, matched against a game's platform",
+					"examples": [
+						[
+							"switch"
+						]
+					],
+					"type": "array",
+					"items": {
+						"anyOf": [
+							{
+								"type": "string",
+								"enum": [
+									"switch",
+									"3ds",
+									"nds",
+									"wiiu",
+									"wii",
+									"gamecube",
+									"n64",
+									"snes",
+									"nes",
+									"gba",
+									"gb",
+									"ps1",
+									"ps2",
+									"ps3",
+									"ps4",
+									"ps5",
+									"psp",
+									"psvita",
+									"xbox",
+									"xbox360",
+									"dos"
+								]
+							},
+							{
+								"type": "string",
+								"minLength": 1
+							}
+						],
+						"description": "The console or system the game was made for, when it isn't a PC game: shown on its card and page and filtered by in Browse and the library. Compared whatever its case. A game with a platform is shown apart from one of the same name without it, or with another.",
+						"examples": [
+							"switch",
+							"ps2"
+						]
+					}
+				},
+				"assets": {
+					"type": "object",
+					"properties": {
+						"logo": {
+							"type": "string",
+							"description": "Square icon. A path the launcher serves, like /<brand>/assets/<app>/<file>, or an https:// address (downloaded and kept while the game is installed)"
+						},
+						"card": {
+							"description": "Tile in the tool list; the logo when not set. A path the launcher serves, like /<brand>/assets/<app>/<file>, or an https:// address (downloaded and kept while the game is installed)",
+							"type": "string"
+						},
+						"background": {
+							"description": "Behind its page; the logo when not set. A path the launcher serves, like /<brand>/assets/<app>/<file>, or an https:// address (downloaded and kept while the game is installed)",
+							"type": "string"
+						},
+						"icon": {
+							"description": "The program's square icon, as an app's. A path the launcher serves, like /<brand>/assets/<app>/<file>, or an https:// address (downloaded and kept while the game is installed)",
+							"type": "string"
+						}
+					},
+					"required": [
+						"logo"
+					],
+					"additionalProperties": false
+				},
+				"links": {
+					"type": "object",
+					"properties": {
+						"website": {
+							"description": "Opened from the instance page",
+							"type": "string",
+							"format": "uri"
+						},
+						"discord": {
+							"description": "Invite opened from the instance page",
+							"type": "string",
+							"format": "uri"
+						}
+					},
+					"additionalProperties": false
+				},
+				"launch": {
+					"description": "How the program starts, as an app's launch (without file and tool)",
+					"$ref": "#/$defs/Launch"
+				},
+				"run": {
+					"description": "How it opens a game's file, after its own launch arguments and the user's. Without it, it opens no games.",
+					"type": "object",
+					"properties": {
+						"args": {
+							"description": "Split into arguments first, then each one filled in: {file} is the game's file (its full path), {gameDir} the game's folder, {installDir} the tool's folder and {gamesDir} its games folder. {args} on its own is the game's startup arguments, as separate arguments; without it they come last.",
+							"$ref": "#/$defs/LaunchArgs"
+						}
+					},
+					"required": [
+						"args"
+					],
+					"additionalProperties": false
+				},
+				"gamesFolder": {
+					"description": "Where its games may be. required (the default): always in its games folder, for a tool that finds games, updates or DLC only in the folders its settings name. any: there unless the user picks another folder for a game, for a tool that needs nothing but the file it opens.",
+					"type": "string",
+					"enum": [
+						"required",
+						"any"
+					]
+				},
+				"keep": {
+					"description": "Files that are the player's once they are there, such as an emulator's settings and saves: updates leave them as they are. See an app's keep.",
+					"examples": [
+						[
+							"BepInEx/config/",
+							"regex:^saves/"
+						]
+					],
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"tasks": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Task"
+					},
+					"description": "What installing it does, in order, as an instance's tasks. It is updated in place, never removed for a new version. In patch values, {gamesDir} is the folder its games go into, with \"/\" slashes."
+				}
+			},
+			"required": [
+				"id",
+				"name",
+				"assets",
+				"tasks"
+			],
+			"title": "Tool",
+			"description": "A program installed once and shared by games, such as an emulator",
+			"additionalProperties": false
+		}
+	}
+}

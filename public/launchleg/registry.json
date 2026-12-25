@@ -1,0 +1,7 @@
+{
+	"$schema": "../registry.schema.json",
+	"id": "launchleg",
+	"name": "LaunchLeg",
+	"description": "LaunchLeg's built-in registry, empty until LaunchLeg has games of its own",
+	"apps": []
+}

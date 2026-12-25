@@ -1,0 +1,186 @@
+# Playing
+
+- [Starting and stopping](#starting-and-stopping)
+- [Adding a game from your computer](#adding-a-game-from-your-computer)
+- [Search everything](#search-everything)
+- [Launch options](#launch-options)
+- [Shortcuts](#shortcuts)
+- [Links](#links)
+- [Favourites and collections](#favourites-and-collections)
+- [Save backups](#save-backups)
+- [Games that open in a tool](#games-that-open-in-a-tool)
+- [Using a controller](#using-a-controller)
+
+## Starting and stopping
+
+**Launch** starts the game. **Hold to stop** ends it: hold the button until it
+fills up, so you can't close a game by accident. The launcher notices a running
+game even if you started it some other way.
+
+While a game runs you can't verify, move or uninstall it, or change its mods.
+
+**Play time** is counted for each version while the launcher is open. It stays on
+your computer, and survives uninstalling.
+
+Click the **Activity** card on the game's page to see the last 30 days. The clock button in the
+library shows them for all your games. Days are counted since the launcher has this
+page, so older time is only in the total.
+
+## Adding a game from your computer
+
+A game no registry has can still be in your library. Press **+** at the top of the
+library, pick the file that starts it, and give it a name and, if you like, a cover
+and launch arguments. On Windows the file is an `.exe`, `.bat` or `.cmd`.
+
+It works like any other game: play time, save backups, shortcuts, collections and
+launch options. It just has no updates, mods or **Verify files**. Change its file,
+name or cover in **Settings → Instance → Game details**.
+
+**Remove from library** only takes it off the list. The launcher never changes,
+moves or deletes its files.
+
+Launchers made for one set of games may not offer this.
+
+## Search everything
+
+**Ctrl K**, or the magnifier at the top of the sidebar, opens one search for the
+whole launcher. Type a few letters and press **Enter** to launch a game, open its
+page, folder or settings, pause downloads, or go to a setting.
+
+## The cards on a game's page
+
+Under the game's name, cards show your **Activity**, the **Mods** that are on, your
+last **Saves** backup, the game's **News** and **Screenshots**, and what it takes
+**On disk**. A card shows only for a game it has something to say about. Scroll down
+for the ones that don't fit: the game's name and **Launch** stay at the top. Cards
+stretch over the space that others leave free.
+
+**Customize cards**, in the **More** menu at the top right of the page, lets you
+arrange them. Drag a card
+to move it, drag its edge or corner to resize it, or hide it with the cross. The
+layout is the same for every game, and **Reset layout** brings back the original.
+
+## Launch options
+
+Set these in a game's **Settings**: under **Instance** for one version, or under
+**App** for all of them.
+
+| Option | Example | Use it for |
+| --- | --- | --- |
+| **Launch arguments** | `-windowed -novid` | Options the game understands |
+| **Environment variables** | `DXVK_HUD=fps` | Options for the game or for Proton |
+| **Presets** | "Windowed", "Safe mode" | Ready-made sets of both. Save your own with **Save these as a preset**. |
+
+**What the game starts with** shows the final list, and where each part comes
+from.
+
+If the launcher picked the wrong program to start, change **File to start**. It
+only appears when the registry doesn't name the file.
+
+## Shortcuts
+
+Add one while installing, or later in **Settings → Instance → Shortcuts**. It
+opens the launcher and starts that version right away.
+
+**Steam library** adds the game to Steam with its pictures, for Big Picture or a
+Steam Deck. It goes to the account that last signed in, and shows up once you
+restart Steam. The launcher must not be running already if you want Steam to count
+the time or show its overlay.
+
+## Links
+
+`launchleg://` links open the launcher from a website, a chat or a shortcut.
+Other launchers have their own word in place of `launchleg`.
+
+| Link | What it does |
+| --- | --- |
+| `launchleg://apps/<game>` | Opens a game |
+| `launchleg://apps/<game>/instances/<version>` | Opens a version |
+| `launchleg://apps/<game>/instances/<version>/mods` | Opens its mods |
+| `launchleg://apps/<game>/instances/<version>/launch` | Starts it |
+| `launchleg://apps/<game>/instances/<version>/launch?args=<arguments>` | Starts it with extra arguments |
+| `launchleg://registries/add?url=<address>` | Offers to add a registry |
+
+For example, this joins a server in a game that takes `-connect`:
+
+```text
+launchleg://apps/example.mygame/instances/1.0/launch?args=-connect%20play.example.com:7777
+```
+
+Links with arguments, and links that add a registry, always ask first. Arguments
+may hold only letters, digits, spaces and `+ - _ . , : / = @`.
+
+## Favourites and collections
+
+Press the star on a game to make it a **favourite**: favourites come first in the
+library and the sidebar.
+
+**Collections** are your own lists. Press **New collection** in the library, then
+right-click a game and choose **Collections...**. Deleting a collection doesn't
+touch its games.
+
+Next to them, **Installed** and **Updates** show only those games. The library
+remembers the filter and the order you picked. Sort by **Size on disk** to see what
+takes the most space.
+
+A game you have installed stays in the library when its registry stops listing it,
+under **Without a registry**. You can still start it, open its folder or uninstall
+it, but it gets no updates.
+
+When the registry still lists the game but not the version you have, the game's page
+says that this version is no longer listed. You can play, move and uninstall it as
+before. **Update to ...** installs a listed version over it in the same folder: it
+asks first, leaves your saves and the `user` folder alone, and puts your version back
+when the download fails before any file was replaced. **Newer version available**
+shows on games whose installed version isn't the first one the registry lists;
+nothing updates by itself.
+
+## Save backups
+
+In **Settings → Instance → Saves**. If the registry doesn't say where the saves
+are, pick the **Save folder** yourself: a folder with only that game's saves.
+
+| Setting | What it does |
+| --- | --- |
+| **Back up saves** | Makes a backup now |
+| **Back up before changes** | Makes one before updating, verifying or uninstalling. On by default. |
+| **Back up after playing** | Makes one whenever the game closes |
+| **Backups to keep** | How many stay for each version. 10 by default. |
+
+To go back, close the game and press **Restore** next to a backup. Your current
+saves are backed up first, so you can undo it. If the game also uses Steam Cloud,
+Steam may bring the newer saves back.
+
+**Keeping them elsewhere:** pick a **Backups folder** in **Launcher settings →
+Saves**. The backups you have move there. In a folder that a program such as
+OneDrive, Dropbox or Syncthing syncs, they are safe if this computer breaks, and
+another computer with the same folder set can restore them. The launcher never
+restores a backup by itself.
+
+## Games that open in a tool
+
+Console games open in a **tool**, usually an emulator. It installs once and is
+shared by all its games.
+
+- If the tool is missing, installing or launching the game offers to get it.
+- With several tools for one system, choose in **Settings → Instance → Tool**.
+- Options such as Proton are set on the tool, not on each game.
+- Games go into the tool's own **Games** folder, because most tools only look for
+  updates and DLC there. To use another drive, change **Games folder** in the
+  tool's **Settings → App**.
+- Uninstalling the tool keeps its games.
+
+## Using a controller
+
+| Control | What it does |
+| --- | --- |
+| D-pad or left stick | Move around |
+| A (cross) | Press. Keep holding for **Hold to stop**. |
+| B (circle) | Back, or close |
+| Y (triangle) or Menu | Open a game's menu |
+| LB and RB | Previous and next page or tab |
+| Right stick | Scroll |
+
+On a **Steam Deck**, add the launcher to Steam as a non-Steam game with a gamepad
+layout. Typing needs a keyboard, such as Steam's on-screen one. To turn this off,
+use **Controller navigation** in **Launcher settings**.

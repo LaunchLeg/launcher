@@ -1,0 +1,788 @@
+//! The backups themselves: zip files in one folder per game, each with a
+//! `backup.json` saying what it holds.
+
+use std::{
+    collections::HashSet,
+    fs::{self, File},
+    io::{self, Read, Write},
+    path::{Path, PathBuf},
+    sync::Mutex,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use zip::{write::SimpleFileOptions, CompressionMethod, ZipArchive, ZipWriter};
+
+use super::{
+    failed,
+    places::{no_base, restorable, Places, SaveFile, SaveRule, MAX_BYTES},
+};
+use crate::{
+    error::CommandError,
+    files::confine::{confined_dir, is_plain_name, prepare_file},
+};
+
+const DAMAGED: &str = "errors.saves.damaged";
+const OTHER_PATHS: &str = "errors.saves.other_paths";
+
+const DETAILS: &str = "backup.json";
+/// A details file bigger than this is not one of ours
+const MAX_DETAILS: u64 = 32 * 1024 * 1024;
+/// What an unfinished backup and a restore's files are called meanwhile
+const UNFINISHED: &str = ".unfinished";
+const STAGED: &str = ".restoring";
+
+/// Backups and restores run one at a time: two at once would name, compare
+/// and clean up over each other
+static TURN: Mutex<()> = Mutex::new(());
+
+/// The saves there are now
+#[derive(Serialize)]
+pub struct Found {
+    files: usize,
+    bytes: u64,
+    /// The folders the files are in, without those inside another
+    folders: Vec<PathBuf>,
+}
+
+impl Found {
+    pub fn of(files: &[SaveFile]) -> Self {
+        let mut folders: Vec<PathBuf> = Vec::new();
+        let mut parents: Vec<&Path> = files.iter().filter_map(|file| file.path.parent()).collect();
+        parents.sort();
+        for dir in parents {
+            let dir = dunce::simplified(dir);
+            if !folders.iter().any(|listed| dir.starts_with(listed)) {
+                folders.push(dir.to_path_buf());
+            }
+        }
+        Self {
+            files: files.len(),
+            bytes: files.iter().map(|file| file.size).sum(),
+            folders,
+        }
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+struct DetailsFile {
+    path: String,
+    size: u64,
+    /// When it was changed, in milliseconds since 1970: a zip's own times
+    /// have no time zone
+    modified: Option<u64>,
+}
+
+/// `backup.json`
+#[derive(Serialize, Deserialize)]
+struct Details {
+    instance: String,
+    reason: String,
+    created: u64,
+    /// Of every file's name and content: two backups of the same saves have
+    /// the same
+    digest: String,
+    files: Vec<DetailsFile>,
+}
+
+/// A backup, for the page
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Backup {
+    /// Its file's name
+    pub file: String,
+    /// The version of the game it was made of
+    pub instance_id: String,
+    /// What it was made for: "manual", "update", "restore" and so on
+    pub reason: String,
+    /// Milliseconds since 1970
+    pub created: u64,
+    /// What the zip file takes
+    pub size: u64,
+    pub files: usize,
+    /// Nothing changed since it was made, so no new one was
+    pub unchanged: bool,
+    #[serde(skip)]
+    digest: String,
+}
+
+fn millis(time: SystemTime) -> Option<u64> {
+    let since = time.duration_since(UNIX_EPOCH).ok()?;
+    u64::try_from(since.as_millis()).ok()
+}
+
+/// "2026-12-21 10-15-30" (UTC), for a backup's file name
+fn date_name(millis: u64) -> String {
+    let seconds = millis / 1000;
+    let (days, rest) = ((seconds / 86_400) as i64, seconds % 86_400);
+    // Days to a date, by Howard Hinnant's civil_from_days
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!(
+        "{year:04}-{month:02}-{day:02} {:02}-{:02}-{:02}",
+        rest / 3600,
+        rest % 3600 / 60,
+        rest % 60
+    )
+}
+
+fn zip_error(path: &Path, error: zip::result::ZipError) -> CommandError {
+    failed(path, &io::Error::other(error))
+}
+
+/// Copies and hashes at once
+struct Hashed<'a, W> {
+    to: W,
+    hash: &'a mut Sha256,
+}
+
+impl<W: Write> Write for Hashed<'_, W> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        let written = self.to.write(bytes)?;
+        self.hash.update(&bytes[..written]);
+        Ok(written)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.to.flush()
+    }
+}
+
+/// Writes `files` to a zip at `path`, and what it holds
+fn write_zip(
+    path: &Path,
+    files: &[SaveFile],
+    instance: &str,
+    reason: &str,
+    created: u64,
+) -> Result<Details, CommandError> {
+    let file = File::create(path).map_err(|err| failed(path, &err))?;
+    let mut zip = ZipWriter::new(io::BufWriter::new(file));
+    let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+    let mut hash = Sha256::new();
+    let mut listed = Vec::with_capacity(files.len());
+    for save in files {
+        let mut reader = File::open(&save.path).map_err(|err| failed(&save.path, &err))?;
+        zip.start_file(
+            &save.name,
+            options.large_file(save.size >= u64::from(u32::MAX)),
+        )
+        .map_err(|err| zip_error(path, err))?;
+        hash.update(save.name.as_bytes());
+        hash.update([0]);
+        let size = io::copy(
+            &mut reader,
+            &mut Hashed {
+                to: &mut zip,
+                hash: &mut hash,
+            },
+        )
+        .map_err(|err| failed(&save.path, &err))?;
+        hash.update(size.to_le_bytes());
+        listed.push(DetailsFile {
+            path: save.name.clone(),
+            size,
+            modified: save.modified.and_then(millis),
+        });
+    }
+    let details = Details {
+        instance: instance.into(),
+        reason: reason.into(),
+        created,
+        digest: hash
+            .finalize()
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect(),
+        files: listed,
+    };
+    let text = serde_json::to_vec(&details).map_err(|err| failed(path, &err.into()))?;
+    zip.start_file(DETAILS, options)
+        .map_err(|err| zip_error(path, err))?;
+    zip.write_all(&text).map_err(|err| failed(path, &err))?;
+    let mut writer = zip.finish().map_err(|err| zip_error(path, err))?;
+    writer.flush().map_err(|err| failed(path, &err))?;
+    writer
+        .get_ref()
+        .sync_all()
+        .map_err(|err| failed(path, &err))?;
+    Ok(details)
+}
+
+fn open_zip(path: &Path) -> Option<(ZipArchive<File>, Details)> {
+    // A link here is not one of ours
+    if !fs::symlink_metadata(path).is_ok_and(|meta| meta.is_file()) {
+        return None;
+    }
+    let mut archive = ZipArchive::new(File::open(path).ok()?).ok()?;
+    let mut text = Vec::new();
+    archive
+        .by_name(DETAILS)
+        .ok()?
+        .take(MAX_DETAILS)
+        .read_to_end(&mut text)
+        .ok()?;
+    let details = serde_json::from_slice(&text).ok()?;
+    Some((archive, details))
+}
+
+/// A file of a backup, taken out and waiting to go in place
+struct Staged {
+    base: String,
+    segments: Vec<String>,
+    name: String,
+    path: PathBuf,
+    modified: Option<SystemTime>,
+}
+
+/// Deletes the folder of a restore's files, however it ends
+struct StagingDir(PathBuf);
+
+impl Drop for StagingDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+/// A game's backups
+pub struct Store {
+    dir: PathBuf,
+}
+
+impl Store {
+    pub fn new(dir: PathBuf) -> Self {
+        Self { dir }
+    }
+
+    pub fn folder(&self) -> Result<PathBuf, CommandError> {
+        fs::create_dir_all(&self.dir).map_err(|err| failed(&self.dir, &err))?;
+        Ok(self.dir.clone())
+    }
+
+    /// The backups, the newest first. A file that isn't one is left out.
+    pub fn list(&self) -> Vec<Backup> {
+        let Ok(entries) = fs::read_dir(&self.dir) else {
+            return Vec::new();
+        };
+        let mut backups: Vec<Backup> = entries
+            .filter_map(Result::ok)
+            .filter_map(|entry| {
+                let file = entry.file_name().into_string().ok()?;
+                if !file.ends_with(".zip") {
+                    return None;
+                }
+                let (_, details) = open_zip(&entry.path())?;
+                Some(backup_of(
+                    file,
+                    &details,
+                    entry.metadata().ok()?.len(),
+                    false,
+                ))
+            })
+            .collect();
+        backups.sort_by(|a, b| b.created.cmp(&a.created).then(b.file.cmp(&a.file)));
+        backups
+    }
+
+    /// Backs `files` up and deletes the oldest of the instance's backups
+    /// past `keep`, but never `spare`
+    pub fn backup(
+        &self,
+        files: &[SaveFile],
+        instance: &str,
+        reason: &str,
+        keep: usize,
+        spare: Option<&str>,
+    ) -> Result<Option<Backup>, CommandError> {
+        let _turn = TURN.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        self.make(files, instance, reason, keep, spare)
+    }
+
+    fn make(
+        &self,
+        files: &[SaveFile],
+        instance: &str,
+        reason: &str,
+        keep: usize,
+        spare: Option<&str>,
+    ) -> Result<Option<Backup>, CommandError> {
+        if files.is_empty() {
+            return Ok(None);
+        }
+        self.folder()?;
+        let before = self.list();
+        // Never the same or an earlier time than one there is, should the
+        // clock have gone back: the order is what gets deleted
+        let created = millis(SystemTime::now())
+            .unwrap_or_default()
+            .max(before.first().map_or(0, |newest| newest.created + 1));
+        let temp = self.dir.join(UNFINISHED);
+        let details = write_zip(&temp, files, instance, reason, created).inspect_err(|_| {
+            let _ = fs::remove_file(&temp);
+        })?;
+        if let Some(same) = before
+            .iter()
+            .find(|backup| backup.instance_id == instance)
+            .filter(|newest| newest.digest == details.digest)
+        {
+            let _ = fs::remove_file(&temp);
+            return Ok(Some(Backup {
+                unchanged: true,
+                ..same.clone()
+            }));
+        }
+        let (file, path) = free_name(&self.dir, &date_name(created));
+        fs::rename(&temp, &path).map_err(|err| failed(&path, &err))?;
+        let size = fs::metadata(&path).map_or(0, |meta| meta.len());
+        for old in before
+            .iter()
+            .filter(|backup| backup.instance_id == instance)
+            .skip(keep.max(1) - 1)
+            .filter(|backup| spare != Some(backup.file.as_str()))
+        {
+            if let Err(error) = fs::remove_file(self.dir.join(&old.file)) {
+                eprintln!("An old backup could not be deleted: {error}");
+            }
+        }
+        Ok(Some(backup_of(file, &details, size, false)))
+    }
+
+    fn path_of(&self, file: &str) -> Result<PathBuf, CommandError> {
+        if !is_plain_name(file) || !file.ends_with(".zip") {
+            return Err(CommandError::new(DAMAGED).with("file", file));
+        }
+        Ok(self.dir.join(file))
+    }
+
+    pub fn delete(&self, file: &str) -> Result<(), CommandError> {
+        let path = self.path_of(file)?;
+        match fs::remove_file(&path) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => Err(failed(&path, &error)),
+            _ => Ok(()),
+        }
+    }
+
+    /// Makes the saves what they were in a backup. Everything is unpacked
+    /// and checked first, then the present saves are backed up; only then is
+    /// anything replaced, and saves the backup doesn't have go last.
+    pub fn restore(
+        &self,
+        file: &str,
+        places: &Places,
+        rules: &[SaveRule],
+        instance: &str,
+        keep: usize,
+    ) -> Result<(), CommandError> {
+        let _turn = TURN.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let staging = StagingDir(self.dir.join(STAGED));
+        let _ = fs::remove_dir_all(&staging.0);
+        let staged = self.stage(file, rules, &staging.0)?;
+        let present = places.scan(rules)?;
+        self.make(&present, instance, "restore", keep, Some(file))?;
+
+        for save in &staged {
+            put_in_place(save, places)?;
+        }
+        let kept: HashSet<String> = staged.iter().map(|save| save.name.to_lowercase()).collect();
+        for gone in present
+            .iter()
+            .filter(|save| !kept.contains(&save.name.to_lowercase()))
+        {
+            fs::remove_file(&gone.path).map_err(|err| failed(&gone.path, &err))?;
+        }
+        Ok(())
+    }
+
+    /// Unpacks a backup's files into `to`, under numbers for names
+    fn stage(
+        &self,
+        file: &str,
+        rules: &[SaveRule],
+        to: &Path,
+    ) -> Result<Vec<Staged>, CommandError> {
+        let damaged = || CommandError::new(DAMAGED).with("file", file);
+        let (mut archive, details) = open_zip(&self.path_of(file)?).ok_or_else(damaged)?;
+        fs::create_dir_all(to).map_err(|err| failed(to, &err))?;
+        let mut staged = Vec::new();
+        let mut room = MAX_BYTES;
+        for (index, listed) in details.files.iter().enumerate() {
+            let (base, segments) =
+                restorable(&listed.path, rules).ok_or(CommandError::new(OTHER_PATHS))?;
+            let entry = archive.by_name(&listed.path).map_err(|_| damaged())?;
+            let path = to.join(index.to_string());
+            let mut target = File::create(&path).map_err(|err| failed(&path, &err))?;
+            // Reading to the end checks its CRC
+            let size = io::copy(&mut entry.take(room + 1), &mut target).map_err(|_| damaged())?;
+            if size != listed.size || size > room {
+                return Err(damaged());
+            }
+            room -= size;
+            staged.push(Staged {
+                base,
+                segments,
+                name: listed.path.clone(),
+                path,
+                modified: listed
+                    .modified
+                    .and_then(|at| UNIX_EPOCH.checked_add(Duration::from_millis(at))),
+            });
+        }
+        if staged.is_empty() {
+            return Err(damaged());
+        }
+        Ok(staged)
+    }
+}
+
+/// "<name>.zip" in `dir`, or the first "<name> (2).zip" that is free
+fn free_name(dir: &Path, name: &str) -> (String, PathBuf) {
+    (1..)
+        .map(|n| match n {
+            1 => format!("{name}.zip"),
+            _ => format!("{name} ({n}).zip"),
+        })
+        .map(|file| (file.clone(), dir.join(file)))
+        .find(|(_, path)| fs::symlink_metadata(path).is_err())
+        .expect("a free name")
+}
+
+/// Copies one game's backups, but those `to` has already. Adds what it made
+/// to `made`, and what may go to `moved`.
+fn copy_game(
+    from: &Store,
+    to: &Store,
+    made: &mut Vec<PathBuf>,
+    moved: &mut Vec<PathBuf>,
+) -> Result<(), CommandError> {
+    let there = to.list();
+    for backup in from.list() {
+        let source = from.dir.join(&backup.file);
+        let same = |other: &Backup| {
+            (&other.digest, other.created, &other.instance_id)
+                == (&backup.digest, backup.created, &backup.instance_id)
+        };
+        if !there.iter().any(same) {
+            let dir = to.folder()?;
+            let temp = dir.join(UNFINISHED);
+            let name = backup.file.trim_end_matches(".zip");
+            let (_, target) = free_name(&dir, name);
+            fs::copy(&source, &temp)
+                .and_then(|_| fs::rename(&temp, &target))
+                .map_err(|err| {
+                    let _ = fs::remove_file(&temp);
+                    failed(&target, &err)
+                })?;
+            made.push(target);
+        }
+        moved.push(source);
+    }
+    Ok(())
+}
+
+/// Moves every game's backups from one folder to another. `commit` makes the
+/// new folder the one in use, between copying them and deleting the old
+/// ones: when either fails, the old folder is as it was. An old folder that
+/// can't be reached has nothing to move.
+pub fn relocate(
+    from: &Path,
+    to: &Path,
+    commit: impl FnOnce() -> Result<(), CommandError>,
+) -> Result<(), CommandError> {
+    let _turn = TURN.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let real = |dir: &Path| fs::canonicalize(dir).ok();
+    if !from.is_dir() || real(from) == real(to) {
+        return commit();
+    }
+    let (mut made, mut moved) = (Vec::new(), Vec::new());
+    let copied = (|| {
+        for entry in fs::read_dir(from).map_err(|err| failed(from, &err))? {
+            let entry = entry.map_err(|err| failed(from, &err))?;
+            if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                copy_game(
+                    &Store::new(entry.path()),
+                    &Store::new(to.join(entry.file_name())),
+                    &mut made,
+                    &mut moved,
+                )?;
+            }
+        }
+        commit()
+    })();
+    let done = if copied.is_ok() { &moved } else { &made };
+    for path in done {
+        if let Err(error) = fs::remove_file(path) {
+            eprintln!("A moved backup could not be deleted: {error}");
+        }
+        // Only goes once it is empty
+        if let Some(dir) = path.parent() {
+            let _ = fs::remove_dir(dir);
+        }
+    }
+    copied
+}
+
+fn backup_of(file: String, details: &Details, size: u64, unchanged: bool) -> Backup {
+    Backup {
+        file,
+        instance_id: details.instance.clone(),
+        reason: details.reason.clone(),
+        created: details.created,
+        size,
+        files: details.files.len(),
+        unchanged,
+        digest: details.digest.clone(),
+    }
+}
+
+/// Copies an unpacked file to where it belongs, beside the one there first,
+/// so a full disk leaves that one whole
+fn put_in_place(save: &Staged, places: &Places) -> Result<(), CommandError> {
+    let base = places.base(&save.base).ok_or_else(|| no_base(&save.name))?;
+    fs::create_dir_all(base).map_err(|err| failed(base, &err))?;
+    let root = fs::canonicalize(base).map_err(|err| failed(base, &err))?;
+    let (name, folders) = save
+        .segments
+        .split_last()
+        .ok_or_else(|| no_base(&save.name))?;
+    let dir = confined_dir(&root, &root, folders)?;
+    let target = prepare_file(&dir, name)?;
+    let beside = prepare_file(&dir, &format!("{name}{UNFINISHED}"))?;
+    let copied = (|| {
+        let mut writer = File::create(&beside)?;
+        io::copy(&mut File::open(&save.path)?, &mut writer)?;
+        if let Some(at) = save.modified {
+            let _ = writer.set_modified(at);
+        }
+        writer.sync_all()?;
+        drop(writer);
+        fs::rename(&beside, &target)
+    })();
+    copied.map_err(|err| {
+        let _ = fs::remove_file(&beside);
+        failed(&target, &err)
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::places::tests::{made_up, rule, write};
+    use super::*;
+    use crate::files::confine::tests::scratch;
+
+    fn game(home: &Path) -> (Store, Places, Vec<SaveRule>) {
+        write(&home.join("Documents/Game/slot1.sav"), "one");
+        write(&home.join("Documents/Game/deep/slot2.sav"), "two");
+        (
+            Store::new(home.join("AppData/Roaming/Launcher/saves/game")),
+            made_up(home),
+            vec![rule("documents", "Game")],
+        )
+    }
+
+    fn read(path: PathBuf) -> String {
+        fs::read_to_string(path).unwrap()
+    }
+
+    #[test]
+    fn moves_backups_to_another_folder() {
+        let home = scratch("saves-move");
+        let (store, places, rules) = game(&home);
+        let from = home.join("AppData/Roaming/Launcher/saves");
+        let to = home.join("Cloud");
+        fs::create_dir_all(&to).unwrap();
+        let back_up = |store: &Store| {
+            store
+                .backup(&places.scan(&rules).unwrap(), "1.0", "manual", 10, None)
+                .unwrap()
+                .unwrap()
+        };
+        let first = back_up(&store);
+
+        // Nothing changes when the new folder can't be put to use
+        assert!(relocate(&from, &to, || Err(DAMAGED.into())).is_err());
+        assert_eq!(store.list().len(), 1);
+        assert!(Store::new(to.join("game")).list().is_empty());
+
+        // Another computer's backup under the same name stays
+        write(&home.join("Documents/Game/slot1.sav"), "elsewhere");
+        let moved = Store::new(to.join("game"));
+        let other = back_up(&moved);
+        fs::rename(
+            to.join("game").join(&other.file),
+            to.join("game").join(&first.file),
+        )
+        .unwrap();
+        relocate(&from, &to, || Ok(())).unwrap();
+        assert!(store.list().is_empty());
+        assert_eq!(moved.list().len(), 2);
+
+        // Those there already are not copied twice
+        fs::create_dir_all(from.join("game")).unwrap();
+        fs::copy(
+            to.join("game").join(&first.file),
+            from.join("game").join(&first.file),
+        )
+        .unwrap();
+        relocate(&from, &to, || Ok(())).unwrap();
+        assert_eq!(moved.list().len(), 2);
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn backs_up_and_restores() {
+        let home = scratch("saves-restore");
+        let (store, places, rules) = game(&home);
+        let folder = home.join("Documents/Game");
+        let old = UNIX_EPOCH + Duration::from_millis(1_600_000_000_000);
+        File::options()
+            .write(true)
+            .open(folder.join("slot1.sav"))
+            .unwrap()
+            .set_modified(old)
+            .unwrap();
+        let made = store
+            .backup(&places.scan(&rules).unwrap(), "1.0", "manual", 10, None)
+            .unwrap()
+            .unwrap();
+        assert_eq!((made.files, made.unchanged), (2, false));
+
+        // Changed, deleted and new since
+        write(&folder.join("slot1.sav"), "changed");
+        fs::remove_dir_all(folder.join("deep")).unwrap();
+        write(&folder.join("slot3.sav"), "three");
+        store
+            .restore(&made.file, &places, &rules, "1.0", 10)
+            .unwrap();
+        assert_eq!(read(folder.join("slot1.sav")), "one");
+        assert_eq!(read(folder.join("deep/slot2.sav")), "two");
+        assert!(!folder.join("slot3.sav").exists());
+        assert_eq!(
+            fs::metadata(folder.join("slot1.sav"))
+                .unwrap()
+                .modified()
+                .unwrap(),
+            old
+        );
+
+        // What was there before can come back too
+        let list = store.list();
+        assert_eq!(
+            list.iter().map(|b| b.reason.as_str()).collect::<Vec<_>>(),
+            ["restore", "manual"]
+        );
+        store
+            .restore(&list[0].file, &places, &rules, "1.0", 10)
+            .unwrap();
+        assert_eq!(read(folder.join("slot3.sav")), "three");
+        // Nothing of the work is left over
+        let left: Vec<_> = fs::read_dir(&store.dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .filter(|name| !name.ends_with(".zip"))
+            .collect();
+        assert!(left.is_empty(), "{left:?}");
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn keeps_the_newest_of_each_version() {
+        let home = scratch("saves-keep");
+        let (store, places, rules) = game(&home);
+        let make = |text: &str, version: &str| {
+            write(&home.join("Documents/Game/slot1.sav"), text);
+            store
+                .backup(&places.scan(&rules).unwrap(), version, "update", 2, None)
+                .unwrap()
+                .unwrap()
+        };
+        make("0", "2.0");
+        let first = make("1", "1.0");
+        make("2", "1.0");
+        // The same saves make no new one
+        assert!(make("2", "1.0").unchanged);
+        assert_eq!(store.list().len(), 3);
+        make("3", "1.0");
+        let left = store.list();
+        assert_eq!(left.len(), 3);
+        assert!(left.iter().all(|backup| backup.file != first.file));
+        assert!(left.iter().any(|backup| backup.instance_id == "2.0"));
+        store.delete(&left[0].file).unwrap();
+        assert_eq!(store.list().len(), 2);
+        assert!(store.delete("../other.zip").is_err());
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn restoring_the_oldest_keeps_it() {
+        let home = scratch("saves-spare");
+        let (store, places, rules) = game(&home);
+        let made = store
+            .backup(&places.scan(&rules).unwrap(), "1.0", "manual", 1, None)
+            .unwrap()
+            .unwrap();
+        write(&home.join("Documents/Game/slot1.sav"), "changed");
+        store
+            .restore(&made.file, &places, &rules, "1.0", 1)
+            .unwrap();
+        assert!(store.list().iter().any(|backup| backup.file == made.file));
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn refuses_a_backup_of_other_paths_or_a_damaged_one() {
+        let home = scratch("saves-other");
+        let (store, places, rules) = game(&home);
+        let made = store
+            .backup(&places.scan(&rules).unwrap(), "1.0", "manual", 5, None)
+            .unwrap()
+            .unwrap();
+        write(&home.join("Documents/Game/slot1.sav"), "now");
+        let key = |file: &str, rules: &[SaveRule]| {
+            store
+                .restore(file, &places, rules, "1.0", 5)
+                .unwrap_err()
+                .key
+        };
+        assert_eq!(key(&made.file, &[rule("documents", "Else")]), OTHER_PATHS);
+        fs::write(store.dir.join("bad.zip"), "not a zip").unwrap();
+        assert_eq!(key("bad.zip", &rules), DAMAGED);
+        assert_eq!(key("..\\bad.zip", &rules), DAMAGED);
+
+        // One made to write elsewhere
+        let path = store.dir.join("evil.zip");
+        let evil = SaveFile {
+            name: "documents/Game/../../evil.txt".into(),
+            path: home.join("Documents/Game/slot1.sav"),
+            size: 3,
+            modified: None,
+        };
+        write_zip(&path, &[evil], "1.0", "manual", 1).unwrap();
+        assert_eq!(key("evil.zip", &rules), OTHER_PATHS);
+        assert_eq!(read(home.join("Documents/Game/slot1.sav")), "now");
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn no_saves_make_no_backup() {
+        let home = scratch("saves-none");
+        let store = Store::new(home.join("backups"));
+        assert_eq!(store.backup(&[], "1.0", "manual", 5, None), Ok(None));
+        assert!(!home.join("backups").exists());
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn names_backups_by_date() {
+        assert_eq!(date_name(0), "1970-01-01 00-00-00");
+        assert_eq!(date_name(1_709_210_096_000), "2024-02-29 12-34-56");
+        assert_eq!(date_name(1_798_761_599_000), "2026-12-31 23-59-59");
+    }
+}

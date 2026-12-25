@@ -1,0 +1,69 @@
+import { useAuth } from "#components/providers/auth.js";
+import { useProvidersInUse } from "#components/providers/registry.js";
+import { PendingBar } from "#components/settings/draft.js";
+import { useCompatStatus } from "#lib/launch/compat.js";
+import AboutSection from "#pages/settings/sections/about.js";
+import BackgroundSection from "#pages/settings/sections/background.js";
+import CompatSections from "#pages/settings/sections/compat.js";
+import DataSection from "#pages/settings/sections/data.js";
+import DisplaySection from "#pages/settings/sections/display.js";
+import ErrorReportsSection from "#pages/settings/sections/errorReports.js";
+import InstallFolderSection from "#pages/settings/sections/installFolder.js";
+import { useLauncherSettings } from "#pages/settings/sections/launcherDraft.js";
+import LogsSection from "#pages/settings/sections/logs.js";
+import RegistriesSection from "#pages/settings/sections/registries.js";
+import SaveBackupsSection from "#pages/settings/sections/saveBackups.js";
+import SteamSection from "#pages/settings/sections/steam.js";
+import TorrentsSection from "#pages/settings/sections/torrents.js";
+import WebSection from "#pages/settings/sections/web.js";
+
+/**
+ * The launcher-wide settings: each section shows its part of one draft (see
+ * sections/launcherDraft).
+ */
+const LauncherSettings = () => {
+	const providers = useProvidersInUse();
+	const auth = useAuth();
+	const compat = useCompatStatus();
+	const { draft, limits, storage, waiting, applying, apply } =
+		useLauncherSettings(compat.linux);
+
+	return (
+		<div className="flex flex-col gap-6">
+			<DisplaySection draft={draft} />
+			<BackgroundSection draft={draft} />
+			<InstallFolderSection draft={draft} storage={storage} />
+			<SaveBackupsSection />
+
+			{/* Each download provider's settings, only where an added registry
+			    uses it (see useProvidersInUse). Steam's also while signed in:
+			    signing out has no other place. */}
+			{(providers.has("steam") || auth.account) && (
+				<SteamSection draft={draft} />
+			)}
+			{providers.has("torrent") && <TorrentsSection draft={draft} />}
+			{/* Also what a site's page or a release leads to. Shown too while its
+			    limit is set: a mod the user adds from an address keeps to it,
+			    whatever the registries use. */}
+			{(providers.has("http") || limits.http !== undefined) && (
+				<WebSection draft={draft} />
+			)}
+
+			<CompatSections draft={draft} compat={compat} />
+			<RegistriesSection draft={draft} />
+			<DataSection />
+			<LogsSection />
+			<ErrorReportsSection />
+			<AboutSection draft={draft} />
+
+			<PendingBar
+				count={waiting}
+				applying={applying}
+				onDiscard={draft.discard}
+				onApply={apply}
+			/>
+		</div>
+	);
+};
+
+export default LauncherSettings;

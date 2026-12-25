@@ -1,0 +1,92 @@
+{
+	"$schema": "https://schema.tauri.app/config/2",
+	"productName": "LaunchLeg",
+	"version": "0.5.0",
+	"identifier": "app.launchleg.launcher",
+	"build": {
+		"beforeDevCommand": "yarn dev",
+		"devUrl": "http://localhost:1420",
+		"beforeBuildCommand": "yarn build",
+		"frontendDist": "../dist"
+	},
+	"app": {
+		"windows": [
+			{
+				"title": "LaunchLeg",
+				"width": 1000,
+				"minWidth": 800,
+				"height": 600,
+				"minHeight": 480,
+				"maximized": true
+			}
+		],
+		"appDirectoriesOverride": {
+			"config": "$CONFIG/LaunchLeg",
+			"data": "$DATA/LaunchLeg",
+			"localData": "$LOCALDATA/LaunchLeg/Data",
+			"cache": "$LOCALDATA/LaunchLeg/Data/Cache",
+			"log": "$LOCALDATA/LaunchLeg/Data/Logs"
+		},
+		"security": {
+			"csp": {
+				"default-src": "'self'",
+				"script-src": "'self'",
+				"style-src": "'self' 'unsafe-inline'",
+				"img-src": "'self' https: http: asset: http://asset.localhost data: blob:",
+				"font-src": "'self' data:",
+				"connect-src": "'self' ipc: http://ipc.localhost",
+				"object-src": "'none'",
+				"frame-src": "'none'",
+				"base-uri": "'none'",
+				"form-action": "'none'"
+			},
+			"devCsp": {
+				"default-src": "'self'",
+				"script-src": "'self' 'unsafe-inline'",
+				"style-src": "'self' 'unsafe-inline'",
+				"img-src": "'self' https: http: asset: http://asset.localhost data: blob:",
+				"font-src": "'self' data:",
+				"connect-src": "'self' ipc: http://ipc.localhost ws:",
+				"object-src": "'none'",
+				"frame-src": "'none'",
+				"base-uri": "'none'",
+				"form-action": "'none'"
+			},
+			"assetProtocol": {
+				"enable": true,
+				"scope": ["$APPCONFIG/**"]
+			}
+		}
+	},
+	"bundle": {
+		"active": true,
+		"targets": ["nsis", "deb", "rpm", "appimage"],
+		"icon": [
+			"icons/launchleg/32x32.png",
+			"icons/launchleg/128x128.png",
+			"icons/launchleg/128x128@2x.png",
+			"icons/launchleg/icon.ico"
+		],
+		"publisher": "LaunchLeg",
+		"windows": {
+			"nsis": {
+				"installerHooks": "windows/hooks.nsh"
+			}
+		},
+		"category": "Game",
+		"shortDescription": "Open-source game launcher",
+		"longDescription": "An open-source launcher for installing and playing games from any registry",
+		"createUpdaterArtifacts": false
+	},
+	"plugins": {
+		"deep-link": {
+			"desktop": {
+				"schemes": ["launchleg"]
+			}
+		},
+		"updater": {
+			"pubkey": "",
+			"endpoints": []
+		}
+	}
+}
