@@ -84,6 +84,8 @@ fn wide_path(path: &Path) -> Result<Wide, String> {
 }
 
 /// The text before the first nul, if it is valid
+// WCHAR is i32 on x64 Linux and u32 on ARM, where the cast changes nothing
+#[allow(clippy::unnecessary_cast)]
 fn from_wide(units: &[native::WCHAR]) -> Option<String> {
     let end = units
         .iter()
