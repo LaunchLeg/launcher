@@ -124,7 +124,7 @@ Rust tests that need the network are skipped. Run them with
 - **Biome's warnings about effect dependencies:** fix one only if you can tell what
   the effect will do afterwards.
 - **Line endings** are LF.
-- **Commits** are small, have a short plain subject, and pass the checks.
+- **Commits** are small, pass the checks, and follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`, such as `fix(steam): resume a paused download`. The scope is optional.
 
 ## Scripts
 
