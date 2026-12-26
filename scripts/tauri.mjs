@@ -14,7 +14,8 @@
  * own identifier, folders and link scheme, so it runs beside an installed
  * build.
  *
- * `--brand <name>` picks the brand file .env.<name>, like BRAND_ENV does:
+ * `--brand <name>` picks the brand in brands/<name>/ or .env.<name>, like
+ * BRAND_ENV does:
  * `yarn tauri dev --brand acme`.
  */
 import { spawn } from "node:child_process";

@@ -1,0 +1,123 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import {
+	brandPublicFiles,
+	loadBrandEnv,
+	publicFile,
+	resolveBrand,
+	resolveTheme,
+} from "./brand.mjs";
+
+const ICONS = ["32x32.png", "128x128.png", "128x128@2x.png", "icon.ico"];
+const IDENTITY =
+	"BRAND_NAME='Acme Launcher'\nBRAND_IDENTIFIER=com.example.acme\n";
+
+let root: string;
+const write = (file: string, content = "") => {
+	const full = path.join(root, file);
+	fs.mkdirSync(path.dirname(full), { recursive: true });
+	fs.writeFileSync(full, content);
+};
+const load = () => {
+	const env = loadBrandEnv("production", root);
+	return { env, brand: resolveBrand(env, root) };
+};
+
+beforeEach(() => {
+	root = fs.mkdtempSync(path.join(os.tmpdir(), "brand-"));
+	for (const key of Object.keys(process.env))
+		if (/^(BRAND_|VITE_THEME)/.test(key)) vi.stubEnv(key, undefined);
+	vi.stubEnv("BRAND_ENV", "acme");
+	write("public/launchleg/logo.svg");
+	write("public/launchleg/registry.json", '{"id":"launchleg"}');
+	write("public/registry.schema.json", "{}");
+	write("src/themes/launchleg.css");
+	for (const icon of ICONS) write(`src-tauri/icons/launchleg/${icon}`);
+});
+afterEach(() => {
+	vi.unstubAllEnvs();
+	fs.rmSync(root, { recursive: true, force: true });
+});
+
+test("a brand folder's files are used by their usual names", () => {
+	write("brands/acme/brand.env", IDENTITY);
+	write("brands/acme/logo.svg");
+	write("brands/acme/theme.css");
+	write("brands/acme/artwork.psd");
+	write("brands/acme/assets/card.webp");
+	write(
+		"brands/acme/registry.json",
+		'{"id":"acme","image":"/acme/assets/card.webp"}',
+	);
+	for (const icon of ICONS) write(`brands/acme/icons/${icon}`);
+
+	const { env, brand } = load();
+	expect(brand).toMatchObject({
+		name: "Acme Launcher",
+		logo: "/acme/logo.svg",
+		registry: "/acme/registry.json",
+	});
+	expect(brand.icons[0]).toBe("../brands/acme/icons/32x32.png");
+	expect(resolveTheme(env, root)).toBe(
+		path.join(root, "brands/acme/theme.css"),
+	);
+	expect(brandPublicFiles(brand, root)).toEqual([
+		"acme/assets/card.webp",
+		"acme/logo.svg",
+		"acme/registry.json",
+		"registry.schema.json",
+	]);
+	expect(publicFile(root, "/acme/logo.svg")).toBe(
+		path.join(root, "brands/acme/logo.svg"),
+	);
+});
+
+test("a brand folder without files keeps LaunchLeg's", () => {
+	write("brands/acme/brand.env", IDENTITY);
+	const { env, brand } = load();
+	expect(brand.logo).toBe("/launchleg/logo.svg");
+	expect(brand.registry).toBe("/launchleg/registry.json");
+	expect(resolveTheme(env, root)).toBe(
+		path.join(root, "src/themes/launchleg.css"),
+	);
+});
+
+test("paths in brand.env start at the brand's folder", () => {
+	write(
+		"brands/acme/brand.env",
+		`${IDENTITY}BRAND_LOGO=art/mark.png\nBRAND_REGISTRY=https://example.com/registry.json\n`,
+	);
+	write("brands/acme/art/mark.png");
+	write("brands/acme/registry.json", '{"id":"acme"}');
+	expect(load().brand).toMatchObject({
+		logo: "/acme/art/mark.png",
+		registry: "https://example.com/registry.json",
+	});
+
+	write("brands/acme/brand.env", `${IDENTITY}BRAND_LOGO=../other/logo.svg\n`);
+	expect(load).toThrow("outside the brand's folder");
+});
+
+test("the environment wins over brand.env, which wins over .env", () => {
+	write(".env", "BRAND_SCHEME=fromenv\nBRAND_FOLDER=FromEnv\n");
+	write("brands/acme/brand.env", `${IDENTITY}BRAND_SCHEME=acme\n`);
+	vi.stubEnv("BRAND_NAME", "From CI");
+	expect(load().brand).toMatchObject({
+		name: "From CI",
+		scheme: "acme",
+		folder: "FromEnv",
+	});
+});
+
+test("a brand file still works, and a folder goes before it", () => {
+	write(".env.acme", `${IDENTITY}BRAND_SCHEME=oldacme\n`);
+	expect(load().brand.scheme).toBe("oldacme");
+	write("brands/acme/brand.env", `${IDENTITY}BRAND_SCHEME=acme\n`);
+	expect(load().brand.scheme).toBe("acme");
+});
+
+test("an unknown brand is refused", () => {
+	expect(load).toThrow("neither brands/acme/brand.env nor .env.acme exists");
+});

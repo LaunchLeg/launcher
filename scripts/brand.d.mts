@@ -15,7 +15,7 @@ export interface Brand {
 	logo: string;
 	/** Icon files, relative to src-tauri/ */
 	icons: string[];
-	/** Where the built-in registry is read: /<file in public/> or an https address */
+	/** Where the built-in registry is read: /<file the app serves> or an https address */
 	registry: string;
 	/** Whether users may add registries of their own */
 	customRegistries: boolean;
@@ -70,6 +70,15 @@ export function loadBrandEnv(
 export function capabilityIds(root: string): string[];
 
 export function brandPublicFiles(brand: Brand, root: string): string[];
+
+/** The file behind a path the app serves: in brands/<name>/ or public/ */
+export function publicFile(root: string, served: string): string;
+
+/** The CSS file of the build's theme */
+export function resolveTheme(
+	env: Record<string, string | undefined>,
+	root: string,
+): string;
 
 export function stripsOtherBrands(
 	env: Record<string, string | undefined>,

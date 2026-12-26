@@ -31,5 +31,9 @@ dist-ssr
 .env.*
 !.env.example
 
+# Brands kept beside the code (docs/branding), each its own files or repository
+/brands/*
+!/brands/README.md
+
 # TypeScript build info
 *.tsbuildinfo

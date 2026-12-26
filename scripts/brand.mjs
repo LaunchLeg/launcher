@@ -7,11 +7,13 @@
  * Every variable is optional; unset (or empty) means LaunchLeg's own value.
  * See .env.example for what each one does.
  *
- * BRAND_ENV=<name> layers .env.<name> (like .env.acme) over the other
- * .env files, so each brand can keep its values in a file of its own.
+ * BRAND_ENV=<name> picks a brand: the folder brands/<name>/, with its values
+ * in brand.env and its files beside it, or else the file .env.<name>. Its
+ * values go over the other .env files.
  */
 import fs from "node:fs";
 import path from "node:path";
+import { parseEnv } from "node:util";
 import { loadEnv } from "vite";
 import { METAINFO_FILE, metainfoPath } from "./metainfo.mjs";
 
@@ -62,9 +64,82 @@ class BrandError extends Error {}
 // What a brand file may set: the brand and the theme that goes with it
 const BRAND_FILE_PREFIXES = ["BRAND_", "VITE_THEME"];
 
+// The folder of brand folders, which git ignores, and a brand's values in it
+const BRANDS_DIR = "brands";
+const BRAND_FILE = "brand.env";
+// The default brand's own files are in public/launchleg/
+const DEFAULT_FILES = "launchleg";
+
+/**
+ * The folder of a brand kept in brands/<name>/, if there is one.
+ * @param {string} root The project folder
+ * @param {string} name
+ * @returns {string | undefined}
+ */
+const brandDir = (root, name) => {
+	if (!/^[\w-]+$/.test(name) || name === DEFAULT_FILES) return undefined;
+	const dir = path.join(root, BRANDS_DIR, name);
+	return fs.existsSync(path.join(dir, BRAND_FILE)) ? dir : undefined;
+};
+
+/**
+ * The file behind a path the app serves: /<name>/... is in brands/<name>/ for
+ * a brand kept there, and everything else is in public/.
+ * @param {string} root The project folder
+ * @param {string} served Like /acme/logo.svg, with or without the first slash
+ */
+const publicFile = (root, served) => {
+	const relative = path.posix
+		.normalize(served.replace(/\\/g, "/"))
+		.replace(/^\/+/, "");
+	const [name, ...rest] = relative.split("/");
+	const dir = rest.length ? brandDir(root, name) : undefined;
+	return dir ? path.join(dir, ...rest) : path.join(root, "public", relative);
+};
+
+/**
+ * The values of a brand folder. Paths in its brand.env start at the folder,
+ * and files with the usual names (logo.svg, icons/, registry.json, theme.css)
+ * are used without being named. They come out as the paths resolveBrand and
+ * resolveTheme read: served ones (/<name>/logo.svg) and ones from the root.
+ * @param {string} dir From brandDir
+ * @returns {Record<string, string>}
+ */
+const readBrandDir = (dir) => {
+	const name = path.basename(dir);
+	const values = Object.fromEntries(
+		Object.entries(
+			parseEnv(fs.readFileSync(path.join(dir, BRAND_FILE), "utf8")),
+		).filter(([key]) =>
+			BRAND_FILE_PREFIXES.some((prefix) => key.startsWith(prefix)),
+		),
+	);
+	const use = (key, usual, toPath) => {
+		const set = values[key]?.trim();
+		if (!set) {
+			if (fs.existsSync(path.join(dir, usual))) values[key] = toPath(usual);
+			return;
+		}
+		// An address, or a path the app serves or the system knows
+		if (/^([a-z][a-z0-9+.-]*:|[\\/])/i.test(set)) return;
+		const relative = path.posix.normalize(set.replace(/\\/g, "/"));
+		if (relative.split("/")[0] === "..")
+			throw new BrandError(`${key}: "${set}" is outside the brand's folder`);
+		values[key] = toPath(relative);
+	};
+	const fromRoot = (file) => `${BRANDS_DIR}/${name}/${file}`;
+	use("BRAND_LOGO", "logo.svg", (file) => `/${name}/${file}`);
+	use("BRAND_REGISTRY", "registry.json", (file) => `/${name}/${file}`);
+	use("BRAND_ICONS", "icons", fromRoot);
+	// Set, it names a theme in src/themes/, as anywhere else
+	if (!values.VITE_THEME?.trim() && fs.existsSync(path.join(dir, "theme.css")))
+		values.VITE_THEME = fromRoot("theme.css");
+	return values;
+};
+
 /**
  * The environment a build sees in this mode: the process environment over
- * the .env files, with the brand file named by BRAND_ENV over those.
+ * the .env files, with the brand BRAND_ENV names over those.
  * @param {string} mode Vite's mode, like development
  * @param {string} root The project folder
  * @returns {Record<string, string>}
@@ -75,12 +150,43 @@ const loadBrandEnv = (mode, root) => {
 	if (!name) return env;
 	if (!/^[\w-]+$/.test(name) || name === "local")
 		throw new BrandError(
-			"BRAND_ENV: use the end of a brand file's name, like acme for .env.acme",
+			"BRAND_ENV: use a brand's name, like acme for brands/acme/ or .env.acme",
 		);
+	const dir = brandDir(root, name);
+	if (dir) {
+		const values = readBrandDir(dir);
+		// The process environment still wins, as it does over every .env file
+		for (const key of Object.keys(values))
+			if (process.env[key] !== undefined) delete values[key];
+		return { ...env, ...values };
+	}
 	if (!fs.existsSync(path.join(root, `.env.${name}`)))
-		throw new BrandError(`BRAND_ENV: .env.${name} does not exist`);
+		throw new BrandError(
+			`BRAND_ENV: neither ${BRANDS_DIR}/${name}/${BRAND_FILE} nor .env.${name} exists`,
+		);
 	// The process environment still wins, as it does over every .env file
 	return { ...env, ...loadEnv(name, root, BRAND_FILE_PREFIXES) };
+};
+
+/**
+ * The CSS file of the build's theme, VITE_THEME: a name in src/themes/, or a
+ * brand folder's theme.css (see readBrandDir).
+ * @param {Record<string, string | undefined>} env
+ * @param {string} root The project folder
+ */
+const resolveTheme = (env, root) => {
+	const theme = env.VITE_THEME?.trim() || "launchleg";
+	if (/^brands\/[\w-]+\/theme\.css$/.test(theme)) return path.join(root, theme);
+	const themesDir = path.join(root, "src", "themes");
+	const file = path.join(themesDir, `${theme}.css`);
+	if (/^[\w-]+$/.test(theme) && fs.existsSync(file)) return file;
+	const available = fs
+		.readdirSync(themesDir)
+		.filter((name) => name.endsWith(".css"))
+		.map((name) => name.slice(0, -".css".length));
+	throw new BrandError(
+		`VITE_THEME: there is no theme "${theme}". Available themes: ${available.join(", ")}`,
+	);
 };
 
 /**
@@ -179,9 +285,10 @@ const resolveBrand = (env, root) => {
 		name.replace(/[^A-Za-z0-9]/g, "") || "Launcher",
 	);
 
-	// A file in public/, shown in the app and as the page icon
+	// A file the app serves (publicFile), shown in the app and as the page icon
 	const logoFile = value("BRAND_LOGO", DEFAULT.logo);
-	file("BRAND_LOGO", logoFile, path.join(root, "public"));
+	if (!fs.existsSync(publicFile(root, logoFile)))
+		fail("BRAND_LOGO", `"${logoFile}" does not exist`);
 	const logo = `/${logoFile.replace(/\\/g, "/").replace(/^\/+/, "")}`;
 
 	// A folder made by `yarn tauri icon`, for the window and the installer
@@ -195,9 +302,9 @@ const resolveBrand = (env, root) => {
 			.replace(/\\/g, "/"),
 	);
 
-	// The built-in registry, read when the launcher runs: a registry JSON in
-	// public/ (shipped with the app, served at /<file>) or a hosted registry's
-	// https address
+	// The built-in registry, read when the launcher runs: a registry JSON
+	// shipped with the app (publicFile, served at /<file>) or a hosted
+	// registry's https address
 	const registrySource = value("BRAND_REGISTRY", DEFAULT.registry);
 	let registry;
 	if (/^[a-z][a-z0-9+.-]*:/i.test(registrySource)) {
@@ -206,7 +313,10 @@ const resolveBrand = (env, root) => {
 			url = new URL(registrySource);
 		} catch {}
 		if (url?.protocol !== "https:")
-			fail("BRAND_REGISTRY", "use an https:// address or a file in public/");
+			fail(
+				"BRAND_REGISTRY",
+				"use an https:// address or a file in public/ or the brand's folder",
+			);
 		registry = registrySource;
 	} else {
 		const relative = registrySource
@@ -214,16 +324,18 @@ const resolveBrand = (env, root) => {
 			.replace(/^\/+/, "")
 			.replace(/^public\//, "");
 		if (!relative.endsWith(".json"))
-			fail("BRAND_REGISTRY", "use a registry .json file in public/");
-		const full = file("BRAND_REGISTRY", relative, path.join(root, "public"));
+			fail("BRAND_REGISTRY", "use a registry .json file");
+		const full = publicFile(root, relative);
+		const shown = path.relative(root, full).replace(/\\/g, "/");
+		if (!fs.existsSync(full)) fail("BRAND_REGISTRY", `${shown} does not exist`);
 		let id;
 		try {
 			({ id } = JSON.parse(fs.readFileSync(full, "utf8")));
 		} catch {
-			fail("BRAND_REGISTRY", `public/${relative} is not valid JSON`);
+			fail("BRAND_REGISTRY", `${shown} is not valid JSON`);
 		}
 		if (typeof id !== "string" || !id)
-			fail("BRAND_REGISTRY", `public/${relative} has no registry id`);
+			fail("BRAND_REGISTRY", `${shown} has no registry id`);
 		registry = `/${relative}`;
 	}
 
@@ -528,9 +640,9 @@ const rustBrandEnv = (brand) => ({
 });
 
 /**
- * The files of public/ a build of this brand ships, as paths from public/
- * with "/" slashes. Each brand keeps its files in a folder of its own
- * (public/<brand>/), and a build carries only what this brand uses: its logo,
+ * The files a build of this brand serves, as paths with "/" slashes that
+ * publicFile finds. Each brand keeps its files in a folder of its own
+ * (brands/<brand>/ or public/<brand>/), and a build carries only what this brand uses: its logo,
  * its built-in registry when that ships with the app, and every file that
  * registry names by a path the app serves (its images). Files at the top of
  * public/ (registry.schema.json) are for every brand and always ship.
@@ -562,18 +674,20 @@ const brandPublicFiles = (brand, root) => {
 				for (const item of Object.values(value)) collect(item);
 		};
 		collect(
-			JSON.parse(fs.readFileSync(path.join(publicDir, registryFile), "utf8")),
+			JSON.parse(fs.readFileSync(publicFile(root, registryFile), "utf8")),
 		);
 		for (const value of served) {
-			const relative = fromPublic(value.split(/[?#]/)[0]);
-			const full = path.resolve(publicDir, relative);
-			// Only files inside public/: a path elsewhere is not the app's to serve
-			if (!full.startsWith(publicDir + path.sep)) continue;
+			const relative = path.posix.normalize(
+				fromPublic(value.split(/[?#]/)[0]).replace(/\\/g, "/"),
+			);
+			// A path elsewhere is not the app's to serve
+			if (relative === "." || relative.split("/")[0] === "..") continue;
+			const full = publicFile(root, relative);
 			if (!fs.existsSync(full) || !fs.statSync(full).isFile())
 				throw new BrandError(
-					`BRAND_REGISTRY: public/${registryFile} names ${value}, which is not a file in public/`,
+					`BRAND_REGISTRY: ${registryFile} names ${value}, but ${path.relative(root, full).replace(/\\/g, "/")} is not a file`,
 				);
-			files.add(path.relative(publicDir, full).replace(/\\/g, "/"));
+			files.add(relative);
 		}
 	}
 	return [...files].sort();
@@ -586,7 +700,9 @@ export {
 	devBrand,
 	loadBrandEnv,
 	pageBrand,
+	publicFile,
 	resolveBrand,
+	resolveTheme,
 	rustBrandEnv,
 	stripsOtherBrands,
 	tauriBrandConfig,

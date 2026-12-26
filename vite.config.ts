@@ -9,7 +9,9 @@ import {
 	devBrand,
 	loadBrandEnv,
 	pageBrand,
+	publicFile,
 	resolveBrand,
+	resolveTheme,
 	stripsOtherBrands,
 } from "./scripts/brand.mjs";
 
@@ -17,14 +19,21 @@ const host = process.env.TAURI_DEV_HOST;
 const root = import.meta.dirname;
 const publicDir = path.join(root, "public");
 
+/** Whether a file is in public/, which Vite serves and copies by itself */
+const inPublicDir = (file: string) => file.startsWith(publicDir + path.sep);
+
 /**
- * Only this brand's files of public/ (see brandPublicFiles), for a build that
- * leaves out other brands' files (STRIP_OTHER_BRANDS, set by the release
- * workflow): it copies just those instead of all of public/, so the release
- * carries no other brand's logo, registry or images. A dev server run that
- * way refuses the rest too. Otherwise all of public/ is served and built.
+ * This brand's files (see brandPublicFiles). The ones in its folder,
+ * brands/<brand>/, are always served and built from here. The ones in public/
+ * are Vite's, unless the build leaves out other brands' files
+ * (STRIP_OTHER_BRANDS, set by the release workflow): it then copies just this
+ * brand's instead of all of public/, so the release carries no other brand's
+ * logo, registry or images, and a dev server refuses the rest too.
  */
-const brandPublic = (brand: Parameters<typeof brandPublicFiles>[0]): Plugin => {
+const brandPublic = (
+	brand: Parameters<typeof brandPublicFiles>[0],
+	strip: boolean,
+): Plugin => {
 	// Read again on every use: the registry may change while dev runs
 	const files = () => new Set(brandPublicFiles(brand, root));
 	return {
@@ -34,12 +43,18 @@ const brandPublic = (brand: Parameters<typeof brandPublicFiles>[0]): Plugin => {
 				const pathname = decodeURIComponent(
 					(req.url ?? "/").split(/[?#]/)[0],
 				).replace(/^\/+/, "");
-				const file = path.resolve(publicDir, pathname);
-				const inPublic =
-					file.startsWith(publicDir + path.sep) &&
-					fs.existsSync(file) &&
-					fs.statSync(file).isFile();
-				if (inPublic && !files().has(pathname)) {
+				const file = publicFile(root, pathname);
+				if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+					next();
+					return;
+				}
+				if (!inPublicDir(file)) {
+					// Vite serves any file of the project under /@fs/
+					if (files().has(pathname))
+						req.url = encodeURI(
+							`/@fs/${file.replace(/\\/g, "/").replace(/^\/+/, "")}`,
+						);
+				} else if (strip && !files().has(pathname)) {
 					res.statusCode = 404;
 					res.end(`${pathname} belongs to another brand`);
 					return;
@@ -48,12 +63,15 @@ const brandPublic = (brand: Parameters<typeof brandPublicFiles>[0]): Plugin => {
 			});
 		},
 		generateBundle() {
-			for (const fileName of files())
-				this.emitFile({
-					type: "asset",
-					fileName,
-					source: fs.readFileSync(path.join(publicDir, fileName)),
-				});
+			for (const fileName of files()) {
+				const file = publicFile(root, fileName);
+				if (strip || !inPublicDir(file))
+					this.emitFile({
+						type: "asset",
+						fileName,
+						source: fs.readFileSync(file),
+					});
+			}
 		},
 	};
 };
@@ -74,22 +92,12 @@ const devCsp = (): string => {
 
 // https://vite.dev/config/
 export default defineConfig(({ command, mode }) => {
-	// .env files, with the brand file BRAND_ENV names (.env.acme) on top
+	// .env files, with the brand BRAND_ENV names (brands/acme/) on top
 	const env = loadBrandEnv(mode, import.meta.dirname);
 
-	// The theme the build uses: src/themes/<VITE_THEME>.css, imported as #theme
-	const themesDir = path.resolve(import.meta.dirname, "./src/themes");
-	const themeName = env.VITE_THEME || "launchleg";
-	const themeFile = path.join(themesDir, `${themeName}.css`);
-	if (!/^[\w-]+$/.test(themeName) || !fs.existsSync(themeFile)) {
-		const available = fs
-			.readdirSync(themesDir)
-			.filter((file) => file.endsWith(".css"))
-			.map((file) => file.slice(0, -".css".length));
-		throw new Error(
-			`Unknown VITE_THEME "${themeName}". Available themes: ${available.join(", ")}`,
-		);
-	}
+	// The theme the build uses, imported as #theme: src/themes/<VITE_THEME>.css
+	// or the brand folder's theme.css
+	const themeFile = resolveTheme(env, import.meta.dirname);
 
 	// Names, link scheme, logo and built-in registry: BRAND_* (scripts/brand.mjs).
 	// The dev server serves the window `yarn tauri dev` opens, which runs the
@@ -118,7 +126,7 @@ export default defineConfig(({ command, mode }) => {
 						.replaceAll("%BRAND_NAME%", escapeHtml(brand.name))
 						.replaceAll("%BRAND_LOGO%", escapeHtml(brand.logo)),
 			},
-			strip && brandPublic(brand),
+			brandPublic(brand, strip),
 			react(),
 			tailwindcss(),
 			sentryVitePlugin({
