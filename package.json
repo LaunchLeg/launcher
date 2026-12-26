@@ -12,6 +12,7 @@
 		"registry-schema": "node --disable-warning=ExperimentalWarning scripts/registry-schema.mjs",
 		"registry-validate": "node --disable-warning=ExperimentalWarning scripts/registry-validate.mjs",
 		"registry-fill": "node --disable-warning=ExperimentalWarning scripts/registry-fill.mjs",
+		"licenses": "node scripts/licenses.mjs",
 		"tauri": "node scripts/tauri.mjs",
 		"typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json && tsc -p tsconfig.scripts.json",
 		"lint": "biome check .",

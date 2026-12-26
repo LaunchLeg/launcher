@@ -2,6 +2,7 @@
 
 - [Build installers](#build-installers)
 - [Set the version](#set-the-version)
+- [Licences](#licences)
 - [Signing for Windows](#signing-for-windows)
 - [Publishing](#publishing)
 
@@ -30,6 +31,17 @@ Change it in all three, then run `yarn versions-check`:
 - `package.json`
 - `src-tauri/Cargo.toml`
 - `src-tauri/tauri.conf.json`
+
+## Licences
+
+Installers put `THIRD-PARTY-LICENSES.txt` beside the launcher's files (on Linux in
+its folder under `/usr/lib`), with the licences of its crates, npm packages, fonts
+and icons. `yarn tauri build` writes it by itself, and `yarn licenses` does it
+without a build.
+
+It fails on a package that comes without a licence text and has a licence it doesn't
+know. Read that licence, then add its text to `scripts/licenses/` and its name to
+`scripts/licenses.mjs`.
 
 ## Signing for Windows
 

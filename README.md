@@ -117,7 +117,8 @@ More in [Development](docs/development/README.md).
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). Installers include the licences of the software LaunchLeg is built
+with, in `THIRD-PARTY-LICENSES.txt`.
 
 RAR archives are unpacked with RARLAB's UnRAR, built from source through the
 [unrar-ng-sys](https://crates.io/crates/unrar-ng-sys) crate. Its license asks for

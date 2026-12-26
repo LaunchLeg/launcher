@@ -135,4 +135,5 @@ Rust tests that need the network are skipped. Run them with
 | `yarn registry-validate <file or address>` | [Checks a registry](../registry/publishing.md#check-it) |
 | `yarn registry-fill <file>` | [Fills in checksums](../registry/downloads.md#making-them) |
 | `yarn checksums <file or folder>` | Prints checksums |
+| `yarn licenses` | Writes [the licences of everything the launcher includes](releasing.md#licences) |
 | `node scripts/update-manifest.mjs <folder>` | Writes `latest.json` for [a release's updates](releasing.md#publishing) |

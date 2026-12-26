@@ -9,3 +9,6 @@
 # Written by scripts/tauri.mjs from the BRAND_* variables
 /.brand.conf.json
 /.brand.metainfo.xml
+
+# Written by scripts/licenses.mjs for each build
+/THIRD-PARTY-LICENSES.txt

@@ -7,7 +7,8 @@
  * hands it to the CLI with --config, which merges it over tauri.conf.json, and
  * the Linux packages' store entry to .brand.metainfo.xml (metainfo.mjs). The
  * Rust code reads the rest (BRAND_DATA_DIR, BRAND_USER_AGENT) from the
- * environment it is compiled in. Other commands run unchanged.
+ * environment it is compiled in. Other commands run unchanged. Installers also
+ * get the licences of what they contain (licenses.mjs).
  *
  * `dev` runs the brand's dev variant (devBrand in scripts/brand.mjs): its
  * own identifier, folders and link scheme, so it runs beside an installed
@@ -30,6 +31,7 @@ import {
 	stripsOtherBrands,
 	tauriBrandConfig,
 } from "./brand.mjs";
+import { LICENSES_FILE, writeLicenses } from "./licenses.mjs";
 import { METAINFO_FILE, metainfo } from "./metainfo.mjs";
 import { SigningError, windowsSigning } from "./signing.mjs";
 
@@ -95,6 +97,13 @@ if (branded) {
 	const config = tauriBrandConfig(brand, base, capabilities);
 	// Merged over tauri.conf.json, so the installer's own settings stay
 	if (signing) Object.assign(config.bundle, { windows: signing });
+	// Only installers: `dev` would read every package at each start
+	if (!dev) {
+		writeLicenses(root);
+		Object.assign(config.bundle, {
+			resources: { [LICENSES_FILE]: LICENSES_FILE },
+		});
+	}
 	fs.writeFileSync(configFile, `${JSON.stringify(config, null, "\t")}\n`);
 	fs.writeFileSync(
 		path.join(root, "src-tauri", METAINFO_FILE),
