@@ -493,7 +493,7 @@
       "logs_failed": "Nie udało się otworzyć ani usunąć logów uruchamiania.",
       "manager_not_found": "Nie znaleziono menedżera uruchomionych gier. Uruchom launcher ponownie i zgłoś ten błąd jego twórcom.",
       "missing_library": "Gra {game} nie mogła się uruchomić: brakuje składnika systemu Windows, którego potrzebuje, albo nie pasuje on do gry (kod {code}). Zainstaluj Microsoft Visual C++ Redistributable i DirectX, a potem zweryfikuj pliki gry.",
-      "no_tool": "Żadne z Twoich registry nie ma narzędzia, które otwiera {game}.",
+      "no_tool": "Żaden z Twoich rejestrów nie ma narzędzia, które otwiera {game}.",
       "open_folder_failed": "Nie udało się otworzyć folderu instalacji. Mógł zostać przeniesiony lub usunięty.",
       "process_scan_failed": "Nie udało się sprawdzić, czy gra jest uruchomiona.",
       "required_mod": "{game} do uruchomienia potrzebuje jednego z modów z grupy „{group}”. Wybierz go na stronie instancji.",
@@ -619,7 +619,7 @@
       "files_in_the_way": "Łatka nie może umieścić {path}: przeszkadza plik lub folder o tej nazwie.",
       "files_missing": "W folderze instalacji nie ma {path}, który łatka kopiuje lub przenosi. Zgłoś to autorom rejestru.",
       "files_needs_folder": "Łatka nie podaje folderu dla plików z {path}. Zgłoś to autorom rejestru.",
-      "games_dir": "Ten patch wpisuje folder gier, który ma tylko narzędzie.",
+      "games_dir": "Ta łatka wpisuje folder gier, który ma tylko narzędzie.",
       "invalid_regex": "Łatka zawiera nieprawidłowy wzorzec.",
       "not_text": "{file} nie jest plikiem tekstowym UTF-8, więc łatka nie może go edytować.",
       "parse_assembly_failed": "Nie udało się odczytać biblioteki gry do załatania.",
@@ -812,7 +812,7 @@
     },
     "script": {
       "bad_file": "Plik skryptu ma złe rozszerzenie dla swojej powłoki (.bat lub .cmd dla cmd, .ps1 dla PowerShell). Zgłoś to autorom rejestru.",
-      "changed": "Skrypt zmienił się po tym, jak zgodziłeś się go uruchomić, więc nie został uruchomiony. Spróbuj ponownie, aby zobaczyć nowy skrypt.",
+      "changed": "Skrypt zmienił się po Twojej zgodzie, więc nie został uruchomiony. Spróbuj ponownie, aby zobaczyć nowy skrypt.",
       "failed": "Skrypt uruchamiany przez rejestr zakończył się błędem (kod wyjścia {code}). Jeśli to się powtarza, zgłoś to autorom rejestru.",
       "invalid": "Skrypt w rejestrze nie podaje ani treści, ani pliku, albo podaje oba. Zgłoś to autorom rejestru.",
       "manager_not_found": "Nie znaleziono menedżera skryptów. Uruchom ponownie launcher i zgłoś ten błąd jego twórcom.",
@@ -1688,7 +1688,7 @@
         "hint": "Program, w którym otwiera się ta gra.",
         "label": "Narzędzie",
         "missing": "{tool} nie jest jeszcze zainstalowane: Uruchom zaproponuje instalację.",
-        "none": "Żadne z Twoich registry nie ma narzędzia, które otwiera tę grę."
+        "none": "Żaden z Twoich rejestrów nie ma narzędzia, które otwiera tę grę."
       },
       "uninstall": {
         "hint": "Usuwa folder instalacji z całą zawartością.",
@@ -1754,7 +1754,7 @@
         "export": "Zapisz do pliku",
         "exported": "Dane zostały zapisane.",
         "games": "{count, plural, one {Dane # gry} few {Dane # gier} many {Dane # gier} other {Dane # gry}}",
-        "hint": "Ustawienia, rejestry, kolekcje, czas gry, presety i profile modów. Bez gier i zapisów.",
+        "hint": "Ustawienia, rejestry, kolekcje, czas gry, profile i zestawy modów. Bez gier i zapisów.",
         "import": "Importuj",
         "imported": "Dane zostały zaimportowane.",
         "imported_without": "Zaimportowano, oprócz tych rejestrów: {names}",
@@ -1959,7 +1959,7 @@
         "editable": {
           "config": "Twoje ustawienia są do niego wpisywane przed każdym uruchomieniem",
           "header": "Pliki do edycji",
-          "kept": "Twój: aktualizacje nie ruszają twoich zmian"
+          "kept": "Twój: aktualizacje nie ruszają Twoich zmian"
         },
         "header": "Pliki",
         "none": "Ten mod nie dodaje plików.",
@@ -1968,7 +1968,7 @@
           "button": "Przywróć domyślne",
           "confirm": "Usunąć zachowane pliki i pobrać ponownie kopie z moda?",
           "confirm_off": "Usunąć zachowane pliki? Mod jest wyłączony, więc nic ich nie zastąpi.",
-          "hint": "Usuwa twoje zmiany w zachowanych plikach i przywraca kopie z moda."
+          "hint": "Usuwa Twoje zmiany w zachowanych plikach i przywraca kopie z moda."
         },
         "torrent": "Torrent, do folderu gry",
         "torrent_into": "Torrent, do {path}",
@@ -2441,7 +2441,7 @@
       "progress": "{done} z {total}",
       "replace": {
         "button": "Przełącz wersję",
-        "kept": "Pliki, które gra zachowuje, na przykład twoje ustawienia, przejdą do tej wersji.",
+        "kept": "Pliki, które gra zachowuje, na przykład Twoje ustawienia, przejdą do tej wersji.",
         "nothing_kept": "Nic z niego nie przejdzie do tej wersji.",
         "warning": "Najpierw zostanie odinstalowana wersja {version}, a jej folder usunięty ze wszystkim w środku, także z zapisami:"
       },

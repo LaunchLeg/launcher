@@ -10,7 +10,7 @@
   },
   "apps": {
     "empty": {
-      "description": "I giochi provengono dai registri. Aggiungine uno indicando il suo indirizzo per visualizzarne qui i giochi qui.",
+      "description": "I giochi provengono dai registri. Aggiungine uno indicando il suo indirizzo per vederne qui i giochi.",
       "description_builtin": "Il registro di questo launcher non contiene ancora nessun gioco. Riprova più tardi.",
       "header": "Ancora nessun gioco"
     }
@@ -29,7 +29,7 @@
       },
       "submit": "Accedi",
       "username": {
-        "label": "Nome Utente",
+        "label": "Nome utente",
         "placeholder": "nome utente"
       }
     },
@@ -283,7 +283,7 @@
       "send_code_failed": "Impossibile elaborare il codice di Steam Guard. Riprova o usa un altro metodo di accesso.",
       "session_expired": "La tua sessione Steam è scaduta. Accedi di nuovo.",
       "sign_in_cancelled": "L'accesso a Steam è stato chiuso.",
-      "too_many_requests": "Troppe richieste. Perfavore riprova fra poco."
+      "too_many_requests": "Troppe richieste. Riprova più tardi."
     },
     "backup_saves": {
       "failed": "Impossibile eseguire il backup dei salvataggi."
@@ -365,7 +365,7 @@
       "get_available_space_failed": "Impossibile controllare lo spazio libero per la cartella scelta.",
       "get_total_space_failed": "Impossibile controllare la dimensione del disco per la cartella scelta.",
       "path_does_not_exist": "Il percorso selezionato non esiste.",
-      "path_empty": "Il percoso selezionato è vuoto."
+      "path_empty": "Il percorso selezionato è vuoto."
     },
     "download": {
       "actions_failed": "Non è stato possibile cercare le build di {repo}. Riprova più tardi: GitHub consente solo poche ricerche all'ora.",
@@ -491,9 +491,9 @@
       "game_failed_early": "Il gioco si è chiuso subito dopo l'avvio, con codice di errore {code}.",
       "launch_failed": "Impossibile avviare il gioco.",
       "logs_failed": "Impossibile aprire o eliminare i log di avvio.",
-      "manager_not_found": "Il gestore dei giochi in esecuzione non è stato trovato. Perfavore riavvia il launcher e segnala questo errore agli sviluppatori.",
+      "manager_not_found": "Il gestore dei giochi in esecuzione non è stato trovato. Riavvia il launcher e segnala questo errore agli sviluppatori.",
       "missing_library": "{game} non è riuscito ad avviarsi: un componente di Windows necessario manca o non è adatto (codice {code}). Installa Microsoft Visual C++ Redistributable e DirectX, poi verifica i file del gioco.",
-      "no_tool": "Nessuno dei tuoi registry ha uno strumento che apre {game}.",
+      "no_tool": "Nessuno dei tuoi registri ha uno strumento che apre {game}.",
       "open_folder_failed": "Impossibile aprire la cartella di installazione. Potrebbe essere stata spostata o eliminata.",
       "process_scan_failed": "Impossibile verificare se il gioco è in esecuzione.",
       "required_mod": "{game} ha bisogno di una delle mod in “{group}” per avviarsi. Scegline una nella pagina dell'istanza.",
@@ -512,7 +512,7 @@
       "upgrade_kept": "Impossibile scaricare {version}. La versione installata di {game} è rimasta com'era."
     },
     "library": {
-      "manager_not_found": "Il gestore della libreria non è stato trovato. Perfavore riavvia il launcher e segnala questo errore agli sviluppatori.",
+      "manager_not_found": "Il gestore della libreria non è stato trovato. Riavvia il launcher e segnala questo errore agli sviluppatori.",
       "own_exists": "{game} è già nella libreria.",
       "reserved_instance_id": "Questa istanza usa un nome riservato e non può essere aggiunta alla libreria.",
       "save_failed": "Impossibile aggiungere il gioco alla libreria. Riavvia il launcher e riprova."
@@ -699,7 +699,7 @@
       "canonicalize_prefix_failed": "Impossibile risolvere il percorso del prefisso Proton.",
       "create_prefix_failed": "Impossibile creare il prefisso Proton.",
       "executable_not_found": "L'eseguibile Proton non è stato trovato.",
-      "failed": "Il Proton non è riuscito a dare il via alla partita.",
+      "failed": "Proton non è riuscito ad avviare il gioco.",
       "home_not_found": "Impossibile trovare la cartella home.",
       "invalid_tool": "Nessuna versione di Proton trovata in {path}.",
       "no_installations_found": "Nessun Proton trovato. Installalo in Steam, aggiungi GE-Proton a compatibilitytools.d o scegli una cartella nelle impostazioni.",
@@ -733,7 +733,7 @@
       "file_missing": "Il file del registro {path} non esiste più. Ripristinalo o rimuovi il registro.",
       "file_not_json": "{path} non è un JSON valido.",
       "file_unreadable": "Il launcher non riesce a leggere {path}. Rimuovi il registro e aggiungi di nuovo il file con Scegli un file JSON.",
-      "manager_not_found": "Il gestore dei registri non è stato trovato. Perfavore riavvia il launcher e segnala questo errore agli sviluppatori.",
+      "manager_not_found": "Il gestore dei registri non è stato trovato. Riavvia il launcher e segnala questo errore agli sviluppatori.",
       "no_file": "Non c'è nessun file in {path}.",
       "remove_failed": "Impossibile rimuovere il registro. Riprova.",
       "save_failed": "Impossibile salvare il registro. Verifica che la cartella del launcher sia scrivibile e riprova.",
@@ -1688,7 +1688,7 @@
         "hint": "Il programma in cui si apre questo gioco.",
         "label": "Strumento",
         "missing": "{tool} non è ancora installato: Avvia propone di installarlo.",
-        "none": "Nessuno dei tuoi registry ha uno strumento che apre questo gioco."
+        "none": "Nessuno dei tuoi registri ha uno strumento che apre questo gioco."
       },
       "uninstall": {
         "hint": "Elimina la cartella di installazione con tutto il contenuto.",
