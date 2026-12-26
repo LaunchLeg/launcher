@@ -1,6 +1,6 @@
 import { cleanup, configure, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { vi } from "vitest";
+import { afterAll, vi } from "vitest";
 import { type BackendOptions, mockBackend } from "#/test/backend.js";
 
 // What a page shows in the end, however busy the machine is
@@ -34,6 +34,9 @@ const closeApp = async () => {
 	await new Promise((resolve) => setTimeout(resolve, 0));
 	stopTimers();
 };
+
+// The last one too: React would go on updating it after its window is gone
+afterAll(closeApp);
 
 /**
  * Shows the whole launcher at an address, over a stand-in backend. Each call
