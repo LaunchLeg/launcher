@@ -3,7 +3,7 @@
 use std::fs::File;
 use std::path::Path;
 
-use zip::{result::ZipError, ZipArchive};
+use zip::{read::ZipFile, result::ZipError, ZipArchive};
 
 use super::{single_root_folder, EXTRACT_FAILED, PASSWORD_REQUIRED, WRONG_PASSWORD};
 use crate::files::disk::{write_error, WRITE_FAILED};
@@ -48,7 +48,7 @@ pub fn extract_zip_into(
             let entry = archive
                 .by_index_raw(index)
                 .map_err(|_| EXTRACT_FAILED.to_string())?;
-            (entry.name().to_string(), entry.is_dir(), entry.encrypted())
+            (entry_name(&entry)?, entry.is_dir(), entry.encrypted())
         };
         let mut segments = relative_segments(&name)?;
         if let Some(top) = &top {
@@ -103,6 +103,14 @@ pub fn extract_zip_into(
     Ok(())
 }
 
+/// The path the archive gives an entry
+fn entry_name(entry: &ZipFile<'_, File>) -> Result<String, String> {
+    entry
+        .name()
+        .map(|name| name.into_owned())
+        .map_err(|_| EXTRACT_FAILED.to_string())
+}
+
 /// The error key for an entry that could not be opened
 fn open_error(error: &ZipError) -> String {
     match error {
@@ -137,7 +145,7 @@ fn zip_root_folder(archive: &mut ZipArchive<File>) -> Result<Option<String>, Str
         let entry = archive
             .by_index_raw(index)
             .map_err(|_| EXTRACT_FAILED.to_string())?;
-        entries.push((relative_segments(entry.name())?, entry.is_dir()));
+        entries.push((relative_segments(&entry_name(&entry)?)?, entry.is_dir()));
     }
     Ok(single_root_folder(entries))
 }
@@ -276,6 +284,31 @@ mod tests {
                 fs::remove_dir_all(dir).unwrap();
             }
         }
+    }
+
+    /// An empty entry has no data that would show the change by itself
+    #[test]
+    fn a_changed_authentication_code_is_refused_for_an_empty_entry() {
+        let dir = scratch("archive-aes-code");
+        let root = instance_root(dir.join("instance").to_str().unwrap()).unwrap();
+        let input = dir.join("locked.zip");
+        let mut zip = zip::ZipWriter::new(File::create(&input).unwrap());
+        let options = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Stored)
+            .with_aes_encryption(zip::AesMode::Aes256, "hunter2");
+        zip.start_file("empty.txt", options).unwrap();
+        zip.finish().unwrap();
+        extract_zip_into(&input, &root, &root, false, Some("hunter2")).unwrap();
+        fs::remove_file(root.join("empty.txt")).unwrap();
+
+        // The code is the entry's last bytes, right before the central directory
+        let mut bytes = fs::read(&input).unwrap();
+        let directory = bytes.windows(4).position(|at| at == b"PK\x01\x02").unwrap();
+        bytes[directory - 1] ^= 1;
+        fs::write(&input, bytes).unwrap();
+        assert!(extract_zip_into(&input, &root, &root, false, Some("hunter2")).is_err());
+        assert!(!root.join("empty.txt").exists());
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

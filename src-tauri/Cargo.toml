@@ -40,7 +40,7 @@ tokio = { version = "1.52.3", features = ["fs", "io-util", "macros", "process", 
 sha2 = "0.10"
 # Reading archives: AES passwords, deflate (pure Rust), deflate64, LZMA and xz.
 # No bzip2, zstd or PPMd archives, and no zopfli for writing.
-zip = { version = "8.6.0", default-features = false, features = ["aes-crypto", "bzip2", "deflate-flate2-zlib-rs", "deflate64", "lzma", "xz", "zstd"] }
+zip = { version = "9.10.1", default-features = false, features = ["aes-crypto", "bzip2", "deflate-flate2-zlib-rs", "deflate64", "lzma", "xz", "zstd"] }
 # RAR archives (files/archive/rar.rs): RARLAB's UnRAR, built from source, used
 # only to extract. Its license allows that in any software; see README.md.
 unrar-ng-sys = "0.7.7"
