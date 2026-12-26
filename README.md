@@ -7,6 +7,10 @@
   Add a registry, and its games are ready to install, update and mod.
 </p>
 
+<p align="center">
+  <a href="https://launchleg.simonb50.xyz/">Website</a>
+</p>
+
 ---
 
 LaunchLeg has no store and no fixed list of games. Its games come from
