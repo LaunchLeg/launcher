@@ -11,7 +11,7 @@ A registry is data, not code: one JSON file. The documentation in `docs/registry
 
 Collect these from the request and any files or links given. Ask for what is missing in one message:
 
-- **Where it goes.** A hosted registry can be saved wherever the user wants. One shipped inside a brand is `public/<brand>/registry.json`. Leave `public/launchleg/registry.json` alone unless the user means LaunchLeg's own built-in registry.
+- **Where it goes.** A hosted registry can be saved wherever the user wants. One shipped inside a brand is `brands/<brand>/registry.json`. Leave `public/launchleg/registry.json` alone unless the user means LaunchLeg's own built-in registry.
 - **Registry:** `id`, `name`, `description`.
 - **Each game:** name, versions, where each version's files come from, the file that starts it and its system, and addresses for `logo`, `card` and `background`.
 
@@ -44,7 +44,7 @@ Then look up what the example doesn't cover:
 
 ## 3. Write it
 
-Indent with tabs. Set `$schema` to the relative path of `public/registry.schema.json` when the file is in this repository (`"../registry.schema.json"` from `public/<brand>/`). For a file kept elsewhere, leave it out unless a copy of the schema is beside it.
+Indent with tabs. Set `$schema` to the relative path of `public/registry.schema.json` when the file is in this repository (`"../../public/registry.schema.json"` from `brands/<brand>/`). For a file kept elsewhere, leave it out unless a copy of the schema is beside it.
 
 Easy to get wrong:
 
@@ -56,7 +56,7 @@ Easy to get wrong:
 - A game with a `platform` needs `launch.file` and a tool, not an `executable`.
 - `page` downloads need a checksum, since ads can start downloads of their own.
 - Prefer any other patch kind to `script` and `program`: those ask the player for permission and can't be undone.
-- Images are `https://` addresses. Only a registry in `public/<brand>/` may also use served paths such as `/<brand>/assets/card.webp`.
+- Images are `https://` addresses. Only a registry in `brands/<brand>/` may also use served paths such as `/<brand>/assets/card.webp`.
 
 ## 4. Check it
 
