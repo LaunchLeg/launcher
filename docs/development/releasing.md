@@ -10,7 +10,7 @@
 
 ```sh
 yarn tauri build                 # LaunchLeg
-yarn tauri build --brand acme    # the brand in .env.acme
+yarn tauri build --brand acme    # the brand in brands/acme/
 ```
 
 They land in `src-tauri/target/release/bundle`: an `.exe` on Windows, and a `.deb`,

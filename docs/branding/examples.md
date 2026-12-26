@@ -1,7 +1,7 @@
 # Brand examples
 
-Four kinds of launcher, each with a complete brand file. Copy the closest one to
-`.env.<brand>` and change the values.
+Four kinds of launcher, each with its complete settings. Copy the closest one
+to `brands/<brand>/brand.env` and change the values.
 
 | You're making... | Example | Layout |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Four kinds of launcher, each with a complete brand file. Copy the closest one to
 | A launcher for a community with many games | [Community](#a-community-with-many-games) | `library` |
 | LaunchLeg with your own details | [Private build](#a-private-build) | `library` |
 
-The logos, icons and themes they name have to exist. See
+The logo, icons and theme go beside it and need no setting. See
 [Make your own](README.md#make-your-own).
 
 ## A version archive
@@ -20,17 +20,12 @@ versions and nothing else. The registry is on their website, so a new version
 needs no new launcher.
 
 ```sh
-VITE_THEME=archive
-
 BRAND_NAME='Arena Archive'
 BRAND_SHORT_NAME=ArenaArchive
 BRAND_PUBLISHER='Arena Community'
 BRAND_DESCRIPTION='Every version of Arena'
 BRAND_IDENTIFIER=com.example.arenaarchive
 BRAND_SCHEME=arena
-
-BRAND_LOGO=archive/logo.svg
-BRAND_ICONS=src-tauri/icons/archive
 
 # Games: only ours, straight from the website
 BRAND_REGISTRY=https://example.com/arena/registry.json
@@ -55,16 +50,11 @@ no list to choose from. Players can't add mods or registries, so support stays
 simple.
 
 ```sh
-VITE_THEME=legends
-
 BRAND_NAME='Legends Online'
 BRAND_SHORT_NAME=Legends
 BRAND_DESCRIPTION='The launcher for play.example.com'
 BRAND_IDENTIFIER=com.example.legends
 BRAND_SCHEME=legends
-
-BRAND_LOGO=legends/logo.svg
-BRAND_ICONS=src-tauri/icons/legends
 
 BRAND_REGISTRY=https://example.com/legends/registry.json
 BRAND_CUSTOM_REGISTRIES=false
@@ -86,11 +76,8 @@ version.** Add a second version and it's laid out like `versions`, so that playe
 can reach both.
 
 **The registry inside the app instead.** Without a server, put it in
-`public/legends/registry.json`. Its images can be in the app too:
-
-```sh
-BRAND_REGISTRY=/legends/registry.json
-```
+`brands/legends/registry.json` and leave `BRAND_REGISTRY` out. Its images can be in
+the app too, in `brands/legends/assets/`:
 
 ```json
 "assets": {
@@ -106,15 +93,10 @@ BRAND_REGISTRY=/legends/registry.json
 registries. The launcher has a library, a page to browse, and collections.
 
 ```sh
-VITE_THEME=modhub
-
 BRAND_NAME='Mod Hub'
 BRAND_IDENTIFIER=com.example.modhub
 BRAND_SHORT_NAME=ModHub
 BRAND_SCHEME=modhub
-
-BRAND_LOGO=modhub/logo.svg
-BRAND_ICONS=src-tauri/icons/modhub
 
 # Our games come built in; players may add more
 BRAND_REGISTRY=https://example.com/modhub/registry.json

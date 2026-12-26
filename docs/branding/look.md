@@ -2,12 +2,11 @@
 
 ## Themes
 
-A theme is a CSS file in `src/themes/` that sets variables. `VITE_THEME` picks it
-by name: `VITE_THEME=acme` uses `src/themes/acme.css`. Whatever you leave out keeps
-LaunchLeg's value.
+A theme is a CSS file that sets variables. A brand's is `brands/<brand>/theme.css`.
+Whatever you leave out keeps LaunchLeg's value.
 
 ```css
-/* src/themes/acme.css */
+/* brands/acme/theme.css */
 @import "@fontsource/inter/latin-400.css";
 @import "@fontsource/inter/latin-700.css";
 @import "@fontsource/inter/latin-ext-400.css";
@@ -57,20 +56,21 @@ Fonts ship with the app, so nothing is fetched from a font service.
 | | Logo | Icons |
 | --- | --- | --- |
 | Where it shows | In the sidebar beside the name, and as the page's icon | Window, taskbar, installer |
-| Where it goes | `public/<brand>/logo.svg` | `src-tauri/icons/<brand>/` |
-| Variable | `BRAND_LOGO=<brand>/logo.svg` | `BRAND_ICONS=src-tauri/icons/<brand>` |
+| Where it goes | `brands/<brand>/logo.svg` | `brands/<brand>/icons/` |
+| Variable, for another name | `BRAND_LOGO=mark.png` | `BRAND_ICONS=app-icons` |
 | Tips | An SVG of the symbol alone, without the name. Make it readable on dark. | One square image, simple enough for 16 pixels |
 
 Make all icons from one PNG or SVG:
 
 ```sh
-yarn tauri icon branding/<brand>/icon.svg -o src-tauri/icons/<brand>
+yarn tauri icon brands/<brand>/artwork/icon.svg -o brands/<brand>/icons
 ```
 
 Keep `32x32.png`, `128x128.png`, `128x128@2x.png` and `icon.ico`, and delete the
 rest: they're for systems the launcher doesn't support.
 
-Keep the original artwork in `branding/<brand>/`.
+Keep the original artwork in the brand's folder too, such as in `artwork/`. The app
+doesn't ship it.
 
 **For Discord,** upload a PNG of your logo as well. See
 [Discord](reference.md#discord).

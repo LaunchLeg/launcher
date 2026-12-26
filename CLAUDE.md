@@ -2,14 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-LaunchLeg is a Tauri 2 game launcher: a React 19 + Tailwind 4 + TypeScript page (`src/`, built by Vite) over a Rust backend (`src-tauri/`). Games come from JSON **registries**; each installed version is an **instance** with its own folder. The same source can build other **brands**, each from a `.env.<brand>` file; LaunchLeg is the default and the only one kept here. [docs/development/](docs/development/README.md) is the full developer guide; this file is the short version.
+LaunchLeg is a Tauri 2 game launcher: a React 19 + Tailwind 4 + TypeScript page (`src/`, built by Vite) over a Rust backend (`src-tauri/`). Games come from JSON **registries**; each installed version is an **instance** with its own folder. The same source can build other **brands**, each from a gitignored folder `brands/<brand>/` (or a `.env.<brand>` file); LaunchLeg is the default and the only one kept here. [docs/development/](docs/development/README.md) is the full developer guide; this file is the short version.
 
 ## Commands
 
 Yarn 1, Node ≥ 22.12, stable Rust.
 
 ```sh
-yarn tauri dev                    # run the app (LaunchLeg Dev); --brand acme for the brand in .env.acme
+yarn tauri dev                    # run the app (LaunchLeg Dev); --brand acme for the brand in brands/acme/
 yarn verify                       # typecheck + biome + registry-schema --check + registry-validate --builtin + versions-check + vitest
 yarn typecheck                    # tsc for the page and for vite.config.ts/scripts
 yarn lint                         # biome check .   (yarn format writes fixes)
@@ -39,7 +39,7 @@ cargo fmt --check
 
 **Commands.** The page calls Rust through `invokeCommand` (`src/lib/core/errors.ts`); progress comes back over Tauri channels. A new command must be added both to `generate_handler!` in `src-tauri/src/lib.rs` and to `COMMANDS` in `src/lib/core/commands.ts`, **in the same order** - `commands.test.ts` compares them - and needs an `errors.<command>.failed` text, shown when it fails without a key of its own. New Rust commands return `CommandError` (`src-tauri/src/error.rs`), whose message is a translation key (`errors.<name>`) plus placeholder values.
 
-**Registries.** Format defined once as Zod schemas in `src/schema/registry.ts` (split under `src/schema/registry/`); `public/registry.schema.json` is generated from it (`yarn registry-schema`, `--check` fails on drift - commit both). The built-in registry is `BRAND_REGISTRY`, a URL (a file under `public/<brand>/` or https), matched by URL. Rules the schema can't express (repeated ids, unknown references, a kept executable) are in `src/schema/registry/checks.ts`. Registries live in `$APPCONFIG/registries/<id>/` (`src/lib/data/registry.ts`); their saved JSON keeps images' https addresses, and only installed games' images are cached there (`src/lib/data/registryAssets.ts`, synced by the registry provider from the library; Rust `assets.rs`, `drop_assets` removes the rest).
+**Registries.** Format defined once as Zod schemas in `src/schema/registry.ts` (split under `src/schema/registry/`); `public/registry.schema.json` is generated from it (`yarn registry-schema`, `--check` fails on drift - commit both). The built-in registry is `BRAND_REGISTRY`, a URL (a file in `brands/<brand>/` or `public/<brand>/`, or https), matched by URL. Rules the schema can't express (repeated ids, unknown references, a kept executable) are in `src/schema/registry/checks.ts`. Registries live in `$APPCONFIG/registries/<id>/` (`src/lib/data/registry.ts`); their saved JSON keeps images' https addresses, and only installed games' images are cached there (`src/lib/data/registryAssets.ts`, synced by the registry provider from the library; Rust `assets.rs`, `drop_assets` removes the rest).
 
 **Downloads.** `src/lib/download/queue.ts` is a plain class the UI reads through `src/components/providers/download.tsx` (its parts are in `src/lib/download/queue/`); `src/lib/download/index.ts` dispatches each item to a per-source module (`steam.ts`, `https.ts`, `page.ts`, `release.ts`, `torrent.ts`) that calls the matching backend command. Sites that need the user (a Cloudflare check, a file host's download button) open in a window of their own (`src-tauri/src/providers/page/challenge.rs`); the launcher never passes a check or clicks for the user. Transfer settings are pushed to `src-tauri/src/download/settings.rs`. Any command that writes into an instance folder must call `seed::stop_in` first (torrent seeding), and paths from a registry must stay inside the instance folder (`src-tauri/src/files/confine.rs`). Files the player keeps (`keep` on the app and its mods) are put aside around every download and skipped by later patch tasks, `remove` and checksums (`src/lib/instance/keep.ts`, Rust `files/keep.rs`); their lists are matched in Rust only (`files/rules.rs`).
 
@@ -51,9 +51,9 @@ cargo fmt --check
 
 **Own games.** A game the player adds from their computer is a library entry with `own` set and nothing else: `ownApps` (`src/lib/library/own.ts`) makes an app of it, which the registry provider lists with the registries' games. Anything that writes, moves or deletes a game's files must leave entries with `own` alone.
 
-**Branding.** `scripts/brand.mjs` resolves `BRAND_*` env vars (documented in `.env.example`) and feeds three consumers: Vite's `__BRAND__` define (read via `BRAND` in `src/lib/core/brand.ts`), the `yarn tauri` wrapper (writes the gitignored `src-tauri/.brand.conf.json`), and Rust `option_env!`. App folders are named after `BRAND_NAME` (`src-tauri/src/system/app_dirs.rs`); dev runs get a " Dev" suffix and separate data. See [docs/branding/](docs/branding/README.md).
+**Branding.** A brand is `brands/<brand>/` (`brand.env` plus `logo.svg`, `icons/`, `theme.css`, `registry.json`, served as `/<brand>/...`). `scripts/brand.mjs` resolves `BRAND_*` env vars (documented in `.env.example`) and feeds three consumers: Vite's `__BRAND__` define (read via `BRAND` in `src/lib/core/brand.ts`), the `yarn tauri` wrapper (writes the gitignored `src-tauri/.brand.conf.json`), and Rust `option_env!`. App folders are named after `BRAND_NAME` (`src-tauri/src/system/app_dirs.rs`); dev runs get a " Dev" suffix and separate data. See [docs/branding/](docs/branding/README.md).
 
-**Themes.** `VITE_THEME` picks `src/themes/<name>.css` via the `#theme` alias; defaults live in `src/app.css`.
+**Themes.** `VITE_THEME` picks `src/themes/<name>.css` via the `#theme` alias, or a brand folder's `theme.css`; defaults live in `src/app.css`.
 
 ## Conventions
 

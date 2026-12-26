@@ -1,6 +1,7 @@
 # Branding reference
 
 - [Where values come from](#where-values-come-from)
+- [The brand's folder](#the-brands-folder)
 - [Variables](#variables)
 - [Layouts](#layouts)
 - [What players may add](#what-players-may-add)
@@ -17,12 +18,28 @@
 The first one that has a value wins:
 
 1. the environment, such as a CI variable
-2. the brand file, `.env.<brand>`: only its `BRAND_*` values and `VITE_THEME`
+2. the brand: only the `BRAND_*` values and `VITE_THEME` of its `brand.env`, and the
+   files in its folder
 3. `.env`
 4. LaunchLeg's own value
 
-Pick the brand file with `--brand <brand>` or `BRAND_ENV=<brand>`. Values are read
+Pick the brand with `--brand <brand>` or `BRAND_ENV=<brand>`. Values are read
 when the launcher is built, so a change needs a new build.
+
+## The brand's folder
+
+| In `brands/<brand>/` | What it is |
+| --- | --- |
+| `brand.env` | The settings. Needed, even if it's short. |
+| `logo.svg`, `icons/`, `theme.css`, `registry.json` | Used by these names unless `brand.env` says otherwise |
+| Anything else | Yours. It ships only if the registry inside the app names it, as `/<brand>/<file>`. |
+
+- Paths in `brand.env` start at the brand's folder.
+- The folder's name is letters, digits, `-` and `_`, and not `launchleg`.
+- **Without a folder,** a brand can be a file in the root of the repository,
+  `.env.<brand>`, with its files in `public/<brand>/`, `src/themes/` and
+  `src-tauri/icons/<brand>/`. The variables then name them, as in
+  `BRAND_LOGO=<brand>/logo.svg`. If a brand has both, the folder is used.
 
 ## Variables
 
@@ -48,9 +65,9 @@ names it.
 
 | Variable | What it is | Default |
 | --- | --- | --- |
-| `VITE_THEME` | A file in `src/themes/`, without `.css` | `launchleg` |
-| `BRAND_LOGO` | A file in `public/` | `launchleg/logo.svg` |
-| `BRAND_ICONS` | A folder made by `yarn tauri icon` | `src-tauri/icons/launchleg` |
+| `VITE_THEME` | A file in `src/themes/`, without `.css` | the folder's `theme.css`, or `launchleg` |
+| `BRAND_LOGO` | An image in the brand's folder | `logo.svg`, or LaunchLeg's |
+| `BRAND_ICONS` | A folder made by `yarn tauri icon` | `icons`, or LaunchLeg's |
 | `BRAND_LAYOUT` | `library`, `versions` or `game`. See [Layouts](#layouts). | `library` |
 | `BRAND_START_MAXIMIZED` | Whether the window opens maximized the first time; later it opens as it was left | `true` |
 
@@ -58,7 +75,7 @@ names it.
 
 | Variable | What it is | Default |
 | --- | --- | --- |
-| `BRAND_REGISTRY` | The built-in registry: a `.json` file in `public/`, or an `https://` address | an empty one |
+| `BRAND_REGISTRY` | The built-in registry: a `.json` file in the brand's folder, or an `https://` address | `registry.json`, or an empty one |
 | `BRAND_REGISTRY_REFRESH_MINUTES` | How often registries refresh, from 1 to 10080 | `10` |
 | `BRAND_CUSTOM_REGISTRIES` | Whether players may add registries | `true` |
 | `BRAND_CUSTOM_MODS` | Whether players may add their own mods | `true` |
@@ -120,7 +137,7 @@ A build updates itself when it has an endpoint and a public key.
    yarn tauri signer generate
    ```
 
-2. **Add the server and the public key** to your brand file. The launcher fills in
+2. **Add the server and the public key** to your `brand.env`. The launcher fills in
    the parts in braces:
 
    ```sh
@@ -176,8 +193,8 @@ your players what a report holds. The list is in
 
 ## Other brands' files
 
-A normal build carries the files of every brand in the repository, which is handy
-for testing. For a release, set `STRIP_OTHER_BRANDS=true`, and only these are
+Files in `brands/` ship only with their own brand, and only the ones it uses. A
+normal build still carries everything in `public/`. For a release, set `STRIP_OTHER_BRANDS=true`, and only these are
 included:
 
 - your logo and icons
@@ -190,7 +207,7 @@ To check that nothing is missing, run it that way once:
 STRIP_OTHER_BRANDS=true yarn tauri dev --brand acme
 ```
 
-It isn't a `BRAND_` variable, so a brand file can't set it.
+It isn't a `BRAND_` variable, so a brand can't set it.
 
 ## What isn't branded
 

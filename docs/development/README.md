@@ -29,7 +29,7 @@ yarn tauri dev
 The first run compiles the backend, which takes a while.
 
 **Always use `yarn tauri`,** never `npx tauri` or `cargo tauri`. It applies the
-[brand](../branding/README.md). Add `--brand acme` to run the one in `.env.acme`.
+[brand](../branding/README.md). Add `--brand acme` to run the one in `brands/acme/`.
 
 **Settings for your machine** go in `.env`. Copy
 [`.env.example`](../../.env.example), which explains each value. All are optional.
