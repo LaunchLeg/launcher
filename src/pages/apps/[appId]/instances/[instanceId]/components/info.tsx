@@ -5,7 +5,11 @@ import PlayHistoryDialog from "#components/dialogs/playHistory.js";
 import { useLibrary } from "#components/providers/library.js";
 import { useRegistry } from "#components/providers/registry.js";
 import useBrowseFor from "#components/shell/browseFor.js";
-import { listedInstances } from "#components/shell/games.js";
+import {
+	listedInstances,
+	useNoSidebar,
+	useWithoutBrowse,
+} from "#components/shell/games.js";
 import { useToolGames } from "#components/shell/tools.js";
 import Select from "#components/ui/select.js";
 import { TagList } from "#components/ui/tags.js";
@@ -49,7 +53,7 @@ const InstanceInfo = ({
 }: InstanceInfoProps) => {
 	const t = useTranslations();
 	const { errorText } = useErrors();
-	const { games, toolOf } = useRegistry();
+	const { apps, games, toolOf } = useRegistry();
 	const { entries } = useLibrary();
 	const [, setLocation] = useLocation();
 	const tool = toolOf(appId);
@@ -83,9 +87,16 @@ const InstanceInfo = ({
 		unfinishedDir,
 	});
 
-	// The version's own name, under the game's
+	// The version's own name, under the game's. A launcher of one game with one
+	// version has nothing to tell it from.
+	const onlyVersion = useNoSidebar(instanceId);
 	const versionName =
-		!tool && instanceData.name !== appData.name ? instanceData.name : undefined;
+		!tool && !onlyVersion && instanceData.name !== appData.name
+			? instanceData.name
+			: undefined;
+	// Tags and platforms sort games: a launcher of one game goes without
+	const withoutBrowse = useWithoutBrowse();
+	const onlyGame = withoutBrowse && apps.length === 1;
 	const description = (
 		instanceData.description ??
 		appData.description ??
@@ -206,12 +217,14 @@ const InstanceInfo = ({
 							.flatMap((part, index) => (index ? [" · ", part] : [part]))}
 					</span>
 				)}
-				<TagList
-					platforms={platforms}
-					tags={tool ? [] : tags}
-					onPlatform={browseFor && ((platform) => browseFor({ platform }))}
-					onTag={browseFor && ((tag) => browseFor({ tag }))}
-				/>
+				{!onlyGame && (
+					<TagList
+						platforms={platforms}
+						tags={tool ? [] : tags}
+						onPlatform={browseFor && ((platform) => browseFor({ platform }))}
+						onTag={browseFor && ((tag) => browseFor({ tag }))}
+					/>
+				)}
 				{offers.length > 1 && (
 					<RegistryPicker appId={appId} offers={offers} installed={installed} />
 				)}

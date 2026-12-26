@@ -99,7 +99,8 @@ names it.
 - `versions` and `game` show only the built-in registry, so they need
   `BRAND_CUSTOM_REGISTRIES=false`.
 - With one game and one version there's nothing to choose. The sidebar then goes
-  away, in both.
+  away, in both, and so does the version's name on the game's page.
+- With one game, its page leaves out the tags and the platform.
 - `game` turns into `versions` when a game has more than one version.
 
 ## What players may add
