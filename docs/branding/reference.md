@@ -37,7 +37,7 @@ names it.
 | `BRAND_SHORT_NAME` | The logo's description, and the default of the next two | `LaunchLeg` |
 | `BRAND_PUBLISHER` | The installer's publisher | the short name |
 | `BRAND_FOLDER` | Where games go: `<home>/Games/<folder>` | the short name |
-| `BRAND_DESCRIPTION`, `BRAND_LONG_DESCRIPTION` | Texts in the installer | LaunchLeg's |
+| `BRAND_DESCRIPTION`, `BRAND_LONG_DESCRIPTION` | Texts in the installer, and in Linux app stores | LaunchLeg's |
 | `BRAND_IDENTIFIER` | The app's id, such as `com.example.acme`. Needed once the name, short name or scheme differs from LaunchLeg's. | `app.launchleg.launcher` |
 | `BRAND_SCHEME` | The word links start with, in lowercase | `launchleg` |
 | `BRAND_BINARY` | The program's file name, without `.exe` | the name, like `acme-launcher` |

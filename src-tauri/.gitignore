@@ -8,3 +8,4 @@
 
 # Written by scripts/tauri.mjs from the BRAND_* variables
 /.brand.conf.json
+/.brand.metainfo.xml

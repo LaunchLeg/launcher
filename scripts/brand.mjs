@@ -13,6 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { loadEnv } from "vite";
+import { METAINFO_FILE, metainfoPath } from "./metainfo.mjs";
 
 // LaunchLeg, the brand used when no BRAND_* variable is set
 const DEFAULT = {
@@ -499,6 +500,11 @@ const tauriBrandConfig = (brand, base, capabilities) => ({
 		longDescription: brand.longDescription,
 		icon: brand.icons,
 		createUpdaterArtifacts: !!brand.updater,
+		// Written beside this config by scripts/tauri.mjs
+		linux: {
+			deb: { files: { [metainfoPath(brand)]: METAINFO_FILE } },
+			rpm: { files: { [metainfoPath(brand)]: METAINFO_FILE } },
+		},
 	},
 	plugins: {
 		"deep-link": { desktop: { schemes: [brand.scheme] } },

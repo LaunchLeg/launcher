@@ -4,7 +4,8 @@
  *
  * For dev, build and bundle it writes the brand's name, identifier, link
  * scheme, icons, install folder and updater to src-tauri/.brand.conf.json and
- * hands it to the CLI with --config, which merges it over tauri.conf.json. The
+ * hands it to the CLI with --config, which merges it over tauri.conf.json, and
+ * the Linux packages' store entry to .brand.metainfo.xml (metainfo.mjs). The
  * Rust code reads the rest (BRAND_DATA_DIR, BRAND_USER_AGENT) from the
  * environment it is compiled in. Other commands run unchanged.
  *
@@ -29,6 +30,7 @@ import {
 	stripsOtherBrands,
 	tauriBrandConfig,
 } from "./brand.mjs";
+import { METAINFO_FILE, metainfo } from "./metainfo.mjs";
 import { SigningError, windowsSigning } from "./signing.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -94,6 +96,10 @@ if (branded) {
 	// Merged over tauri.conf.json, so the installer's own settings stay
 	if (signing) Object.assign(config.bundle, { windows: signing });
 	fs.writeFileSync(configFile, `${JSON.stringify(config, null, "\t")}\n`);
+	fs.writeFileSync(
+		path.join(root, "src-tauri", METAINFO_FILE),
+		metainfo(brand),
+	);
 	args.splice(commandAt + 1, 0, "--config", configFile);
 	Object.assign(env, rustBrandEnv(brand));
 	console.log(
