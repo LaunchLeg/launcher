@@ -13,4 +13,6 @@ pub mod presence;
 pub mod reports;
 pub mod shortcuts;
 pub mod steam_shortcuts;
+#[cfg(target_os = "linux")]
+pub mod webkit;
 pub mod window;

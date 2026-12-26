@@ -109,6 +109,7 @@ because umu-launcher would hide Steam from it.
 | The game starts, then closes | Try another Proton build, then **Reset prefix**. Turn on **Proton debug log** and read the newest log. |
 | Missing fonts or libraries | Install `corefonts` or `vcrun2022` with **Winetricks** |
 | The game says Steam isn't running | Start Steam and sign in first |
+| The launcher closes as it starts, with "Error 71" in a terminal | Update it. If it still does, start it with `WEBKIT_DISABLE_DMABUF_RENDERER=1 launchleg`. |
 | Links don't open the launcher | Start it once. If you moved the AppImage, start it from its new place. |
 
 More in [Troubleshooting](troubleshooting.md).

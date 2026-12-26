@@ -9,6 +9,9 @@ mod registry;
 mod system;
 
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    system::webkit::avoid_wayland_crash();
+
     let mut context = tauri::generate_context!();
     // Caution! Everything before here runs in both app and crash reporter processes
     let reports = system::reports::init(context.config());
