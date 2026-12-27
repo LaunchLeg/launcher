@@ -22,8 +22,9 @@ import {
 } from "#lib/mods/core.js";
 import { localKey, savedDraft } from "#lib/mods/draft.js";
 import { usableLocalModsOf } from "#lib/mods/local.js";
-import type { ProfileIssue } from "#lib/mods/profiles.js";
+import { type ProfileIssue, readProfileFile } from "#lib/mods/profiles.js";
 import type { LeftFiles } from "#lib/mods/takeOut.js";
+import { isJson, useDropTarget } from "#lib/system/fileDrop.js";
 import modActions from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/actions.js";
 import ModFilters, {
 	type Filter,
@@ -35,7 +36,9 @@ import {
 	useSelectedMod,
 	useSharedFiles,
 } from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/hooks.js";
-import LocalMods from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/local.js";
+import LocalMods, {
+	ARCHIVE,
+} from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/local.js";
 import ModOrderDialog from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/order.js";
 import ModProfilesDialog from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/profiles.js";
 import ModSections from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/sections.js";
@@ -138,6 +141,29 @@ const ModsSettings = () => {
 		variant,
 	});
 
+	// Mods write into the game folder, which a running game has locked
+	const gameRunning = isRunning(appId, instanceId);
+	const frozen = gameRunning || applying;
+	const [dropped, setDropped] = useState<{ mod?: string; profile?: string }>(
+		{},
+	);
+	useDropTarget({
+		accepts: (path) =>
+			!!entry && (isJson(path) || (BRAND.customMods && ARCHIVE.test(path))),
+		onDrop: async (path) => {
+			if (!isJson(path)) {
+				if (frozen) return true;
+				// Their list is hidden among the registry's
+				if (filter === "registry") setFilter("all");
+				setDropped({ mod: path });
+				return true;
+			}
+			const profile = await readProfileFile(path);
+			if (profile) setDropped({ profile });
+			return !!profile;
+		},
+	});
+
 	if (!appId || !instanceId || !appData || !instanceData) return null;
 
 	if (!entry) {
@@ -150,9 +176,6 @@ const ModsSettings = () => {
 		);
 	}
 
-	// Mods write into the game folder, which a running game has locked
-	const gameRunning = isRunning(appId, instanceId);
-	const frozen = gameRunning || applying;
 	const view = modsView({
 		appData,
 		instanceData,
@@ -299,6 +322,8 @@ const ModsSettings = () => {
 					pending={(mod) => draft.isPending(localKey(mod.id))}
 					onToggle={(mod, on) => draft.set(localKey(mod.id), on)}
 					disabled={frozen}
+					dropped={dropped.mod}
+					onDropTaken={() => setDropped({})}
 				/>
 			)}
 
@@ -327,6 +352,8 @@ const ModsSettings = () => {
 				current={view.selection}
 				onUse={(profile) => takeProfile(profile.name, profile.data)}
 				disabled={frozen}
+				dropped={dropped.profile}
+				onDropTaken={() => setDropped({})}
 			/>
 			<SelectedModDialog
 				mod={selected}

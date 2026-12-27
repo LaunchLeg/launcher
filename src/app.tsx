@@ -34,6 +34,7 @@ import {
 } from "#components/settings/draft.js";
 import Accessibility from "#components/shell/accessibility.js";
 import ErrorBoundary from "#components/shell/errorScreen.js";
+import FileDrop from "#components/shell/fileDrop.js";
 import FreshGames from "#components/shell/fresh.js";
 import Palette from "#components/shell/palette.js";
 import { Taskbar, TrayMenu } from "#components/shell/tray.js";
@@ -154,6 +155,7 @@ function Launcher() {
 													{/* After the one it is opened from */}
 													<LogDialog />
 													<WhatsNewDialog />
+													<FileDrop />
 													<Palette />
 													{/* The right-click menu of games and tools */}
 													<ContextMenuProvider>

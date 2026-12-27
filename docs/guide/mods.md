@@ -45,13 +45,13 @@ A profile remembers which mods are on, with their versions, settings and order.
 - **Save the current mods** under a name, and **Use** it later on any version of
   the game.
 - **Share** it as a file, or as a code to paste in a chat.
-- **Import** someone else's. It's only added to your list: nothing turns on until
-  you use it and apply.
+- **Import** someone else's, or drop its file on the page. It's only added to your
+  list: nothing turns on until you use it and apply.
 
 ## Adding your own mods
 
-Press **Add mod** under **Custom mods**. You can add a file, a folder, an archive
-(zip, 7z or RAR) or an `https://` address.
+Press **Add mod** under **Custom mods**, or drop an archive on the page. You can add
+a file, a folder, an archive (zip, 7z or RAR) or an `https://` address.
 
 **Example:** a BepInEx plugin you downloaded as `CoolPlugin.zip`:
 

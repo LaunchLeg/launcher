@@ -1,13 +1,13 @@
 import { RiAddLine, RiArrowRightLine, RiFileCodeLine } from "@remixicon/react";
 import { open } from "@tauri-apps/plugin-dialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import { GuideButton } from "#components/providers/guide.js";
 import { useRegistry } from "#components/providers/registry.js";
 import RegistryCount from "#components/settings/registryCount.js";
 import SkippedEntries from "#components/settings/skippedEntries.js";
 import Button from "#components/ui/button.js";
-import Dialog, { closeDialog } from "#components/ui/dialog.js";
+import Dialog, { closeDialog, openDialog } from "#components/ui/dialog.js";
 import { TextInput } from "#components/ui/field.js";
 import Spinner from "#components/ui/spinner.js";
 import { useErrors } from "#lib/core/hooks.js";
@@ -18,13 +18,20 @@ import {
 } from "#lib/data/registry.js";
 import type { RegistryDetails } from "#schema/registry.js";
 
+interface AddRegistryProps {
+	id: string;
+	// A file to start with: it opens by itself then
+	file?: string;
+	onClose?: () => void;
+}
+
 type FetchState = "idle" | "fetching" | "error" | "ready";
 
 /**
  * Asks for a registry's address or a JSON file on disk, shows what it holds,
  * and adds it. Open it with `openDialog(id)`.
  */
-const AddRegistryDialog = ({ id }: { id: string }) => {
+const AddRegistryDialog = ({ id, file, onClose }: AddRegistryProps) => {
 	const { registries, add } = useRegistry();
 	const t = useTranslations();
 	const { errorText, showError } = useErrors();
@@ -61,6 +68,14 @@ const AddRegistryDialog = ({ id }: { id: string }) => {
 		await load(() => readRegistryFile(path));
 	};
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once per file
+	useEffect(() => {
+		if (!file) return;
+		openDialog(id);
+		setRegistryUrl(file);
+		load(() => readRegistryFile(file));
+	}, [file]);
+
 	const handleFetch = async () => {
 		if (registryUrl.trim()) await load(() => readTypedRegistry(registryUrl));
 	};
@@ -92,6 +107,7 @@ const AddRegistryDialog = ({ id }: { id: string }) => {
 				setRegistryUrl("");
 				setLoadError(null);
 				setFetchState("idle");
+				onClose?.();
 			}}
 		>
 			<div className="flex flex-col gap-1.5">

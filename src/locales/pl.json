@@ -265,6 +265,10 @@
     "registry": "Rejestr: {name}",
     "system": "System"
   },
+  "drop": {
+    "hint": "Najpierw zobaczysz, co zawiera. Nic nie doda się samo.",
+    "open": "Upuść, aby otworzyć {file}"
+  },
   "errors": {
     "activity_stats": {
       "failed": "Nie udało się odczytać aktywności sieci i dysku."
@@ -599,6 +603,7 @@
       "failed": "Nie udało się odczytać lub zapisać listy plików modów."
     },
     "mod_profile": {
+      "dropped": "To jest profil modów. Upuść go na karcie Mody w ustawieniach jego gry.",
       "invalid": "To nie jest zestaw modów albo brakuje jego części. Skopiuj cały kod lub wybierz inny plik.",
       "other_game": "Ten zestaw modów jest do innej gry ({game})."
     },

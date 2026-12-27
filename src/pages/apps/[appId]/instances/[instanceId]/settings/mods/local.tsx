@@ -9,7 +9,7 @@ import {
 } from "@remixicon/react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import { useDownload } from "#components/providers/download.js";
 import { useLibrary } from "#components/providers/library.js";
@@ -76,6 +76,9 @@ interface LocalModsProps {
 	pending: (mod: LocalMod) => boolean;
 	onToggle: (mod: LocalMod, on: boolean) => void;
 	disabled: boolean;
+	// An archive dropped on the page, to add once the user looked at it
+	dropped: string | undefined;
+	onDropTaken: () => void;
 }
 
 /**
@@ -95,6 +98,8 @@ const LocalMods = ({
 	pending,
 	onToggle,
 	disabled,
+	dropped,
+	onDropTaken,
 }: LocalModsProps) => {
 	const t = useTranslations();
 	const { updateEntry } = useLibrary();
@@ -163,6 +168,16 @@ const LocalMods = ({
 		setUnpack(false);
 		openDialog(ADD_DIALOG);
 	};
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once per file
+	useEffect(() => {
+		if (!dropped) return;
+		openAdd();
+		setKind("zip");
+		setPath(dropped);
+		setName(baseName(dropped));
+		onDropTaken();
+	}, [dropped]);
 
 	const pick = async () => {
 		const picked = await open({
@@ -527,4 +542,5 @@ const LocalMods = ({
 	);
 };
 
+export { ARCHIVE };
 export default LocalMods;

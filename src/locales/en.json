@@ -265,6 +265,10 @@
     "registry": "Registry: {name}",
     "system": "System"
   },
+  "drop": {
+    "hint": "You'll see what it holds first. Nothing is added by itself.",
+    "open": "Drop to open {file}"
+  },
   "errors": {
     "activity_stats": {
       "failed": "Couldn't read the network and disk activity."
@@ -599,6 +603,7 @@
       "failed": "The launcher's list of the mods' files couldn't be read or saved."
     },
     "mod_profile": {
+      "dropped": "This is a mod profile. Drop it on the Mods tab in the settings of its game.",
       "invalid": "This isn't a mod profile, or part of it is missing. Copy the whole code or pick another file.",
       "other_game": "This mod profile is for another game ({game})."
     },

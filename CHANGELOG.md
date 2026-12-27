@@ -43,6 +43,8 @@ can do now, not how it was done.
   folder** suggests some to pick from.
 - **Several computers:** with a synced backups folder, launching a game asks which
   saves to use when another computer has newer ones.
+- **Drag and drop:** drop a registry's file on the window, or an archive or a mod
+  profile on a game's **Mods** tab. You always see it before it's added.
 - **Starting the launcher** shows a loading screen instead of an empty window.
 
 ## 1.0.0

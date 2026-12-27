@@ -265,6 +265,10 @@
     "registry": "Registro: {name}",
     "system": "Sistema"
   },
+  "drop": {
+    "hint": "Prima vedrai cosa contiene. Nulla viene aggiunto da solo.",
+    "open": "Rilascia per aprire {file}"
+  },
   "errors": {
     "activity_stats": {
       "failed": "Impossibile leggere l'attività della rete e del disco."
@@ -599,6 +603,7 @@
       "failed": "Impossibile leggere o salvare l'elenco dei file delle mod."
     },
     "mod_profile": {
+      "dropped": "Questo è un profilo di mod. Rilascialo sulla scheda Mod nelle impostazioni del suo gioco.",
       "invalid": "Questo non è un profilo mod, oppure ne manca una parte. Copia tutto il codice o scegli un altro file.",
       "other_game": "Questo profilo mod è per un altro gioco ({game})."
     },

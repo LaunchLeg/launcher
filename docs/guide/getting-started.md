@@ -22,7 +22,7 @@ There are two ways:
 - **By hand.** Press **Add registry** on the empty game list, or later in
   **Settings → Registries**. Paste the registry's address, or the path of
   its file on your computer, and press Enter. **Choose a JSON file** picks a file
-  instead.
+  instead. You can also drop the file on the launcher's window.
 
 > **Only add registries you trust.** A registry decides what gets downloaded to
 > your computer, and it can ask to run scripts and programs. The launcher always

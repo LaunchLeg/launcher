@@ -8,11 +8,11 @@ import {
 } from "@remixicon/react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import { useAppSettings } from "#components/providers/library.js";
 import Button from "#components/ui/button.js";
-import Dialog, { closeDialog } from "#components/ui/dialog.js";
+import Dialog, { closeDialog, openDialog } from "#components/ui/dialog.js";
 import { TextArea, TextInput } from "#components/ui/field.js";
 import { SettingField, settingsCard } from "#components/ui/settings.js";
 import { useErrors } from "#lib/core/hooks.js";
@@ -39,6 +39,9 @@ interface ModProfilesProps {
 	// Puts a profile in the draft
 	onUse: (profile: ModProfile) => void;
 	disabled: boolean;
+	// The text of a profile dropped on the page, to import from here
+	dropped: string | undefined;
+	onDropTaken: () => void;
 }
 
 /** The game's mod profiles: saving, using and sharing them. */
@@ -47,6 +50,8 @@ const ModProfilesDialog = ({
 	current,
 	onUse,
 	disabled,
+	dropped,
+	onDropTaken,
 }: ModProfilesProps) => {
 	const t = useTranslations();
 	const { settings, update } = useAppSettings(appId);
@@ -58,6 +63,14 @@ const ModProfilesDialog = ({
 	const [deleting, setDeleting] = useState<string | undefined>();
 	const [added, setAdded] = useState<string | undefined>();
 	const existing = profiles.find((profile) => profile.name === name.trim());
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once per file
+	useEffect(() => {
+		if (!dropped) return;
+		setCode(dropped);
+		openDialog(PROFILES_DIALOG);
+		onDropTaken();
+	}, [dropped]);
 
 	const store = (next: ModProfile[]) => update({ modProfiles: next });
 	const attempt = (work: () => Promise<unknown>) => () => {

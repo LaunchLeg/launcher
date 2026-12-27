@@ -1,3 +1,4 @@
+import { readTextFile, stat } from "@tauri-apps/plugin-fs";
 import { LauncherError } from "#lib/core/errors.js";
 import {
 	isModEnabled,
@@ -50,6 +51,20 @@ const OTHER_GAME = "errors.mod_profile.other_game";
 
 // More than any real profile takes, packed or not
 const MAX_TEXT = 1024 * 1024;
+
+/**
+ * The text of a file with a profile, of any game; undefined when it holds
+ * something else. Its content is only checked by readProfile.
+ */
+const readProfileFile = async (path: string): Promise<string | undefined> => {
+	if ((await stat(path)).size > MAX_TEXT) return undefined;
+	const text = await readTextFile(path);
+	try {
+		return JSON.parse(text)?.format === PROFILE_FORMAT ? text : undefined;
+	} catch {
+		return undefined;
+	}
+};
 
 /**
  * An instance's selection as it is stored: every mod it offers, on or off,
@@ -407,4 +422,5 @@ export {
 	profileDraft,
 	profileFile,
 	readProfile,
+	readProfileFile,
 };
