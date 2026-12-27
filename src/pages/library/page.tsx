@@ -4,6 +4,7 @@ import {
 	RiCheckLine,
 	RiCompass3Line,
 	RiDeleteBinLine,
+	RiFullscreenLine,
 	RiGamepadLine,
 	RiHistoryLine,
 	RiPlayFill,
@@ -30,6 +31,7 @@ import CollectionFilters, {
 	INSTALLED,
 	UPDATES,
 } from "#components/shell/collections.js";
+import { FULLSCREEN, hasFullscreen } from "#components/shell/fullscreen.js";
 import useGameMenu from "#components/shell/gameMenu.js";
 import {
 	gameHref,
@@ -432,6 +434,16 @@ const Library = () => {
 								>
 									<RiHistoryLine />
 								</Button>
+								{hasFullscreen && (
+									<Link
+										to={`~${FULLSCREEN}`}
+										title={t("fullscreen.enter")}
+										aria-label={t("fullscreen.enter")}
+										className={buttonClass("ghost", "icon")}
+									>
+										<RiFullscreenLine />
+									</Link>
+								)}
 							</>
 						)}
 					</>

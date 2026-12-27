@@ -21,7 +21,8 @@ interface Setting {
 		| "discord"
 		| "error_reports"
 		| "updater"
-		| "nightly";
+		| "nightly"
+		| "fullscreen";
 }
 
 const SETTINGS: Setting[] = [
@@ -45,6 +46,21 @@ const SETTINGS: Setting[] = [
 		group: "settings.sections.display",
 		page: "launcher",
 	},
+	...(
+		[
+			"fullscreen.settings.covers.label",
+			"fullscreen.settings.sort",
+			"fullscreen.settings.buttons.label",
+			"fullscreen.settings.start.label",
+		] as const
+	).map(
+		(label): Setting => ({
+			label,
+			group: "fullscreen.settings.group",
+			page: "launcher",
+			needs: "fullscreen",
+		}),
+	),
 	{
 		label: "settings.launcher.background.label",
 		group: "settings.sections.background",

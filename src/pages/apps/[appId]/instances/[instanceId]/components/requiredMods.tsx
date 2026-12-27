@@ -76,7 +76,7 @@ const RequiredModPicker = ({
 											id={id}
 											type="radio"
 											name={`${scope}-${group.id}`}
-											className="mt-0.5 size-4 shrink-0 accent-accent-400"
+											className="choice-mark mt-0.5 size-4 shrink-0"
 											checked={checked}
 											disabled={disabled}
 											onChange={() => onPick(group.id, mod.id)}

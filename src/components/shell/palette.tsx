@@ -4,6 +4,7 @@ import {
 	RiCompass3Line,
 	RiDownload2Line,
 	RiFolderOpenLine,
+	RiFullscreenLine,
 	RiGamepadLine,
 	RiPauseLine,
 	RiPlayLine,
@@ -36,6 +37,7 @@ import {
 } from "#components/providers/registry.js";
 import { useUpdates } from "#components/providers/updates.js";
 import { goToLabel } from "#components/settings/goTo.js";
+import { FULLSCREEN, hasFullscreen } from "#components/shell/fullscreen.js";
 import { gameHref, useLibraryGames } from "#components/shell/games.js";
 import Dialog, { closeDialog, openDialog } from "#components/ui/dialog.js";
 import { TextInput } from "#components/ui/field.js";
@@ -89,6 +91,7 @@ const useCommands = (): Command[] => {
 		error_reports: !!BRAND.errorReports,
 		updater: !!BRAND.updater,
 		nightly: !!BRAND.nightly,
+		fullscreen: hasFullscreen,
 	};
 
 	return [
@@ -189,6 +192,12 @@ const useCommands = (): Command[] => {
 						label: t("nav.browse"),
 						icon: RiCompass3Line,
 						run: go("~/browse"),
+					},
+					{
+						id: "fullscreen",
+						label: t("fullscreen.enter"),
+						icon: RiFullscreenLine,
+						run: go(`~${FULLSCREEN}`),
 					},
 				]
 			: []),

@@ -12,6 +12,8 @@
 		"core:resources:default",
 		"core:webview:allow-internal-toggle-devtools",
 		"core:webview:allow-set-webview-zoom",
+		"core:window:allow-is-visible",
+		"core:window:allow-set-fullscreen",
 		"core:window:allow-set-progress-bar",
 		"dialog:allow-message",
 		"dialog:allow-open",

@@ -37,6 +37,7 @@ import Accessibility from "#components/shell/accessibility.js";
 import ErrorBoundary from "#components/shell/errorScreen.js";
 import FileDrop from "#components/shell/fileDrop.js";
 import FreshGames from "#components/shell/fresh.js";
+import { FullscreenWindow } from "#components/shell/fullscreen.js";
 import Palette from "#components/shell/palette.js";
 import { Taskbar, TrayMenu } from "#components/shell/tray.js";
 import { RememberGames } from "#components/shell/unlisted.js";
@@ -52,6 +53,7 @@ import AppInfo from "#pages/apps/[appId]/page.js";
 import Apps from "#pages/apps/page.js";
 import Browse from "#pages/browse/page.js";
 import Developer from "#pages/developer/page.js";
+import Fullscreen from "#pages/fullscreen/page.js";
 import Library from "#pages/library/page.js";
 import LauncherSettings from "#pages/settings/page.js";
 import Tools from "#pages/tools/page.js";
@@ -157,6 +159,7 @@ function Launcher() {
 													<LogDialog />
 													<WhatsNewDialog />
 													<FileDrop />
+													<FullscreenWindow />
 													<WelcomeDialog />
 													<Palette />
 													{/* The right-click menu of games and tools */}
@@ -172,7 +175,9 @@ function Launcher() {
 																	<Route path="/" component={AppInfo} />
 																	<Route path="/instances" nest>
 																		<Route path="/:instanceId" nest>
-																			<Route path="/" component={Instance} />
+																			<Route path="/">
+																				<Instance />
+																			</Route>
 																			<Route
 																				path="/settings/:section?"
 																				component={InstanceSettings}
@@ -182,6 +187,13 @@ function Launcher() {
 																</Route>
 															</Route>
 															<Route path="/library" component={Library} />
+															<Route
+																path="/fullscreen"
+																component={Fullscreen}
+															/>
+															<Route path="/fullscreen/:appId/:instanceId">
+																<Instance fullscreen />
+															</Route>
 															<Route path="/tools" component={Tools} />
 															<Route
 																path="/browse/:registryId?"

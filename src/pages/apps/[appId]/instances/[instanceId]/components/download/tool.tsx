@@ -59,7 +59,7 @@ const ToolPicker = ({
 									id={id}
 									type="radio"
 									name="install-tool"
-									className="size-4 shrink-0 cursor-pointer accent-accent-400"
+									className="choice-mark size-4 shrink-0 cursor-pointer"
 									checked={checked}
 									onChange={() => onPick(tool.id)}
 								/>

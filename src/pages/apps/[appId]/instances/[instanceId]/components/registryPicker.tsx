@@ -1,6 +1,9 @@
-import { RiCheckboxBlankCircleLine, RiRadioButtonLine } from "@remixicon/react";
 import { useTranslations } from "use-intl";
 import { Link, useLocation } from "wouter";
+import {
+	fullscreenHref,
+	useInFullscreen,
+} from "#components/shell/fullscreen.js";
 import { gameHref, useLibraryGames } from "#components/shell/games.js";
 import Choices, { tileEdge } from "#components/ui/choices.js";
 import { closeDialog } from "#components/ui/dialog.js";
@@ -48,6 +51,7 @@ const requestDownload = (appId: string) => {
 const useOffers = (offers: GameOffer[]) => {
 	const t = useTranslations();
 	const { byApp, downloads, isInstalled } = useLibraryGames();
+	const inFullscreen = useInFullscreen();
 	const title = offers[0]?.app.name;
 	return offers.map((offer) => {
 		const { app } = offer;
@@ -91,7 +95,8 @@ const useOffers = (offers: GameOffer[]) => {
 			id: app.id,
 			details,
 			name: offer.registryName,
-			href: gameHref(app, game),
+			href:
+				inFullscreen && tag ? fullscreenHref(app.id, tag) : gameHref(app, game),
 			hint,
 			playable,
 			// Nothing of it is there or on its way yet
@@ -121,7 +126,6 @@ const RegistryPicker = ({
 			<div className="flex flex-row flex-wrap gap-2">
 				{choices.map(({ id, name, href, hint, details }) => {
 					const open = id === appId;
-					const Mark = open ? RiRadioButtonLine : RiCheckboxBlankCircleLine;
 					return (
 						<Link
 							key={id}
@@ -129,8 +133,9 @@ const RegistryPicker = ({
 							aria-current={open ? "true" : undefined}
 							className={`flex max-w-72 min-w-44 flex-row items-start gap-2.5 rounded-field border px-3 py-2 shadow-(--shadow-overlay) transition-colors duration-150 ease-out-quint outline-none focus-visible:ring-2 focus-visible:ring-focus/60 ${tileEdge(open)} ${open ? "bg-raised" : "bg-surface/90 hover:bg-raised"}`}
 						>
-							<Mark
-								className={`mt-0.5 size-4 shrink-0 ${open ? "text-highlight" : "text-fg-faint"}`}
+							<span
+								data-checked={open || undefined}
+								className="choice-mark mt-0.5 size-4 shrink-0"
 							/>
 							<span className="flex min-w-0 flex-col">
 								<span className="truncate text-sm leading-5 font-medium text-fg">

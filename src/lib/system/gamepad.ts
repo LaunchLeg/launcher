@@ -42,6 +42,50 @@ const STICK_OFF = 0.4;
 // What the right stick rests within
 const SCROLL_DEAD = 0.15;
 
+/** Whose names and symbols the buttons go by. */
+const PAD_STYLES = ["xbox", "playstation", "nintendo"] as const;
+type PadStyle = (typeof PAD_STYLES)[number];
+
+/** What to call the buttons the hints name; `sections` are the bumpers. */
+interface HintKeys {
+	confirm: string;
+	back: string;
+	menu: string;
+	sections: readonly [string, string];
+}
+
+// By where the buttons are, as the standard layout numbers them: Nintendo's
+// A and B, and X and Y, are the other way round
+const HINT_KEYS: Record<PadStyle, HintKeys> = {
+	xbox: { confirm: "A", back: "B", menu: "Y", sections: ["LB", "RB"] },
+	playstation: {
+		confirm: "\u2715",
+		back: "\u25cb",
+		menu: "\u25b3",
+		sections: ["L1", "R1"],
+	},
+	nintendo: { confirm: "B", back: "A", menu: "X", sections: ["L", "R"] },
+};
+
+// By the name or the maker's number a controller goes by
+const SONY = /054c|dualsense|dualshock|playstation/i;
+const NINTENDO = /057e|nintendo|joy-con|switch pro/i;
+
+/** The connected controller's style; Xbox, the most common, without one. */
+const padStyle = (
+	pads: readonly (Pick<
+		Gamepad,
+		"id" | "connected"
+	> | null)[] = navigator.getGamepads?.() ?? [],
+): PadStyle => {
+	const id = pads.find((found) => found?.connected)?.id ?? "";
+	return SONY.test(id)
+		? "playstation"
+		: NINTENDO.test(id)
+			? "nintendo"
+			: "xbox";
+};
+
 const REPEAT_DELAY_MS = 400;
 const REPEAT_MS = 110;
 
@@ -151,5 +195,5 @@ class PadInput {
 	}
 }
 
-export type { PadButton, PadEvent, PadReading };
-export { isDirection, PadInput, scrollSpeed };
+export type { PadButton, PadEvent, PadReading, PadStyle };
+export { HINT_KEYS, isDirection, PAD_STYLES, PadInput, padStyle, scrollSpeed };

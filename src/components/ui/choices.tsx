@@ -40,7 +40,7 @@ const Choices = <T extends string>({
 					return (
 						<label
 							key={option.value}
-							className={`flex min-w-0 flex-row items-start gap-2.5 rounded-field border px-3 py-2.5 transition-colors duration-150 ease-out-quint has-focus-visible:ring-2 has-focus-visible:ring-focus/60 ${
+							className={`flex min-w-0 flex-row items-start gap-2.5 rounded-field border px-3 py-2.5 transition-colors duration-150 ease-out-quint ${
 								option.disabled
 									? "border-line-field opacity-60"
 									: `cursor-pointer ${tileEdge(picked)}`
@@ -53,7 +53,7 @@ const Choices = <T extends string>({
 								checked={picked}
 								disabled={option.disabled}
 								onChange={() => onChange(option.value)}
-								className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent-400 outline-none disabled:cursor-default"
+								className="choice-mark mt-0.5 size-4 shrink-0 cursor-pointer disabled:cursor-default"
 							/>
 							<span className="flex min-w-0 flex-col gap-0.5">
 								<span className="text-sm leading-5 font-medium break-words text-fg">

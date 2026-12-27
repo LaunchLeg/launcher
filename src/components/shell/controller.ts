@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
 	getControllerNavigation,
 	onControllerNavigationChange,
@@ -20,18 +20,20 @@ import {
  * Using the launcher with a controller. It works on the page as it is, the
  * way a keyboard does: it moves focus, clicks what has it, and sends menus,
  * lists and tabs the keys they know, so no component needs to know about it.
- * Three attributes help it along:
+ * Some attributes help it along:
  * - data-focus-first: what to start from on a page, like the Launch button
  * - data-section: the sidebar's links the bumpers go through
  * - data-controller-skip: what it can do without, like a card's own Launch
  *   button, which the card's menu has too
+ * - data-back and data-menu: what the back and menu buttons press, in the full
+ *   screen view, where the keyboard goes the same ways (see useArrowKeys)
  */
 
 const FOCUSABLE = [
 	"a[href]",
-	"button:enabled",
-	"input:enabled",
-	"textarea:enabled",
+	"button:not(:disabled)",
+	"input:not(:disabled)",
+	"textarea:not(:disabled)",
 	"summary",
 	"[tabindex]",
 ].join(",");
@@ -48,11 +50,44 @@ interface Found extends Target {
 	inView: boolean;
 }
 
+/** What the launcher is used with. A mouse has no buttons to name. */
+type InputKind = "controller" | "keyboard";
+
+// The one used last; undefined until either is
+let lastInput: InputKind | undefined;
+const inputListeners = new Set<() => void>();
+
+const noteInput = (kind: InputKind) => {
+	if (kind === lastInput) return;
+	lastInput = kind;
+	for (const listener of inputListeners) listener();
+};
+
+const subscribeInput = (listener: () => void) => {
+	inputListeners.add(listener);
+	return () => {
+		inputListeners.delete(listener);
+	};
+};
+
+/** Whether a controller or the keyboard was used last, if either was yet. */
+const useLastInput = () =>
+	useSyncExternalStore(subscribeInput, () => lastInput);
+
+// While a key from here is on its way, which is no press of the keyboard
+let sending = false;
+
 /** Sends an element a key; true when something on the page took it. */
-const press = (element: Element, key: string, type = "keydown") =>
-	!element.dispatchEvent(
-		new KeyboardEvent(type, { key, bubbles: true, cancelable: true }),
-	);
+const press = (element: Element, key: string, type = "keydown") => {
+	sending = true;
+	try {
+		return !element.dispatchEvent(
+			new KeyboardEvent(type, { key, bubbles: true, cancelable: true }),
+		);
+	} finally {
+		sending = false;
+	}
+};
 
 const ARROWS: Record<Direction, string> = {
 	up: "ArrowUp",
@@ -111,9 +146,11 @@ const placeOf = (
 	return place;
 };
 
-// A checkbox or radio drawn by its label is a dot itself
+// A checkbox or radio is a dot itself, or not drawn at all: its label is what
+// is chosen
 const drawnAs = (element: HTMLElement): HTMLElement =>
-	element instanceof HTMLInputElement && element.offsetWidth < 4
+	element instanceof HTMLInputElement &&
+	(element.offsetWidth < 4 || element.classList.contains("choice-mark"))
 		? (element.closest("label") ?? element)
 		: element;
 
@@ -305,6 +342,11 @@ const back = () => {
 			dialog.close();
 		return;
 	}
+	const button = document.querySelector<HTMLElement>("[data-back]");
+	if (button) {
+		button.click();
+		return;
+	}
 	// Nothing comes before the Library
 	if (window.location.pathname !== "/library") window.history.back();
 };
@@ -313,6 +355,11 @@ const openMenu = () => {
 	const popover = openPopover();
 	if (popover) {
 		popover.hidePopover();
+		return;
+	}
+	const button = document.querySelector<HTMLElement>("[data-menu]");
+	if (button) {
+		if (!openModal()) button.click();
 		return;
 	}
 	const focused = document.activeElement;
@@ -386,6 +433,103 @@ const act = (button: PadButton) => {
 	else if (button === "next") switchSection(1);
 };
 
+const ARROW_KEYS: Partial<Record<string, Direction>> = {
+	ArrowUp: "up",
+	ArrowDown: "down",
+	ArrowLeft: "left",
+	ArrowRight: "right",
+};
+
+const isInput = (element: Element | null, types: string[]) =>
+	element instanceof HTMLInputElement && types.includes(element.type);
+
+/** Does what a key stands for in the full screen view; false when nothing. */
+const actOnKey = ({ key, target }: KeyboardEvent): boolean => {
+	const element = target instanceof HTMLElement ? target : null;
+	const ticked = isInput(element, ["checkbox", "radio"]);
+	const field =
+		!!element &&
+		!ticked &&
+		(element.isContentEditable || element.matches("input, textarea"));
+	const free = !openPopover() && !openModal();
+	const direction = ARROW_KEYS[key];
+	if (direction) {
+		const own =
+			direction === "left" || direction === "right"
+				? field
+				: field &&
+					(element.matches("textarea") ||
+						element.isContentEditable ||
+						isInput(element, ["number", "range"]));
+		if (!own) move(direction);
+		return !own;
+	}
+	if (key === "Enter" && ticked) {
+		element?.click();
+		return true;
+	}
+	if (field) {
+		// Out of the search box: to what it found
+		if (!free || (key !== "Enter" && key !== "Escape")) return false;
+		element.blur();
+		focusFirst(document.body);
+		return true;
+	}
+	if (key === "Escape" && free) {
+		back();
+		return true;
+	}
+	const letter = key.toLowerCase();
+	if (letter === "q" || letter === "e") switchSection(letter === "q" ? -1 : 1);
+	else if (letter === "m" && free) openMenu();
+	else return false;
+	return true;
+};
+
+/**
+ * Has the keyboard move through the page the way a controller does: the
+ * arrows, Q and E for the bumpers, M for the menu button and Escape for back.
+ */
+const useArrowKeys = () => {
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (
+				sending ||
+				event.defaultPrevented ||
+				event.isComposing ||
+				event.ctrlKey ||
+				event.altKey ||
+				event.metaKey
+			)
+				return;
+			// Only a direction goes on while its key is held
+			if (event.repeat && !ARROW_KEYS[event.key]) return;
+			if (actOnKey(event)) event.preventDefault();
+		};
+		// A closed list would open with the arrows: here they go past it, and
+		// Enter opens it
+		const onListKey = (event: KeyboardEvent) => {
+			const direction = ARROW_KEYS[event.key];
+			if (
+				sending ||
+				!direction ||
+				!(event.target instanceof HTMLElement) ||
+				!event.target.matches('button[role="combobox"][aria-expanded="false"]')
+			)
+				return;
+			event.preventDefault();
+			event.stopPropagation();
+			move(direction);
+		};
+		document.addEventListener("keydown", onListKey, { capture: true });
+		document.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("keydown", onListKey, { capture: true });
+			document.removeEventListener("keydown", onKeyDown);
+		};
+	}, []);
+};
+
 /** Listens to controllers while the window has the focus; returns the stop. */
 const listen = () => {
 	const input = new PadInput();
@@ -415,6 +559,7 @@ const listen = () => {
 			}
 			// Shows the focus ring whatever the browser thinks was used last
 			root.dataset.controller = "";
+			noteInput("controller");
 			if (button === "confirm") holding = confirm();
 			else act(button);
 		}
@@ -479,6 +624,17 @@ const useController = () => {
 	}, []);
 
 	useEffect(() => (on ? listen() : undefined), [on]);
+
+	useEffect(() => {
+		const onKeyDown = () => {
+			if (!sending) noteInput("keyboard");
+		};
+		// Before anything on the page can stop it
+		document.addEventListener("keydown", onKeyDown, { capture: true });
+		return () =>
+			document.removeEventListener("keydown", onKeyDown, { capture: true });
+	}, []);
 };
 
+export { useArrowKeys, useLastInput };
 export default useController;

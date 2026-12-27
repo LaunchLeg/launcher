@@ -997,6 +997,43 @@
     "star": "Ulubione: {name}",
     "title": "Ulubione"
   },
+  "fullscreen": {
+    "back": "Wstecz",
+    "enter": "Pełny ekran",
+    "hints": "Przyciski",
+    "leave": "Zamknij pełny ekran",
+    "more": "Więcej gier",
+    "not_found": "Nic nie znaleziono dla „{query}”",
+    "nothing": "Nie ma innych gier",
+    "open": "Otwórz",
+    "press": "Wybierz",
+    "search": "Szukaj gier",
+    "sections": "Zmień listę",
+    "settings": {
+      "buttons": {
+        "auto": "Jak podłączony",
+        "hint": "Nazwy pokazywane na dole ekranu.",
+        "label": "Przyciski pada"
+      },
+      "covers": {
+        "label": "Rozmiar okładek",
+        "large": "Duży",
+        "medium": "Średni",
+        "small": "Mały"
+      },
+      "group": "Pełny ekran",
+      "sort": "Kolejność w bibliotece",
+      "start": {
+        "hint": "Przy każdym uruchomieniu launchera.",
+        "label": "Otwieraj na pełnym ekranie"
+      },
+      "title": "Ustawienia pełnego ekranu"
+    },
+    "versions": {
+      "change": "Zmień wersję",
+      "title": "Wersje"
+    }
+  },
   "guides": {
     "close": "Zamknij",
     "go_on": "Rozumiem, pobierz",
@@ -2664,6 +2701,7 @@
     "preparing_runtime": "Przygotowywanie Steam Linux Runtime...",
     "registry": {
       "choose": "Dostępna w {count} rejestrach. Wybierz jeden:",
+      "current": "Z rejestru {name}",
       "label": "Dostępna w {count} rejestrach",
       "source": {
         "http": "Internet",

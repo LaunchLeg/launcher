@@ -43,7 +43,7 @@ const RadioRow = ({
 			checked={checked}
 			disabled={disabled}
 			onChange={onSelect}
-			className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent-400 disabled:cursor-default"
+			className="choice-mark mt-0.5 size-4 shrink-0 cursor-pointer disabled:cursor-default"
 			{...props}
 		/>
 		<label

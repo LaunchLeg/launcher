@@ -126,7 +126,7 @@ const LeftoversSection = ({
 								else next.delete(path);
 								setPicked(next);
 							}}
-							className="size-4 shrink-0 cursor-pointer accent-accent-400 disabled:cursor-default"
+							className="choice-mark size-4 shrink-0 cursor-pointer disabled:cursor-default"
 						/>
 						<span className="flex min-w-0 grow flex-col">
 							<span className="truncate text-[13px] font-medium text-fg">

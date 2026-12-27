@@ -76,7 +76,7 @@ const CancelDownloadDialog = ({
 						type="checkbox"
 						checked={deleteFiles}
 						onChange={(event) => setDeleteFiles(event.target.checked)}
-						className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent-400"
+						className="choice-mark mt-0.5 size-4 shrink-0 cursor-pointer"
 					/>
 					<span className="flex min-w-0 flex-col gap-0.5">
 						<span className="text-[13px] leading-5 text-fg">

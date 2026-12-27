@@ -5,6 +5,7 @@ import { useDownload } from "#components/providers/download.js";
 import { useInstance, useMovedTo } from "#components/providers/instance.js";
 import { useLibrary } from "#components/providers/library.js";
 import { useRegistry } from "#components/providers/registry.js";
+import { FULLSCREEN } from "#components/shell/fullscreen.js";
 import { cssUrl } from "#lib/core/css.js";
 import { openingInstance } from "#lib/instance/variants.js";
 import type { LaunchTarget } from "#lib/launch/instance.js";
@@ -13,6 +14,7 @@ import InstanceActions from "#pages/apps/[appId]/instances/[instanceId]/componen
 import InstanceCards from "#pages/apps/[appId]/instances/[instanceId]/components/cards/index.js";
 import InstallDialog from "#pages/apps/[appId]/instances/[instanceId]/components/download/install.js";
 import DownloadProgress from "#pages/apps/[appId]/instances/[instanceId]/components/download/progress.js";
+import FullscreenGame from "#pages/apps/[appId]/instances/[instanceId]/components/fullscreen.js";
 import InstanceInfo from "#pages/apps/[appId]/instances/[instanceId]/components/info.js";
 import LaunchLinkDialog from "#pages/apps/[appId]/instances/[instanceId]/components/launchLink.js";
 import { RequiredModDialog } from "#pages/apps/[appId]/instances/[instanceId]/components/requiredMods.js";
@@ -42,7 +44,10 @@ import InstanceLayout from "#pages/apps/[appId]/layout.js";
 // The instance once its app and instance are known (see Instance below).
 // Switching to another instance keeps it mounted: the effects keyed on
 // appId and instanceId reset what belongs to the one shown before.
-const InstanceView = (target: LaunchTarget) => {
+const InstanceView = ({
+	fullscreen,
+	...target
+}: LaunchTarget & { fullscreen: boolean }) => {
 	const { appId, instanceId, appData, instanceData } = target;
 	const { catalog, registries, registryOf } = useRegistry();
 	const { downloadState } = useDownload();
@@ -158,9 +163,83 @@ const InstanceView = (target: LaunchTarget) => {
 			size={size}
 			unfinished={unfinished}
 			own={savedEntry?.own && savedEntry}
+			mainOnly={fullscreen}
 			onCancel={askCancel}
 		/>
 	);
+
+	const progress = activeDownload && (
+		<DownloadProgress
+			downloadStatus={downloadStatus}
+			downloadState={downloadState}
+			installed={installed}
+			transferRate={downloads.transferRate}
+			torrentPeers={downloads.torrentPeers}
+			instanceDir={instanceDir}
+			large={fullscreen}
+			onCancel={askCancel}
+		/>
+	);
+	const dialogs = (
+		<>
+			<LaunchLinkDialog
+				game={appData.name}
+				linkArgs={linkArgs}
+				onClose={() => setLinkArgs([])}
+				disabled={library.loading || busy || gameStarting}
+				onLaunch={(args) => startGame(args, true)}
+			/>
+			{umuDialog}
+			{toolDialog}
+			{savesDialog}
+			<CancelDownloadDialog
+				id={CANCEL_DOWNLOAD_DIALOG}
+				game={instanceData.name ?? appData.name}
+				installDir={instanceDir}
+				// Finished or patching meanwhile: nothing to stop any more
+				onConfirm={() => cancellable}
+			/>
+			<InstallDialog
+				{...target}
+				offers={offers}
+				steamWanted={
+					!installed && !unfinished && !activeDownload && !space.replaced.length
+				}
+				folder={folder}
+				space={space}
+				pickState={pickState}
+				tools={tools}
+				variants={variants}
+				mods={mods}
+				estimate={estimate}
+				start={start}
+			/>
+			<UpgradeDialog game={appData.name} upgrade={upgrade} />
+			<RequiredModDialog
+				appData={appData}
+				instanceData={instanceData}
+				variant={variant}
+				pickState={pickState}
+				mods={mods}
+				busy={busy}
+				onConfirm={start.installRequired}
+			/>
+		</>
+	);
+
+	if (fullscreen)
+		return (
+			<FullscreenGame
+				{...target}
+				installed={installed}
+				updateAvailable={play.updateAvailable}
+				size={size?.bytes}
+				offers={offers}
+				actions={actions}
+				progress={progress}
+				dialogs={dialogs}
+			/>
+		);
 
 	return (
 		<InstanceLayout>
@@ -180,51 +259,7 @@ const InstanceView = (target: LaunchTarget) => {
 						aria-hidden="true"
 						className="pointer-events-none absolute inset-x-0 top-0 h-20 opacity-(--shade-top-opacity) bg-linear-to-b from-canvas/50 to-transparent"
 					/>
-					<LaunchLinkDialog
-						game={appData.name}
-						linkArgs={linkArgs}
-						onClose={() => setLinkArgs([])}
-						disabled={library.loading || busy || gameStarting}
-						onLaunch={(args) => startGame(args, true)}
-					/>
-					{umuDialog}
-					{toolDialog}
-					{savesDialog}
-					<CancelDownloadDialog
-						id={CANCEL_DOWNLOAD_DIALOG}
-						game={instanceData.name ?? appData.name}
-						installDir={instanceDir}
-						// Finished or patching meanwhile: nothing to stop any more
-						onConfirm={() => cancellable}
-					/>
-					<InstallDialog
-						{...target}
-						offers={offers}
-						steamWanted={
-							!installed &&
-							!unfinished &&
-							!activeDownload &&
-							!space.replaced.length
-						}
-						folder={folder}
-						space={space}
-						pickState={pickState}
-						tools={tools}
-						variants={variants}
-						mods={mods}
-						estimate={estimate}
-						start={start}
-					/>
-					<UpgradeDialog game={appData.name} upgrade={upgrade} />
-					<RequiredModDialog
-						appData={appData}
-						instanceData={instanceData}
-						variant={variant}
-						pickState={pickState}
-						mods={mods}
-						busy={busy}
-						onConfirm={start.installRequired}
-					/>
+					{dialogs}
 					<TopBar
 						app={appData}
 						instanceId={instanceId}
@@ -259,17 +294,7 @@ const InstanceView = (target: LaunchTarget) => {
 								}
 							/>
 							{actions}
-							{activeDownload && (
-								<DownloadProgress
-									downloadStatus={downloadStatus}
-									downloadState={downloadState}
-									installed={installed}
-									transferRate={downloads.transferRate}
-									torrentPeers={downloads.torrentPeers}
-									instanceDir={instanceDir}
-									onCancel={askCancel}
-								/>
-							)}
+							{progress}
 						</div>
 					</div>
 				</div>
@@ -306,7 +331,7 @@ const InstanceView = (target: LaunchTarget) => {
 // Waits for the registry, and leaves for the app list when the app or the
 // instance is not in it (any more: a registry refresh can drop one). The
 // view's hooks only ever run with both known.
-const Instance = () => {
+const Instance = ({ fullscreen = false }: { fullscreen?: boolean }) => {
 	const { loading } = useRegistry();
 	const { appId, instanceId } = useParams();
 	// The entry is read again with library.getEntry where it may have changed
@@ -315,7 +340,11 @@ const Instance = () => {
 	if (!appId || !instanceId) return <Redirect to="~/apps" />;
 	if (loading) return null;
 	if (!appData || !instanceData)
-		return <Redirect to={movedTo(appId, instanceId)} />;
+		return (
+			<Redirect
+				to={fullscreen ? `~${FULLSCREEN}` : movedTo(appId, instanceId)}
+			/>
+		);
 	return (
 		<InstanceView
 			// Another game is a new page; another version of it is not
@@ -324,6 +353,7 @@ const Instance = () => {
 			instanceId={instanceId}
 			appData={appData}
 			instanceData={instanceData}
+			fullscreen={fullscreen}
 		/>
 	);
 };

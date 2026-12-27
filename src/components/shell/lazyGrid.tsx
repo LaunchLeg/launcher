@@ -1,9 +1,11 @@
 import {
+	type ComponentType,
 	type CSSProperties,
 	createContext,
 	type FocusEvent,
 	type ReactElement,
 	type ReactNode,
+	type Ref,
 	useContext,
 	useLayoutEffect,
 	useRef,
@@ -36,7 +38,14 @@ const LayoutContext = createContext<RowLayout | undefined>(undefined);
  * Measures how cards are laid out, for the LazyCardGrids in it: they all have
  * to be as wide as it is.
  */
-const LazyCards = ({ children }: { children: ReactNode }) => {
+const LazyCards = ({
+	space: Space = CardSpace,
+	children,
+}: {
+	// The room one card takes, when they are not GameCards
+	space?: ComponentType<{ ref?: Ref<HTMLDivElement> }>;
+	children: ReactNode;
+}) => {
 	const [layout, setLayout] = useState(lastLayout);
 	const gridRef = useRef<HTMLDivElement>(null);
 	const cardRef = useRef<HTMLDivElement>(null);
@@ -74,7 +83,7 @@ const LazyCards = ({ children }: { children: ReactNode }) => {
 		<LayoutContext value={layout}>
 			<div aria-hidden className="invisible h-0 overflow-hidden">
 				<CardGrid ref={gridRef}>
-					<CardSpace ref={cardRef} />
+					<Space ref={cardRef} />
 				</CardGrid>
 			</div>
 			{children}
@@ -98,7 +107,8 @@ const NO_ROWS: RowRange = { first: 0, end: 0 };
 /**
  * A CardGrid with only the rows near the view in the page, and the card that
  * has the focus: without it the keys that scroll would have nothing to scroll.
- * Its cards are all as high as CardSpace: none has a line under its name.
+ * Its cards are all as high as the `space` of LazyCards: with CardSpace, none
+ * has a line under its name.
  */
 const LazyCardGrid = <T,>({
 	items,

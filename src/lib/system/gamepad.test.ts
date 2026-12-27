@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { PadInput, type PadReading, scrollSpeed } from "#lib/system/gamepad.js";
+import {
+	PadInput,
+	type PadReading,
+	padStyle,
+	scrollSpeed,
+} from "#lib/system/gamepad.js";
 
 const pad = (
 	pressed: number[] = [],
@@ -83,4 +88,17 @@ describe("scrollSpeed", () => {
 		expect(scrollSpeed([pad([], [0, 0, 0, -1])])).toBeCloseTo(-1);
 		expect(scrollSpeed([])).toBe(0);
 	});
+});
+
+it("knows whose controller is connected", () => {
+	const pad = (id: string, connected = true) => ({ id, connected });
+	expect(padStyle([])).toBe("xbox");
+	expect(padStyle([null, pad("Xbox 360 Controller")])).toBe("xbox");
+	expect(padStyle([pad("DualSense Wireless Controller", false)])).toBe("xbox");
+	expect(
+		padStyle([pad("Wireless Controller (Vendor: 054c Product: 0ce6)")]),
+	).toBe("playstation");
+	expect(padStyle([pad("Pro Controller (Vendor: 057e Product: 2009)")])).toBe(
+		"nintendo",
+	);
 });

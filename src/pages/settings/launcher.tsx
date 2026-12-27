@@ -1,6 +1,10 @@
+import { useTranslations } from "use-intl";
 import { useAuth } from "#components/providers/auth.js";
 import { useProvidersInUse } from "#components/providers/registry.js";
 import { PendingBar } from "#components/settings/draft.js";
+import FullscreenRows from "#components/settings/fullscreen.js";
+import { hasFullscreen } from "#components/shell/fullscreen.js";
+import { SettingsSection } from "#components/ui/settings.js";
 import { useCompatStatus } from "#lib/launch/compat.js";
 import AboutSection from "#pages/settings/sections/about.js";
 import BackgroundSection from "#pages/settings/sections/background.js";
@@ -23,6 +27,7 @@ import WebSection from "#pages/settings/sections/web.js";
  * sections/launcherDraft). `onStorage` opens the disk space page.
  */
 const LauncherSettings = ({ onStorage }: { onStorage: () => void }) => {
+	const t = useTranslations();
 	const providers = useProvidersInUse();
 	const auth = useAuth();
 	const compat = useCompatStatus();
@@ -33,6 +38,11 @@ const LauncherSettings = ({ onStorage }: { onStorage: () => void }) => {
 	return (
 		<div className="flex flex-col gap-6">
 			<DisplaySection draft={draft} />
+			{hasFullscreen && (
+				<SettingsSection title={t("fullscreen.settings.group")}>
+					<FullscreenRows />
+				</SettingsSection>
+			)}
 			<BackgroundSection draft={draft} />
 			<InstallFolderSection draft={draft} onStorage={onStorage} />
 			<SaveBackupsSection />

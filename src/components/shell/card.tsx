@@ -249,7 +249,8 @@ const CardSpace = ({ ref }: { ref?: Ref<HTMLDivElement> }) => (
 /**
  * Cards in as many columns as fit, each at least 13rem and wider in a large
  * window (up to 20rem; past that, more columns), so a maximized launcher
- * shows bigger art rather than more empty columns.
+ * shows bigger art rather than more empty columns. `--card-min` sets another
+ * least width.
  */
 const CardGrid = ({
 	children,
@@ -265,7 +266,7 @@ const CardGrid = ({
 	<div
 		ref={ref}
 		style={style}
-		className={`grid grid-cols-[repeat(auto-fill,minmax(clamp(13rem,15cqi,20rem),1fr))] gap-x-3 gap-y-4 @min-[80rem]:gap-x-4 @min-[80rem]:gap-y-5 ${className}`}
+		className={`grid grid-cols-[repeat(auto-fill,minmax(var(--card-min,clamp(13rem,15cqi,20rem)),1fr))] gap-x-3 gap-y-4 @min-[80rem]:gap-x-4 @min-[80rem]:gap-y-5 ${className}`}
 	>
 		{children}
 	</div>

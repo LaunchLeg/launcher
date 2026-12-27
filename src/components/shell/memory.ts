@@ -34,5 +34,14 @@ const libraryMemory = {
 	tab: "games" as "games" | "news",
 };
 
-export { libraryMemory };
+/** Where the full screen view was, to come back to from a game. */
+const fullscreenMemory = {
+	tab: "library" as "library" | "browse",
+	// The game that had the focus, by CatalogGame.key
+	game: undefined as string | undefined,
+	query: "",
+	scroll: 0,
+};
+
+export { fullscreenMemory, libraryMemory };
 export default browseMemory;

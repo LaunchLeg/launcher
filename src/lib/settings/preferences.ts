@@ -7,6 +7,7 @@ import { isLanguage } from "#lib/core/i18n.js";
 import type { DownloadGuide } from "#lib/download/guides.js";
 import { type DownloadHours, isTime } from "#lib/download/schedule.js";
 import type { BrowseSort, LibrarySort } from "#lib/library/catalog.js";
+import { PAD_STYLES, type PadStyle } from "#lib/system/gamepad.js";
 import { type UpdatePolicy, updatePolicySchema } from "#schema/library.js";
 
 const preferenceStore = await load("preferences.json");
@@ -319,6 +320,50 @@ const getControllerNavigation = async () =>
 
 const setControllerNavigation = (on: boolean) =>
 	savePreference("controllerNavigation", on);
+
+/** The full screen view's own settings. See lib/settings/fullscreen. */
+interface FullscreenSettings {
+	covers: "small" | "medium" | "large";
+	sort: Exclude<LibrarySort, "size">;
+	// Whose buttons its hints show; auto is the connected controller's
+	buttons: "auto" | PadStyle;
+	// Whether the launcher opens in it
+	start: boolean;
+}
+
+const COVER_SIZES = ["small", "medium", "large"] as const;
+const FULLSCREEN_SORTS = ["played", "time", "name", "added"] as const;
+const BUTTON_STYLES = ["auto", ...PAD_STYLES] as const;
+
+const FULLSCREEN_KEYS: Record<keyof FullscreenSettings, string> = {
+	covers: "fullscreenCovers",
+	sort: "fullscreenSort",
+	buttons: "fullscreenButtons",
+	start: "fullscreenStart",
+};
+
+const getFullscreenSettings = async (): Promise<FullscreenSettings> => {
+	// The saved one while it is one of them, else the default
+	const read = async <T extends string>(
+		key: keyof FullscreenSettings,
+		values: readonly T[],
+		fallback: T,
+	) => {
+		const saved = await preferenceStore.get<string>(FULLSCREEN_KEYS[key]);
+		return values.find((value) => value === saved) ?? fallback;
+	};
+	return {
+		covers: await read("covers", COVER_SIZES, "medium"),
+		sort: await read("sort", FULLSCREEN_SORTS, "played"),
+		buttons: await read("buttons", BUTTON_STYLES, "auto"),
+		start: (await preferenceStore.get<boolean>(FULLSCREEN_KEYS.start)) === true,
+	};
+};
+
+const setFullscreenSetting = <K extends keyof FullscreenSettings>(
+	key: K,
+	value: FullscreenSettings[K],
+) => savePreference(FULLSCREEN_KEYS[key], value);
 
 /** Calls `listener` whenever that is saved; returns the unsubscribe. */
 const onControllerNavigationChange = (listener: () => void) =>
@@ -787,6 +832,7 @@ const usePreferences = () => {
 
 export type {
 	DownloadHoursPreferences,
+	FullscreenSettings,
 	GameStartAction,
 	SeedPreferences,
 	SpeedLimits,
@@ -807,6 +853,7 @@ export {
 	getDiscordActivity,
 	getDownloadHours,
 	getErrorReports,
+	getFullscreenSettings,
 	getGameStartAction,
 	getGameUpdates,
 	getInstallShortcuts,
@@ -852,6 +899,7 @@ export {
 	setDiscordActivity,
 	setDownloadHours,
 	setErrorReports,
+	setFullscreenSetting,
 	setGameStartAction,
 	setGameUpdates,
 	setGuideSeen,

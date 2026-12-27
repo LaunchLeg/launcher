@@ -46,6 +46,8 @@ can do now, not how it was done.
 - **Drag and drop:** drop a registry's file on the window, or an archive or a mod
   profile on a game's **Mods** tab. You always see it before it's added.
 - **The first start** asks for the language, the games folder and a registry.
+- **Full screen:** a view for a controller, a keyboard or a mouse, with large covers
+  and settings of its own.
 - **Starting the launcher** shows a loading screen instead of an empty window.
 
 ## 1.0.0

@@ -13,6 +13,7 @@
 - [Save backups](#save-backups)
 - [Games that open in a tool](#games-that-open-in-a-tool)
 - [Using a controller](#using-a-controller)
+- [Full screen](#full-screen)
 
 ## Starting and stopping
 
@@ -227,3 +228,31 @@ shared by all its games.
 On a **Steam Deck**, add the launcher to Steam as a non-Steam game with a gamepad
 layout. Typing needs a keyboard, such as Steam's on-screen one. To turn this off,
 use **Controller navigation** in **Launcher settings**.
+
+## Full screen
+
+The full screen button at the top of the library, or F11, opens a view made for a TV:
+large covers, and a game's page with one main button. You can start, stop and download
+games there; everything else is in the window.
+
+**More games** are the ones you can download. A game that several registries have is
+one cover. The button next to **Install** or **Launch** lists every version of the
+game, by registry, to change to another one.
+
+It works with a controller, a keyboard or a mouse. The bottom of the screen shows the
+buttons of the controller or the keyboard, whichever you used last, and of both until
+you use one:
+
+| Controller | Keyboard | What it does |
+| --- | --- | --- |
+| D-pad or left stick | Arrows | Move |
+| A | Enter | Open or select |
+| B | Esc | Go back, and from the list leave full screen |
+| LB and RB | Q and E | Switch between **Library** and **More games** |
+| Y | M | Full screen settings |
+| | / | Search |
+
+These are the Xbox names. The view shows the ones of the controller you connect, or
+of the one you pick in its settings, where you can also change the size of the covers
+and the order of the library, and have the launcher open in full screen. The same
+settings are in **Launcher settings**.

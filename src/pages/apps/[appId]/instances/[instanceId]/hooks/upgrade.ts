@@ -5,6 +5,10 @@ import { useLibrary } from "#components/providers/library.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { useRunningGuard } from "#components/providers/running.js";
 import { useSaves } from "#components/providers/saves.js";
+import {
+	fullscreenHref,
+	useInFullscreen,
+} from "#components/shell/fullscreen.js";
 import { closeDialog, openDialog } from "#components/ui/dialog.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { pickChoices } from "#lib/instance/choices.js";
@@ -41,6 +45,7 @@ const useUpgrade = ({
 	const blockedByRunningGame = useRunningGuard();
 	const { showError } = useErrors();
 	const [, setLocation] = useLocation();
+	const inFullscreen = useInFullscreen();
 	const [picked, setPicked] = useState<string>();
 	const [busy, setBusy] = useState(false);
 
@@ -64,7 +69,11 @@ const useUpgrade = ({
 		};
 	}, [instanceId]);
 	const show = (version: string) =>
-		setLocation(`~/apps/${appId}/instances/${version}`);
+		setLocation(
+			inFullscreen
+				? fullscreenHref(appId, version)
+				: `~/apps/${appId}/instances/${version}`,
+		);
 
 	const ask = () => {
 		setPicked(undefined);

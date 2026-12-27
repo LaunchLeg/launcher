@@ -55,6 +55,8 @@ interface InstanceActionsProps {
 	unfinished: boolean;
 	// The game, when the player added it from this computer
 	own: LibraryEntry | undefined;
+	// Only the main button, for the full screen view
+	mainOnly?: boolean;
 	onCancel: () => void;
 }
 
@@ -81,6 +83,7 @@ const InstanceActions = ({
 	size,
 	unfinished,
 	own,
+	mainOnly = false,
 	onCancel,
 }: InstanceActionsProps) => {
 	const t = useTranslations();
@@ -135,17 +138,20 @@ const InstanceActions = ({
 			className="dock-actions flex shrink-0 flex-row items-center gap-2"
 		>
 			{/* Themes that hide the icon buttons on the artwork show this */}
-			<span className="[display:var(--dock-settings-display)]">
-				<Link
-					to="/settings"
-					className={buttonClass("secondary", "lg", heroAction)}
-				>
-					<RiSettings3Line />
-					<span>{t("version.actions.settings")}</span>
-				</Link>
-			</span>
+			{!mainOnly && (
+				<span className="[display:var(--dock-settings-display)]">
+					<Link
+						to="/settings"
+						className={buttonClass("secondary", "lg", heroAction)}
+					>
+						<RiSettings3Line />
+						<span>{t("version.actions.settings")}</span>
+					</Link>
+				</span>
+			)}
 			{activeDownload && !playable ? (
 				// Themes without a Cancel inside the download card show this
+				!mainOnly &&
 				activeDownload.status !== DownloadStatus.Patching &&
 				instanceDir && (
 					<span className="[display:var(--dock-cancel-display)]">
@@ -202,8 +208,8 @@ const InstanceActions = ({
 				</>
 			) : installed ? (
 				<>
-					{upgradeButton}
-					{failedDownload && (
+					{!mainOnly && upgradeButton}
+					{!mainOnly && failedDownload && (
 						<Button
 							size="lg"
 							className={heroAction}
@@ -213,7 +219,7 @@ const InstanceActions = ({
 							<span>{t("version.download.retry")}</span>
 						</Button>
 					)}
-					{updateAvailable && !failedDownload && (
+					{!mainOnly && updateAvailable && !failedDownload && (
 						<Button
 							size="lg"
 							className={heroAction}
@@ -224,7 +230,7 @@ const InstanceActions = ({
 							<span>{t("version.update")}</span>
 						</Button>
 					)}
-					{runnableTools.length > 1 && neededTool && (
+					{!mainOnly && runnableTools.length > 1 && neededTool && (
 						<Button
 							size="lg"
 							className={`${heroAction} gap-1 px-2.5!`}
@@ -246,7 +252,7 @@ const InstanceActions = ({
 							<RiArrowDownSLine className="size-4!" />
 						</Button>
 					)}
-					{updateAvailable && (
+					{!mainOnly && updateAvailable && (
 						<Button
 							size="lg"
 							className={`${heroAction} px-2.5!`}
