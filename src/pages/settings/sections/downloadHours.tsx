@@ -7,7 +7,6 @@ import { SettingRow, SettingsSection } from "#components/ui/settings.js";
 import Switch from "#components/ui/switch.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { isTime } from "#lib/download/schedule.js";
-import { setWhenDone, useWhenDone } from "#lib/download/whenDone.js";
 import {
 	type DownloadHoursPreferences,
 	getContinueDownloads,
@@ -23,19 +22,16 @@ import {
 	setWhilePlaying,
 	type WhilePlaying,
 } from "#lib/settings/preferences.js";
-import { isPending } from "#schema/download.js";
 import type { UpdatePolicy } from "#schema/library.js";
 
 /**
  * When the queue runs: after a restart, at what time and during a game; and
- * what the computer does meanwhile and at the end. Saved at once, but for the
- * last, which is for once.
+ * what the computer does meanwhile. Saved at once.
  */
 const DownloadHoursSection = () => {
 	const t = useTranslations();
 	const { showError } = useErrors();
-	const { setHours, downloadState } = useDownload();
-	const { action: whenDone } = useWhenDone();
+	const { setHours } = useDownload();
 	const [resume, setResume] = useState(false);
 	const [hours, setShown] = useState<DownloadHoursPreferences>();
 	const [updates, setUpdates] = useState<UpdatePolicy>();
@@ -203,24 +199,6 @@ const DownloadHoursSection = () => {
 				htmlFor="keep-awake"
 			>
 				<Switch id="keep-awake" checked={awake} onCheckedChange={changeAwake} />
-			</SettingRow>
-			<SettingRow
-				label={t("settings.downloads.when.done.label")}
-				hint={t("settings.downloads.when.done.hint")}
-				htmlFor="when-done"
-			>
-				<Select
-					id="when-done"
-					className="w-48"
-					value={whenDone}
-					// Nothing listed never ends
-					disabled={whenDone === "none" && !downloadState.some(isPending)}
-					options={(["none", "sleep", "shutdown"] as const).map((action) => ({
-						value: action,
-						label: t(`settings.downloads.when.done.options.${action}`),
-					}))}
-					onChange={setWhenDone}
-				/>
 			</SettingRow>
 		</SettingsSection>
 	);

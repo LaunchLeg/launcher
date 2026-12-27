@@ -18,10 +18,12 @@ import { LauncherError } from "#lib/core/errors.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { loadQueue, saveQueue } from "#lib/data/queue.js";
 import { holdSampling, setActivitySource } from "#lib/download/activity.js";
+import { addToHistory, summarize } from "#lib/download/history.js";
 import { DownloadQueue } from "#lib/download/queue.js";
 import { keepQueueSaved, restoreQueue } from "#lib/download/saved.js";
 import { queueFinished } from "#lib/download/whenDone.js";
 import { toolGamesDir } from "#lib/instance/dirs.js";
+import { localModsOf } from "#lib/mods/local.js";
 import {
 	getContinueDownloads,
 	getDownloadHours,
@@ -114,6 +116,25 @@ export const DownloadProvider = ({ children }: { children: ReactNode }) => {
 			return games?.required ? games.dir : undefined;
 		},
 		onFinished: queueFinished,
+		onEnded: ({ instanceId, installDir }, ended) => {
+			const summary = summarize(ended);
+			if (!summary) return;
+			const { modIds, ...rest } = summary;
+			const entry = entries.find((e) => e.installPath === installDir);
+			const app = apps.find((a) => a.id === entry?.appId);
+			addToHistory({
+				...rest,
+				at: new Date().toISOString(),
+				game: entry?.appName ?? app?.name ?? instanceId,
+				instance: entry?.instanceName,
+				mods: modIds.map(
+					(id) =>
+						app?.mods?.find((mod) => mod.id === id)?.name ??
+						(entry && localModsOf(entry).find((mod) => mod.id === id)?.name) ??
+						id,
+				),
+			});
+		},
 	});
 	const downloadState = useSyncExternalStore(
 		queue.subscribe,

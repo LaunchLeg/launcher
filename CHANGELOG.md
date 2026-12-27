@@ -8,6 +8,9 @@ can do now, not how it was done.
 
 - **What's new:** after an update, the launcher shows what changed.
 - **Save backups:** give a backup a name, and lock it so it's never deleted by itself.
+- **Downloads:** a history of what downloaded and why something failed. The queue,
+  the updates and the history have tabs, and the settings moved to the launcher's
+  settings.
 - **Installing:** only a Start menu shortcut is made at first, and the launcher
   remembers what you pick.
 - **Launching from the Library** no longer leaves it. The game's page opens only

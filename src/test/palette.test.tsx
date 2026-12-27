@@ -70,7 +70,7 @@ test("goes to a setting on its page, and says when nothing is found", async () =
 		name: /^Keep the computer awake/,
 	});
 	await waitFor(() => expect(document.activeElement).toBe(setting));
-	expect(window.location.pathname).toBe("/settings/downloads");
+	expect(window.location.pathname).toBe("/settings/launcher");
 });
 
 test("lists the settings its pages have", async () => {
@@ -81,7 +81,7 @@ test("lists the settings its pages have", async () => {
 		});
 		const { SETTINGS } = await import("#lib/settings/index.js");
 		const { translate } = await import("#lib/core/i18n.js");
-		await app.screen.findAllByRole("switch");
+		await app.screen.findAllByRole("combobox");
 		for (const { label } of SETTINGS.filter(
 			(setting) => setting.page === page && !setting.needs,
 		))

@@ -2,6 +2,7 @@ import type { LauncherError } from "#lib/core/errors.js";
 import type { Translate } from "#lib/core/i18n.js";
 import type { WithAccount } from "#lib/download/auth.js";
 import type { DownloadGuide } from "#lib/download/guides.js";
+import type { Ended } from "#lib/download/history.js";
 import type {
 	discardParts,
 	processDownload,
@@ -104,6 +105,9 @@ interface QueueServices {
 	// Everything listed is over. `well`: something finished, nothing failed,
 	// and it didn't end with the user cancelling the rest.
 	onFinished?: (well: boolean) => void;
+	// Nothing goes into a folder any more: what ended there since it was last
+	// so, for the history
+	onEnded?: (target: Target, ended: Ended[]) => void;
 }
 
 /** What runs an item; tests replace them. */

@@ -7,7 +7,6 @@ import {
 import { useState } from "react";
 import { useFormatter, useTranslations } from "use-intl";
 import { Link } from "wouter";
-import { useLibrary } from "#components/providers/library.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { useRunning } from "#components/providers/running.js";
 import { useUpdates } from "#components/providers/updates.js";
@@ -22,12 +21,11 @@ import { TOOL_VERSION } from "#lib/tools/core.js";
 
 /**
  * The installed games the registries have newer files for, with an Update
- * for each and one for all. Shown once anything is in the library.
+ * for each and one for all.
  */
 const UpdatesSection = () => {
 	const t = useTranslations();
 	const format = useFormatter();
-	const { entries } = useLibrary();
 	const { refresh } = useRegistry();
 	const { isRunning } = useRunning();
 	const { updates, update, updateAll } = useUpdates();
@@ -36,8 +34,6 @@ const UpdatesSection = () => {
 	const [starting, setStarting] = useState(false);
 	// The update whose list of changes is open
 	const [open, setOpen] = useState<string>();
-
-	if (!entries.length) return null;
 
 	const check = async () => {
 		setChecking(true);

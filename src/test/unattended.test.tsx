@@ -73,6 +73,13 @@ const pick = async (
 	await user.click(screen.getByRole("option", { name: option }));
 };
 
+/** Goes to the settings of the downloads, by the page's own way there. */
+const openSettings = async ({
+	screen,
+	user,
+}: Awaited<ReturnType<typeof show>>) =>
+	user.click(await screen.findByRole("button", { name: "Open settings" }));
+
 const network = (online: boolean) =>
 	act(async () => {
 		vi.spyOn(navigator, "onLine", "get").mockReturnValue(online);
@@ -86,7 +93,10 @@ test("keeps the computer awake while something downloads", async () => {
 	await waitFor(() => expect(app.awake()).toBe(false));
 	await app.user.click(app.screen.getByRole("button", { name: "Resume all" }));
 	await waitFor(() => expect(app.awake()).toBe(true));
-	await app.user.click(app.screen.getByLabelText("Keep the computer awake"));
+	await openSettings(app);
+	await app.user.click(
+		await app.screen.findByLabelText("Keep the computer awake"),
+	);
 	await waitFor(() => expect(app.awake()).toBe(false));
 	expect(app.backend.preferences.get("keepAwake")).toBe(false);
 });
@@ -110,7 +120,9 @@ test("pauses the downloads during a game, when set to", async () => {
 	const app = await show();
 	await app.play("beta");
 	expect(app.screen.queryByText(/while a game is running\.$/)).toBeNull();
+	await openSettings(app);
 	await pick(app, "While a game is running", "Pause downloads");
+	await app.user.click(app.screen.getByRole("link", { name: /^Downloads/ }));
 	expect(
 		await app.screen.findByText("Downloads wait while a game is running."),
 	).toBeTruthy();

@@ -1459,6 +1459,14 @@
         "footer": "Solo il traffico e l'attività sui file del launcher. Il traffico di Steam è stimato e può risultare più alto.",
         "title": "Ultimi 2 minuti"
       },
+      "after": {
+        "settings": {
+          "hint": "Orari, aggiornamenti dei giochi e cosa fanno i download mentre giochi",
+          "label": "Impostazioni dei download",
+          "open": "Apri impostazioni"
+        },
+        "title": "Altro"
+      },
       "chart": {
         "ago": "{seconds} s fa",
         "disk": "File del launcher",
@@ -1480,6 +1488,16 @@
         "space": "{free} liberi su {total}",
         "title": "Dischi",
         "used": "I download vanno qui"
+      },
+      "history": {
+        "cancelled": "Annullato",
+        "clear": "Cancella cronologia",
+        "copy": "Copia da Steam",
+        "done": "Completato",
+        "empty": "Non è ancora stato scaricato nulla.",
+        "failed": "Non riuscito",
+        "move": "Spostamento in un'altra cartella",
+        "title": "Cronologia"
       },
       "queue": {
         "count": "{count, plural, one {# elemento} other {# elementi}}",
@@ -1512,6 +1530,9 @@
         "sent": "In uscita: {speed}",
         "speed": "Velocità di download",
         "unavailable": "Non disponibile"
+      },
+      "tabs": {
+        "label": "Download"
       },
       "when": {
         "awake": {

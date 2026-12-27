@@ -61,12 +61,18 @@ const show = async (
 		see: (keys: string[]) => act(async () => see(keys)),
 	};
 };
+const openUpdates = async ({
+	screen,
+	user,
+}: Awaited<ReturnType<typeof show>>) =>
+	user.click(await screen.findByRole("tab", { name: /^Updates/ }));
 // Long enough for what must not happen to have happened
 const settle = () =>
 	act(() => new Promise((resolve) => setTimeout(resolve, 300)));
 
 test("an update is only shown, with what is new in it", async () => {
 	const app = await show("/settings/downloads");
+	await openUpdates(app);
 	await app.user.click(
 		await app.screen.findByRole("button", { name: "What's new" }),
 	);
@@ -79,6 +85,7 @@ test("an update is only shown, with what is new in it", async () => {
 test("an automatic one downloads on its own, after the game", async () => {
 	const app = await show("/settings/downloads", { gameUpdates: "auto" });
 	await waitFor(() => expect(app.downloads()).toBe(1));
+	await openUpdates(app);
 	await app.screen.findByText("Your games are up to date.");
 
 	const second = await show("/settings/downloads", { updates: "auto" });
@@ -90,6 +97,7 @@ test("a game set to never shows no update", async () => {
 		gameUpdates: "auto",
 		updates: "never",
 	});
+	await openUpdates(app);
 	await app.screen.findByText("Your games are up to date.");
 	await settle();
 	expect(app.downloads()).toBe(0);

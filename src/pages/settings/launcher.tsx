@@ -7,6 +7,7 @@ import BackgroundSection from "#pages/settings/sections/background.js";
 import CompatSections from "#pages/settings/sections/compat.js";
 import DataSection from "#pages/settings/sections/data.js";
 import DisplaySection from "#pages/settings/sections/display.js";
+import DownloadHoursSection from "#pages/settings/sections/downloadHours.js";
 import ErrorReportsSection from "#pages/settings/sections/errorReports.js";
 import InstallFolderSection from "#pages/settings/sections/installFolder.js";
 import { useLauncherSettings } from "#pages/settings/sections/launcherDraft.js";
@@ -34,6 +35,7 @@ const LauncherSettings = () => {
 			<BackgroundSection draft={draft} />
 			<InstallFolderSection draft={draft} storage={storage} />
 			<SaveBackupsSection />
+			<DownloadHoursSection />
 
 			{/* Each download provider's settings, only where an added registry
 			    uses it (see useProvidersInUse). Steam's also while signed in:

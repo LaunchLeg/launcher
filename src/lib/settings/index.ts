@@ -162,31 +162,31 @@ const SETTINGS: Setting[] = [
 	{
 		label: "settings.downloads.when.continue.label",
 		group: "settings.downloads.when.title",
-		page: "downloads",
+		page: "launcher",
 	},
 	{
 		label: "settings.downloads.when.updates.label",
 		group: "settings.downloads.when.title",
-		page: "downloads",
+		page: "launcher",
 	},
 	{
 		label: "settings.downloads.when.hours.label",
 		group: "settings.downloads.when.title",
-		page: "downloads",
+		page: "launcher",
 	},
 	{
 		label: "settings.downloads.when.playing.label",
 		group: "settings.downloads.when.title",
-		page: "downloads",
+		page: "launcher",
 	},
 	{
 		label: "settings.downloads.when.awake.label",
 		group: "settings.downloads.when.title",
-		page: "downloads",
+		page: "launcher",
 	},
 	{
 		label: "settings.downloads.when.done.label",
-		group: "settings.downloads.when.title",
+		group: "settings.downloads.after.title",
 		page: "downloads",
 	},
 ];

@@ -177,7 +177,9 @@ const SettingsScreen = () => {
 				{active === "mods" && !moving && <ModsSettings />}
 				{active === "app" && <AppSettingsSection />}
 				{active === "launcher" && <LauncherSettings />}
-				{active === "downloads" && <DownloadsSettings />}
+				{active === "downloads" && (
+					<DownloadsSettings onSettings={() => select("launcher")} />
+				)}
 			</SettingsBody>
 		</InstanceLayout>
 	);

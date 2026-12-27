@@ -65,6 +65,11 @@ for new versions. For a tool, this tab also has its **Games folder**.
 | **Default install folder** | `Games/<launcher>` | Where new games go |
 | **Move installed games** | | See [Moving a game](installing.md#moving-a-game) |
 | **Backups folder** | The launcher's own | Where [save backups](playing.md#save-backups) of every game are kept |
+| **Continue downloads at startup** | Off | Goes on with what was in the queue |
+| **Download only between** | Off | Two times of the day |
+| **Game updates** | | Only tell you about them, download them on their own, or neither. See [Updates](installing.md#updates). |
+| **While a game is running** | | Download normally, up to a speed you set, or not at all |
+| **Keep the computer awake** | On | While something downloads or installs. The screen can still turn off. |
 | **Registries** | | See [Looking after your registries](getting-started.md#looking-after-your-registries) |
 | **Your data** | | [Take it to another computer](#your-data) |
 | **Game logs** | | What each game printed the last time it ran: read, copy or delete it |
@@ -101,24 +106,20 @@ Most torrent settings apply the next time the torrent client starts.
 
 ## Downloads
 
-The Downloads page has:
+The Downloads page has three tabs:
 
-- **Updates:** installed games that have one. **What's new** says what changed, when
-  the registry does.
 - **Queue:** what's downloading, with **Pause**, **Resume**, **Cancel** and
-  **Retry**.
-- **Last 2 minutes:** charts of the launcher's own traffic and file activity.
-- **When to download:**
-  - **Continue downloads at startup**, and **Download only between** two times
-    of the day.
-  - **Game updates:** only tell you about them, download them on their own, or
-    neither. See [Updates](installing.md#updates).
-  - **While a game is running:** download normally, up to a speed you set, or
-    not at all.
-  - **Keep the computer awake** while something downloads or installs. It's on
-    by default, and the screen can still turn off.
+  **Retry**. Below it:
+  - **Last 2 minutes:** charts of the launcher's own traffic and file activity.
+  - **Seeding:** the torrents you're sharing.
+  - **Drives:** free space, and how much the queue still needs.
   - **When everything is done:** put the computer to sleep or shut it down,
     once. You get a minute to cancel. It doesn't happen while a game is running
     or after a failed download.
-- **Drives:** free space, and how much the queue still needs.
-- **Seeding:** the torrents you're sharing.
+- **Updates:** installed games that have one. **What's new** says what changed, when
+  the registry does.
+- **History:** the last 50 downloads, how much each brought and how it ended, with
+  the reason when it failed.
+
+When downloads run is set in [Launcher settings](#launcher-settings), which **Open
+settings** opens.

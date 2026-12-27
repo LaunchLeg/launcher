@@ -1,5 +1,6 @@
 import { LauncherError, toLauncherError } from "#lib/core/errors.js";
 import { isSignInCancelled, needsAccount } from "#lib/download/auth.js";
+import type { Ended } from "#lib/download/history.js";
 import {
 	type AskAhead,
 	cancelledError,
@@ -178,6 +179,12 @@ class DownloadQueue {
 	private readonly passed = new Set<Hold>();
 	// How what was listed since the queue was last empty ended so far
 	private ended: { failed: boolean; last: "done" | "cancelled" } | undefined;
+	// What is over in each folder something still goes into, see `tellEnded`
+	private readonly over = new Map<string, Ended[]>();
+	// The running ones a cancel told of already: they settle once they stop
+	private readonly stopped = new Set<string>();
+	// What each download transferred before it was last stopped
+	private readonly brought = new Map<string, number>();
 	// Looks at the list again when a countdown ends or the hours change
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	// Archive parts being removed, by folder
@@ -287,6 +294,7 @@ class DownloadQueue {
 			),
 		);
 		this.batches.tellFailed(item.installDir);
+		this.tellEnded(item.id, error);
 		return true;
 	}
 
@@ -300,7 +308,10 @@ class DownloadQueue {
 		this.settle(item.id, error);
 	}
 
-	private settle(id: string, error?: LauncherError) {
+	// `told`: how it ended was told already, when it failed
+	private settle(id: string, error?: LauncherError, told = false) {
+		if (!this.stopped.delete(id) && !told) this.tellEnded(id, error);
+		this.brought.delete(id);
 		const cancelled = !!error && isCancelled(error);
 		this.ended = {
 			failed: !!this.ended?.failed || (!!error && !cancelled),
@@ -323,6 +334,23 @@ class DownloadQueue {
 		const pending = this.waiters.get(id);
 		this.waiters.delete(id);
 		for (const waiter of pending ?? []) waiter(error);
+	}
+
+	// Notes how an item ended, and tells of its folder once nothing goes into
+	// it any more: right after what ends together did
+	private tellEnded(id: string, error?: LauncherError) {
+		const item = this.listed(id);
+		if (!item) return;
+		const { installDir, instanceId } = item;
+		const bytes = (this.brought.get(id) ?? 0) + item.progress.fetched;
+		const ended = { item, bytes, error, cancelled: isCancelled(error) };
+		this.over.set(installDir, [...(this.over.get(installDir) ?? []), ended]);
+		queueMicrotask(() => {
+			const all = this.over.get(installDir);
+			if (!all || this.pendingIn(installDir).length) return;
+			this.over.delete(installDir);
+			this.services?.onEnded?.({ instanceId, installDir }, all);
+		});
 	}
 
 	// Removes what an earlier run of a download left for it to go on from
@@ -713,6 +741,10 @@ class DownloadQueue {
 
 	// Lists a download that stopped as waiting again, as far as it was
 	private requeue(id: string, retry?: DownloadItem["retry"]) {
+		this.brought.set(
+			id,
+			(this.brought.get(id) ?? 0) + (this.listed(id)?.progress.fetched ?? 0),
+		);
 		this.update((current) =>
 			current.map((item) =>
 				item.id === id
@@ -1322,7 +1354,7 @@ class DownloadQueue {
 			this.markDone(new Set(failed.map((item) => item.id)));
 			const cause = failed.find((item) => item.error)?.error;
 			for (const item of failed)
-				this.settle(item.id, item.error ?? cause ?? cancelledError());
+				this.settle(item.id, item.error ?? cause ?? cancelledError(), true);
 		}
 		const targets = this.pendingIn(installDir);
 		if (!targets.length) return;
@@ -1334,8 +1366,11 @@ class DownloadQueue {
 			if (controller && item.download)
 				this.resumed.set(item.id, { installDir, download: item.download });
 			// A running one settles its waiters when it stops
-			if (controller) controller.abort();
-			else this.settle(item.id, cancelledError());
+			if (controller) {
+				this.tellEnded(item.id, cancelledError());
+				this.stopped.add(item.id);
+				controller.abort();
+			} else this.settle(item.id, cancelledError());
 		}
 		this.markDone(new Set(targets.map((item) => item.id)));
 	};

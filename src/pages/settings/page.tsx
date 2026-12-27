@@ -48,7 +48,13 @@ const LauncherSettingsScreen = () => {
 			<main className="@container flex h-full min-w-0 grow flex-col">
 				<SettingsBody section={section}>
 					{section === "launcher" && <LauncherSettings />}
-					{section === "downloads" && <DownloadsSettings />}
+					{section === "downloads" && (
+						<DownloadsSettings
+							onSettings={() =>
+								setLocation("~/settings/launcher", { replace: true })
+							}
+						/>
+					)}
 				</SettingsBody>
 			</main>
 		</div>

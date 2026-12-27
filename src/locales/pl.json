@@ -1459,6 +1459,14 @@
         "footer": "Tylko ruch i operacje na plikach samego launchera. Ruch Steama jest szacowany i może być zawyżony.",
         "title": "Ostatnie 2 minuty"
       },
+      "after": {
+        "settings": {
+          "hint": "Godziny, aktualizacje gier i pobieranie w trakcie gry",
+          "label": "Ustawienia pobierania",
+          "open": "Otwórz ustawienia"
+        },
+        "title": "Więcej"
+      },
       "chart": {
         "ago": "{seconds} s temu",
         "disk": "Pliki launchera",
@@ -1480,6 +1488,16 @@
         "space": "Wolne {free} z {total}",
         "title": "Dyski",
         "used": "Tu trafiają pobierania"
+      },
+      "history": {
+        "cancelled": "Anulowane",
+        "clear": "Wyczyść historię",
+        "copy": "Kopia ze Steama",
+        "done": "Ukończone",
+        "empty": "Nic się jeszcze nie pobrało.",
+        "failed": "Nieudane",
+        "move": "Przeniesienie do innego folderu",
+        "title": "Historia"
       },
       "queue": {
         "count": "{count, plural, one {# element} few {# elementy} many {# elementów} other {# elementu}}",
@@ -1512,6 +1530,9 @@
         "sent": "Wysyłanie: {speed}",
         "speed": "Prędkość pobierania",
         "unavailable": "Niedostępne"
+      },
+      "tabs": {
+        "label": "Pobieranie"
       },
       "when": {
         "awake": {

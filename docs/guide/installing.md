@@ -40,8 +40,8 @@ own is going, and **Downloads** in the sidebar shows all of them.
 | Stop it | **Cancel download**. Finished files stay, so starting again is quicker. On a first install you can tick **Also delete the files downloaded so far**. |
 | Try a failed one again | **Retry**. Files that already arrived aren't downloaded again. |
 | Change the order | The arrows on the Downloads page, or right-click a game. |
-| Download at night | **Download only between** on the Downloads page. **When everything is done** can turn the computer off at the end. |
-| Play while something downloads | **While a game is running** on the Downloads page: limit the speed, or pause. |
+| Download at night | **Download only between** in **Launcher settings**. On the Downloads page, **When everything is done** can turn the computer off at the end. |
+| Play while something downloads | **While a game is running** in **Launcher settings**: limit the speed, or pause. |
 
 **"Waiting for you"** means a download site opened in a window: confirm that
 you're human, or click its download button. The launcher never does that for
@@ -86,10 +86,10 @@ whatever is missing or damaged.
 ## Updates
 
 When a version you have gets new files, its page shows **Update available**.
-**Downloads** lists every game with an update, and **Update all** gets them
+**Downloads → Updates** lists every game with an update, and **Update all** gets them
 together, except for the ones you're playing.
 
-**Game updates**, on the Downloads page, says what happens when one is out. A game's
+**Game updates**, in **Launcher settings**, says what happens when one is out. A game's
 own **Settings → Instance → Updates** can say otherwise.
 
 | Choice | What it does |

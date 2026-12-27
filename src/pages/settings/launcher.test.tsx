@@ -63,6 +63,8 @@ test("puts a switch back when it could not be saved", async () => {
 	const tray = await screen.findByRole("switch", {
 		name: "Keep running in the background",
 	});
+	// The page may still be saving the folder of a first start
+	await waitFor(() => expect(backend.preferences.has("storage")).toBe(true));
 	backend.on("plugin:store|set", () => {
 		throw "disk full";
 	});

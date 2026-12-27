@@ -1459,6 +1459,14 @@
         "footer": "Only the launcher's own traffic and file activity. Steam traffic is estimated and can read high.",
         "title": "Last 2 minutes"
       },
+      "after": {
+        "settings": {
+          "hint": "Hours, game updates and what downloads do while you play",
+          "label": "Download settings",
+          "open": "Open settings"
+        },
+        "title": "More"
+      },
       "chart": {
         "ago": "{seconds} s ago",
         "disk": "Launcher's file activity",
@@ -1480,6 +1488,16 @@
         "space": "{free} free of {total}",
         "title": "Drives",
         "used": "Downloads go here"
+      },
+      "history": {
+        "cancelled": "Cancelled",
+        "clear": "Clear history",
+        "copy": "Copied from Steam",
+        "done": "Finished",
+        "empty": "Nothing has downloaded yet.",
+        "failed": "Failed",
+        "move": "Moved to another folder",
+        "title": "History"
       },
       "queue": {
         "count": "{count, plural, one {# item} other {# items}}",
@@ -1512,6 +1530,9 @@
         "sent": "Out: {speed}",
         "speed": "Download speed",
         "unavailable": "Not available"
+      },
+      "tabs": {
+        "label": "Downloads"
       },
       "when": {
         "awake": {

@@ -177,6 +177,42 @@ test("lists a download that fails now", async () => {
 	expect(screen.getByText("1 item")).toBeTruthy();
 });
 
+test("keeps what went through the queue in the history", async () => {
+	vi.spyOn(console, "error").mockImplementation(() => {});
+	const { screen, user, backend, started } = await show(
+		[job("alpha"), job("beta"), job("gamma")],
+		{
+			commands: {
+				download_file: ({ dir }) => {
+					if (dir === folderOf("alpha")) return null;
+					if (dir === folderOf("beta"))
+						throw { key: "errors.download.http_failed", values: {} };
+					return new Promise(() => {});
+				},
+			},
+		},
+	);
+	await waitFor(() => expect(started()).toHaveLength(3));
+	const tab = await screen.findByRole("tab", { name: "History" });
+	await user.click(tab);
+	const rows = () =>
+		within(screen.getByRole("tabpanel"))
+			.queryAllByRole("listitem")
+			.map((row) => row.textContent);
+	await waitFor(() => expect(rows()).toHaveLength(2));
+	expect(rows()[0]).toContain("Beta");
+	expect(rows()[0]).toContain("The server did not send the file.");
+	expect(rows()[1]).toContain("Alpha");
+	expect(rows()[1]).toContain("Game files");
+	expect(rows()[1]).toContain("Finished");
+	const saved = "C:\\Config\\download-history.json";
+	await waitFor(() => expect(backend.files.exists(saved)).toBe(true));
+
+	await user.click(screen.getByRole("button", { name: "Clear history" }));
+	expect(await screen.findByText("Nothing has downloaded yet.")).toBeTruthy();
+	await waitFor(() => expect(backend.files.exists(saved)).toBe(false));
+});
+
 test("shows the drives and whether what waits fits", async () => {
 	const { screen } = await show([job("alpha")], {
 		commands: {
@@ -220,7 +256,7 @@ test("points at the first group of a page that fits whole", async () => {
 			return new DOMRect(0, groups.indexOf(this) * 200, 0, 0);
 		},
 	);
-	const { screen } = await show([]);
+	const { screen } = await renderApp("/settings/launcher", { registry: games });
 	const index = await screen.findByRole("navigation", { name: "On this page" });
 	const [first, ...others] = within(index).getAllByRole("button");
 	await waitFor(() =>
