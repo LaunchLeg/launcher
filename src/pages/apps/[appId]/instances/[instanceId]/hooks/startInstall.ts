@@ -115,13 +115,13 @@ const useStartInstall = ({
 		if (!dir) return;
 		setInstanceDir(dir);
 		openDialog("download-dialog");
-		// A dialog focuses its first radio, picked or not: the arrow keys
-		// should go on from the one picked
-		document
-			.querySelector<HTMLInputElement>(
+		// A dialog focuses its first control: the arrow keys should go on from
+		// the radio that is picked, and a field nobody asked for stays unmarked
+		(
+			document.querySelector<HTMLElement>(
 				'#download-dialog input[type="radio"]:checked',
-			)
-			?.focus();
+			) ?? document.getElementById("download-dialog")
+		)?.focus();
 		estimate.loadSizes(otherDownloadsFor(variant));
 		await estimate.loadManifests(steamDownloadsFor(variant));
 	};

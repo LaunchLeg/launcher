@@ -2471,14 +2471,19 @@
         "freed": "Counts the {size} the old version frees",
         "more_unknown": "Some sizes are unknown, so it may be more",
         "more_unpacked": "Archives take more space once unpacked",
+        "not_given": "The author gave no download size",
         "unknown": "Unknown"
       },
       "space": {
         "calculating": "Calculating space...",
-        "short": "Not enough free space on this disk"
+        "short": "Not enough free space on this disk",
+        "unreadable": "Can't read the free space here. Pick another folder."
       },
       "speed": "{speed}/s",
-      "step": "Step {step} of {steps}"
+      "step": "Step {step} of {steps}",
+      "waiting": {
+        "library": "Reading your library..."
+      }
     },
     "facts": {
       "downloaded": "Downloaded so far",

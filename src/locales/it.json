@@ -2471,14 +2471,19 @@
         "freed": "Include i {size} liberati dalla vecchia versione",
         "more_unknown": "Alcune dimensioni sono sconosciute, quindi potrebbe essere di più",
         "more_unpacked": "Gli archivi occupano più spazio una volta estratti",
+        "not_given": "L'autore non ha indicato la dimensione del download",
         "unknown": "Sconosciuta"
       },
       "space": {
         "calculating": "Calcolo dello spazio...",
-        "short": "Spazio libero insufficiente su questo disco"
+        "short": "Spazio libero insufficiente su questo disco",
+        "unreadable": "Impossibile leggere lo spazio libero qui. Scegli un'altra cartella."
       },
       "speed": "{speed}/s",
-      "step": "Passaggio {step} di {steps}"
+      "step": "Passaggio {step} di {steps}",
+      "waiting": {
+        "library": "Lettura della libreria..."
+      }
     },
     "facts": {
       "downloaded": "Scaricati finora",

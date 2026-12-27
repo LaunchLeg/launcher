@@ -101,7 +101,7 @@ const useDownloadEstimate = (game: string) => {
 	const estimate = (
 		steamDownloads: SteamDownloadConfig[],
 		otherDownloads: DownloadConfig[],
-		diskSpace: DiskSpace | undefined,
+		diskSpace: DiskSpace | null | undefined,
 		// What the registry says the instance takes once installed
 		instanceSize?: number,
 	) => {

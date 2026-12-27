@@ -82,6 +82,8 @@ const Dialog = ({
 		// biome-ignore lint/a11y/useKeyWithClickEvents: native Escape handling
 		<dialog
 			id={id}
+			// Can take the focus itself, where no control should have it
+			tabIndex={-1}
 			aria-labelledby={title ? `${labelId}-title` : undefined}
 			aria-describedby={description ? `${labelId}-description` : undefined}
 			onClose={onClose}

@@ -6,16 +6,22 @@ import { errorMessage } from "#lib/core/i18n.js";
 import { noteError } from "#lib/core/recentErrors.js";
 import { checkDiskSpace, type DiskSpace } from "#lib/core/utils.js";
 
+/** The space of the disk a folder is on; null when it can't be read. */
 const useDiskSpace = (path?: string) => {
-	const [diskSpace, setDiskSpace] = useState<DiskSpace>();
+	const [diskSpace, setDiskSpace] = useState<DiskSpace | null>();
 
 	useEffect(() => {
 		if (!path) return;
 		// Another folder was asked about since: its answer is the one to show
 		let stale = false;
-		checkDiskSpace(path).then((space) => {
-			if (!stale) setDiskSpace(space);
-		});
+		checkDiskSpace(path)
+			.catch((err) => {
+				console.warn("Reading the free space failed:", err);
+				return null;
+			})
+			.then((space) => {
+				if (!stale) setDiskSpace(space);
+			});
 		return () => {
 			stale = true;
 		};

@@ -126,7 +126,10 @@ const InstanceCards = ({
 			!!appData.screenshots?.length && (
 				<ScreenshotsCard app={appData} {...card} />
 			),
-		folder: () => own && <FolderCard dir={own.installPath} space={diskSpace} />,
+		folder: () =>
+			own && (
+				<FolderCard dir={own.installPath} space={diskSpace ?? undefined} />
+			),
 	};
 	const systems = instanceVariants(appData, instanceData);
 	const needed = offer?.tools.neededTool;
@@ -146,7 +149,10 @@ const InstanceCards = ({
 			mods.registryMods > 0 && (
 				<OfferedModsCard names={mods.offered} height={card.height} />
 			),
-		size: () => offer?.size && <SizeCard size={offer.size} space={diskSpace} />,
+		size: () =>
+			offer?.size && (
+				<SizeCard size={offer.size} space={diskSpace ?? undefined} />
+			),
 	};
 	const shown = layout.filter(
 		(card) => !card.hidden && (customizing || contents[card.id](card)),

@@ -19,7 +19,7 @@ const SteamCopy = ({
 	game: SteamGame;
 	// Whether it is the version picked; undefined when it can't be told
 	version: SteamVersion | undefined;
-	diskSpace: DiskSpace | undefined;
+	diskSpace: DiskSpace | null | undefined;
 	disabled: boolean;
 	onCopy: () => void;
 }) => {

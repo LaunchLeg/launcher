@@ -55,7 +55,8 @@ interface DownloadDialogProps {
 	manifestReady: boolean;
 	probesDone: boolean;
 	// Free space, with what removing the replaced versions frees on the disk
-	diskSpace: DiskSpace | undefined;
+	// null when it can't be read
+	diskSpace: DiskSpace | null | undefined;
 	freedBytes: number;
 	// The installed versions removed first (an app with singleInstance)
 	replacing: { name: string; folder: string }[];
@@ -154,11 +155,23 @@ const DownloadDialog = ({
 	const hasVersion =
 		!!registryChoice || showVariant || offeredChoices.length > 0;
 	const hasContent = !!(requiredMods || tool || addons || modOptions);
+	// Nothing at all is known: said once, not in every figure
+	const noSizes =
+		sizeUnknown && diskUnknown && downloadBytes <= 0 && diskBytes <= 0;
+	const free = {
+		label: t("version.download.size.free"),
+		value: diskSpace ? bytesToSize(diskSpace.availableBytes) : "",
+		hint: freedBytes
+			? t("version.download.size.freed", { size: bytesToSize(freedBytes) })
+			: undefined,
+		short: notEnoughSpace,
+	};
 	const sizes = [
 		{
 			label: t("version.download.size.download"),
 			value: sizeValue(downloadBytes, sizeUnknown),
 			hint: sizeUnknown ? t("version.download.size.more_unknown") : undefined,
+			short: false,
 		},
 		{
 			label: t("version.download.size.disk"),
@@ -168,17 +181,11 @@ const DownloadDialog = ({
 				: diskUnknown
 					? t("version.download.size.more_unknown")
 					: undefined,
+			short: false,
 		},
-		{
-			label: t("version.download.size.free"),
-			value: diskSpace ? bytesToSize(diskSpace.availableBytes) : "",
-			hint: freedBytes
-				? t("version.download.size.freed", { size: bytesToSize(freedBytes) })
-				: undefined,
-			short: notEnoughSpace,
-		},
+		free,
 	];
-	const sized = manifestReady && probesDone && !!diskSpace;
+	const sized = !loading && manifestReady && probesDone && !!diskSpace;
 
 	return (
 		<Dialog
@@ -326,23 +333,34 @@ const DownloadDialog = ({
 			)}
 			{/* Stays in view while a long list of mods scrolls under it */}
 			<div className="sticky -bottom-4 z-10 -mx-4 -mb-4 flex flex-row items-center justify-between gap-4 border-t border-line bg-surface px-4 py-3">
-				{sized ? (
+				{diskSpace === null ? (
+					<span className="text-xs leading-4.5 text-danger-fg">
+						{t("version.download.space.unreadable")}
+					</span>
+				) : sized ? (
 					<div className="flex min-w-0 flex-col gap-0.5">
 						<dl className="flex min-w-0 flex-row gap-5 tabular-nums">
-							{sizes.map(({ label, value, hint, short }) => (
-								<div key={label} className="flex min-w-0 flex-col">
-									<dt className="text-[11px] leading-4 text-fg-faint">
-										{label}
-									</dt>
-									<dd
-										title={hint}
-										className={`text-sm leading-5 font-medium ${short ? "text-danger-fg" : "text-fg"} ${hint ? "cursor-help" : ""}`}
-									>
-										{value}
-									</dd>
-								</div>
-							))}
+							{(noSizes ? [free] : sizes).map(
+								({ label, value, hint, short }) => (
+									<div key={label} className="flex min-w-0 flex-col">
+										<dt className="text-[11px] leading-4 text-fg-faint">
+											{label}
+										</dt>
+										<dd
+											title={hint}
+											className={`text-sm leading-5 font-medium ${short ? "text-danger-fg" : "text-fg"} ${hint ? "cursor-help" : ""}`}
+										>
+											{value}
+										</dd>
+									</div>
+								),
+							)}
 						</dl>
+						{noSizes && (
+							<span className="text-xs leading-4.5 text-fg-subtle">
+								{t("version.download.size.not_given")}
+							</span>
+						)}
 						{notEnoughSpace && (
 							<span className="text-xs leading-4.5 text-danger-fg">
 								{t("version.download.space.short")}
@@ -352,7 +370,9 @@ const DownloadDialog = ({
 				) : (
 					<div className="flex flex-row items-center gap-2 text-xs text-fg-subtle">
 						<Spinner className="size-3 fill-spinner text-spinner-track" />
-						{t("version.download.space.calculating")}
+						{loading
+							? t("version.download.waiting.library")
+							: t("version.download.space.calculating")}
 					</div>
 				)}
 				<Button

@@ -2471,14 +2471,19 @@
         "freed": "Wlicza {size} zwolnione przez starą wersję",
         "more_unknown": "Części rozmiarów nie znamy, więc może być więcej",
         "more_unpacked": "Archiwa po rozpakowaniu zajmują więcej miejsca",
+        "not_given": "Autor nie podał rozmiaru",
         "unknown": "Nieznany"
       },
       "space": {
         "calculating": "Obliczanie miejsca...",
-        "short": "Za mało wolnego miejsca na tym dysku"
+        "short": "Za mało wolnego miejsca na tym dysku",
+        "unreadable": "Nie da się odczytać wolnego miejsca w tym folderze. Wybierz inny."
       },
       "speed": "{speed}/s",
-      "step": "Krok {step} z {steps}"
+      "step": "Krok {step} z {steps}",
+      "waiting": {
+        "library": "Wczytywanie biblioteki..."
+      }
     },
     "facts": {
       "downloaded": "Pobrano do tej pory",
