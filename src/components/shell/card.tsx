@@ -65,6 +65,9 @@ interface GameCardProps {
 	// A short note after the name, on its line
 	note?: ReactNode;
 	badge?: ReactNode;
+	// A line over the art while the card is pointed at or has the focus. The
+	// game's page says the same, so it isn't read out as part of the link.
+	details?: ReactNode;
 	// How far its download is, 0 to 100
 	percent?: number;
 	// Greyed out, for a game this machine cannot run
@@ -87,6 +90,7 @@ const GameCard = ({
 	sub,
 	note,
 	badge,
+	details,
 	percent,
 	dim = false,
 	query = "",
@@ -132,6 +136,14 @@ const GameCard = ({
 					{app.platform && (
 						<span className="absolute top-1.5 right-1.5 inline-flex h-5.5 max-w-[calc(50%-0.75rem)] flex-row items-center truncate rounded-chip bg-surface/90 px-2 text-[11px] font-medium text-fg-soft shadow-(--shadow-overlay) ring-1 ring-line-overlay ring-inset backdrop-blur-sm">
 							{platformName(app.platform)}
+						</span>
+					)}
+					{details && (
+						<span
+							aria-hidden="true"
+							className="absolute inset-x-0 bottom-0 flex flex-row items-center gap-2 bg-linear-to-t from-canvas/95 to-transparent px-2.5 pt-7 pb-2 text-xs text-fg-soft opacity-0 transition-opacity duration-150 ease-out-quint group-focus-within:opacity-100 group-hover:opacity-100 empty:hidden"
+						>
+							{details}
 						</span>
 					)}
 					{percent !== undefined && (

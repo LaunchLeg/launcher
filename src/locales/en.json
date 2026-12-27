@@ -88,7 +88,8 @@
       "tags": "Tags",
       "tags_clear": "Clear",
       "tags_none": "No tags match",
-      "tags_search": "Search tags"
+      "tags_search": "Search tags",
+      "title": "Filters"
     },
     "in_library": "In library",
     "index": "Jump to letter",

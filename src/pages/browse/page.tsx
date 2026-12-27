@@ -4,6 +4,7 @@ import {
 	RiCloseLine,
 	RiComputerLine,
 	RiEyeOffLine,
+	RiFilter3Line,
 	RiPuzzle2Line,
 	RiSearchLine,
 	RiStackLine,
@@ -70,6 +71,7 @@ import {
 	setBrowseSort,
 } from "#lib/settings/preferences.js";
 import { toolApp } from "#lib/tools/core.js";
+import CardDetails from "#pages/browse/components/cardDetails.js";
 import TagFilter from "#pages/browse/components/tagFilter.js";
 import type { ToolDetails } from "#schema/registry.js";
 
@@ -86,7 +88,7 @@ interface ChipProps {
 	onToggle: () => void;
 }
 
-// A filter that is on or off. Narrow pages show only its icon until it is on.
+// A filter that is on or off.
 const Chip = ({ label, icon: Icon, pressed, onToggle }: ChipProps) => (
 	<button
 		type="button"
@@ -102,7 +104,7 @@ const Chip = ({ label, icon: Icon, pressed, onToggle }: ChipProps) => (
 		<Icon
 			className={`size-4 shrink-0 ${pressed ? "text-highlight" : "text-fg-faint"}`}
 		/>
-		<span className={pressed ? "" : "sr-only @4xl:not-sr-only"}>{label}</span>
+		{label}
 	</button>
 );
 
@@ -141,6 +143,7 @@ const Browse = () => {
 	const [hideLibrary, setHideLibrary] = useState(browseMemory.hideLibrary);
 	const [mods, setMods] = useState(browseMemory.mods);
 	const [playable, setPlayable] = useState(browseMemory.playable);
+	const [showFilters, setShowFilters] = useState(false);
 	const [chosenTags, setChosenTags] = useState(browseMemory.tags);
 	const [tagMatch, setTagMatchState] = useState(browseMemory.tagMatch);
 	const [platform, setPlatform] = useState(browseMemory.platform ?? "");
@@ -286,12 +289,13 @@ const Browse = () => {
 			),
 		[games, filter, facts, tagLabel, filtered],
 	);
-	const filtersOn =
-		filter.hideLibrary ||
-		filter.mods ||
-		filter.playable ||
-		filter.tags.length > 0 ||
-		!!filter.platform;
+	const filtersOn = [
+		filter.hideLibrary,
+		filter.mods,
+		filter.playable,
+		filter.tags.length > 0,
+		!!filter.platform,
+	].filter(Boolean).length;
 	const byLetter =
 		!filter.query.trim() && sort === "name" && results.length >= LETTERS_FROM;
 	const groups = useMemo(
@@ -479,6 +483,7 @@ const Browse = () => {
 				dim={!runsHere}
 				percent={download?.percent}
 				badge={badgeFor(app.id, !!game, download, runsHere)}
+				details={<CardDetails app={app} />}
 				onContextMenu={menu(() => gameMenu(app))}
 			/>
 		);
@@ -516,70 +521,91 @@ const Browse = () => {
 			>
 				{tools && (
 					<div className="flex flex-row flex-wrap items-center gap-2 pr-10 pb-2.5 pl-6">
-						<Chip
-							label={t("browse.filter.hide_library")}
-							icon={RiEyeOffLine}
-							pressed={hideLibrary}
-							onToggle={() => {
-								browseMemory.hideLibrary = !hideLibrary;
-								setHideLibrary(!hideLibrary);
-							}}
-						/>
-						{anyMods && (
+						{/* A narrow page keeps the filters behind one button */}
+						<button
+							type="button"
+							aria-expanded={showFilters}
+							onClick={() => setShowFilters(!showFilters)}
+							className={`inline-flex h-9 shrink-0 cursor-pointer flex-row items-center gap-1.5 rounded-field border px-3 text-[13px] transition-colors duration-150 ease-out-quint outline-none focus-visible:ring-2 focus-visible:ring-focus/60 @4xl:hidden ${
+								filtersOn || showFilters
+									? "border-focus/60 bg-tint-strong text-fg-strong"
+									: "border-line-field bg-well text-fg-muted hover:border-line-hover hover:text-fg"
+							}`}
+						>
+							<RiFilter3Line className="size-4 shrink-0" />
+							{t("browse.filter.title")}
+							{filtersOn > 0 && (
+								<span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-pill bg-button-primary px-1 text-[11px] font-medium text-button-primary-fg tabular-nums">
+									{filtersOn}
+								</span>
+							)}
+						</button>
+						<div className={showFilters ? "contents" : "hidden @4xl:contents"}>
 							<Chip
-								label={t("browse.filter.mods")}
-								icon={RiPuzzle2Line}
-								pressed={mods}
+								label={t("browse.filter.hide_library")}
+								icon={RiEyeOffLine}
+								pressed={hideLibrary}
 								onToggle={() => {
-									browseMemory.mods = !mods;
-									setMods(!mods);
+									browseMemory.hideLibrary = !hideLibrary;
+									setHideLibrary(!hideLibrary);
 								}}
 							/>
-						)}
-						<Chip
-							label={t("browse.filter.playable")}
-							icon={RiComputerLine}
-							pressed={playable}
-							onToggle={() => {
-								browseMemory.playable = !playable;
-								setPlayable(!playable);
-							}}
-						/>
-						{platforms.length > 0 && (
-							<Select
-								value={listedPlatform}
-								options={[
-									{ value: "", label: t("browse.filter.any_platform") },
-									...platforms.map((listed) => ({
-										value: listed,
-										label: platformName(listed),
-									})),
-								]}
-								onChange={choosePlatform}
-								aria-label={t("browse.filter.platform")}
-								className="w-44 shrink-0"
+							{anyMods && (
+								<Chip
+									label={t("browse.filter.mods")}
+									icon={RiPuzzle2Line}
+									pressed={mods}
+									onToggle={() => {
+										browseMemory.mods = !mods;
+										setMods(!mods);
+									}}
+								/>
+							)}
+							<Chip
+								label={t("browse.filter.playable")}
+								icon={RiComputerLine}
+								pressed={playable}
+								onToggle={() => {
+									browseMemory.playable = !playable;
+									setPlayable(!playable);
+								}}
 							/>
-						)}
-						{tags.length > 0 && (
-							<TagFilter
-								tags={tags}
-								selected={listedTags}
-								match={tagMatch}
-								counts={tagCounts}
-								onChange={setTags}
-								onMatchChange={setTagMatch}
-							/>
-						)}
-						{filtersOn && (
-							<button
-								type="button"
-								onClick={clearFilters}
-								className="inline-flex h-9 shrink-0 cursor-pointer flex-row items-center gap-1 rounded-button px-2.5 text-[13px] text-fg-subtle transition-colors duration-150 ease-out-quint outline-none hover:bg-tint-strong hover:text-fg focus-visible:ring-2 focus-visible:ring-focus/60"
-							>
-								<RiCloseLine className="size-4" />
-								{t("browse.filter.clear")}
-							</button>
-						)}
+							{platforms.length > 0 && (
+								<Select
+									value={listedPlatform}
+									options={[
+										{ value: "", label: t("browse.filter.any_platform") },
+										...platforms.map((listed) => ({
+											value: listed,
+											label: platformName(listed),
+										})),
+									]}
+									onChange={choosePlatform}
+									aria-label={t("browse.filter.platform")}
+									className="w-44 shrink-0"
+								/>
+							)}
+							{tags.length > 0 && (
+								<TagFilter
+									tags={tags}
+									selected={listedTags}
+									match={tagMatch}
+									counts={tagCounts}
+									onChange={setTags}
+									onMatchChange={setTagMatch}
+								/>
+							)}
+							{filtersOn > 0 && (
+								<button
+									type="button"
+									onClick={clearFilters}
+									className="inline-flex h-9 shrink-0 cursor-pointer flex-row items-center gap-1 rounded-button px-2.5 text-[13px] text-fg-subtle transition-colors duration-150 ease-out-quint outline-none hover:bg-tint-strong hover:text-fg focus-visible:ring-2 focus-visible:ring-focus/60"
+								>
+									<RiCloseLine className="size-4" />
+									{t("browse.filter.clear")}
+								</button>
+							)}
+						</div>
 						<span className="grow" />
 						{/* The head shows how many there are; this, how many are left */}
 						{results.length !== games.length && (
@@ -677,7 +703,7 @@ const Browse = () => {
 							{t("browse.search.clear")}
 						</Button>
 					)}
-					{filtersOn && (
+					{filtersOn > 0 && (
 						<Button onClick={clearFilters}>{t("browse.filter.clear")}</Button>
 					)}
 				</EmptyState>
