@@ -19,6 +19,8 @@ it("sets the launcher's version and no dependency's", () => {
 		"src-tauri/tauri.conf.json": '{\n\t"version": "1.0.0"\n}\n',
 		"src-tauri/Cargo.toml":
 			'[package]\nname = "a"\nversion = "1.0.0"\n\n[dependencies.b]\nversion = "1.0.0"\n',
+		"src-tauri/Cargo.lock":
+			'[[package]]\nname = "launchleg"\nversion = "1.0.0"\n\n[[package]]\nname = "z"\nversion = "1.0.0"\n',
 	};
 	fs.mkdirSync(path.join(root, "src-tauri"));
 	for (const [name, text] of Object.entries(files))

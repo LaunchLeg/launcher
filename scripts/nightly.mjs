@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Sets the version of a nightly build in the three files that keep it, and
- * prints it: the next patch with the day, like 1.0.1-nightly.20260131, which is
- * newer than 1.0.0 and older than 1.0.1. The nightly workflow runs it in each
- * of its jobs; the change is never committed.
+ * Sets the version of a nightly build in the files that keep it, and prints it:
+ * the next patch with the day, like 1.0.1-nightly.20260131, which is newer than
+ * 1.0.0 and older than 1.0.1. Cargo.lock has it too, as licenses.mjs reads it
+ * with --locked. The nightly workflow runs this in each of its jobs; the change
+ * is never committed.
  *
  *   node scripts/nightly.mjs 20260131
  */
@@ -34,6 +35,7 @@ const setNightlyVersion = (root, day) => {
 		["package.json", `"version": "${version}"`],
 		["src-tauri/tauri.conf.json", `"version": "${version}"`],
 		["src-tauri/Cargo.toml", `\nversion = "${version}"`],
+		["src-tauri/Cargo.lock", `\nname = "launchleg"\nversion = "${version}"`],
 	]) {
 		const text = fs.readFileSync(file(name), "utf8");
 		if (!text.includes(line)) throw new Error(`${name}: not at ${version}`);
