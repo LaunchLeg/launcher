@@ -1465,6 +1465,22 @@
       "title": "Script interrotto"
     }
   },
+  "selection": {
+    "clear": "Annulla selezione",
+    "confirm": {
+      "description": "Elimina le cartelle qui sotto con tutto il loro contenuto.",
+      "freed": "Libera {size}",
+      "title": "Disinstallare {count, plural, one {# installazione} other {# installazioni}}?"
+    },
+    "count": "{count, plural, one {# gioco selezionato} other {# giochi selezionati}}",
+    "deselect": "Deseleziona",
+    "label": "Giochi selezionati",
+    "move": "Sposta",
+    "not_game": "Il file del gioco non è in questa cartella. Disinstallalo dalle impostazioni del gioco.",
+    "select": "Seleziona",
+    "selected": "Selezionato",
+    "uninstall": "Disinstalla..."
+  },
   "settings": {
     "app": {
       "args": {

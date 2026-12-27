@@ -1,4 +1,5 @@
 import {
+	RiCheckLine,
 	RiGamepadLine,
 	RiPlayFill,
 	RiStarFill,
@@ -79,6 +80,10 @@ interface GameCardProps {
 	// Whether it is a favourite, and what changes that: a star over the art
 	favourite?: boolean;
 	onFavourite?: () => void;
+	// While games are being selected: whether this one is. A click selects
+	// it then, and with Ctrl at any time.
+	selected?: boolean;
+	onSelect?: () => void;
 	// Its right-click menu (see useContextMenu)
 	onContextMenu?: MouseEventHandler<HTMLElement>;
 }
@@ -97,11 +102,20 @@ const GameCard = ({
 	onLaunch,
 	favourite = false,
 	onFavourite,
+	selected,
+	onSelect,
 	onContextMenu,
 }: GameCardProps) => {
 	const t = useTranslations();
 	// The art that failed to load, so a new address is tried again
 	const [failed, setFailed] = useState<string>();
+	const selecting = selected !== undefined;
+	// Caught first: the link's own handler leaves a click with Ctrl alone
+	const onClick: MouseEventHandler = (event) => {
+		if (!onSelect || !(selecting || event.ctrlKey || event.metaKey)) return;
+		event.preventDefault();
+		onSelect();
+	};
 	return (
 		// biome-ignore lint/a11y/noStaticElementInteractions: a right-click menu; the Menu key opens it from the card's link, which it bubbles from
 		<div
@@ -111,6 +125,7 @@ const GameCard = ({
 			<div className="relative">
 				<Link
 					to={href}
+					onClickCapture={onClick}
 					className="relative block overflow-hidden rounded-app-card outline-0 outline-offset-3 outline-focus/60 focus-visible:outline-2"
 				>
 					{!app.assets.card || failed === app.assets.card ? (
@@ -133,6 +148,22 @@ const GameCard = ({
 					)}
 					<span className="pointer-events-none absolute inset-0 rounded-app-card ring-1 ring-line ring-inset group-hover:ring-line-bright" />
 					{badge}
+					{selecting && (
+						<span
+							className={`absolute inset-0 flex items-end rounded-app-card p-2 ${selected ? "bg-canvas/40 ring-2 ring-accent-400 ring-inset" : ""}`}
+						>
+							<span
+								className={`flex size-6 items-center justify-center rounded-chip border shadow-(--shadow-overlay) ${selected ? "border-transparent bg-button-primary text-button-primary-fg" : "border-line-hover bg-surface/90"}`}
+							>
+								{selected && (
+									<RiCheckLine
+										aria-label={t("selection.selected")}
+										className="size-4"
+									/>
+								)}
+							</span>
+						</span>
+					)}
 					{app.platform && (
 						<span className="absolute top-1.5 right-1.5 inline-flex h-5.5 max-w-[calc(50%-0.75rem)] flex-row items-center truncate rounded-chip bg-surface/90 px-2 text-[11px] font-medium text-fg-soft shadow-(--shadow-overlay) ring-1 ring-line-overlay ring-inset backdrop-blur-sm">
 							{platformName(app.platform)}
@@ -155,7 +186,7 @@ const GameCard = ({
 						</span>
 					)}
 				</Link>
-				{onLaunch && (
+				{onLaunch && !selecting && (
 					<button
 						type="button"
 						data-controller-skip
@@ -166,7 +197,7 @@ const GameCard = ({
 						{t("version.launch")}
 					</button>
 				)}
-				{onFavourite && (
+				{onFavourite && !selecting && (
 					<button
 						type="button"
 						aria-pressed={favourite}
@@ -189,6 +220,7 @@ const GameCard = ({
 			</div>
 			<Link
 				to={href}
+				onClickCapture={onClick}
 				tabIndex={-1}
 				className="flex min-w-0 flex-col gap-px px-0.5 outline-none"
 			>

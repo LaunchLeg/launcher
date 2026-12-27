@@ -377,7 +377,6 @@ const useLauncherSettings = (linux: boolean) => {
 	return {
 		draft,
 		limits,
-		storage: preferences.storage ?? "",
 		waiting,
 		applying,
 		apply: handleApply,

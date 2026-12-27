@@ -1465,6 +1465,22 @@
       "title": "Script stopped"
     }
   },
+  "selection": {
+    "clear": "Clear selection",
+    "confirm": {
+      "description": "This deletes the folders below with everything in them.",
+      "freed": "Frees {size}",
+      "title": "Uninstall {count, plural, one {# installation} other {# installations}}?"
+    },
+    "count": "{count, plural, one {# game selected} other {# games selected}}",
+    "deselect": "Deselect",
+    "label": "Selected games",
+    "move": "Move",
+    "not_game": "The game's file is not in this folder. Uninstall it from the game's settings.",
+    "select": "Select",
+    "selected": "Selected",
+    "uninstall": "Uninstall..."
+  },
   "settings": {
     "app": {
       "args": {

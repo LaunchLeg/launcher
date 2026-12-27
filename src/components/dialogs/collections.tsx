@@ -14,8 +14,8 @@ const NAME_DIALOG = "collection-name-dialog";
 const DELETE_DIALOG = "collection-delete-dialog";
 const NAME_LENGTH = 40;
 
-// The game the dialog is about: any menu opens the one dialog
-let chosen: AppDetails | undefined;
+// The games the dialog is about: any menu opens the one dialog
+let chosen: readonly AppDetails[] = [];
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
 	listeners.add(listener);
@@ -24,9 +24,9 @@ const subscribe = (listener: () => void) => {
 	};
 };
 
-/** Asks which collections a game is in. */
-const openGameCollections = (app: AppDetails) => {
-	chosen = app;
+/** Asks which collections a game is in, or several at once. */
+const openGameCollections = (...apps: AppDetails[]) => {
+	chosen = apps;
 	for (const listener of listeners) listener();
 	openDialog(GAME_DIALOG);
 };
@@ -67,16 +67,16 @@ const useCollectionName = (own?: { id: string; name: string }) => {
 	};
 };
 
-/** The collections a game is in, and one more. Mounted once, in the app. */
+/** The collections the games are in, and one more. Mounted once, in the app. */
 const GameCollectionsDialog = () => {
 	const t = useTranslations();
-	const app = useSyncExternalStore(subscribe, () => chosen);
+	const apps = useSyncExternalStore(subscribe, () => chosen);
 	const { collections, isIn, setIn, create } = useShelf();
 	const { name, setName, valid, field } = useCollectionName();
 	const add = (event: FormEvent) => {
 		event.preventDefault();
-		if (!app || !valid) return;
-		create(name, app.id);
+		if (!apps.length || !valid) return;
+		create(name, ...apps.map((app) => app.id));
 		setName(undefined);
 	};
 
@@ -85,10 +85,14 @@ const GameCollectionsDialog = () => {
 			id={GAME_DIALOG}
 			width="sm"
 			title={t("collections.title")}
-			description={app && t("collections.of_game", { name: app.name })}
+			description={
+				apps.length > 1
+					? t("library.count", { count: apps.length })
+					: apps[0] && t("collections.of_game", { name: apps[0].name })
+			}
 			onClose={() => setName(undefined)}
 		>
-			{app && collections.length > 0 && (
+			{apps.length > 0 && collections.length > 0 && (
 				<div className="flex max-h-72 flex-col overflow-y-auto">
 					{collections.map((collection) => (
 						// biome-ignore lint/a11y/noLabelWithoutControl: the switch in it
@@ -99,8 +103,10 @@ const GameCollectionsDialog = () => {
 							<span className="min-w-0 truncate">{collection.name}</span>
 							<Switch
 								aria-label={collection.name}
-								checked={isIn(collection.id, app.id)}
-								onCheckedChange={(on) => setIn(collection.id, app.id, on)}
+								checked={apps.every((app) => isIn(collection.id, app.id))}
+								onCheckedChange={(on) => {
+									for (const app of apps) setIn(collection.id, app.id, on);
+								}}
 							/>
 						</label>
 					))}

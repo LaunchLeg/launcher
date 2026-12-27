@@ -1465,6 +1465,22 @@
       "title": "Skrypt zatrzymany"
     }
   },
+  "selection": {
+    "clear": "Wyczyść zaznaczenie",
+    "confirm": {
+      "description": "Poniższe foldery zostaną usunięte z całą zawartością.",
+      "freed": "Zwolni {size}",
+      "title": "Odinstalować {count, plural, one {# instalację} few {# instalacje} many {# instalacji} other {# instalacji}}?"
+    },
+    "count": "{count, plural, one {Zaznaczono # grę} few {Zaznaczono # gry} many {Zaznaczono # gier} other {Zaznaczono # gry}}",
+    "deselect": "Odznacz",
+    "label": "Zaznaczone gry",
+    "move": "Przenieś",
+    "not_game": "W tym folderze nie ma pliku gry. Odinstaluj ją w ustawieniach gry.",
+    "select": "Zaznacz",
+    "selected": "Zaznaczona",
+    "uninstall": "Odinstaluj..."
+  },
   "settings": {
     "app": {
       "args": {

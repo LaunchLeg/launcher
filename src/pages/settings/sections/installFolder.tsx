@@ -14,11 +14,9 @@ import MoveGamesRow from "#pages/settings/sections/moveGames.js";
 /** Where new games go, and moving the ones there are, and what takes space. */
 const InstallFolderSection = ({
 	draft,
-	storage,
 	onStorage,
 }: {
 	draft: LauncherDraft;
-	storage: string;
 	onStorage: () => void;
 }) => {
 	const t = useTranslations();
@@ -48,7 +46,7 @@ const InstallFolderSection = ({
 					openLabel={t("common.open")}
 				/>
 			</SettingField>
-			<MoveGamesRow storage={storage} />
+			<MoveGamesRow />
 			<SettingRow
 				label={t("settings.storage.title")}
 				hint={t("settings.storage.hint")}

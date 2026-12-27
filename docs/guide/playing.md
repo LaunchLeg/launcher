@@ -8,6 +8,7 @@
 - [Links](#links)
 - [Favourites and collections](#favourites-and-collections)
 - [Your own name, pictures and note](#your-own-name-pictures-and-note)
+- [Several games at once](#several-games-at-once)
 - [What's new](#whats-new)
 - [Save backups](#save-backups)
 - [Games that open in a tool](#games-that-open-in-a-tool)
@@ -145,6 +146,14 @@ background, and a short note that shows on its page. They stay when the registry
 changes, and only you see them: shortcuts and Discord use the game's own name. The
 note is saved as plain text, so don't keep passwords in it. For a game you added
 yourself, change the name and cover where you [added it](#adding-a-game-from-your-computer).
+
+## Several games at once
+
+Hold Ctrl and click games in the library, or right-click one and choose **Select**;
+then a click is enough. The bar at the bottom can update, verify, move or uninstall
+them, or put them into collections. Uninstalling first lists the folders and how much
+space they free. Games that are running or in the queue are left out. Press Esc to
+clear the selection.
 
 ## What's new
 

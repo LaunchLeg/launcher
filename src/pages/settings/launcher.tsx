@@ -26,18 +26,15 @@ const LauncherSettings = ({ onStorage }: { onStorage: () => void }) => {
 	const providers = useProvidersInUse();
 	const auth = useAuth();
 	const compat = useCompatStatus();
-	const { draft, limits, storage, waiting, applying, apply } =
-		useLauncherSettings(compat.linux);
+	const { draft, limits, waiting, applying, apply } = useLauncherSettings(
+		compat.linux,
+	);
 
 	return (
 		<div className="flex flex-col gap-6">
 			<DisplaySection draft={draft} />
 			<BackgroundSection draft={draft} />
-			<InstallFolderSection
-				draft={draft}
-				storage={storage}
-				onStorage={onStorage}
-			/>
+			<InstallFolderSection draft={draft} onStorage={onStorage} />
 			<SaveBackupsSection />
 			<DownloadHoursSection />
 

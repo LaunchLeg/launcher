@@ -1,5 +1,6 @@
 import {
 	RiAddLine,
+	RiCheckboxMultipleLine,
 	RiCheckLine,
 	RiCompass3Line,
 	RiDeleteBinLine,
@@ -11,7 +12,7 @@ import {
 	RiSettings3Line,
 	RiStarLine,
 } from "@remixicon/react";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useState } from "react";
 import { useTranslations } from "use-intl";
 import { Link, Redirect, useLocation } from "wouter";
 import { openCollectionDelete } from "#components/dialogs/collections.js";
@@ -39,6 +40,7 @@ import {
 import browseMemory, { libraryMemory } from "#components/shell/memory.js";
 import { EmptyState, PageHead, ShellPage } from "#components/shell/page.js";
 import SearchField from "#components/shell/search.js";
+import SelectionBar from "#components/shell/selection.js";
 import useShelf from "#components/shell/shelf.js";
 import useFolderSizes from "#components/shell/sizes.js";
 import UnlistedGames from "#components/shell/unlisted.js";
@@ -125,6 +127,13 @@ const Library = () => {
 	const tagLabel = useTagLabel();
 	const [tab, setTab] = useState(libraryMemory.tab);
 	const tabs = useId();
+	const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+	const clearSelected = useCallback(() => setSelected(new Set()), []);
+	const toggleSelected = (appId: string) => {
+		const next = new Set(selected);
+		if (!next.delete(appId)) next.add(appId);
+		setSelected(next);
+	};
 
 	useEffect(() => {
 		getLibrarySort().then(setSort);
@@ -187,6 +196,8 @@ const Library = () => {
 		return shelf === FAVOURITES ? isFavourite(id) : isIn(shelf, id);
 	};
 	const inLibrary = [...games, ...tools];
+	// One uninstalled meanwhile is no longer selected
+	const selection = inLibrary.filter(({ app }) => selected.has(app.id));
 	// What no registry lists has no platform, and is in no collection
 	const unlisted = unlistedEntries(apps, entries);
 	const shownUnlisted =
@@ -299,7 +310,19 @@ const Library = () => {
 				}
 				favourite={isFavourite(appId)}
 				onFavourite={() => toggleFavourite(appId)}
-				onContextMenu={menu(() => gameMenu(game.app))}
+				selected={selection.length ? selected.has(appId) : undefined}
+				onSelect={() => toggleSelected(appId)}
+				onContextMenu={menu(() => [
+					...gameMenu(game.app),
+					"separator",
+					{
+						label: selected.has(appId)
+							? t("selection.deselect")
+							: t("selection.select"),
+						icon: RiCheckboxMultipleLine,
+						onSelect: () => toggleSelected(appId),
+					},
+				])}
 			/>
 		);
 	};
@@ -557,6 +580,9 @@ const Library = () => {
 						<UnlistedGames entries={shownUnlisted} />
 					)}
 				</div>
+			)}
+			{selection.length > 0 && (
+				<SelectionBar games={selection} onClear={clearSelected} />
 			)}
 		</ShellPage>
 	);

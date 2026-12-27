@@ -8,6 +8,7 @@ import { GameCollectionsDialog } from "#components/dialogs/collections.js";
 import { LogDialog } from "#components/dialogs/gameLog.js";
 import GameLookDialog from "#components/dialogs/gameLook.js";
 import LeaveSettingsDialog from "#components/dialogs/leaveSettings.js";
+import MoveGamesDialog from "#components/dialogs/moveGames.js";
 import OwnGameDialog from "#components/dialogs/ownGame.js";
 import { StartFailedDialog } from "#components/dialogs/startFailed.js";
 import { WhatsNewDialog } from "#components/dialogs/whatsNew.js";
@@ -132,6 +133,7 @@ function Launcher() {
 													<Accessibility />
 													<TrayMenu />
 													<StartFailedDialog />
+													<MoveGamesDialog />
 													{/* After the one it is opened from */}
 													<LogDialog />
 													<WhatsNewDialog />

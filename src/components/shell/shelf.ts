@@ -56,15 +56,15 @@ const useShelf = () => {
 			update((now) =>
 				setInCollection(now, collectionId, shelfGame(catalog, appId), on),
 			),
-		/** Makes a collection, with a game in it when one is given. */
-		create: (name: string, appId?: string) => {
+		/** Makes a collection, with the games given in it. */
+		create: (name: string, ...appIds: string[]) => {
 			const id = crypto.randomUUID();
 			update((now) =>
 				addCollection(
 					now,
 					id,
 					name,
-					appId ? [shelfGame(catalog, appId)] : undefined,
+					appIds.map((appId) => shelfGame(catalog, appId)),
 				),
 			);
 			return id;

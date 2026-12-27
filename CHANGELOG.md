@@ -20,6 +20,8 @@ can do now, not how it was done.
   remembers what you pick.
 - **Launching from the Library** no longer leaves it. The game's page opens only
   when there's something to answer or fix.
+- **Several games at once:** select games in the library with Ctrl and a click, then
+  update, verify, move or uninstall them together, or put them into collections.
 - **News:** the library shows the news of all your games in one list.
 - **Your own look:** give a game your own name, cover, background and a note.
 - **Browse** marks new games and versions, and shows a game's tags, size and mods when
