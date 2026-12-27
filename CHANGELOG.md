@@ -7,6 +7,7 @@ can do now, not how it was done.
 ## Unreleased
 
 - **What's new:** after an update, the launcher shows what changed.
+- **Save backups:** give a backup a name, and lock it so it's never deleted by itself.
 
 ## 1.0.0
 

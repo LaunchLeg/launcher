@@ -260,6 +260,18 @@ pub async fn delete_save_backup(
     blocking(move || store(&app, &app_id)?.delete(&file)).await
 }
 
+/// Names a backup ("" for no name), and locks it, so it is only deleted by hand
+#[tauri::command]
+pub async fn label_save_backup(
+    app: tauri::AppHandle,
+    app_id: String,
+    file: String,
+    name: String,
+    locked: bool,
+) -> Result<(), CommandError> {
+    blocking(move || store(&app, &app_id)?.label(&file, &name, locked)).await
+}
+
 /// The folder a game's backups are in, made when missing, to open it
 #[tauri::command]
 pub async fn save_backups_dir(

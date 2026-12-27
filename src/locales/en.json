@@ -478,6 +478,9 @@
     "keep_local_mod": {
       "failed": "Couldn't add your mod. Check that its files can be read and try again."
     },
+    "label_save_backup": {
+      "failed": "The backup could not be changed."
+    },
     "launcher": {
       "already_running": "This game is already running. Close it first.",
       "executable_missing": "The file to start, {file}, is not in the install folder.",
@@ -1339,10 +1342,14 @@
       "none": "The game has no saves yet."
     },
     "keep": {
-      "hint": "The oldest ones of a version are deleted.",
+      "hint": "The oldest ones of a version are deleted. Locked ones stay and don't count.",
       "label": "Backups to keep"
     },
+    "lock": "Lock, so it's never deleted by itself",
+    "lock_from": "Lock the backup from {date}",
     "made": "Backup made.",
+    "name": "Name this backup",
+    "name_of": "Name of the backup from {date}",
     "on_change": {
       "hint": "Before an update, a file check and uninstalling.",
       "label": "Back up before changes"
@@ -1368,7 +1375,8 @@
     "running": "Close the game to back up or restore its saves.",
     "title": "Saves",
     "total": "{count, plural, one {# backup} other {# backups}}, {size}",
-    "unchanged": "Nothing changed since the last backup."
+    "unchanged": "Nothing changed since the last backup.",
+    "unlock": "Unlock"
   },
   "screenshots": {
     "failed": "The picture could not be loaded.",

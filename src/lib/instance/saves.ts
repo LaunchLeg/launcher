@@ -53,6 +53,10 @@ interface SaveBackup {
 	files: number;
 	// Nothing changed since it was made, so no new one was
 	unchanged: boolean;
+	// What the player called it, "" for nothing
+	name: string;
+	// Never deleted to make room for a newer one
+	locked: boolean;
 }
 
 /** The saves there are now. */
@@ -139,6 +143,12 @@ const restoreBackup = (
 const deleteBackup = (appId: string, file: string) =>
 	invokeCommand<void>("delete_save_backup", { appId, file });
 
+/** Names a backup ("" for no name), and locks it or no longer does. */
+const labelBackup = (
+	appId: string,
+	{ file, name, locked }: Pick<SaveBackup, "file" | "name" | "locked">,
+) => invokeCommand<void>("label_save_backup", { appId, file, name, locked });
+
 const backupsDir = (appId: string) =>
 	invokeCommand<string>("save_backups_dir", { appId });
 
@@ -159,6 +169,7 @@ export {
 	deleteBackup,
 	findSaves,
 	KEEP_CHOICES,
+	labelBackup,
 	listBackups,
 	registrySaves,
 	restoreBackup,

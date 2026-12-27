@@ -147,6 +147,10 @@ are, pick the **Save folder** yourself: a folder with only that game's saves.
 | **Back up after playing** | Makes one whenever the game closes |
 | **Backups to keep** | How many stay for each version. 10 by default. |
 
+The pencil next to a backup gives it a name, such as "Before the last boss". The
+padlock locks it: a locked backup stays until you delete it yourself, and doesn't
+count towards **Backups to keep**.
+
 To go back, close the game and press **Restore** next to a backup. Your current
 saves are backed up first, so you can undo it. If the game also uses Steam Cloud,
 Steam may bring the newer saves back.

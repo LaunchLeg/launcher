@@ -478,6 +478,9 @@
     "keep_local_mod": {
       "failed": "Impossibile aggiungere la tua mod. Controlla che i suoi file siano leggibili e riprova."
     },
+    "label_save_backup": {
+      "failed": "Impossibile modificare il backup."
+    },
     "launcher": {
       "already_running": "Questo gioco è già in esecuzione. Chiudilo prima di continuare.",
       "executable_missing": "Il file da avviare, {file}, non è nella cartella di installazione.",
@@ -1339,10 +1342,14 @@
       "none": "Il gioco non ha ancora salvataggi."
     },
     "keep": {
-      "hint": "I più vecchi di una versione vengono eliminati.",
+      "hint": "I più vecchi di una versione vengono eliminati. Quelli bloccati restano e non contano.",
       "label": "Backup da conservare"
     },
+    "lock": "Blocca, così non viene eliminato da solo",
+    "lock_from": "Blocca il backup del {date}",
     "made": "Backup eseguito.",
+    "name": "Dai un nome al backup",
+    "name_of": "Nome del backup del {date}",
     "on_change": {
       "hint": "Prima di aggiornare, verificare i file e disinstallare.",
       "label": "Backup prima delle modifiche"
@@ -1368,7 +1375,8 @@
     "running": "Chiudi il gioco per eseguire o ripristinare un backup.",
     "title": "Salvataggi",
     "total": "{count, plural, one {# backup} other {# backup}}, {size}",
-    "unchanged": "Nulla è cambiato dall'ultimo backup."
+    "unchanged": "Nulla è cambiato dall'ultimo backup.",
+    "unlock": "Sblocca"
   },
   "screenshots": {
     "failed": "Impossibile caricare l'immagine.",

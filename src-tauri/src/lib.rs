@@ -158,6 +158,7 @@ pub fn run() {
             files::saves::list_save_backups,
             files::saves::restore_saves,
             files::saves::delete_save_backup,
+            files::saves::label_save_backup,
             files::saves::save_backups_dir,
             files::saves::set_save_backups_dir,
             providers::steam::library::find_steam_games,

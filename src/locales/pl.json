@@ -478,6 +478,9 @@
     "keep_local_mod": {
       "failed": "Nie udało się dodać Twojego moda. Sprawdź, czy da się odczytać jego pliki, i spróbuj ponownie."
     },
+    "label_save_backup": {
+      "failed": "Nie udało się zmienić kopii."
+    },
     "launcher": {
       "already_running": "Ta gra jest już uruchomiona. Najpierw ją zamknij.",
       "executable_missing": "W folderze instalacji nie ma pliku do uruchomienia: {file}.",
@@ -1339,10 +1342,14 @@
       "none": "Gra nie ma jeszcze zapisów."
     },
     "keep": {
-      "hint": "Najstarsze kopie danej wersji są usuwane.",
+      "hint": "Najstarsze kopie danej wersji są usuwane. Zablokowane zostają i nie liczą się do limitu.",
       "label": "Liczba kopii"
     },
+    "lock": "Zablokuj, aby nie usunęła się sama",
+    "lock_from": "Zablokuj kopię z {date}",
     "made": "Utworzono kopię.",
+    "name": "Nazwij kopię",
+    "name_of": "Nazwa kopii z {date}",
     "on_change": {
       "hint": "Przed aktualizacją, sprawdzeniem plików i odinstalowaniem.",
       "label": "Kopia przed zmianami"
@@ -1368,7 +1375,8 @@
     "running": "Zamknij grę, aby utworzyć lub przywrócić kopię zapisów.",
     "title": "Zapisy",
     "total": "{count, plural, one {# kopia} few {# kopie} many {# kopii} other {# kopii}}, {size}",
-    "unchanged": "Nic się nie zmieniło od ostatniej kopii."
+    "unchanged": "Nic się nie zmieniło od ostatniej kopii.",
+    "unlock": "Odblokuj"
   },
   "screenshots": {
     "failed": "Nie udało się wczytać obrazu.",

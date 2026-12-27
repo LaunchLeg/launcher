@@ -94,6 +94,7 @@ const COMMANDS = [
 	"list_save_backups",
 	"restore_saves",
 	"delete_save_backup",
+	"label_save_backup",
 	"save_backups_dir",
 	"set_save_backups_dir",
 	"find_steam_games",

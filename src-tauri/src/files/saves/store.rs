@@ -32,6 +32,10 @@ const MAX_DETAILS: u64 = 32 * 1024 * 1024;
 /// What an unfinished backup and a restore's files are called meanwhile
 const UNFINISHED: &str = ".unfinished";
 const STAGED: &str = ".restoring";
+/// A name longer than this is cut
+const MAX_NAME: usize = 80;
+/// A label file bigger than this is not one of ours
+const MAX_LABEL: u64 = 4096;
 
 /// Backups and restores run one at a time: two at once would name, compare
 /// and clean up over each other
@@ -86,6 +90,40 @@ struct Details {
     files: Vec<DetailsFile>,
 }
 
+/// What the player says of a backup, in a file beside it: the zip is never
+/// written again
+#[derive(Default, Clone, Serialize, Deserialize)]
+struct Label {
+    #[serde(default)]
+    name: String,
+    /// Never deleted to make room for a newer one
+    #[serde(default)]
+    locked: bool,
+}
+
+/// "<backup>.json" beside "<backup>.zip"
+fn label_path(backup: &Path) -> PathBuf {
+    backup.with_extension("json")
+}
+
+/// None when there is none, so nothing is said of it
+fn read_label(backup: &Path) -> Option<Label> {
+    let path = label_path(backup);
+    let meta = fs::symlink_metadata(&path).ok()?;
+    if !meta.is_file() {
+        return None;
+    }
+    let label = (meta.len() <= MAX_LABEL)
+        .then(|| fs::read(&path).ok())
+        .flatten()
+        .and_then(|text| serde_json::from_slice(&text).ok());
+    // One that can't be read may have locked it: better kept than deleted
+    Some(label.unwrap_or(Label {
+        name: String::new(),
+        locked: true,
+    }))
+}
+
 /// A backup, for the page
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -103,6 +141,9 @@ pub struct Backup {
     pub files: usize,
     /// Nothing changed since it was made, so no new one was
     pub unchanged: bool,
+    /// What the player called it, "" for nothing
+    pub name: String,
+    pub locked: bool,
     #[serde(skip)]
     digest: String,
 }
@@ -280,12 +321,12 @@ impl Store {
                     return None;
                 }
                 let (_, details) = open_zip(&entry.path())?;
-                Some(backup_of(
-                    file,
-                    &details,
-                    entry.metadata().ok()?.len(),
-                    false,
-                ))
+                let label = read_label(&entry.path()).unwrap_or_default();
+                Some(Backup {
+                    name: label.name,
+                    locked: label.locked,
+                    ..backup_of(file, &details, entry.metadata().ok()?.len(), false)
+                })
             })
             .collect();
         backups.sort_by(|a, b| b.created.cmp(&a.created).then(b.file.cmp(&a.file)));
@@ -293,7 +334,7 @@ impl Store {
     }
 
     /// Backs `files` up and deletes the oldest of the instance's backups
-    /// past `keep`, but never `spare`
+    /// past `keep`, but never `spare` nor a locked one, which don't count
     pub fn backup(
         &self,
         files: &[SaveFile],
@@ -344,12 +385,16 @@ impl Store {
         let size = fs::metadata(&path).map_or(0, |meta| meta.len());
         for old in before
             .iter()
-            .filter(|backup| backup.instance_id == instance)
+            .filter(|backup| backup.instance_id == instance && !backup.locked)
             .skip(keep.max(1) - 1)
             .filter(|backup| spare != Some(backup.file.as_str()))
         {
-            if let Err(error) = fs::remove_file(self.dir.join(&old.file)) {
-                eprintln!("An old backup could not be deleted: {error}");
+            let path = self.dir.join(&old.file);
+            match fs::remove_file(&path) {
+                Ok(()) => {
+                    let _ = fs::remove_file(label_path(&path));
+                }
+                Err(error) => eprintln!("An old backup could not be deleted: {error}"),
             }
         }
         Ok(Some(backup_of(file, &details, size, false)))
@@ -366,8 +411,41 @@ impl Store {
         let path = self.path_of(file)?;
         match fs::remove_file(&path) {
             Err(error) if error.kind() != io::ErrorKind::NotFound => Err(failed(&path, &error)),
-            _ => Ok(()),
+            _ => {
+                let _ = fs::remove_file(label_path(&path));
+                Ok(())
+            }
         }
+    }
+
+    /// Names a backup, and locks it so no newer one takes its place
+    pub fn label(&self, file: &str, name: &str, locked: bool) -> Result<(), CommandError> {
+        let _turn = TURN.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let backup = self.path_of(file)?;
+        if !fs::symlink_metadata(&backup).is_ok_and(|meta| meta.is_file()) {
+            return Err(CommandError::new(DAMAGED).with("file", file));
+        }
+        let label = Label {
+            name: name.trim().chars().take(MAX_NAME).collect(),
+            locked,
+        };
+        let path = label_path(&backup);
+        if label.name.is_empty() && !locked {
+            return match fs::remove_file(&path) {
+                Err(error) if error.kind() != io::ErrorKind::NotFound => Err(failed(&path, &error)),
+                _ => Ok(()),
+            };
+        }
+        // Beside it first: a full disk leaves the one there whole
+        let temp = self.dir.join(UNFINISHED);
+        serde_json::to_vec(&label)
+            .map_err(io::Error::from)
+            .and_then(|text| fs::write(&temp, text))
+            .and_then(|()| fs::rename(&temp, &path))
+            .map_err(|err| {
+                let _ = fs::remove_file(&temp);
+                failed(&path, &err)
+            })
     }
 
     /// Makes the saves what they were in a backup. Everything is unpacked
@@ -469,7 +547,11 @@ fn copy_game(
             (&other.digest, other.created, &other.instance_id)
                 == (&backup.digest, backup.created, &backup.instance_id)
         };
-        if !there.iter().any(same) {
+        let label = label_path(&source);
+        let labelled = read_label(&source).is_some();
+        let target = if let Some(there) = there.iter().find(|other| same(other)) {
+            to.dir.join(&there.file)
+        } else {
             let dir = to.folder()?;
             let temp = dir.join(UNFINISHED);
             let name = backup.file.trim_end_matches(".zip");
@@ -480,9 +562,19 @@ fn copy_game(
                     let _ = fs::remove_file(&temp);
                     failed(&target, &err)
                 })?;
-            made.push(target);
+            made.push(target.clone());
+            target
+        };
+        // What was said of the one there already stays
+        if labelled && read_label(&target).is_none() {
+            let copy = label_path(&target);
+            fs::copy(&label, &copy).map_err(|err| failed(&copy, &err))?;
+            made.push(copy);
         }
         moved.push(source);
+        if labelled {
+            moved.push(label);
+        }
     }
     Ok(())
 }
@@ -538,6 +630,8 @@ fn backup_of(file: String, details: &Details, size: u64, unchanged: bool) -> Bac
         size,
         files: details.files.len(),
         unchanged,
+        name: String::new(),
+        locked: false,
         digest: details.digest.clone(),
     }
 }
@@ -717,6 +811,59 @@ mod tests {
         store.delete(&left[0].file).unwrap();
         assert_eq!(store.list().len(), 2);
         assert!(store.delete("../other.zip").is_err());
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn locked_backups_stay_and_keep_their_names() {
+        let home = scratch("saves-locked");
+        let (store, places, rules) = game(&home);
+        let make = |text: &str| {
+            write(&home.join("Documents/Game/slot1.sav"), text);
+            store
+                .backup(&places.scan(&rules).unwrap(), "1.0", "manual", 2, None)
+                .unwrap()
+                .unwrap()
+        };
+        let first = make("1");
+        store
+            .label(&first.file, "  Before the boss ", true)
+            .unwrap();
+        for text in ["2", "3", "4"] {
+            make(text);
+        }
+        // The two newest, and the locked one beside them
+        let left = store.list();
+        assert_eq!(left.len(), 3);
+        let kept = left.last().unwrap();
+        assert_eq!(
+            (kept.file.as_str(), kept.name.as_str(), kept.locked),
+            (first.file.as_str(), "Before the boss", true)
+        );
+
+        // Both move with it
+        let from = home.join("AppData/Roaming/Launcher/saves");
+        let to = home.join("Cloud");
+        fs::create_dir_all(&to).unwrap();
+        relocate(&from, &to, || Ok(())).unwrap();
+        assert!(!from.join("game").exists());
+        let moved = Store::new(to.join("game"));
+        let kept = moved.list().pop().unwrap();
+        assert_eq!((kept.name.as_str(), kept.locked), ("Before the boss", true));
+
+        // One that can't be read counts as locked
+        let label = label_path(&moved.dir.join(&kept.file));
+        fs::write(&label, "{").unwrap();
+        assert!(moved.list().pop().unwrap().locked);
+
+        moved.label(&kept.file, "", false).unwrap();
+        assert!(!label.exists());
+        assert!(!moved.list().pop().unwrap().locked);
+        moved.label(&kept.file, "Again", false).unwrap();
+        moved.delete(&kept.file).unwrap();
+        assert!(!label.exists());
+        assert!(moved.label(&kept.file, "Gone", true).is_err());
+        assert!(moved.label("../other.zip", "", true).is_err());
         fs::remove_dir_all(home).unwrap();
     }
 

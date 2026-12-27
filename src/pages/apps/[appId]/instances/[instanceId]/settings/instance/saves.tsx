@@ -4,6 +4,9 @@ import {
 	RiDeleteBinLine,
 	RiFolderOpenLine,
 	RiHistoryLine,
+	RiLockLine,
+	RiLockUnlockLine,
+	RiPencilLine,
 	RiSave3Line,
 } from "@remixicon/react";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -12,7 +15,7 @@ import { useLocale, useTranslations } from "use-intl";
 import { useDownload } from "#components/providers/download.js";
 import { useAppSettings } from "#components/providers/library.js";
 import Button from "#components/ui/button.js";
-import { PathField } from "#components/ui/field.js";
+import { PathField, TextInput } from "#components/ui/field.js";
 import Select from "#components/ui/select.js";
 import {
 	SettingField,
@@ -31,6 +34,7 @@ import {
 	type FoundSaves,
 	findSaves,
 	KEEP_CHOICES,
+	labelBackup,
 	listBackups,
 	restoreBackup,
 	type SaveBackup,
@@ -84,6 +88,8 @@ const SavesSection = ({
 		what: "restore" | "delete";
 		file: string;
 	}>();
+	// The backup being named, and what is typed
+	const [naming, setNaming] = useState<{ file: string; name: string }>();
 
 	const { appId } = entry;
 	const requestKey = JSON.stringify(request);
@@ -340,17 +346,67 @@ const SavesSection = ({
 					{backups.map((backup) => {
 						const date = dateOf(backup);
 						const confirming = asked?.file === backup.file && asked.what;
+						const title = backup.name || date;
+						if (naming?.file === backup.file)
+							return (
+								<li key={backup.file} className="px-3 py-2">
+									<form
+										className="flex flex-row items-center gap-1.5"
+										onSubmit={(event) => {
+											event.preventDefault();
+											act(async () => {
+												await labelBackup(appId, {
+													...backup,
+													name: naming.name.trim(),
+												});
+												setNaming(undefined);
+												return undefined;
+											});
+										}}
+									>
+										<TextInput
+											autoFocus
+											className="min-w-0 grow"
+											maxLength={80}
+											value={naming.name}
+											placeholder={date}
+											aria-label={t("saves.name_of", { date })}
+											onChange={(event) =>
+												setNaming({
+													file: backup.file,
+													name: event.target.value,
+												})
+											}
+											onKeyDown={(event) => {
+												if (event.key === "Escape") setNaming(undefined);
+											}}
+										/>
+										<Button type="submit" size="sm" disabled={busy}>
+											<RiCheckLine />
+											{t("common.done")}
+										</Button>
+										<Button
+											size="sm"
+											variant="ghost"
+											onClick={() => setNaming(undefined)}
+										>
+											{t("common.cancel")}
+										</Button>
+									</form>
+								</li>
+							);
 						return (
 							<li
 								key={backup.file}
 								className="flex flex-row flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-3 py-2"
 							>
 								<div className="flex min-w-0 flex-col gap-0.5">
-									<span className="text-[13px] text-fg tabular-nums">
-										{date}
+									<span className="text-[13px] wrap-anywhere text-fg tabular-nums">
+										{title}
 									</span>
 									<span className="text-xs text-fg-subtle tabular-nums">
 										{[
+											backup.name && date,
 											reasonOf(backup),
 											backup.instanceId !== entry.instanceId &&
 												t("version.label", { version: backup.instanceId }),
@@ -409,6 +465,45 @@ const SavesSection = ({
 										>
 											<RiHistoryLine />
 											{t("saves.restore")}
+										</Button>
+										<Button
+											size="icon"
+											variant="ghost"
+											className="size-8!"
+											disabled={busy}
+											aria-pressed={backup.locked}
+											title={
+												backup.locked ? t("saves.unlock") : t("saves.lock")
+											}
+											aria-label={t("saves.lock_from", { date })}
+											onClick={() =>
+												act(async () => {
+													await labelBackup(appId, {
+														...backup,
+														locked: !backup.locked,
+													});
+													return undefined;
+												})
+											}
+										>
+											{backup.locked ? (
+												<RiLockLine className="text-highlight" />
+											) : (
+												<RiLockUnlockLine />
+											)}
+										</Button>
+										<Button
+											size="icon"
+											variant="ghost"
+											className="size-8!"
+											disabled={busy}
+											title={t("saves.name")}
+											aria-label={t("saves.name_of", { date })}
+											onClick={() =>
+												setNaming({ file: backup.file, name: backup.name })
+											}
+										>
+											<RiPencilLine />
 										</Button>
 										<Button
 											size="icon"
