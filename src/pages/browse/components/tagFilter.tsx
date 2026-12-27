@@ -13,6 +13,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { useTranslations } from "use-intl";
 import { useTagLabel } from "#components/ui/tags.js";
 import type { TagMatch } from "#lib/library/catalog.js";
@@ -129,6 +130,22 @@ const TagFilter = ({
 				ref={triggerRef}
 				type="button"
 				popoverTarget={listId}
+				onClick={(event) => {
+					// Placed in the same step that shows it: the toggle event comes
+					// later, and until then it would stand in the window's corner
+					event.preventDefault();
+					const panel = panelRef.current;
+					if (!panel) return;
+					if (panel.matches(":popover-open")) {
+						panel.hidePopover();
+						return;
+					}
+					flushSync(() => setSearch(""));
+					panel.showPopover();
+					place();
+					setOpen(true);
+					(searchRef.current ?? panel).focus();
+				}}
 				aria-haspopup="dialog"
 				aria-expanded={open}
 				className={`inline-flex h-9 shrink-0 cursor-pointer flex-row items-center gap-1.5 rounded-field border pr-2 pl-2.5 text-[13px] whitespace-nowrap transition-colors duration-150 ease-out-quint outline-none focus-visible:ring-2 focus-visible:ring-focus/60 ${
@@ -156,14 +173,7 @@ const TagFilter = ({
 				popover="auto"
 				role="dialog"
 				aria-label={t("browse.filter.tags")}
-				onToggle={(event) => {
-					const opened = event.newState === "open";
-					setOpen(opened);
-					if (!opened) return;
-					setSearch("");
-					place();
-					(searchRef.current ?? panelRef.current)?.focus();
-				}}
+				onToggle={(event) => setOpen(event.newState === "open")}
 				tabIndex={-1}
 				className="fixed inset-auto m-0 hidden w-80 origin-top flex-col open:flex overflow-clip rounded-menu border border-line-field bg-raised text-[13px] text-fg-soft shadow-(--shadow-menu) outline-none animate-menu-in"
 			>

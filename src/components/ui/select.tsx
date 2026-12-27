@@ -79,11 +79,14 @@ const Select = <T extends string>({
 		list.style.transformOrigin = below ? "top" : "bottom";
 	};
 
-	const show = () => {
+	// Placed in the same step that shows it: the toggle event comes later, and
+	// until then the list would stand in the window's corner
+	const show = (keyboard: boolean) => {
 		if (disabled || !listRef.current) return;
-		flushSync(() => setByKeyboard(true));
+		flushSync(() => setByKeyboard(keyboard));
 		listRef.current.showPopover();
 		place();
+		setOpen(true);
 	};
 
 	const hide = () => listRef.current?.hidePopover();
@@ -158,13 +161,13 @@ const Select = <T extends string>({
 			event.preventDefault();
 			const index = findTyped(event.key);
 			if (index === -1) return;
-			if (!open) show();
+			if (!open) show(true);
 			setActive(index);
 			return;
 		}
 		const move = (index: number) => {
 			event.preventDefault();
-			if (!open) show();
+			if (!open) show(true);
 			setActive(Math.min(last, Math.max(0, index)));
 		};
 		switch (event.key) {
@@ -186,7 +189,7 @@ const Select = <T extends string>({
 				if (open) choose(active);
 				else {
 					setActive(Math.max(0, selected));
-					show();
+					show(true);
 				}
 				break;
 			case "Tab":
@@ -211,6 +214,16 @@ const Select = <T extends string>({
 				// The field is the list's invoker: clicking it while the list is
 				// open closes the list instead of closing and reopening it
 				popoverTarget={listId}
+				onClick={(event) => {
+					// In place of the browser opening it, which doesn't place it
+					event.preventDefault();
+					if (listRef.current?.matches(":popover-open")) {
+						hide();
+						return;
+					}
+					setActive(Math.max(0, selected));
+					show(false);
+				}}
 				onKeyDown={onKeyDown}
 				className={`flex w-full items-center justify-between gap-2 rounded-field border bg-well text-start text-fg ${size === "sm" ? "h-7 px-2 text-xs" : "h-9 px-3 text-[13px]"} transition-colors duration-150 ease-out-quint outline-none not-disabled:cursor-pointer focus-visible:ring-2 focus-visible:ring-focus/30 disabled:opacity-50 ${
 					open
@@ -231,13 +244,7 @@ const Select = <T extends string>({
 				onToggle={(event) => {
 					const opened = event.newState === "open";
 					setOpen(opened);
-					if (!opened) {
-						setByKeyboard(false);
-						return;
-					}
-					// A key picked the option to start from already
-					if (!byKeyboard) setActive(Math.max(0, selected));
-					place();
+					if (!opened) setByKeyboard(false);
 				}}
 				className={`fixed inset-auto m-0 max-h-64 overflow-y-auto rounded-menu border border-line-field bg-raised p-1 text-[13px] text-fg-soft shadow-(--shadow-menu) ${byKeyboard ? "" : "animate-menu-in"}`}
 			>
