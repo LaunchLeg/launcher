@@ -28,7 +28,8 @@ can do now, not how it was done.
 - **Your own look:** give a game your own name, cover, background and a note.
 - **Browse** marks new games and versions, and shows a game's tags, size and mods when
   you point at it. In a narrow window the filters are behind one button.
-- **Descriptions and news** have lists, bold text and links.
+- **Registries** can tell you things: notices about a game, a version or everything
+  they list. Descriptions and news have lists, bold text and links.
 - **Renamed games** and versions keep your files, saves and play time.
 - **Menus** no longer open in the window's corner.
 - **Launching** says why when a game's file or its emulator is missing, and shows that

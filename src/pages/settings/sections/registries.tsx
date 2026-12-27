@@ -17,6 +17,7 @@ import AuthorPanel from "#components/settings/authorPanel.js";
 import RegistryCount from "#components/settings/registryCount.js";
 import SkippedEntries from "#components/settings/skippedEntries.js";
 import { useTimeAgo } from "#components/shell/games.js";
+import { NoticeBox } from "#components/shell/notices.js";
 import Button from "#components/ui/button.js";
 import { openDialog } from "#components/ui/dialog.js";
 import Select from "#components/ui/select.js";
@@ -24,6 +25,7 @@ import { SettingRow, SettingsSection } from "#components/ui/settings.js";
 import Spinner from "#components/ui/spinner.js";
 import BRAND from "#lib/core/brand.js";
 import { useErrors } from "#lib/core/hooks.js";
+import { currentNotices } from "#lib/library/notices.js";
 import type { LauncherDraft } from "#pages/settings/sections/launcherDraft.js";
 
 /** A registry in the list, with a button that asks before it is removed. */
@@ -248,6 +250,10 @@ const RegistriesSection = ({ draft }: { draft: LauncherDraft }) => {
 									{registry.description}
 								</span>
 							)}
+							{/* Those dismissed elsewhere too */}
+							{currentNotices(registry.notices).map((notice) => (
+								<NoticeBox key={notice.text} notice={notice} />
+							))}
 							<span className="flex min-w-0 flex-row gap-x-3 text-xs leading-4.5 text-fg-faint">
 								<span className="shrink-0">
 									<RegistryCount registry={registry} />

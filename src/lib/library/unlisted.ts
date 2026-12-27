@@ -32,7 +32,8 @@ const instanceSnapshot = (
 		assets: _,
 		hidden: __,
 		tasks: ___,
-		renamedFrom: ____,
+		notice: ____,
+		renamedFrom: _____,
 		...instance
 	}: InstanceDetails,
 ): InstanceSnapshot => {

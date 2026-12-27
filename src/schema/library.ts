@@ -109,6 +109,7 @@ type WorkedMod = z.infer<typeof workedModSchema>;
 const instanceSnapshotSchema = instanceSchema.omit({
 	assets: true,
 	hidden: true,
+	notice: true,
 	renamedFrom: true,
 	tasks: true,
 });

@@ -84,6 +84,7 @@ default while the launcher runs.
 | Follow a project's releases | Use a [release download](downloads.md#release-release) without a tag |
 | Follow a project's builds | Use an [actions download](downloads.md#github-actions-actions) |
 | Stop showing a version | Add `"hidden": true`. Links to it still work. |
+| Tell players something | Add a [notice](reference.md#notices) |
 | Change an image | Replace it, at the same address or a new one |
 
 **Don't change ids** or the `version` of an instance once they're out. The

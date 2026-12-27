@@ -14,12 +14,14 @@ import {
 	useNoSidebar,
 	useWithoutBrowse,
 } from "#components/shell/games.js";
+import { NoticeBox, RegistryNotices } from "#components/shell/notices.js";
 import { useToolGames } from "#components/shell/tools.js";
 import Select from "#components/ui/select.js";
 import { TagList } from "#components/ui/tags.js";
 import { useErrors } from "#lib/core/hooks.js";
 import type { LaunchTarget } from "#lib/launch/instance.js";
 import type { GameOffer } from "#lib/library/groups.js";
+import { currentNotices } from "#lib/library/notices.js";
 import { isOwnGame } from "#lib/library/own.js";
 import { platformName, samePlatform } from "#lib/library/platforms.js";
 import { shownVersion } from "#lib/library/renamed.js";
@@ -58,7 +60,7 @@ const InstanceInfo = ({
 }: InstanceInfoProps) => {
 	const t = useTranslations();
 	const { errorText } = useErrors();
-	const { apps, games, toolOf } = useRegistry();
+	const { apps, games, registryOf, toolOf } = useRegistry();
 	const { entries } = useLibrary();
 	const { note } = useAppSettings(appId).settings;
 	const [, setLocation] = useLocation();
@@ -126,6 +128,10 @@ const InstanceInfo = ({
 					</p>
 				)}
 				{description && <Description key={instanceId} text={description} />}
+				<RegistryNotices registries={[registryOf(appId)]} />
+				{currentNotices([appData.notice, instanceData.notice]).map((notice) => (
+					<NoticeBox key={notice.text} notice={notice} />
+				))}
 				{note && (
 					<p className="flex max-w-prose flex-row items-start gap-1.5 text-sm text-fg-soft">
 						<RiStickyNoteLine

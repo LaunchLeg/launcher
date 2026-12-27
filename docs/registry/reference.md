@@ -6,6 +6,7 @@ required, and all others are optional.
 - [Registry](#registry)
 - [App](#app)
 - [Instance](#instance)
+- [Notices](#notices)
 - [New ids](#new-ids)
 - [Images](#images)
 - [Launch](#launch)
@@ -32,6 +33,7 @@ On their own pages: [downloads](downloads.md), [mods](mods.md),
 | **`description`** | string | Shown in the settings |
 | **`apps`** | [App](#app)[] | The games. May be empty. |
 | `tools` | [Tool](tools.md)[] | Programs that games open in |
+| `notices` | [Notice](#notices)[] | Announcements about the whole registry |
 
 ## App
 
@@ -45,6 +47,7 @@ A game.
 | **`assets`** | object | See [Images](#images) |
 | **`instances`** | [Instance](#instance)[] | The versions |
 | `description` | string | Shown under the title. [Formatted](#text). |
+| `notice` | [Notice](#notices) | A message on its page |
 | `renamedFrom` | string[] | The ids it had before. See [New ids](#new-ids). |
 | `launch` | [Launch](#launch) | How the game starts |
 | `platform` | string | The console it was made for. See [Platforms](#tags-and-platforms). |
@@ -70,12 +73,41 @@ A version of a game.
 | **`tasks`** | [Task](#tasks)[] | What installing it does |
 | `name` | string | The title. The app's name when not set. |
 | `description` | string | Replaces the app's |
+| `notice` | [Notice](#notices) | A message on this version's page, after the app's |
 | `renamedFrom` | string[] | The versions it was before. See [New ids](#new-ids). |
 | `assets` | object | `background`: replaces the app's |
 | `launch` | [Launch](#launch) | Adds to the app's |
 | `saves` | [Save](#saves)[] | Replaces the app's. An empty list means it has none. |
 | `size` | number | What it takes on disk once installed, in bytes. Shown instead of the launcher's estimate. |
 | `hidden` | boolean | Left out of the list. Links to it still work. |
+
+## Notices
+
+What players should know now: that a version gets no more fixes, or that a server
+is down.
+
+```json
+"notices": [
+	{
+		"text": "Downloads are down for repairs until the evening.",
+		"kind": "warning",
+		"until": "2026-12-27T20:00:00Z"
+	}
+]
+```
+
+| Field | Type | |
+| --- | --- | --- |
+| **`text`** | string | What it says. [Formatted](#text). |
+| `kind` | string | `info` (the default) or `warning` |
+| `url` | string | An `https://` address to read more at |
+| `until` | string | When it goes away by itself: a time with its zone, or a day as `YYYY-MM-DD`, to the end of it |
+
+The registry's `notices` show in Browse, on its games' pages and in the settings.
+Players can dismiss them there, and one with a new text shows again. The `notice`
+of a game or a version stays on its page for as long as it is in the registry.
+
+Players see a notice after the next refresh, within 10 minutes by default.
 
 ## New ids
 
@@ -366,7 +398,8 @@ A game with a platform needs a `launch.file` and a [tool](tools.md).
 
 ## Text
 
-The descriptions of games, versions and tools, and news can have simple formatting:
+The descriptions of games, versions and tools, news and notices can have simple
+formatting:
 
 | Write | Get |
 | --- | --- |

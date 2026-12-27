@@ -32,6 +32,13 @@
 		"description": {
 			"type": "string"
 		},
+		"notices": {
+			"description": "Announcements about the whole registry, such as a download server that is down until the evening. Shown in Browse, on its games' pages and next to it in the settings. The player can dismiss one; a changed text shows again.",
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/Notice"
+			}
+		},
 		"apps": {
 			"type": "array",
 			"items": {
@@ -47,6 +54,58 @@
 		}
 	},
 	"$defs": {
+		"Notice": {
+			"type": "object",
+			"properties": {
+				"text": {
+					"type": "string",
+					"minLength": 1,
+					"description": "What it says. Paragraphs, lists, bold and https:// links, as in news.",
+					"examples": [
+						"This version gets no more fixes. Please move to **2.0**."
+					]
+				},
+				"kind": {
+					"description": "How much it matters. info when not set.",
+					"type": "string",
+					"enum": [
+						"info",
+						"warning"
+					]
+				},
+				"url": {
+					"description": "Where to read more, opened in the browser",
+					"pattern": "^https://",
+					"type": "string",
+					"format": "uri"
+				},
+				"until": {
+					"description": "When it stops being shown: a moment with its time zone, or a day as YYYY-MM-DD, to the end of it. Until it is taken out when not set.",
+					"examples": [
+						"2026-12-27T20:00:00Z",
+						"2026-12-31"
+					],
+					"anyOf": [
+						{
+							"type": "string",
+							"format": "date-time",
+							"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+						},
+						{
+							"type": "string",
+							"format": "date",
+							"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+						}
+					]
+				}
+			},
+			"required": [
+				"text"
+			],
+			"title": "Notice",
+			"description": "A message shown to players until it is no longer needed",
+			"additionalProperties": false
+		},
 		"App": {
 			"type": "object",
 			"properties": {
@@ -71,6 +130,10 @@
 				"description": {
 					"description": "Shown under its title on its instances' pages, unless the instance has its own. Blank lines part paragraphs, lines starting with \"- \" are a list, **text** is bold, and [text](https://...) or a plain https:// address is a link. Anything else is shown as written: no HTML, no pictures.",
 					"type": "string"
+				},
+				"notice": {
+					"description": "Shown on the pages of all its instances, above an instance's own",
+					"$ref": "#/$defs/Notice"
 				},
 				"platform": {
 					"anyOf": [
@@ -3451,6 +3514,10 @@
 				"description": {
 					"description": "Shown under its title on its page, in place of the app's. Blank lines part paragraphs, lines starting with \"- \" are a list, **text** is bold, and [text](https://...) or a plain https:// address is a link. Anything else is shown as written: no HTML, no pictures.",
 					"type": "string"
+				},
+				"notice": {
+					"description": "Shown on this instance's page, such as that it gets no more fixes",
+					"$ref": "#/$defs/Notice"
 				},
 				"assets": {
 					"type": "object",

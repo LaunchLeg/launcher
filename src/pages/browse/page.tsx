@@ -32,6 +32,7 @@ import {
 } from "#components/shell/games.js";
 import { LazyCardGrid, LazyCards } from "#components/shell/lazyGrid.js";
 import browseMemory from "#components/shell/memory.js";
+import { RegistryNotices } from "#components/shell/notices.js";
 import { EmptyState, PageHead, ShellPage } from "#components/shell/page.js";
 import SearchField from "#components/shell/search.js";
 import Button from "#components/ui/button.js";
@@ -710,6 +711,11 @@ const Browse = () => {
 					</div>
 				)}
 			</PageHead>
+			<RegistryNotices
+				registries={registry ? [registry] : registries}
+				named={!registry && registries.length > 1}
+				className="pt-3 pr-10 pl-6"
+			/>
 			{games.length === 0 && toolList.length > 0 ? null : games.length === 0 ? (
 				<EmptyState
 					icon={<RiStackLine />}

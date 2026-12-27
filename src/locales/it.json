@@ -1279,6 +1279,9 @@
     "title": "Novità",
     "unseen": "Novità (da leggere)"
   },
+  "notices": {
+    "dismiss": "Nascondi"
+  },
   "notifications": {
     "download": {
       "done": {

@@ -1279,6 +1279,9 @@
     "title": "News",
     "unseen": "News (unread)"
   },
+  "notices": {
+    "dismiss": "Dismiss"
+  },
   "notifications": {
     "download": {
       "done": {

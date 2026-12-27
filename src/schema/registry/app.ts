@@ -3,6 +3,7 @@ import { groupSchema, platformSchema, tagsSchema } from "./common.ts";
 import { launchArgsSchema, launchSchema, presetSchema } from "./launch.ts";
 import { modSourcesSchema } from "./modSources.ts";
 import { keepSchema, modSchema } from "./mods.ts";
+import { noticeSchema } from "./notice.ts";
 import { patchSchema } from "./patches.ts";
 import { savesSchema } from "./saves.ts";
 import { tasksSchema } from "./tasks.ts";
@@ -47,6 +48,10 @@ const instanceSchema = z
 			.meta({
 				description: `Shown under its title on its page, in place of the app's. ${TEXT_FORMAT}`,
 			}),
+		notice: noticeSchema.optional().meta({
+			description:
+				"Shown on this instance's page, such as that it gets no more fixes",
+		}),
 		assets: z
 			.object({
 				background: z.string().optional().meta({
@@ -140,6 +145,10 @@ const appSchema = z
 			.meta({
 				description: `Shown under its title on its instances' pages, unless the instance has its own. ${TEXT_FORMAT}`,
 			}),
+		notice: noticeSchema.optional().meta({
+			description:
+				"Shown on the pages of all its instances, above an instance's own",
+		}),
 		platform: platformSchema.optional(),
 		steamAppId: z
 			.number()
@@ -340,6 +349,10 @@ const registrySchema = z
 		skipped: z.array(skippedSchema).optional().meta({ internal: true }),
 		name: z.string(),
 		description: z.string(),
+		notices: z.array(noticeSchema).optional().meta({
+			description:
+				"Announcements about the whole registry, such as a download server that is down until the evening. Shown in Browse, on its games' pages and next to it in the settings. The player can dismiss one; a changed text shows again.",
+		}),
 		apps: z.array(appSchema),
 		tools: z.array(toolSchema).optional().meta({
 			description:

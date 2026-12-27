@@ -79,6 +79,7 @@ export {
 	MOD_KINDS,
 	modKind,
 } from "./registry/mods.ts";
+export type { Notice } from "./registry/notice.ts";
 export type {
 	ConfigTask,
 	DeltaTask,

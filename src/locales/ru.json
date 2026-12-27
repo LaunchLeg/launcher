@@ -1279,6 +1279,9 @@
     "title": "Новости",
     "unseen": "Новости (непрочитанные)"
   },
+  "notices": {
+    "dismiss": "Скрыть"
+  },
   "notifications": {
     "download": {
       "done": {
