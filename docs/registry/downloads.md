@@ -26,6 +26,7 @@ Every download can have an `os` ([systems](reference.md#systems)) and a
 | Field | |
 | --- | --- |
 | **`url`** | An `https://` address |
+| `mirrors` | Other addresses of the same file. See below. |
 | `path` | Where it goes. See below. |
 | `extract`, `parts` | See [Archives](#archives) |
 | `size` | Bytes, with `parts` all of them together. Only a fallback: the launcher asks the server first, and uses this when it gives none. |
@@ -38,6 +39,25 @@ Every download can have an `os` ([systems](reference.md#systems)) and a
 | `plugins/` (ends with a slash) | That folder, under the file's own name |
 | `plugins/new-name.dll` | Exactly that file |
 | any, with `extract` | The folder to unpack into |
+
+**`mirrors`** are tried in order when `url` doesn't give the file, or gives a wrong
+one:
+
+```json
+{
+	"type": "download",
+	"source": "https",
+	"url": "https://example.com/mygame.zip",
+	"mirrors": ["https://mirror.example.net/mygame.zip"],
+	"checksum": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+	"extract": true
+}
+```
+
+They need a `checksum`, so that every server has to give the same file: without one
+the registry is refused. The file keeps the name it has in `url`. Archives in
+`parts` can't have mirrors. To let players pick a server instead, use a
+[choice](reference.md#choice).
 
 Files of 64 MB or more use several connections, and continue where they stopped,
 if the server supports ranges.

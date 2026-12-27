@@ -1238,6 +1238,21 @@
 						"https://example.com/releases/mod-1.0.zip"
 					]
 				},
+				"mirrors": {
+					"description": "Other addresses of the same file, tried in this order when url doesn't give it. Needs a checksum, which the file has to match wherever it came from, and doesn't go with parts. The file is named as url names it.",
+					"examples": [
+						[
+							"https://mirror.example.net/mod-1.0.zip"
+						]
+					],
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"format": "uri",
+						"pattern": "^https://"
+					}
+				},
 				"path": {
 					"description": "Where to put the file, in any folder inside the instance directory (missing folders are created). \"bin/mod.dll\" is that file, under that name; \"BepInEx/plugins/\" (ending with a slash) is that folder, under the URL's file name. The URL's file name in the instance directory when not set. With extract, the folder to extract into (the instance directory when not set).",
 					"$ref": "#/$defs/RelativePath"

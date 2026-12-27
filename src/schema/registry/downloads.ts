@@ -190,6 +190,12 @@ const partsNeedExtract = (dl: { parts?: unknown[]; extract?: object }) =>
 	!dl.parts || !!dl.extract;
 const PARTS_NEED_EXTRACT = { message: "parts need extract", path: ["parts"] };
 
+// Another server's copy is only as good as the checksum both have to match
+const mirrorsNeedChecksum = (dl: { mirrors?: unknown[]; checksum?: unknown }) =>
+	!dl.mirrors || dl.checksum !== undefined;
+const mirrorsOrParts = (dl: { mirrors?: unknown[]; parts?: unknown[] }) =>
+	!dl.mirrors || !dl.parts;
+
 const partUrlsSchema = z
 	.array(z.url({ protocol: /^https$/ }).meta({ pattern: "^https://" }))
 	.min(1)
@@ -217,6 +223,15 @@ const httpsDownloadConfigSchema = baseDownloadConfigSchema
 			pattern: "^https://",
 			examples: ["https://example.com/releases/mod-1.0.zip"],
 		}),
+		mirrors: z
+			.array(z.url({ protocol: /^https$/ }).meta({ pattern: "^https://" }))
+			.min(1)
+			.optional()
+			.meta({
+				description:
+					"Other addresses of the same file, tried in this order when url doesn't give it. Needs a checksum, which the file has to match wherever it came from, and doesn't go with parts. The file is named as url names it.",
+				examples: [["https://mirror.example.net/mod-1.0.zip"]],
+			}),
 		path: relativePathSchema.optional().meta({
 			description:
 				'Where to put the file, in any folder inside the instance directory (missing folders are created). "bin/mod.dll" is that file, under that name; "BepInEx/plugins/" (ending with a slash) is that folder, under the URL\'s file name. The URL\'s file name in the instance directory when not set. With extract, the folder to extract into (the instance directory when not set).',
@@ -249,6 +264,14 @@ const httpsDownloadConfigSchema = baseDownloadConfigSchema
 		keptChecksum: checksumMapSchema.optional().meta({ internal: true }),
 	})
 	.refine(partsNeedExtract, PARTS_NEED_EXTRACT)
+	.refine(mirrorsNeedChecksum, {
+		message: "mirrors need a checksum",
+		path: ["mirrors"],
+	})
+	.refine(mirrorsOrParts, {
+		message: "an archive in parts can't have mirrors",
+		path: ["mirrors"],
+	})
 	.meta({
 		id: "HttpsDownload",
 		title: "HTTPS download",

@@ -96,6 +96,20 @@ describe("probeSize", () => {
 		});
 		expect(await probeSize({ ...archive, size: undefined })).toBeNull();
 	});
+	it("asks a mirror for the size its own address doesn't give", async () => {
+		const { invoke } = await import("@tauri-apps/api/core");
+		const size = { download: 7, disk: 7, estimated: false };
+		vi.mocked(invoke).mockImplementation(async (_, args) =>
+			(args as { url: string }).url === "https://y/a.zip" ? size : null,
+		);
+		expect(
+			await probeSize({
+				...archive,
+				parts: undefined,
+				mirrors: ["https://y/a.zip"],
+			}),
+		).toEqual(size);
+	});
 	it("falls back on a request download's size too", async () => {
 		const { invoke } = await import("@tauri-apps/api/core");
 		const request: Extract<DownloadConfig, { source: "request" }> = {

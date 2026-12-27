@@ -16,7 +16,7 @@ import {
 } from "#lib/download/checksums.js";
 import type { ShowGuide } from "#lib/download/guides.js";
 import { pageFile } from "#lib/download/hosts.js";
-import { downloadHttps, fileNameFromUrl } from "#lib/download/https.js";
+import { fileNameFromUrl } from "#lib/download/https.js";
 import {
 	downloadId,
 	downloadKey,
@@ -31,6 +31,7 @@ import {
 	stepItem,
 	stepKey,
 } from "#lib/download/items.js";
+import { downloadMirrored } from "#lib/download/mirrors.js";
 import { downloadPage, forgetPicks } from "#lib/download/page.js";
 import {
 	discardPartial,
@@ -149,8 +150,15 @@ const probeSize = async (dl: DownloadConfig): Promise<DownloadSize | null> => {
 			probeOne("https", url, undefined, !!dl.extract),
 		),
 	);
-	// Some server gave none, so the total is unknown: the registry's size
-	if (sizes.some((size) => size === null)) return registrySize(dl);
+	// Some server gave none, so the total is unknown: another address of the
+	// file may say, or the registry
+	if (sizes.some((size) => size === null)) {
+		for (const url of dl.mirrors ?? []) {
+			const size = await probeOne("https", url, undefined, !!dl.extract);
+			if (size) return size;
+		}
+		return registrySize(dl);
+	}
 	return (sizes as DownloadSize[]).reduce((all, size) => ({
 		download: all.download + size.download,
 		disk: all.disk + size.disk,
@@ -270,7 +278,7 @@ const processDownload = async (
 							patchItem,
 							signal,
 						)
-					: await downloadHttps(options, dl, patchItem, signal);
+					: await downloadMirrored(options, dl, patchItem, signal);
 			case "page":
 				return downloadPage(options, dl, patchItem, ahead, signal, showGuide);
 			case "release":
