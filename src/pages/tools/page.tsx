@@ -90,7 +90,7 @@ const Tools = () => {
 	const menu = useContextMenu();
 	const gameMenu = useGameMenu();
 	const { tools: registryTools, loading: registryLoading } = useRegistry();
-	const { tools, downloads, isPlaying, isInstalled, loading } =
+	const { tools, downloads, isPlaying, isStarting, isInstalled, loading } =
 		useLibraryGames();
 	const toolGames = useToolGames();
 	const { updates } = useUpdates();
@@ -199,12 +199,12 @@ const Tools = () => {
 					) : (
 						<button
 							type="button"
-							disabled={!ready}
+							disabled={!ready || isStarting(app.id)}
 							className={buttonClass("primary", "sm")}
 							onClick={() => requestLaunch(app.id, instanceId)}
 						>
 							<RiPlayFill />
-							{t("version.launch")}
+							{isStarting(app.id) ? t("version.starting") : t("version.launch")}
 						</button>
 					)}
 					<Link

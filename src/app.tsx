@@ -37,6 +37,7 @@ import { useErrors } from "#lib/core/hooks.js";
 import { syncTransferSettings } from "#lib/download/transfer.js";
 import { syncTray } from "#lib/system/tray.js";
 import updater, { CHECK_EVERY } from "#lib/system/updater.js";
+import BackgroundLaunches from "#pages/apps/[appId]/instances/[instanceId]/components/backgroundLaunch.js";
 import Instance from "#pages/apps/[appId]/instances/[instanceId]/page.js";
 import InstanceSettings from "#pages/apps/[appId]/instances/[instanceId]/settings/page.js";
 import AppInfo from "#pages/apps/[appId]/page.js";
@@ -149,6 +150,7 @@ function Launcher() {
 													<Palette />
 													{/* The right-click menu of games and tools */}
 													<ContextMenuProvider>
+														<BackgroundLaunches />
 														<Switch>
 															<Route path="/">
 																<Redirect to="/apps" />

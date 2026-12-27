@@ -92,12 +92,16 @@ const InstanceActions = ({
 			? {
 					label: t("version.launch_as_is"),
 					icon: RiPlayLine,
-					onSelect: () => startGame([], false, "none"),
+					onSelect: () => {
+						startGame([], false, "none");
+					},
 				}
 			: {
 					label: t("version.launch_updated"),
 					icon: RiRefreshLine,
-					onSelect: () => startGame([], false, "first"),
+					onSelect: () => {
+						startGame([], false, "first");
+					},
 				},
 	]);
 

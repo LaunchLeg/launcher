@@ -97,8 +97,15 @@ const Section = ({
 /** The installed games, the last played one first and large. */
 const Library = () => {
 	const t = useTranslations();
-	const { games, tools, downloads, isPlaying, isInstalled, loading } =
-		useLibraryGames();
+	const {
+		games,
+		tools,
+		downloads,
+		isPlaying,
+		isStarting,
+		isInstalled,
+		loading,
+	} = useLibraryGames();
 	const { apps, toolOf, catalog, isUnlisted } = useRegistry();
 	const { entries } = useLibrary();
 	const { requestLaunch } = useDeepLinks();
@@ -266,6 +273,8 @@ const Library = () => {
 									? t("library.status.queued")
 									: `${download.percent}%`}
 						</Badge>
+					) : isStarting(appId) ? (
+						<Badge strong>{t("version.starting")}</Badge>
 					) : outdated ? (
 						<Badge>
 							<RiRefreshLine />
@@ -279,7 +288,7 @@ const Library = () => {
 					.filter(Boolean)
 					.join(" · ")}
 				onLaunch={
-					playing || download || !ready
+					playing || download || !ready || isStarting(appId)
 						? undefined
 						: () => requestLaunch(appId, game.instanceId)
 				}
@@ -455,6 +464,7 @@ const Library = () => {
 								game={hero}
 								registry={labels.get(hero.app.id)}
 								playing={isPlaying(hero.app.id)}
+								starting={isStarting(hero.app.id)}
 							/>
 							{recent.length > 0 && (
 								<ul
@@ -466,7 +476,9 @@ const Library = () => {
 											key={game.app.id}
 											game={game}
 											busy={
-												isPlaying(game.app.id) || downloads.has(game.app.id)
+												isPlaying(game.app.id) ||
+												isStarting(game.app.id) ||
+												downloads.has(game.app.id)
 											}
 										/>
 									))}
@@ -514,11 +526,13 @@ const Hero = ({
 	game,
 	registry,
 	playing,
+	starting,
 }: {
 	game: LibraryGame;
 	// Its registry's name, when another registry's copy is there too
 	registry?: string;
 	playing: boolean;
+	starting: boolean;
 }) => {
 	const t = useTranslations();
 	const { requestLaunch } = useDeepLinks();
@@ -582,10 +596,11 @@ const Hero = ({
 								"lg",
 								"shadow-(--shadow-overlay)",
 							)}
+							disabled={starting}
 							onClick={() => requestLaunch(game.app.id, game.instanceId)}
 						>
 							<RiPlayFill />
-							{t("version.launch")}
+							{starting ? t("version.starting") : t("version.launch")}
 						</button>
 					)}
 					<Link

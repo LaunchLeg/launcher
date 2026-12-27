@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { openStartFailed } from "#components/dialogs/startFailed.js";
 import { useDownload } from "#components/providers/download.js";
 import { useLibrary } from "#components/providers/library.js";
+import { useDeepLinks } from "#components/providers/links.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { useRunning, useRunningGuard } from "#components/providers/running.js";
 import { useSaves } from "#components/providers/saves.js";
@@ -29,6 +30,9 @@ interface PlayOptions extends LaunchTarget {
 	outdated: DownloadOptions[];
 	// The variant shown
 	variant: Os | undefined;
+	// Launches without its page (see BackgroundLaunches): called in place of a
+	// question only the page can ask
+	onAsk?: () => void;
 }
 
 /** Launching, stopping and updating an installed instance. */
@@ -41,6 +45,7 @@ const usePlay = ({
 	install: { installed, detectedVariant, findExecutable, validateInstall },
 	outdated,
 	variant,
+	onAsk,
 }: PlayOptions) => {
 	const { showError } = useErrors();
 	const { tools } = useRegistry();
@@ -49,8 +54,8 @@ const usePlay = ({
 	const running = useRunning();
 	const blockedByRunningGame = useRunningGuard();
 	const { backupBefore } = useSaves();
-	const { offerUmu, umuDialog } = useUmuOffer();
-	const { offerTool, toolDialog } = useToolOffer();
+	const { offerUmu, umuDialog } = useUmuOffer(onAsk);
+	const { offerTool, toolDialog } = useToolOffer(onAsk);
 
 	const { policyOf } = useUpdates();
 	// A launch brings the game's newer files first
@@ -65,7 +70,11 @@ const usePlay = ({
 	const errorParams = { game: appData.name };
 
 	const gameRunning = running.isRunning(appId, instanceId);
-	const gameStarting = running.isStarting(appId, instanceId);
+	// Also while one started elsewhere gets it ready
+	const { isLaunching } = useDeepLinks();
+	const gameStarting =
+		running.isStarting(appId, instanceId) ||
+		(!onAsk && isLaunching(appId, instanceId));
 	// Updating overwrites files a running game has locked
 	const updateAvailable =
 		installed && outdated.length > 0 && !gameRunning && !gameStarting;
@@ -116,19 +125,21 @@ const usePlay = ({
 	// What the Launch button does. A link adds its own startup parameters
 	// and wants to hear when the instance is not installed. Offline nothing
 	// newer can come, so the game starts as it is rather than not at all.
+	// Resolves true once it started, or the player was told why it ended.
 	const startGame = async (
 		linkArgs: string[] = [],
 		fromLink = false,
 		// Newer files first or not at all, whatever the game's settings say
 		updates?: "first" | "none",
-	) => {
+	): Promise<boolean> => {
 		// One launch at a time, however many clicks or links ask for it
-		if (launching.current || gameStarting) return;
+		if (launching.current || gameStarting) return false;
 		// Its files are on the way to another folder
 		if (instanceDir && isHeld(instanceDir)) {
 			await showError("errors.download.folder_busy", { params: errorParams });
-			return;
+			return false;
 		}
+		let settled = false;
 		launching.current = true;
 		setBusy(true);
 		try {
@@ -162,9 +173,18 @@ const usePlay = ({
 				restoreKept,
 				enqueue,
 				offerUmu,
-				running,
+				running: {
+					...running,
+					markStarting: (...target) => {
+						settled = true;
+						running.markStarting(...target);
+					},
+				},
 				showError,
-				startFailed: openStartFailed,
+				startFailed: (failure) => {
+					settled = true;
+					openStartFailed(failure);
+				},
 				tools: {
 					list: tools,
 					// The tool's program, when it is in its folder
@@ -205,6 +225,7 @@ const usePlay = ({
 			launching.current = false;
 			setBusy(false);
 		}
+		return settled;
 	};
 
 	const executable =

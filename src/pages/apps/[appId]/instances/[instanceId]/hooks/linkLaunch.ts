@@ -12,7 +12,7 @@ import { LAUNCH_LINK_DIALOG } from "#pages/apps/[appId]/instances/[instanceId]/c
 const useLinkLaunch = (
 	appId: string,
 	instanceId: string,
-	startGame: (linkArgs?: string[], fromLink?: boolean) => Promise<void>,
+	startGame: (linkArgs?: string[], fromLink?: boolean) => Promise<unknown>,
 ) => {
 	const { loading } = useRegistry();
 	const library = useLibrary();

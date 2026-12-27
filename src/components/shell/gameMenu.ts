@@ -40,7 +40,8 @@ const useGameMenu = () => {
 	const [, navigate] = useLocation();
 	const { requestLaunch } = useDeepLinks();
 	const { getEntry } = useLibrary();
-	const { byApp, downloads, isPlaying, isInstalled } = useLibraryGames();
+	const { byApp, downloads, isPlaying, isStarting, isInstalled } =
+		useLibraryGames();
 	const { isFavourite, canSort, toggleFavourite } = useShelf();
 
 	return (
@@ -55,7 +56,7 @@ const useGameMenu = () => {
 		const entry = version ? getEntry(app.id, version) : undefined;
 		const installed = !!version && isInstalled(app.id, version);
 		const playing = isPlaying(app.id);
-		const busy = downloads.has(app.id);
+		const busy = downloads.has(app.id) || isStarting(app.id);
 
 		const entries: MenuEntry[] = [];
 		if (playing)

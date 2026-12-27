@@ -13,9 +13,10 @@ import type { ToolDetails } from "#schema/registry.js";
  * A game a tool opens, started without the tool: offers to install it.
  * `offerTool` resolves true once the tool is installed, false when the
  * question was closed or the install failed (the download manager says
- * why). `toolDialog` is the question, to render with the page.
+ * why). `toolDialog` is the question, to render with the page. With `onAsk` it
+ * is called in place of the question, and nothing launches.
  */
-const useToolOffer = () => {
+const useToolOffer = (onAsk?: () => void) => {
 	const t = useTranslations();
 	const { showError } = useErrors();
 	const library = useLibrary();
@@ -31,6 +32,10 @@ const useToolOffer = () => {
 		resolve?.(go);
 	};
 	const offerTool = async (tool: ToolDetails, game: string) => {
+		if (onAsk) {
+			onAsk();
+			return false;
+		}
 		setOffer({ tool: tool.name, game });
 		const go = await new Promise<boolean>((resolve) => {
 			answer.current = resolve;

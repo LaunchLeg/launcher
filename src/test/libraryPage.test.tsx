@@ -2,7 +2,7 @@
 import { waitFor, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { renderApp } from "#/test/app.js";
-import { games } from "#/test/games.js";
+import { games, installed } from "#/test/games.js";
 
 const [alpha] = games.apps;
 const twoVersions = {
@@ -45,6 +45,7 @@ test.each([
 				...version("2.0", newer),
 				...version("1.0", { lastLaunchedAt: "2026-12-20T10:00:00.000Z" }),
 			},
+			commands: { start_game: () => "native" },
 		});
 		const hero = (await screen.findByText("Continue playing")).closest(
 			"section",
@@ -56,8 +57,39 @@ test.each([
 		expect(JSON.stringify(backend.callsOf("start_game")[0])).toContain(
 			"alpha\\\\1.0",
 		);
+		// The library stays open
+		await screen.findByRole("button", { name: "Starting" });
+		expect(window.location.pathname).toBe("/library");
 	},
 );
+
+test("opens the game's page when it can't be launched", async () => {
+	const { screen, user, backend } = await renderApp("/library", {
+		registry: {
+			...games,
+			tools: [
+				{
+					id: "tool",
+					name: "Tool",
+					assets: { logo: "/logo.svg" },
+					platforms: ["switch"],
+					launch: { executable: "Tool.exe" },
+					run: { args: ["{file}"] },
+					tasks: alpha.instances[0].tasks,
+				},
+			],
+			apps: [{ ...alpha, platform: "switch", launch: { file: "Game.exe" } }],
+		},
+		files: installed("alpha", { lastLaunchedAt: "2026-12-20T10:00:00.000Z" }),
+	});
+	const hero = (await screen.findByText("Continue playing")).closest("section");
+	if (!hero) throw new Error("no hero");
+	await user.click(within(hero).getByRole("button", { name: "Launch" }));
+	// It needs a tool, which its page offers
+	await screen.findByRole("button", { name: "Install Tool" });
+	expect(window.location.pathname).toBe("/apps/alpha/instances/main");
+	expect(backend.callsOf("start_game")).toEqual([]);
+});
 
 test("finds a game typed without its Polish letters", async () => {
 	const { screen, user } = await renderApp("/library", {

@@ -16,9 +16,10 @@ import { getUmuPrompted, setUmuPrompted } from "#lib/settings/preferences.js";
 /**
  * The first Windows game on Linux without umu-launcher offers to install
  * it, once. `offerUmu` resolves false when the question is closed: nothing
- * launches. `umuDialog` is the question, to render with the page.
+ * launches. `umuDialog` is the question, to render with the page. With `onAsk`
+ * it is called in place of the question, and nothing launches.
  */
-const useUmuOffer = () => {
+const useUmuOffer = (onAsk?: () => void) => {
 	const t = useTranslations();
 	const { showError } = useErrors();
 	const [umuOffer, setUmuOffer] = useState<CompatStatus>();
@@ -36,6 +37,10 @@ const useUmuOffer = () => {
 		if (await getUmuPrompted().catch(() => true)) return true;
 		const status = await compatStatus().catch(() => undefined);
 		if (!status || status.umu) return true;
+		if (onAsk) {
+			onAsk();
+			return false;
+		}
 		setUmuOffer(status);
 		return new Promise<boolean>((resolve) => {
 			umuAnswer.current = resolve;

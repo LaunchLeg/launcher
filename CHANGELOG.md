@@ -8,6 +8,8 @@ can do now, not how it was done.
 
 - **What's new:** after an update, the launcher shows what changed.
 - **Save backups:** give a backup a name, and lock it so it's never deleted by itself.
+- **Launching from the Library** no longer leaves it. The game's page opens only
+  when there's something to answer or fix.
 
 ## 1.0.0
 

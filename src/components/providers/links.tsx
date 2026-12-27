@@ -38,6 +38,11 @@ interface LaunchRequest {
 // does not start the game later
 const LAUNCH_REQUEST_TTL_MS = 60_000;
 
+interface LaunchTargetId {
+	appId: string;
+	instanceId: string;
+}
+
 interface DeepLinks {
 	// Changes whenever a new launch request arrives
 	launchRequest: LaunchRequest | undefined;
@@ -50,10 +55,18 @@ interface DeepLinks {
 		instanceId: string,
 	) => LaunchRequest | undefined;
 	/**
-	 * Opens the instance's page and launches it from there, as a link does,
-	 * so the page runs its checks, updates and patches first.
+	 * Launches an instance with its page's checks, updates and patches, but
+	 * leaves the player where they are (see BackgroundLaunches). On its own
+	 * page, the page does it.
 	 */
 	requestLaunch: (appId: string, instanceId: string) => void;
+	/** The same from its page, which opens: for what has to be asked there. */
+	launchOnPage: (appId: string, instanceId: string) => void;
+	// The launches under way without their page
+	launches: readonly LaunchTargetId[];
+	endLaunch: (appId: string, instanceId: string) => void;
+	/** Whether the instance, or any of the app's, is one of them. */
+	isLaunching: (appId: string, instanceId?: string) => boolean;
 }
 
 const DeepLinkContext = createContext<DeepLinks | undefined>(undefined);
@@ -114,7 +127,7 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 		[],
 	);
 
-	const requestLaunch = useCallback<DeepLinks["requestLaunch"]>(
+	const launchOnPage = useCallback<DeepLinks["launchOnPage"]>(
 		(appId, instanceId) => {
 			const request = {
 				appId,
@@ -128,6 +141,37 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 			navigate(routeFor({ kind: "instance", appId, instanceId }) ?? "/");
 		},
 		[],
+	);
+
+	const [launches, setLaunches] = useState<readonly LaunchTargetId[]>([]);
+	const requestLaunch = useCallback<DeepLinks["requestLaunch"]>(
+		(appId, instanceId) => {
+			const page = routeFor({ kind: "instance", appId, instanceId });
+			if (window.location.pathname === page) launchOnPage(appId, instanceId);
+			else
+				setLaunches((now) =>
+					now.some((l) => l.appId === appId && l.instanceId === instanceId)
+						? now
+						: [...now, { appId, instanceId }],
+				);
+		},
+		[launchOnPage],
+	);
+	const endLaunch = useCallback<DeepLinks["endLaunch"]>(
+		(appId, instanceId) =>
+			setLaunches((now) =>
+				now.filter((l) => l.appId !== appId || l.instanceId !== instanceId),
+			),
+		[],
+	);
+	const isLaunching = useCallback<DeepLinks["isLaunching"]>(
+		(appId, instanceId) =>
+			launches.some(
+				(l) =>
+					l.appId === appId &&
+					(instanceId === undefined || l.instanceId === instanceId),
+			),
+		[launches],
 	);
 
 	// Adding a registry from a link
@@ -240,7 +284,15 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 
 	return (
 		<DeepLinkContext
-			value={{ launchRequest, takeLaunchRequest, requestLaunch }}
+			value={{
+				launchRequest,
+				takeLaunchRequest,
+				requestLaunch,
+				launchOnPage,
+				launches,
+				endLaunch,
+				isLaunching,
+			}}
 		>
 			{children}
 			<Dialog

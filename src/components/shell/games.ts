@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "use-intl";
 import { useDownload } from "#components/providers/download.js";
 import { useLibrary } from "#components/providers/library.js";
+import { useDeepLinks } from "#components/providers/links.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { useRunning } from "#components/providers/running.js";
 import BRAND from "#lib/core/brand.js";
@@ -148,6 +149,8 @@ interface LibraryState {
 	downloads: ReadonlyMap<string, GameDownload>;
 	/** Whether any instance of the app is running. */
 	isPlaying: (appId: string) => boolean;
+	/** Whether any of its instances is being launched, until it runs. */
+	isStarting: (appId: string) => boolean;
 	/** Whether the files of any of the app's instances, or of this one, are there. */
 	isInstalled: (appId: string, instanceId?: string) => boolean;
 	loading: boolean;
@@ -164,6 +167,7 @@ const useLibraryGames = (): LibraryState => {
 	} = useLibrary();
 	const { downloadState } = useDownload();
 	const running = useRunning();
+	const { isLaunching } = useDeepLinks();
 
 	const downloading = useMemo(
 		() => new Set(downloadState.filter(isPending).map((i) => i.installDir)),
@@ -210,6 +214,12 @@ const useLibraryGames = (): LibraryState => {
 			.get(appId)
 			?.entries.some((entry) => running.isRunning(appId, entry.instanceId)) ??
 		false;
+	const isStarting = (appId: string) =>
+		isLaunching(appId) ||
+		(byApp
+			.get(appId)
+			?.entries.some((entry) => running.isStarting(appId, entry.instanceId)) ??
+			false);
 
 	return {
 		games,
@@ -217,6 +227,7 @@ const useLibraryGames = (): LibraryState => {
 		byApp,
 		downloads,
 		isPlaying,
+		isStarting,
 		isInstalled,
 		loading: registryLoading || libraryLoading,
 	};

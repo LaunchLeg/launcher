@@ -13,7 +13,8 @@
 
 ## Starting and stopping
 
-**Launch** starts the game. **Hold to stop** ends it: hold the button until it
+**Launch** starts the game. From the library you stay where you are, and the game's
+page opens only when it has something to ask or the game can't start. **Hold to stop** ends it: hold the button until it
 fills up, so you can't close a game by accident. The launcher notices a running
 game even if you started it some other way.
 
