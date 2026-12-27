@@ -24,7 +24,7 @@ the parts that apply to your game.
 | **Sizes and free space** | A size with a **+** can turn out bigger, for example because an archive still has to be unpacked. |
 | **Updates, DLC, a required mod** | Extras to install along with the game. |
 | **The tool** | The program the game opens in, if you don't have it yet. |
-| **Add shortcuts** | On the desktop, in the Start or applications menu, and in your Steam library. |
+| **Add shortcuts** | On the desktop, in the Start or applications menu, and in your Steam library. Only the menu is on at first; the launcher remembers what you pick. |
 
 **Download** stays grey when there isn't enough free space. You can't install
 straight into a drive's root such as `C:\`: pick a folder inside it.

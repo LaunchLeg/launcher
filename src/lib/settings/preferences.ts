@@ -307,14 +307,14 @@ const setThemeName = (name: string | undefined) =>
 
 /**
  * Where a new install puts its shortcuts, as last picked in the download
- * dialog (see lib/system/shortcuts), Steam among them: "desktop" and "menu"
- * unless changed.
+ * dialog (see lib/system/shortcuts), Steam among them: only "menu" unless
+ * changed.
  */
 const getInstallShortcuts = async (): Promise<string[]> => {
 	const saved = await preferenceStore.get<unknown>("installShortcuts");
 	return Array.isArray(saved)
 		? saved.filter((place) => typeof place === "string")
-		: ["desktop", "menu"];
+		: ["menu"];
 };
 
 const setInstallShortcuts = async (places: readonly string[]) => {
