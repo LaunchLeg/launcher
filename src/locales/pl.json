@@ -2722,5 +2722,20 @@
       "native": "{os} (natywnie)",
       "proton": "Windows (Proton)"
     }
+  },
+  "welcome": {
+    "back": "Wstecz",
+    "done": "Gotowe",
+    "free": "Na tym dysku wolne {free} z {total}. Dla każdej gry możesz wybrać inny folder.",
+    "later": "Możesz to później zmienić w ustawieniach.",
+    "next": "Dalej",
+    "registry": {
+      "add": "Dodaj rejestr",
+      "hint": "Rejestr to lista gier, którą ktoś prowadzi. Dodaj go z adresu lub pliku, a najpierw zobaczysz, co zawiera. Dodawaj tylko te, którym ufasz.",
+      "label": "Gry pochodzą z rejestrów"
+    },
+    "skip": "Nie teraz",
+    "step": "Krok {step} z {total}",
+    "title": "Witaj w {name}"
   }
 }

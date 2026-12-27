@@ -11,6 +11,7 @@ import LeaveSettingsDialog from "#components/dialogs/leaveSettings.js";
 import MoveGamesDialog from "#components/dialogs/moveGames.js";
 import OwnGameDialog from "#components/dialogs/ownGame.js";
 import { StartFailedDialog } from "#components/dialogs/startFailed.js";
+import WelcomeDialog from "#components/dialogs/welcome.js";
 import { WhatsNewDialog } from "#components/dialogs/whatsNew.js";
 import Unattended from "#components/download/unattended.js";
 import { AuthProvider } from "#components/providers/auth.js";
@@ -156,6 +157,7 @@ function Launcher() {
 													<LogDialog />
 													<WhatsNewDialog />
 													<FileDrop />
+													<WelcomeDialog />
 													<Palette />
 													{/* The right-click menu of games and tools */}
 													<ContextMenuProvider>

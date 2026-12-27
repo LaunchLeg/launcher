@@ -129,7 +129,10 @@ const mockBackend = (options: BackendOptions = {}) => {
 			path,
 			typeof content === "string" ? content : JSON.stringify(content),
 		);
-	const preferences = new Map(Object.entries(options.preferences ?? {}));
+	// Past the first start's questions, unless a test is about them
+	const preferences = new Map<string, unknown>(
+		Object.entries({ welcomed: true, ...options.preferences }),
+	);
 	const calls: { command: string; args: Args }[] = [];
 	const commands: Record<string, Handler> = { ...options.commands };
 

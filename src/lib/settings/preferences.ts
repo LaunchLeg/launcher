@@ -118,6 +118,20 @@ const getSeenVersion = async (): Promise<string | undefined> =>
 const setSeenVersion = (version: string) =>
 	savePreference("seenVersion", version);
 
+/**
+ * Whether the questions of the first start (components/dialogs/welcome) are
+ * still to be asked. Kept until they are, so closing the launcher in the
+ * middle of them doesn't lose them; never for one that ran before.
+ */
+const welcomePending = async (): Promise<boolean> => {
+	const welcomed = await preferenceStore.get<boolean>("welcomed");
+	if (welcomed !== undefined || ranBefore) return welcomed === false;
+	await savePreference("welcomed", false);
+	return true;
+};
+
+const setWelcomed = () => savePreference("welcomed", true);
+
 /** The ids of the registries read from a file that are in author mode. */
 const getAuthorRegistries = async (): Promise<string[]> => {
 	const saved = await preferenceStore.get<unknown>("authorRegistries");
@@ -858,6 +872,8 @@ export {
 	setTorrentPreferences,
 	setUmuPrompted,
 	setUpdateChannel,
+	setWelcomed,
 	setWhilePlaying,
 	usePreferences,
+	welcomePending,
 };

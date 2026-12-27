@@ -2722,5 +2722,20 @@
       "native": "{os} (nativa)",
       "proton": "Windows (Proton)"
     }
+  },
+  "welcome": {
+    "back": "Indietro",
+    "done": "Fatto",
+    "free": "{free} liberi su {total} in questo disco. Puoi scegliere un'altra cartella per ogni gioco.",
+    "later": "Puoi cambiarlo più tardi nelle impostazioni.",
+    "next": "Avanti",
+    "registry": {
+      "add": "Aggiungi un registro",
+      "hint": "Un registro è un elenco di giochi curato da qualcuno. Aggiungine uno tramite indirizzo o file: prima vedrai cosa contiene. Aggiungi solo quelli di cui ti fidi.",
+      "label": "I giochi arrivano dai registri"
+    },
+    "skip": "Non ora",
+    "step": "Passaggio {step} di {total}",
+    "title": "Ti diamo il benvenuto in {name}"
   }
 }

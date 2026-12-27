@@ -1,19 +1,10 @@
 import { useTranslations } from "use-intl";
 import Select from "#components/ui/select.js";
 import { SettingRow, SettingsSection } from "#components/ui/settings.js";
-import { AVAILABLE_LANGUAGES } from "#lib/core/i18n.js";
+import { AVAILABLE_LANGUAGES, LANGUAGE_NAMES } from "#lib/core/i18n.js";
 import InterfaceRows from "#pages/settings/sections/interface.js";
 import type { LauncherDraft } from "#pages/settings/sections/launcherDraft.js";
 import ThemeRow from "#pages/settings/sections/theme.js";
-
-// Languages are listed under their own name, so the right one can be found
-// whatever language the launcher is currently showing
-const LANGUAGE_NAMES: Record<string, string> = {
-	en: "English",
-	it: "Italiano",
-	pl: "Polski",
-	ru: "Русский",
-};
 
 /** What the launcher looks like, and its language. */
 const DisplaySection = ({ draft }: { draft: LauncherDraft }) => {

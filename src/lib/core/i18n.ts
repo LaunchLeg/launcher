@@ -38,6 +38,15 @@ const LOCALES: Record<string, () => Promise<object>> = {
 };
 const AVAILABLE_LANGUAGES: readonly string[] = Object.keys(LOCALES);
 
+// Languages are listed under their own name, so the right one can be found
+// whatever language the launcher is currently showing
+const LANGUAGE_NAMES: Record<string, string> = {
+	en: "English",
+	it: "Italiano",
+	pl: "Polski",
+	ru: "Русский",
+};
+
 /** A language's own texts, without the English ones it lacks. */
 const loadTexts = (language: string) => LOCALES[language]();
 
@@ -143,6 +152,7 @@ export {
 	formatNumber,
 	getTranslations,
 	isLanguage,
+	LANGUAGE_NAMES,
 	loadTexts,
 	subscribeTranslations,
 	translate,
