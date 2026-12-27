@@ -4,7 +4,6 @@ import { useDownload } from "#components/providers/download.js";
 import { useRunning } from "#components/providers/running.js";
 import Button from "#components/ui/button.js";
 import Dialog, { closeDialog, openDialog } from "#components/ui/dialog.js";
-import { invokeCommand } from "#lib/core/errors.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { setLimitWhilePlaying } from "#lib/download/transfer.js";
 import { notDueYet, setWhenDone, useWhenDone } from "#lib/download/whenDone.js";
@@ -17,6 +16,7 @@ import {
 import { watchNetwork } from "#lib/system/network.js";
 import { notify } from "#lib/system/notify.js";
 import { keepAwake, type PowerAction, powerOff } from "#lib/system/power.js";
+import { showWindow } from "#lib/system/tray.js";
 import { DownloadStatus, isPending } from "#schema/download.js";
 
 // Without a network, the computer stays awake this long for it to come back:
@@ -150,9 +150,7 @@ const WhenDoneDialog = ({
 		if (!ends) return;
 		openDialog(DIALOG_ID);
 		// The window may be hidden or behind others
-		invokeCommand<void>("restore_main").catch((err) =>
-			console.warn("Showing the window failed:", err),
-		);
+		showWindow();
 		notify(t(`power.${ends.action}.title`), t("power.notice"));
 		const timer = window.setInterval(() => {
 			setNow(Date.now());

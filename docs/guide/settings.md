@@ -123,3 +123,7 @@ The Downloads page has three tabs:
 
 When downloads run is set in [Launcher settings](#launcher-settings), which **Open
 settings** opens.
+
+The launcher's icon in the taskbar shows how far the downloads are, and turns red when
+one failed. With **Keep running in the background** on, the tray icon's menu starts your
+last five games, and pauses and resumes the downloads.

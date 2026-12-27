@@ -1,6 +1,7 @@
 //! Running in the background: with the launcher setting on, closing the main
 //! window hides it, downloads keep going and a tray icon brings it back or
-//! quits. The setting lives in the preferences store the frontend writes
+//! quits. The page adds items of its own to the tray's menu (the games played
+//! last, pausing downloads) and hears of a click on one. The setting lives in the preferences store the frontend writes
 //! (src/lib/settings/preferences.ts); the tray is there exactly while it is on, so
 //! closing hides the window only when there is a way back. Clicking one of
 //! the launcher's notifications (src/lib/system/notify.ts) brings the window back
@@ -11,9 +12,9 @@ use std::sync::Mutex;
 use std::time::Instant;
 
 use serde::Deserialize;
-use tauri::menu::{Menu, MenuItem};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, Runtime, Window, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, Runtime, Window, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_store::StoreExt;
@@ -26,6 +27,10 @@ const SETTING: &str = "runInBackground";
 const TRAY_ID: &str = "main";
 const OPEN_ID: &str = "tray-open";
 const QUIT_ID: &str = "tray-quit";
+/// Before the id of an item the page added
+const PAGE_ID: &str = "tray-page:";
+/// Tells the page that one of its items was clicked, with the item's id
+const TRAY_EVENT: &str = "tray-item";
 
 /// Shows the main window, hidden or minimized, and brings it to the front
 pub fn show_main<R: Runtime>(app: &AppHandle<R>) {
@@ -45,10 +50,41 @@ fn enabled<R: Runtime>(app: &AppHandle<R>) -> bool {
         .unwrap_or(false)
 }
 
-fn menu<R: Runtime>(app: &AppHandle<R>, open: &str, quit: &str) -> tauri::Result<Menu<R>> {
-    let open = MenuItem::with_id(app, OPEN_ID, open, true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, QUIT_ID, quit, true, None::<&str>)?;
-    Menu::with_items(app, &[&open, &quit])
+/// The tray's menu, in the display language
+#[derive(Deserialize)]
+pub struct TrayMenu {
+    open: String,
+    quit: String,
+    /// The page's own items, in groups a line sets apart
+    groups: Vec<Vec<TrayItem>>,
+}
+
+#[derive(Deserialize)]
+struct TrayItem {
+    id: String,
+    label: String,
+}
+
+/// A name as a menu shows it: a single & would underline the letter after it
+fn menu_label(name: &str) -> String {
+    name.replace('&', "&&")
+}
+
+fn build_menu<R: Runtime>(app: &AppHandle<R>, texts: &TrayMenu) -> tauri::Result<Menu<R>> {
+    let menu = Menu::new(app)?;
+    let add = |id: &str, label: &str| {
+        menu.append(&MenuItem::with_id(app, id, label, true, None::<&str>)?)
+    };
+    add(OPEN_ID, &texts.open)?;
+    for group in texts.groups.iter().filter(|group| !group.is_empty()) {
+        menu.append(&PredefinedMenuItem::separator(app)?)?;
+        for item in group {
+            add(&format!("{PAGE_ID}{}", item.id), &menu_label(&item.label))?;
+        }
+    }
+    menu.append(&PredefinedMenuItem::separator(app)?)?;
+    add(QUIT_ID, &texts.quit)?;
+    Ok(menu)
 }
 
 /// Whether the system can show a tray icon. On Linux the tray needs the
@@ -77,7 +113,7 @@ fn tray_supported() -> bool {
 
 /// Adds or removes the tray icon to match the saved setting. The menu's
 /// labels come from the frontend, in the display language; English until then.
-fn sync<R: Runtime>(app: &AppHandle<R>, open: &str, quit: &str) -> tauri::Result<()> {
+fn sync<R: Runtime>(app: &AppHandle<R>, texts: &TrayMenu) -> tauri::Result<()> {
     if !enabled(app) {
         app.remove_tray_by_id(TRAY_ID);
         return Ok(());
@@ -88,7 +124,7 @@ fn sync<R: Runtime>(app: &AppHandle<R>, open: &str, quit: &str) -> tauri::Result
             "no AppIndicator library for the tray icon",
         )));
     }
-    let menu = menu(app, open, quit)?;
+    let menu = build_menu(app, texts)?;
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
         return tray.set_menu(Some(menu));
     }
@@ -100,7 +136,11 @@ fn sync<R: Runtime>(app: &AppHandle<R>, open: &str, quit: &str) -> tauri::Result
         .on_menu_event(|app, event| match event.id().as_ref() {
             OPEN_ID => show_main(app),
             QUIT_ID if !ask_to_quit(app) => app.exit(0),
-            _ => {}
+            id => {
+                if let Some(id) = id.strip_prefix(PAGE_ID) {
+                    let _ = app.emit_to("main", TRAY_EVENT, id);
+                }
+            }
         })
         .on_tray_icon_event(|tray, event| {
             if let TrayIconEvent::Click {
@@ -127,7 +167,12 @@ fn sync<R: Runtime>(app: &AppHandle<R>, open: &str, quit: &str) -> tauri::Result
 /// notification showing the window. Windows reports that click only while the
 /// toast is on screen, not from the Action Center.
 pub fn init<R: Runtime>(app: &AppHandle<R>) {
-    if let Err(err) = sync(app, "Open", "Quit") {
+    let texts = TrayMenu {
+        open: "Open".into(),
+        quit: "Quit".into(),
+        groups: Vec::new(),
+    };
+    if let Err(err) = sync(app, &texts) {
         eprintln!("The tray icon could not be shown: {err}");
     }
     let handle = app.clone();
@@ -237,10 +282,11 @@ fn ask_to_quit<R: Runtime>(app: &AppHandle<R>) -> bool {
     true
 }
 
-/// Called by the frontend after the setting or the display language changed
+/// Called by the frontend after the setting, the display language or its own
+/// items changed
 #[tauri::command]
-pub fn sync_tray(app: AppHandle, open: String, quit: String) -> Result<(), String> {
-    sync(&app, &open, &quit).map_err(|err| err.to_string())
+pub fn sync_tray(app: AppHandle, menu: TrayMenu) -> Result<(), String> {
+    sync(&app, &menu).map_err(|err| err.to_string())
 }
 
 /// Closing the main window hides it while the tray icon is there to bring it
@@ -258,5 +304,15 @@ pub fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {
         } else if ask_to_quit(app) {
             api.prevent_close();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_name_keeps_its_ampersand() {
+        assert_eq!(menu_label("Ratchet & Clank"), "Ratchet && Clank");
     }
 }

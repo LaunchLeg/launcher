@@ -1,6 +1,7 @@
 import { RiCloseLine } from "@remixicon/react";
 import { type MouseEvent, type ReactNode, useId, useRef } from "react";
 import { useTranslations } from "use-intl";
+import { revealForTray } from "#lib/system/tray.js";
 
 type Width = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 
@@ -37,7 +38,9 @@ const byId = (id: string) =>
 /** Opens a dialog as a modal: the rest of the window stops reacting until it closes. */
 const openDialog = (id: string) => {
 	const dialog = byId(id);
-	if (dialog && !dialog.open) dialog.showModal();
+	if (!dialog || dialog.open) return;
+	dialog.showModal();
+	revealForTray();
 };
 
 const closeDialog = (id: string) => byId(id)?.close();

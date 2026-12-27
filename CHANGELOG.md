@@ -11,6 +11,8 @@ can do now, not how it was done.
 - **Downloads:** a history of what downloaded and why something failed. The queue,
   the updates and the history have tabs, and the settings moved to the launcher's
   settings.
+- **Taskbar and tray:** the launcher's icon shows how far downloads are. The tray's
+  menu starts your last five games, and pauses and resumes downloads.
 - **Installing:** only a Start menu shortcut is made at first, and the launcher
   remembers what you pick.
 - **Launching from the Library** no longer leaves it. The game's page opens only

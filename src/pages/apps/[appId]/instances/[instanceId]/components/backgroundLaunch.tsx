@@ -6,6 +6,7 @@ import { useDeepLinks } from "#components/providers/links.js";
 import { useRegistry } from "#components/providers/registry.js";
 import type { LaunchTarget } from "#lib/launch/instance.js";
 import { routeFor } from "#lib/system/links.js";
+import { revealForTray } from "#lib/system/tray.js";
 import useInstanceDownloads from "#pages/apps/[appId]/instances/[instanceId]/hooks/downloads.js";
 import useInstallFolder from "#pages/apps/[appId]/instances/[instanceId]/hooks/folder.js";
 import useInstallCheck from "#pages/apps/[appId]/instances/[instanceId]/hooks/installCheck.js";
@@ -61,6 +62,8 @@ const Launch = (target: LaunchTarget) => {
 		begun.current = true;
 		startGame().then((settled) => {
 			endLaunch(appId, instanceId);
+			// Settled in place, a game started: nothing to show
+			if (asked.current || !settled) revealForTray();
 			// The page asks the question, or shows what keeps it from starting
 			if (asked.current) launchOnPage(appId, instanceId);
 			else if (!settled)
@@ -86,6 +89,7 @@ const Waiting = ({
 	useEffect(() => {
 		if (!gone) return;
 		endLaunch(appId, instanceId);
+		revealForTray();
 		launchOnPage(appId, instanceId);
 	}, [gone, appId, instanceId, endLaunch, launchOnPage]);
 	if (loading || library.loading || !known) return null;

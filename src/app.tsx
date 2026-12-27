@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { useLocale } from "use-intl";
 import { Redirect, Route, Router, Switch } from "wouter";
 
 import "./app.css";
@@ -31,11 +30,11 @@ import {
 import Accessibility from "#components/shell/accessibility.js";
 import ErrorBoundary from "#components/shell/errorScreen.js";
 import Palette from "#components/shell/palette.js";
+import { Taskbar, TrayMenu } from "#components/shell/tray.js";
 import { RememberGames } from "#components/shell/unlisted.js";
 import { ContextMenuProvider } from "#components/ui/contextMenu.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { syncTransferSettings } from "#lib/download/transfer.js";
-import { syncTray } from "#lib/system/tray.js";
 import updater, { CHECK_EVERY } from "#lib/system/updater.js";
 import BackgroundLaunches from "#pages/apps/[appId]/instances/[instanceId]/components/backgroundLaunch.js";
 import Instance from "#pages/apps/[appId]/instances/[instanceId]/page.js";
@@ -58,22 +57,6 @@ const UpdateCheck = () => {
 		const timer = window.setInterval(() => updater(false), CHECK_EVERY);
 		return () => window.clearInterval(timer);
 	}, []);
-
-	return null;
-};
-
-// The tray icon is there from the start when the launcher runs in the
-// background (src-tauri/src/system/background.rs); its menu follows the display
-// language from here
-const TrayMenu = () => {
-	const language = useLocale();
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: the menu's texts are read in the current language, so it is set again in each new one
-	useEffect(() => {
-		syncTray().catch((err) =>
-			console.warn("Updating the tray icon failed:", err),
-		);
-	}, [language]);
 
 	return null;
 };
@@ -125,7 +108,6 @@ function Launcher() {
 					<RunningProvider>
 						<TranslationProvider>
 							<UpdateCheck />
-							<TrayMenu />
 							<LeaveSettingsDialog />
 							<GameCollectionsDialog />
 							<OwnGameDialog />
@@ -140,9 +122,11 @@ function Launcher() {
 									<ScriptProvider>
 										<DownloadProvider>
 											<Unattended />
+											<Taskbar />
 											<UpdatesProvider>
 												<DeepLinkProvider>
 													<Accessibility />
+													<TrayMenu />
 													<StartFailedDialog />
 													{/* After the one it is opened from */}
 													<LogDialog />
