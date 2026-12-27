@@ -66,6 +66,8 @@ const usePlay = ({
 	const [busy, setBusy] = useState(false);
 	// A launch is under way; also guards launches a link starts
 	const launching = useRef(false);
+	// The same for the page: a launch may bring updates first, the tool's too
+	const [preparing, setPreparing] = useState(false);
 	// Some error messages name the game they are about
 	const errorParams = { game: appData.name };
 
@@ -73,6 +75,7 @@ const usePlay = ({
 	// Also while one started elsewhere gets it ready
 	const { isLaunching } = useDeepLinks();
 	const gameStarting =
+		preparing ||
 		running.isStarting(appId, instanceId) ||
 		(!onAsk && isLaunching(appId, instanceId));
 	// Updating overwrites files a running game has locked
@@ -141,6 +144,7 @@ const usePlay = ({
 		}
 		let settled = false;
 		launching.current = true;
+		setPreparing(true);
 		setBusy(true);
 		try {
 			await launchInstance({
@@ -223,6 +227,7 @@ const usePlay = ({
 			});
 		} finally {
 			launching.current = false;
+			setPreparing(false);
 			setBusy(false);
 		}
 		return settled;

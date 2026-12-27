@@ -501,6 +501,7 @@
       "executable_not_found": "Żaden plik w folderze {game} nie wygląda na grę. Wybierz plik do uruchomienia w ustawieniach instancji, w sekcji Instalacja.",
       "executable_outside": "Wybierz plik z folderu instalacji, {path}.",
       "executable_refused": "Launcher nie może uruchomić {file}: plik jest poza folderem instalacji albo należy do systemu.",
+      "file_not_found": "W folderze {game} nie ma pliku, który można otworzyć. Sprawdź pliki gry albo zainstaluj ją ponownie.",
       "find_executable_failed": "Nie udało się przeszukać folderu instalacji w poszukiwaniu gry.",
       "game_closed_early": "Gra zamknęła się zaraz po uruchomieniu.",
       "game_exit_code": "Gra uległa awarii z nieoczekiwanym kodem błędu.",

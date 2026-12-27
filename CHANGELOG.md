@@ -27,6 +27,8 @@ can do now, not how it was done.
 - **Browse** marks new games and versions, and shows a game's tags, size and mods when
   you point at it. In a narrow window the filters are behind one button.
 - **Menus** no longer open in the window's corner.
+- **Launching** says why when a game's file or its emulator is missing, and shows that
+  it's starting.
 
 ## 1.0.0
 

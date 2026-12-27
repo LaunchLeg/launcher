@@ -501,6 +501,7 @@
       "executable_not_found": "No file in {game}'s folder looks like the game. Pick the file to start in the instance settings, under Installation.",
       "executable_outside": "Pick a file inside the install folder, {path}.",
       "executable_refused": "The launcher can't start {file}: it is outside the install folder or part of the system.",
+      "file_not_found": "No file {game} can be opened with was found in its folder. Verify the game's files or reinstall it.",
       "find_executable_failed": "The install folder couldn't be searched for the game.",
       "game_closed_early": "The game closed right after starting.",
       "game_exit_code": "The game crashed with an unexpected error code.",

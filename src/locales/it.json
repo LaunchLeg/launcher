@@ -501,6 +501,7 @@
       "executable_not_found": "Nessun file nella cartella di {game} sembra il gioco. Scegli il file da avviare nelle impostazioni dell'istanza, in Installazione.",
       "executable_outside": "Scegli un file nella cartella di installazione, {path}.",
       "executable_refused": "Il launcher non può avviare {file}: è fuori dalla cartella di installazione o fa parte del sistema.",
+      "file_not_found": "Nella cartella di {game} non c'è nessun file con cui aprirlo. Verifica i file del gioco o reinstallalo.",
       "find_executable_failed": "Impossibile cercare il gioco nella cartella di installazione.",
       "game_closed_early": "Il gioco si è chiuso subito dopo l'avvio.",
       "game_exit_code": "Il gioco è crashato con un errore inaspettato.",

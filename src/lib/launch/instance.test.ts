@@ -753,6 +753,32 @@ describe("a game a tool opens", () => {
 		expect(ctx.tools.install).not.toHaveBeenCalled();
 	});
 
+	it("says so when no file fits the game's pattern", async () => {
+		const ctx = withTool(undefined, {
+			appData: { ...rom, launch: { file: "regex:[.]iso$" } } as AppDetails,
+			findExecutable: vi.fn(async () => undefined),
+		});
+		await launchInstance(ctx);
+		expect(ctx.showError).toHaveBeenCalledWith(
+			"errors.launcher.file_not_found",
+			{ params: { game: "Game" } },
+		);
+		expect(launchGame).not.toHaveBeenCalled();
+	});
+
+	it("says so when the tool's program goes missing meanwhile", async () => {
+		const ctx = withTool();
+		vi.mocked(ctx.tools.findProgram)
+			.mockResolvedValueOnce("eden.exe")
+			.mockResolvedValue(undefined);
+		await launchInstance(ctx);
+		expect(ctx.showError).toHaveBeenCalledWith(
+			"errors.launcher.tool_missing",
+			expect.anything(),
+		);
+		expect(launchGame).not.toHaveBeenCalled();
+	});
+
 	it("leaves the tool's files alone while a game on it runs", async () => {
 		const pending = { ...toolEntry, patchesPending: true };
 		const idle = withTool([gameEntry, pending]);

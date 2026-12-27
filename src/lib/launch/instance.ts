@@ -320,6 +320,15 @@ const prepareInstance = async (
 	const target = { appId, instanceId, appData, instanceData };
 	// Some error messages name the game they are about
 	const errorParams = { game: appData.name };
+	// None in the files: where the launcher looks for a program the user can
+	// pick one, but not for a file the registry names or gives a pattern for
+	const noFile = () =>
+		showError(
+			searchesExecutable(appData, instanceData)
+				? "errors.launcher.executable_not_found"
+				: "errors.launcher.file_not_found",
+			{ params: errorParams },
+		);
 	const isInstalled = await validateInstall();
 	if (!isInstalled) {
 		// The button only shows once installed; a link can come anyway
@@ -335,14 +344,13 @@ const prepareInstance = async (
 		entryVariant(library.getEntry(appId, instanceId)) ??
 		detectedVariant() ??
 		variant;
-	if (!dir || !launchVariant) return;
+	if (!dir || !launchVariant) {
+		await showError("errors.launcher.launch_failed", { params: errorParams });
+		return;
+	}
 	let launchExecutable = await findExecutable(dir, launchVariant);
 	if (!launchExecutable) {
-		// Nothing in the files looks like the game: the user picks it
-		if (searchesExecutable(appData, instanceData))
-			await showError("errors.launcher.executable_not_found", {
-				params: errorParams,
-			});
+		await noFile();
 		return;
 	}
 	// A game whose executable comes with a mod can't start without one of
@@ -477,10 +485,7 @@ const prepareInstance = async (
 			? await findExecutable(dir, launchVariant)
 			: launchExecutable;
 		if (!updated) {
-			if (searchesExecutable(appData, instanceData))
-				await showError("errors.launcher.executable_not_found", {
-					params: errorParams,
-				});
+			await noFile();
 			return;
 		}
 		launchExecutable = updated;
@@ -737,7 +742,11 @@ const prepareTool = async (
 		detectedVariant: () => os,
 		linkArgs: [],
 		fromLink: false,
-		validateInstall: async () => !!(await program(entry.installPath, os)),
+		validateInstall: async () => {
+			const found = !!(await program(entry.installPath, os));
+			if (!found) await missing();
+			return found;
+		},
 		resolveInstallDir: async () =>
 			library.getEntry(tool.id, TOOL_VERSION)?.installPath,
 		findExecutable: program,
