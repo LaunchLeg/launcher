@@ -7,6 +7,7 @@ import {
 	launchFile,
 	remembersExecutable,
 } from "#lib/instance/variants.js";
+import { listedName } from "#lib/library/look.js";
 import { declaredExecutable } from "#lib/mods/core.js";
 import type { LibraryEntry } from "#schema/library.js";
 import {
@@ -35,7 +36,7 @@ interface ExecutableCandidate {
 const gameNames = (
 	app: Pick<AppDetails, "name">,
 	instance: Pick<InstanceDetails, "name" | "version">,
-): string[] => [app.name, ...(instance.name ? [instance.name] : [])];
+): string[] => [listedName(app), ...(instance.name ? [instance.name] : [])];
 
 /** Files in `dir` that may be the game for a variant, best first */
 const findExecutables = (

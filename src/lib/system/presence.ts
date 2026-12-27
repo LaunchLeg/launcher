@@ -1,6 +1,7 @@
 import BRAND from "#lib/core/brand.js";
 import { invokeCommand } from "#lib/core/errors.js";
 import type { GameProcess } from "#lib/launch/running.js";
+import { listedName } from "#lib/library/look.js";
 import { getDiscordActivity } from "#lib/settings/preferences.js";
 import type { AppDetails } from "#schema/registry.js";
 
@@ -30,7 +31,8 @@ const showGamePresence = async (
 	return invokeCommand<number>("presence_game", {
 		game: {
 			appId: app.id,
-			appName: app.name,
+			// What the player calls it stays on this computer
+			appName: listedName(app),
 			icon: app.assets.icon,
 			logo: app.assets.logo,
 			website: app.links?.website,

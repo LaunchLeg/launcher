@@ -3,6 +3,7 @@ import {
 	RiDiscordFill,
 	RiFolderOpenLine,
 	RiGlobalLine,
+	RiPaletteLine,
 	RiPlayFill,
 	RiSettings3Line,
 	RiStackLine,
@@ -13,8 +14,10 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useTranslations } from "use-intl";
 import { useLocation } from "wouter";
 import { openGameCollections } from "#components/dialogs/collections.js";
+import { openGameLook } from "#components/dialogs/gameLook.js";
 import { useLibrary } from "#components/providers/library.js";
 import { useDeepLinks } from "#components/providers/links.js";
+import { useRegistry } from "#components/providers/registry.js";
 import { useLibraryGames } from "#components/shell/games.js";
 import useShelf from "#components/shell/shelf.js";
 import type { MenuEntry } from "#components/ui/contextMenu.js";
@@ -40,6 +43,7 @@ const useGameMenu = () => {
 	const [, navigate] = useLocation();
 	const { requestLaunch } = useDeepLinks();
 	const { getEntry } = useLibrary();
+	const { toolOf } = useRegistry();
 	const { byApp, downloads, isPlaying, isStarting, isInstalled } =
 		useLibraryGames();
 	const { isFavourite, canSort, toggleFavourite } = useShelf();
@@ -93,6 +97,12 @@ const useGameMenu = () => {
 					openPath(entry.installPath).catch((err) => {
 						throw toLauncherError(err, "errors.launcher.open_folder_failed");
 					}),
+			});
+		if (entry && !toolOf(app.id))
+			entries.push({
+				label: t("look.menu"),
+				icon: RiPaletteLine,
+				onSelect: () => openGameLook(app),
 			});
 		if (canSort(app.id)) {
 			const favourite = isFavourite(app.id);

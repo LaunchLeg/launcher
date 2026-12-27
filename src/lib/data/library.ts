@@ -5,14 +5,17 @@ import {
 	exists,
 	mkdir,
 	readDir,
+	readFile,
 	readTextFile,
 	remove,
 	rename,
+	writeFile,
 	writeTextFile,
 } from "@tauri-apps/plugin-fs";
 import type { z } from "zod";
 import { LauncherError } from "#lib/core/errors.js";
 import { migrateEntry, migratePlayed } from "#lib/data/migrate.js";
+import { type Picture, pictureSchema } from "#schema/launcherData.js";
 import {
 	type AppSettings,
 	appSettingsSchema,
@@ -163,7 +166,7 @@ const deleteEntry = async (
 	if (await exists(path)) await remove(path);
 };
 
-/* The picture of a game the player added (see lib/library/own) */
+/* The pictures the player gave a game (see lib/library/own and look) */
 
 const coverPath = (appId: string, file: string): string =>
 	[LIBRARY_DIR, appId, file].join(LIBRARY_DIR.includes("\\") ? "\\" : "/");
@@ -172,11 +175,22 @@ const coverPath = (appId: string, file: string): string =>
 const coverUrl = (appId: string, file: string): string =>
 	convertFileSrc(coverPath(appId, file));
 
+type PictureKind = "cover" | "background";
+
+const pictureType = (path: string) =>
+	/\.([a-z0-9]+)$/i.exec(path)?.[1]?.toLowerCase();
+
+// A new name each time, so the page doesn't show the one before it
+const pictureName = (kind: PictureKind, type: string) =>
+	`${kind}-${Date.now()}.${type}`;
+
 /** Copies a picture next to the game's entry; resolves with its name there. */
-const saveCover = async (appId: string, from: string): Promise<string> => {
-	const extension = /\.([a-z0-9]+)$/i.exec(from)?.[1]?.toLowerCase() ?? "png";
-	// A new name each time, so the page doesn't show the one before it
-	const file = `cover-${Date.now()}.${extension}`;
+const saveCover = async (
+	appId: string,
+	from: string,
+	kind: PictureKind = "cover",
+): Promise<string> => {
+	const file = pictureName(kind, pictureType(from) ?? "png");
 	await ensureAppDir(appId);
 	await copyFile(from, coverPath(appId, file));
 	return file;
@@ -185,6 +199,44 @@ const saveCover = async (appId: string, from: string): Promise<string> => {
 const deleteCover = async (appId: string, file: string): Promise<void> => {
 	const path = coverPath(appId, file);
 	if (await exists(path)) await remove(path);
+};
+
+// More than this would make the exported file unwieldy
+const MOST_PICTURE_BYTES = 10 * 1024 * 1024;
+const CHUNK = 0x8000;
+
+/** A picture for the exported data; undefined for one that can't go in it. */
+const readPicture = async (
+	appId: string,
+	file: string,
+): Promise<Picture | undefined> => {
+	try {
+		const bytes = await readFile(coverPath(appId, file));
+		if (bytes.length > MOST_PICTURE_BYTES) return undefined;
+		let text = "";
+		for (let at = 0; at < bytes.length; at += CHUNK)
+			text += String.fromCharCode(...bytes.subarray(at, at + CHUNK));
+		return pictureSchema.safeParse({
+			type: pictureType(file),
+			data: btoa(text),
+		}).data;
+	} catch (err) {
+		console.warn(`The picture ${file} of ${appId} could not be read:`, err);
+		return undefined;
+	}
+};
+
+/** Writes a picture from imported data; resolves with its file's name. */
+const writePicture = async (
+	appId: string,
+	kind: PictureKind,
+	{ type, data }: Picture,
+): Promise<string> => {
+	const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
+	const file = pictureName(kind, type);
+	await ensureAppDir(appId);
+	await writeFile(coverPath(appId, file), bytes);
+	return file;
 };
 
 /* App settings */
@@ -257,8 +309,10 @@ export {
 	deleteEntry,
 	loadLibrary,
 	readLibraryFile,
+	readPicture,
 	saveAppSettings,
 	saveCover,
 	saveEntry,
 	writeLibraryFile,
+	writePicture,
 };

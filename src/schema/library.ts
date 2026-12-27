@@ -371,6 +371,12 @@ const appSettingsSchema = z.object({
 	savesFolder: z.string().optional().catch(undefined),
 	// The newest of the game's news the player has seen (see lib/library/news)
 	newsSeen: z.string().optional().catch(undefined),
+	// How the player shows the game: its name, pictures (files next to this
+	// one) and a note on its page. See lib/library/look.
+	customName: z.string().optional().catch(undefined),
+	customCover: z.string().optional().catch(undefined),
+	customBackground: z.string().optional().catch(undefined),
+	note: z.string().optional().catch(undefined),
 	// Back the saves up before an update, a verify and an uninstall (unless
 	// turned off), and after each time it was played
 	backupOnChange: z.boolean().optional().catch(undefined),

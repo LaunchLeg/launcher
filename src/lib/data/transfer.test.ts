@@ -83,6 +83,27 @@ describe("launcher data", () => {
 		expect({ ...once, ...importedGame(once, data) }).toEqual(once);
 	});
 
+	it("takes the player's names, notes and pictures along", () => {
+		const cover = { type: "png" as const, data: btoa("picture") };
+		const write = (type: string) =>
+			writeLauncherData({
+				settings: {},
+				registries: [],
+				shelf,
+				games: { a: { customName: "Mine", note: "Hi", customCover: "c.png" } },
+				pictures: { a: { cover: { ...cover, type: type as "png" } } },
+			});
+		const data = readLauncherData(write("png")).games.a;
+		// The file itself is written by who imports it, under a name of its own
+		expect(data).toEqual({ customName: "Mine", note: "Hi", cover });
+		expect(importedGame({ customName: "Here" }, data)).toMatchObject({
+			customName: "Here",
+			note: "Hi",
+		});
+		vi.spyOn(console, "warn").mockImplementationOnce(() => {});
+		expect(() => readLauncherData(write("svg"))).toThrow();
+	});
+
 	it("adds to collections of the same name", () => {
 		const own = {
 			favourites: [{ key: "b", ids: ["b"] }],

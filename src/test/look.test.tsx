@@ -7,6 +7,70 @@ import { games, installed } from "#/test/games.js";
 const SETTINGS = "C:\\Config\\library\\alpha\\settings.json";
 const [alpha, beta, gamma] = games.apps;
 
+test("a game gets the player's name, cover and note, and its own back", async () => {
+	const { screen, user, backend } = await renderApp(
+		"/apps/alpha/instances/main/settings/app",
+		{
+			registry: games,
+			files: { ...installed("alpha"), "C:\\Pictures\\Mine.PNG": "picture" },
+			commands: { "plugin:dialog|open": () => "C:\\Pictures\\Mine.PNG" },
+		},
+	);
+	await user.click(await screen.findByRole("button", { name: "Change" }));
+	let dialog = within(
+		await screen.findByRole("dialog", { name: "Look and note" }),
+	);
+	const name = dialog.getByRole("textbox", { name: "Name" });
+	expect(name.getAttribute("placeholder")).toBe("Alpha");
+	await user.type(name, "Friday game");
+	await user.type(
+		dialog.getByRole("textbox", { name: "Note" }),
+		"Ask Mark for the password",
+	);
+	await user.click(
+		dialog.getByRole("button", { name: "Choose an image (Cover)" }),
+	);
+	await dialog.findByText("Mine.PNG");
+	await user.click(dialog.getByRole("button", { name: "Save" }));
+	await waitFor(() =>
+		expect(backend.files.json(SETTINGS)).toMatchObject({
+			customName: "Friday game",
+			note: "Ask Mark for the password",
+			customCover: expect.stringMatching(/^cover-\d+\.png$/),
+		}),
+	);
+	const { customCover } = backend.files.json<{ customCover: string }>(
+		SETTINGS,
+	) ?? { customCover: "" };
+	const copy = `C:\\Config\\library\\alpha\\${customCover}`;
+	expect(backend.files.read(copy)).toBe("picture");
+	expect((await screen.findAllByText("Friday game")).length).toBeGreaterThan(0);
+
+	await user.click(screen.getByRole("button", { name: "Change" }));
+	dialog = within(await screen.findByRole("dialog", { name: "Look and note" }));
+	expect(
+		dialog.getByRole("textbox", { name: "Name" }).getAttribute("placeholder"),
+	).toBe("Alpha");
+	await user.clear(dialog.getByRole("textbox", { name: "Name" }));
+	await user.click(dialog.getByRole("button", { name: "Remove" }));
+	await user.click(dialog.getByRole("button", { name: "Save" }));
+	await waitFor(() => expect(backend.files.exists(copy)).toBe(false));
+	expect(backend.files.json(SETTINGS)).not.toHaveProperty("customName");
+	await waitFor(() => expect(screen.queryByText("Friday game")).toBeNull());
+});
+
+test("the note shows on the game's page", async () => {
+	const { screen } = await renderApp("/apps/alpha/instances/main", {
+		registry: games,
+		files: {
+			...installed("alpha"),
+			[SETTINGS]: { customName: "Friday game", note: "Ask Mark" },
+		},
+	});
+	await screen.findByRole("heading", { name: "Friday game" });
+	screen.getByText("Ask Mark");
+});
+
 test("the library lists the news of all its games, and marks them seen", async () => {
 	const news = (date: string, title: string) => ({ date, title, text: "Text" });
 	const { screen, user, backend } = await renderApp("/library", {

@@ -1,8 +1,12 @@
-import { RiErrorWarningLine, RiInformationLine } from "@remixicon/react";
+import {
+	RiErrorWarningLine,
+	RiInformationLine,
+	RiStickyNoteLine,
+} from "@remixicon/react";
 import { useTranslations } from "use-intl";
 import { Link, useLocation } from "wouter";
 import PlayHistoryDialog from "#components/dialogs/playHistory.js";
-import { useLibrary } from "#components/providers/library.js";
+import { useAppSettings, useLibrary } from "#components/providers/library.js";
 import { useRegistry } from "#components/providers/registry.js";
 import useBrowseFor from "#components/shell/browseFor.js";
 import {
@@ -55,6 +59,7 @@ const InstanceInfo = ({
 	const { errorText } = useErrors();
 	const { apps, games, toolOf } = useRegistry();
 	const { entries } = useLibrary();
+	const { note } = useAppSettings(appId).settings;
 	const [, setLocation] = useLocation();
 	const tool = toolOf(appId);
 	const toolGames = useToolGames();
@@ -120,6 +125,17 @@ const InstanceInfo = ({
 					</p>
 				)}
 				{description && <Description key={instanceId} text={description} />}
+				{note && (
+					<p className="flex max-w-prose flex-row items-start gap-1.5 text-sm text-fg-soft">
+						<RiStickyNoteLine
+							aria-label={t("look.note")}
+							className="mt-0.5 size-4 shrink-0 text-fg-subtle"
+						/>
+						<span className="line-clamp-4 min-w-0 whitespace-pre-line select-text wrap-anywhere">
+							{note}
+						</span>
+					</p>
+				)}
 				{delisted && (
 					<p className="flex max-w-prose flex-row items-start gap-1.5 text-sm text-fg-soft">
 						<RiInformationLine className="mt-0.5 size-4 shrink-0" />

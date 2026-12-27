@@ -1208,6 +1208,21 @@
     "show": "Mostra",
     "title": "Log"
   },
+  "look": {
+    "background": "Sfondo",
+    "background_hint": "L'immagine dietro la pagina del gioco.",
+    "cover": "Copertina",
+    "cover_hint": "L'immagine larga sul riquadro del gioco.",
+    "description": "L'aspetto di {game} nel tuo launcher. Il gioco non cambia.",
+    "edit": "Modifica",
+    "hint": "Restano quando il registro cambia.",
+    "label": "Nome, immagini e nota personali",
+    "menu": "Aspetto e nota...",
+    "name": "Nome",
+    "note": "Nota",
+    "note_hint": "Mostrata nella pagina del gioco. È salvata come testo semplice.",
+    "title": "Aspetto e nota"
+  },
   "menu": {
     "open_folder": "Apri cartella di installazione",
     "open_page": "Vai alla pagina"

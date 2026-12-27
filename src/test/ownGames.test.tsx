@@ -38,7 +38,9 @@ const add = async () => {
 		"-windowed",
 	);
 	pick = COVER;
-	await user.click(dialog.getByRole("button", { name: "Choose an image" }));
+	await user.click(
+		dialog.getByRole("button", { name: "Choose an image (Cover)" }),
+	);
 	await dialog.findByText("old.png");
 	await user.click(dialog.getByRole("button", { name: "Add game" }));
 	await screen.findByRole("heading", { level: 1, name: "Old Game" });

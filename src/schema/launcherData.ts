@@ -12,6 +12,10 @@ import { hasControls, modProfileSchema } from "#schema/modProfile.js";
 const DATA_FORMAT = "launcher-data";
 const DATA_VERSION = 1;
 
+// Of what the player calls a game, and of their note on it
+const NAME_LENGTH = 100;
+const NOTE_LENGTH = 1000;
+
 /** Whether an app's id can name its folder in the library, and only that. */
 const isFolderName = (id: string): boolean =>
 	id.length > 0 &&
@@ -19,6 +23,23 @@ const isFolderName = (id: string): boolean =>
 	!hasControls(id) &&
 	!/[\\/:*?"<>|]/.test(id) &&
 	!/[. ]$/.test(id);
+
+const PICTURE_TYPES = [
+	"png",
+	"jpg",
+	"jpeg",
+	"webp",
+	"gif",
+	"avif",
+	"bmp",
+] as const;
+
+/** A picture inside the file. */
+const pictureSchema = z.object({
+	type: z.enum(PICTURE_TYPES),
+	data: z.base64().max(15_000_000),
+});
+type Picture = z.infer<typeof pictureSchema>;
 
 const gameDataSchema = z.object({
 	playtime: z.record(z.string(), playRecordSchema).optional(),
@@ -29,6 +50,10 @@ const gameDataSchema = z.object({
 	backupOnChange: z.boolean().optional(),
 	backupOnExit: z.boolean().optional(),
 	backupKeep: z.number().int().positive().optional(),
+	customName: z.string().max(NAME_LENGTH).optional(),
+	note: z.string().max(NOTE_LENGTH).optional(),
+	cover: pictureSchema.optional(),
+	background: pictureSchema.optional(),
 });
 type GameData = z.infer<typeof gameDataSchema>;
 
@@ -52,5 +77,13 @@ const launcherDataSchema = z.object({
 });
 type LauncherData = z.infer<typeof launcherDataSchema>;
 
-export type { GameData, LauncherData };
-export { DATA_FORMAT, DATA_VERSION, launcherDataSchema };
+export type { GameData, LauncherData, Picture };
+export {
+	DATA_FORMAT,
+	DATA_VERSION,
+	launcherDataSchema,
+	NAME_LENGTH,
+	NOTE_LENGTH,
+	PICTURE_TYPES,
+	pictureSchema,
+};

@@ -1,9 +1,10 @@
-import { RiArrowGoBackLine } from "@remixicon/react";
+import { RiArrowGoBackLine, RiPaletteLine } from "@remixicon/react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { platform } from "@tauri-apps/plugin-os";
 import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import { useParams } from "wouter";
+import { openGameLook } from "#components/dialogs/gameLook.js";
 import ArgsEditor from "#components/launch/args.js";
 import EnvEditor from "#components/launch/env.js";
 import LaunchPresets from "#components/launch/presets.js";
@@ -19,7 +20,11 @@ import GamesFolderHint from "#components/settings/gamesFolder.js";
 import { useFolderTool, useGamesFolderOf } from "#components/shell/tools.js";
 import Button from "#components/ui/button.js";
 import { PathField } from "#components/ui/field.js";
-import { SettingField, SettingsSection } from "#components/ui/settings.js";
+import {
+	SettingField,
+	SettingRow,
+	SettingsSection,
+} from "#components/ui/settings.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { appInstallDir, toolGamesDir } from "#lib/instance/dirs.js";
 import { hostOs } from "#lib/instance/variants.js";
@@ -290,6 +295,17 @@ const AppSettingsSection = () => {
 							)}
 						</SettingField>
 					)}
+				</SettingsSection>
+			)}
+
+			{!tool && (
+				<SettingsSection title={t("look.title")}>
+					<SettingRow label={t("look.label")} hint={t("look.hint")}>
+						<Button size="sm" onClick={() => openGameLook(appData)}>
+							<RiPaletteLine />
+							{t("look.edit")}
+						</Button>
+					</SettingRow>
 				</SettingsSection>
 			)}
 

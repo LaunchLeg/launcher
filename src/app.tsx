@@ -6,6 +6,7 @@ import "./app.css";
 import "#theme";
 import { GameCollectionsDialog } from "#components/dialogs/collections.js";
 import { LogDialog } from "#components/dialogs/gameLog.js";
+import GameLookDialog from "#components/dialogs/gameLook.js";
 import LeaveSettingsDialog from "#components/dialogs/leaveSettings.js";
 import OwnGameDialog from "#components/dialogs/ownGame.js";
 import { StartFailedDialog } from "#components/dialogs/startFailed.js";
@@ -112,6 +113,7 @@ function Launcher() {
 							<LeaveSettingsDialog />
 							<GameCollectionsDialog />
 							<OwnGameDialog />
+							<GameLookDialog />
 							<FreshGames />
 							<SessionBackups />
 							<RememberGames />

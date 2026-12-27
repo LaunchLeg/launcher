@@ -147,13 +147,18 @@ export const LibraryProvider = ({ children }: { children: ReactNode }) => {
 		(appId: string, instanceId: string) =>
 			inTurn(async () => {
 				await deleteEntry(appId, instanceId);
-				const cover = entriesRef.current.find(
+				const own = entriesRef.current.find(
 					(e) => e.appId === appId && e.instanceId === instanceId,
-				)?.own?.cover;
-				if (cover)
-					await deleteCover(appId, cover).catch((err) =>
-						console.warn("Deleting the cover failed:", err),
-					);
+				)?.own;
+				// A registry's game keeps its look for the next install; one the
+				// player added never comes back
+				for (const picture of own
+					? [own.cover, settingsRef.current[appId]?.customBackground]
+					: [])
+					if (picture)
+						await deleteCover(appId, picture).catch((err) =>
+							console.warn("Deleting a game's picture failed:", err),
+						);
 				commitEntries(
 					entriesRef.current.filter(
 						(e) => !(e.appId === appId && e.instanceId === instanceId),

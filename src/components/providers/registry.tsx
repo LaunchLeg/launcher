@@ -38,6 +38,7 @@ import {
 } from "#lib/data/registryAssets.js";
 import { type Provider, providersInUse } from "#lib/download/providers.js";
 import { type CatalogGame, groupGames } from "#lib/library/groups.js";
+import { customLooks, type Look, withLook } from "#lib/library/look.js";
 import { ownApps } from "#lib/library/own.js";
 import {
 	appOwners,
@@ -141,7 +142,12 @@ export const RegistryProvider = ({ children }: { children: ReactNode }) => {
 		},
 		[],
 	);
-	const { entries, loading: libraryLoading, updateEntry } = useLibrary();
+	const {
+		entries,
+		appSettings,
+		loading: libraryLoading,
+		updateEntry,
+	} = useLibrary();
 	const entriesRef = useRef(entries);
 	entriesRef.current = entries;
 
@@ -554,26 +560,57 @@ export const RegistryProvider = ({ children }: { children: ReactNode }) => {
 			),
 		[delisted],
 	);
+	// How the player shows their games, over what the registries say; made
+	// again only when a look changes, and one app stays one object
+	const looksKey = JSON.stringify(customLooks(appSettings, coverUrl));
+	const looked = useMemo(() => {
+		const looks: Record<string, Look> = JSON.parse(looksKey);
+		const made = new Map<AppDetails, AppDetails>();
+		return (app: AppDetails) => {
+			if (!Object.hasOwn(looks, app.id)) return app;
+			const shown = made.get(app) ?? withLook(app, looks[app.id]);
+			made.set(app, shown);
+			return shown;
+		};
+	}, [looksKey]);
 	const apps = useMemo(
-		() => [...withDelisted(owned.flatMap(registryApps), delisted), ...own],
-		[owned, delisted, own],
+		() =>
+			[...withDelisted(owned.flatMap(registryApps), delisted), ...own].map(
+				looked,
+			),
+		[owned, delisted, own, looked],
 	);
 	const games = useMemo(
-		() => [
-			...withDelisted(
-				owned.flatMap((r) => r.apps),
-				delisted,
-			),
-			...own,
-		],
-		[owned, delisted, own],
+		() =>
+			[
+				...withDelisted(
+					owned.flatMap((r) => r.apps),
+					delisted,
+				),
+				...own,
+			].map(looked),
+		[owned, delisted, own, looked],
 	);
 	const tools = useMemo(() => owned.flatMap((r) => r.tools ?? []), [owned]);
 	const toolOf = useCallback(
 		(appId: string) => tools.find((tool) => tool.id === appId),
 		[tools],
 	);
-	const catalog = useMemo(() => groupGames(owned), [owned]);
+	// Grouped by the registries' names, then shown by the player's
+	const grouped = useMemo(() => groupGames(owned), [owned]);
+	const catalog = useMemo(
+		() =>
+			grouped.map((game) => {
+				const offers = game.offers.map((offer) => {
+					const app = looked(offer.app);
+					return app === offer.app ? offer : { ...offer, app };
+				});
+				return offers.every((offer, index) => offer === game.offers[index])
+					? game
+					: { ...game, name: offers[0].app.name, offers };
+			}),
+		[grouped, looked],
+	);
 
 	// Each installed game keeps the registry it comes from. Not while a
 	// registry is missing that may be the one.

@@ -18,7 +18,7 @@ Inside the settings folder:
 
 | Item | What it is |
 | --- | --- |
-| `library/` | Which games are installed, and their settings |
+| `library/` | Which games are installed, their settings, and the pictures and notes you gave them |
 | `registries/` | A copy of each registry, so your games show offline |
 | `saves/` | Save backups |
 | `download-history.json` | The last downloads, for the **History** tab |

@@ -1208,6 +1208,21 @@
     "show": "Pokaż",
     "title": "Logi"
   },
+  "look": {
+    "background": "Tło",
+    "background_hint": "Obraz za stroną gry.",
+    "cover": "Okładka",
+    "cover_hint": "Szeroki obraz na kafelku gry.",
+    "description": "Jak {game} wygląda w Twoim launcherze. Sama gra się nie zmienia.",
+    "edit": "Zmień",
+    "hint": "Zostają, gdy rejestr się zmieni.",
+    "label": "Własna nazwa, obrazy i notatka",
+    "menu": "Wygląd i notatka...",
+    "name": "Nazwa",
+    "note": "Notatka",
+    "note_hint": "Widoczna na stronie gry. Zapisuje się zwykłym tekstem.",
+    "title": "Wygląd i notatka"
+  },
   "menu": {
     "open_folder": "Otwórz folder instalacji",
     "open_page": "Przejdź do strony"

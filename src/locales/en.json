@@ -1208,6 +1208,21 @@
     "show": "Show",
     "title": "Logs"
   },
+  "look": {
+    "background": "Background",
+    "background_hint": "The picture behind the game's page.",
+    "cover": "Cover",
+    "cover_hint": "The wide picture on the game's tile.",
+    "description": "How {game} looks in your launcher. The game itself does not change.",
+    "edit": "Change",
+    "hint": "Kept when the registry changes.",
+    "label": "Your own name, pictures and note",
+    "menu": "Look and note...",
+    "name": "Name",
+    "note": "Note",
+    "note_hint": "Shown on the game's page. It is saved as plain text.",
+    "title": "Look and note"
+  },
   "menu": {
     "open_folder": "Open install folder",
     "open_page": "Go to page"

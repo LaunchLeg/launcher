@@ -18,6 +18,7 @@ import Dialog, { closeDialog, openDialog } from "#components/ui/dialog.js";
 import { SettingRow, SettingsSection } from "#components/ui/settings.js";
 import BRAND from "#lib/core/brand.js";
 import { useErrors } from "#lib/core/hooks.js";
+import { readPicture, writePicture } from "#lib/data/library.js";
 import { fetchRegistry } from "#lib/data/registry.js";
 import {
 	importedGame,
@@ -27,7 +28,7 @@ import {
 } from "#lib/data/transfer.js";
 import { readTransferred, saveTransferred } from "#lib/settings/preferences.js";
 import { updateShelf, useShelfState } from "#lib/settings/shelf.js";
-import type { LauncherData } from "#schema/launcherData.js";
+import type { LauncherData, Picture } from "#schema/launcherData.js";
 
 const IMPORT_DIALOG = "import-data-dialog";
 const FILTERS = [{ name: "JSON", extensions: ["json"] }];
@@ -51,6 +52,18 @@ const DataSection = () => {
 			defaultPath: `${BRAND.name}.json`,
 		});
 		if (!path) return;
+		const pictures: Record<string, { cover?: Picture; background?: Picture }> =
+			{};
+		for (const [id, { customCover, customBackground }] of Object.entries(
+			appSettings,
+		))
+			if (customCover || customBackground)
+				pictures[id] = {
+					cover: customCover ? await readPicture(id, customCover) : undefined,
+					background: customBackground
+						? await readPicture(id, customBackground)
+						: undefined,
+				};
 		await writeTextFile(
 			path,
 			writeLauncherData({
@@ -60,6 +73,7 @@ const DataSection = () => {
 				),
 				shelf,
 				games: appSettings,
+				pictures,
 			}),
 		);
 		setNote(t("settings.launcher.data.exported"));
@@ -79,8 +93,25 @@ const DataSection = () => {
 		: [];
 
 	const importData = async (data: LauncherData) => {
-		for (const [appId, game] of Object.entries(data.games))
-			await updateAppSettings(appId, importedGame(getAppSettings(appId), game));
+		for (const [appId, game] of Object.entries(data.games)) {
+			const own = getAppSettings(appId);
+			const { cover, background } = game;
+			await updateAppSettings(appId, {
+				...importedGame(own, game),
+				...(cover &&
+					!own.customCover && {
+						customCover: await writePicture(appId, "cover", cover),
+					}),
+				...(background &&
+					!own.customBackground && {
+						customBackground: await writePicture(
+							appId,
+							"background",
+							background,
+						),
+					}),
+			});
+		}
 		await updateShelf((own) => importedShelf(own, data.shelf));
 		await saveTransferred(data.settings);
 		setRestart(Object.keys(data.settings).length > 0);

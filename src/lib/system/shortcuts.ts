@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import BRAND from "#lib/core/brand.js";
 import { invokeCommand } from "#lib/core/errors.js";
 import type { Translate } from "#lib/core/i18n.js";
+import { listedName } from "#lib/library/look.js";
 import { launchLink } from "#lib/system/links.js";
 import type { AppDetails, InstanceDetails } from "#schema/registry.js";
 
@@ -173,14 +174,16 @@ const shortcutIcons = async (app: AppDetails): Promise<string[]> => {
 };
 
 /**
- * The game's name under the shortcut: the app's, with the instance's own
+ * The game's name under the shortcut: the one its registry gives it, as
+ * Windows' shortcuts are found again by it, with the instance's own
  * name, or its tag when the app has others, so two never share a file name.
  */
 const shortcutName = (app: AppDetails, instance: InstanceDetails) => {
 	const name =
 		instance.name?.trim() ||
 		(app.instances.length > 1 ? instance.version : undefined);
-	return name && name !== app.name ? `${app.name} (${name})` : app.name;
+	const game = listedName(app);
+	return name && name !== game ? `${game} (${name})` : game;
 };
 
 const shortcutTarget = (app: AppDetails, instance: InstanceDetails) => ({

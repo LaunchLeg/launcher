@@ -1,9 +1,11 @@
-import { RiImageLine } from "@remixicon/react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { type FormEvent, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations } from "use-intl";
 import { navigate } from "wouter/use-browser-location";
+import PictureField, {
+	type PickedPicture,
+} from "#components/dialogs/pictureField.js";
 import { useLibrary } from "#components/providers/library.js";
 import Button from "#components/ui/button.js";
 import Dialog, { closeDialog, openDialog } from "#components/ui/dialog.js";
@@ -18,11 +20,10 @@ import {
 	type PickedFile,
 	pickedFile,
 } from "#lib/library/own.js";
+import { NAME_LENGTH } from "#schema/launcherData.js";
 import type { LibraryEntry } from "#schema/library.js";
 
 const DIALOG_ID = "own-game-dialog";
-const NAME_LENGTH = 100;
-const IMAGES = ["png", "jpg", "jpeg", "webp", "gif", "avif", "bmp"];
 const PROGRAMS = ["exe", "bat", "cmd"];
 
 // The game being changed, or a new one: every button opens the one dialog
@@ -58,10 +59,8 @@ const OwnGameForm = ({ entry }: { entry?: LibraryEntry }) => {
 	);
 	const [name, setName] = useState(entry?.appName ?? "");
 	const [args, setArgs] = useState("");
-	// The picture picked; null: none any more
-	const [cover, setCover] = useState<string | null>();
+	const [cover, setCover] = useState<PickedPicture>();
 	const [saving, setSaving] = useState(false);
-	const shownCover = cover === undefined ? entry?.own?.cover : cover;
 
 	const pickFile = async () => {
 		const host = hostOs() ?? "windows";
@@ -78,14 +77,6 @@ const OwnGameForm = ({ entry }: { entry?: LibraryEntry }) => {
 		const { name: suggested, ...file } = pickedFile(path, host);
 		setPicked(file);
 		if (!name.trim()) setName(suggested);
-	};
-	const pickCover = async () => {
-		const path = await open({
-			multiple: false,
-			directory: false,
-			filters: [{ name: t("library.own.images"), extensions: IMAGES }],
-		});
-		if (path) setCover(path);
 	};
 
 	const save = async (event: FormEvent) => {
@@ -157,34 +148,13 @@ const OwnGameForm = ({ entry }: { entry?: LibraryEntry }) => {
 					/>
 				</SettingField>
 			)}
-			<SettingField
+			<PictureField
 				label={t("library.own.cover")}
 				hint={t("library.own.cover_hint")}
-			>
-				<div className="flex min-w-0 flex-row items-center gap-1.5">
-					<Button onClick={pickCover}>
-						<RiImageLine />
-						{t("library.own.pick_cover")}
-					</Button>
-					{shownCover && (
-						<>
-							<span className="min-w-0 truncate px-1.5 text-[13px] text-fg-muted">
-								{cover
-									? cover.slice(
-											Math.max(
-												cover.lastIndexOf("/"),
-												cover.lastIndexOf("\\"),
-											) + 1,
-										)
-									: t("library.own.has_cover")}
-							</span>
-							<Button variant="ghost" onClick={() => setCover(null)}>
-								{t("library.own.no_cover")}
-							</Button>
-						</>
-					)}
-				</div>
-			</SettingField>
+				value={cover}
+				saved={!!entry?.own?.cover}
+				onChange={setCover}
+			/>
 			<div className="flex flex-row justify-end gap-2">
 				<Button onClick={() => closeDialog(DIALOG_ID)}>
 					{t("common.cancel")}

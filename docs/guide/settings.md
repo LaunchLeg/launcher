@@ -93,7 +93,8 @@ before you confirm the list. Saves or mods in those folders go too.
 ### Your data
 
 **Save to a file** writes your settings, added registries, favourites, collections,
-play time, presets and mod profiles to one file. **Import** adds them on another
+play time, presets, mod profiles, and your own names, notes and pictures of games to
+one file. **Import** adds them on another
 computer. Importing the same file twice counts nothing twice.
 
 Not in the file: games, saves, folders, sign-ins, launch arguments and environment

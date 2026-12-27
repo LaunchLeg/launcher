@@ -20,7 +20,7 @@ import type { RegistryDetails } from "#schema/registry.js";
 /*
  * Taking the player's data to another computer: a file with the launcher's
  * settings, the registries added, favourites and collections, and each
- * game's play time, presets and mod profiles. Importing only adds to what
+ * game's play time, presets, mod profiles, name, note and pictures. Importing only adds to what
  * there is, and importing the same file again changes nothing.
  */
 
@@ -32,6 +32,8 @@ const gameData = ({
 	backupOnChange,
 	backupOnExit,
 	backupKeep,
+	customName,
+	note,
 }: AppSettings): GameData => ({
 	playtime,
 	played,
@@ -40,6 +42,8 @@ const gameData = ({
 	backupOnChange,
 	backupOnExit,
 	backupKeep,
+	customName,
+	note,
 });
 
 interface DataSources {
@@ -48,6 +52,8 @@ interface DataSources {
 	registries: RegistryDetails[];
 	shelf: Shelf;
 	games: Record<string, AppSettings>;
+	/** The pictures the player gave the games */
+	pictures?: Record<string, Pick<GameData, "cover" | "background">>;
 }
 
 /** The file's text. */
@@ -56,6 +62,7 @@ const writeLauncherData = ({
 	registries,
 	shelf,
 	games,
+	pictures = {},
 }: DataSources): string =>
 	JSON.stringify(
 		{
@@ -69,7 +76,10 @@ const writeLauncherData = ({
 			shelf,
 			games: Object.fromEntries(
 				Object.entries(games)
-					.map(([id, game]) => [id, gameData(game)] as const)
+					.map(
+						([id, game]) =>
+							[id, { ...gameData(game), ...pictures[id] }] as const,
+					)
 					.filter(([, game]) =>
 						Object.values(game).some((value) => value !== undefined),
 					),
@@ -140,6 +150,8 @@ const importedGame = (
 	backupOnChange: own.backupOnChange ?? choices.backupOnChange,
 	backupOnExit: own.backupOnExit ?? choices.backupOnExit,
 	backupKeep: own.backupKeep ?? choices.backupKeep,
+	customName: own.customName ?? choices.customName,
+	note: own.note ?? choices.note,
 });
 
 const withGames = (own: ShelfGame[], added: ShelfGame[]) => {

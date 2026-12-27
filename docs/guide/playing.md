@@ -7,6 +7,7 @@
 - [Shortcuts](#shortcuts)
 - [Links](#links)
 - [Favourites and collections](#favourites-and-collections)
+- [Your own name, pictures and note](#your-own-name-pictures-and-note)
 - [What's new](#whats-new)
 - [Save backups](#save-backups)
 - [Games that open in a tool](#games-that-open-in-a-tool)
@@ -136,6 +137,14 @@ asks first, leaves your saves and the `user` folder alone, and puts your version
 when the download fails before any file was replaced. **Newer version available**
 shows on games whose installed version isn't the first one the registry lists;
 nothing updates by itself.
+
+## Your own name, pictures and note
+
+Right-click a game and choose **Look and note...** to give it your own name, cover and
+background, and a short note that shows on its page. They stay when the registry
+changes, and only you see them: shortcuts and Discord use the game's own name. The
+note is saved as plain text, so don't keep passwords in it. For a game you added
+yourself, change the name and cover where you [added it](#adding-a-game-from-your-computer).
 
 ## What's new
 
