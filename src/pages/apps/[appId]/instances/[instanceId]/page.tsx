@@ -209,9 +209,11 @@ const InstanceView = (target: LaunchTarget) => {
 					/>
 					<UpgradeDialog game={appData.name} upgrade={upgrade} />
 					<RequiredModDialog
-						choices={mods.groupChoices}
-						picks={mods.picks}
-						onPick={mods.pickGroupMod}
+						appData={appData}
+						instanceData={instanceData}
+						variant={variant}
+						pickState={pickState}
+						mods={mods}
 						busy={busy}
 						onConfirm={start.installRequired}
 					/>

@@ -333,7 +333,18 @@ const useStartInstall = ({
 		if (!entry || !os) return;
 		setBusy(true);
 		try {
-			await recordPicks();
+			// Of the picks, only those of the mods installed here: the rest are
+			// the install dialog's
+			const ofPicked = <T>(byMod: Record<string, T>) =>
+				Object.fromEntries(
+					Object.entries(byMod).filter(([id]) =>
+						Object.values(picks).includes(id),
+					),
+				);
+			await recordPicks(
+				{ changes: {}, versions: ofPicked(addonPicks.versions) },
+				ofPicked(modOptions),
+			);
 			const offered = availableMods(appData, instanceData, os);
 			const picked = offered.filter((mod) =>
 				Object.values(picks).includes(mod.id),

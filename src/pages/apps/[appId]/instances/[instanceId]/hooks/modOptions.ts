@@ -24,7 +24,7 @@ interface ModOptionsOptions
 	variant: Os | undefined;
 	pickState: PickState;
 	mods: ModPicks;
-	estimate: DownloadEstimate;
+	estimate: Pick<DownloadEstimate, "loadSizes" | "loadManifests">;
 }
 
 /** The versions and sources to pick of the mods installed along. */

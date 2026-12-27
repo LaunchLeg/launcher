@@ -683,3 +683,56 @@ test("another platform starts from the mods' own sources again", async () => {
 		"https://files.example.com/second/extra.txt",
 	]);
 });
+
+test("a missing required mod installs at the version picked for it", async () => {
+	const builds = (id: string) =>
+		["NVIDIA", "AMD"].map((name) => ({
+			id: name.toLowerCase(),
+			name,
+			tasks: [file(`${id}-${name}.exe`, { path: `${id}.exe` })],
+		}));
+	const app = await show("test.group/main", {
+		registry: {
+			...registry,
+			apps: [
+				{
+					id: "test.group",
+					name: "Test group",
+					assets,
+					launch: {},
+					modGroups: [
+						{ id: "client", name: "Client", exclusive: true, required: true },
+					],
+					mods: ["a", "b"].map((id) => ({
+						id,
+						name: `Client ${id}`,
+						group: "client",
+						launch: { executable: `${id}.exe` },
+						versions: builds(id),
+					})),
+					instances: [{ version: "main", tasks: [file("data.bin")] }],
+				},
+			],
+		},
+		files: saved("test.group", "main", "data.bin"),
+	});
+	await app.press("Choose Client");
+	const dialog = within(
+		await app.screen.findByRole("dialog", {
+			name: "Choose a mod to start the game",
+		}),
+	);
+	await app.user.click(dialog.getByRole("radio", { name: "Client b" }));
+	// Only the picked mod's versions
+	await app.user.click(dialog.getByRole("combobox", { name: "Version" }));
+	await app.user.click(dialog.getByRole("option", { name: "AMD" }));
+	await app.user.click(dialog.getByRole("button", { name: "Install" }));
+	await waitFor(() =>
+		expect(app.urls()).toEqual(["https://files.example.com/b-AMD.exe"]),
+	);
+	expect(app.entry()).toMatchObject({
+		mods: { a: false, b: true },
+		modVersions: { b: "amd" },
+	});
+	expect(app.errors()).toEqual([]);
+});

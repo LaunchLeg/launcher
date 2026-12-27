@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslations } from "use-intl";
 import Select from "#components/ui/select.js";
 import { settingsCard } from "#components/ui/settings.js";
@@ -37,18 +38,20 @@ const ModOptionFields = ({
 	onPick,
 }: ModOptionHandlers & { option: ModOption }) => {
 	const t = useTranslations();
+	// The page's dialogs show the same mods
+	const scope = useId();
 	return (
 		<>
 			{versions.length > 1 && (
 				<div className="flex flex-row items-center justify-between gap-4">
 					<label
-						htmlFor={`mod-version-${mod.id}`}
+						htmlFor={`${scope}-version`}
 						className="truncate text-xs text-fg-subtle"
 					>
 						{t("version.download.mods.version")}
 					</label>
 					<Select
-						id={`mod-version-${mod.id}`}
+						id={`${scope}-version`}
 						className="w-52 shrink-0"
 						value={version}
 						options={versions.map((v) => {
@@ -68,7 +71,7 @@ const ModOptionFields = ({
 				</div>
 			)}
 			{choices.map((choice) => {
-				const id = `mod-source-${mod.id}-${choice.id}`;
+				const id = `${scope}-source-${choice.id}`;
 				return (
 					<div
 						key={id}
