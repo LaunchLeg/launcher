@@ -18,7 +18,7 @@ yarn test src/lib/launch/env.test.ts      # one test file
 yarn test src/test                        # whole pages over a fake backend (src/test/app.tsx, backend.ts)
 yarn test -t "name of the test"           # tests matching a name
 yarn registry-schema              # regenerate public/registry.schema.json after editing src/schema/registry.ts or src/schema/registry/
-yarn registry-validate <file or url>       # check a registry: errors, and warnings for authors
+yarn registry-validate <file or url>       # check a registry: errors, and warnings for authors; --links asks its addresses too
 yarn registry-fill <file> --dry-run       # fetch its https downloads and write their checksums
 
 cd src-tauri

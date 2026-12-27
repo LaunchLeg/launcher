@@ -5,15 +5,20 @@
  *
  *   yarn registry-validate <files or https:// addresses...>
  *   yarn registry-validate --builtin    the registries in public/
+ *     --links    also asks every address in them whether it still answers
+ *                (scripts/registry/links.ts)
  *
  * Exits with 1 when the launcher would refuse one of them, or its games would
- * not work as written. Warnings never fail it.
+ * not work as written, or when --links finds an address that is gone.
+ * Warnings never fail it.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { validateRegistry } from "../src/schema/registry/report/validate.ts";
+import { checkLinks, findLinks } from "./registry/links.ts";
 
-const args = process.argv.slice(2);
+const args = process.argv.slice(2).filter((arg) => arg !== "--links");
+const links = process.argv.includes("--links");
 const publicDir = path.resolve(import.meta.dirname, "..", "public");
 const builtin = () =>
 	fs
@@ -25,7 +30,7 @@ const sources = args.flatMap((arg) => (arg === "--builtin" ? builtin() : arg));
 
 if (!sources.length || sources.some((source) => source.startsWith("-"))) {
 	console.error(
-		"Usage: yarn registry-validate <files or https:// addresses...> | --builtin",
+		"Usage: yarn registry-validate (<files or https:// addresses...> | --builtin) [--links]",
 	);
 	process.exit(1);
 }
@@ -38,7 +43,40 @@ const read = async (source) => {
 	return response.text();
 };
 
-const count = (number, word) => `${number} ${word}${number === 1 ? "" : "s"}`;
+/** Prints the addresses that are gone, and those that only might be. */
+const printLinks = async (source, text) => {
+	let found;
+	try {
+		found = findLinks(text);
+	} catch {
+		// Not JSON: said already
+		return;
+	}
+	console.log(`${source}: asking ${count(found.length, "address", "es")}...`);
+	const answers = await checkLinks(
+		found.map(({ url, file }) => ({ url, file })),
+	);
+	const gone = [];
+	const unsure = [];
+	for (const link of found) {
+		const answer = answers.get(link.url);
+		if (answer?.state === "gone") gone.push({ ...link, ...answer });
+		else if (answer?.state === "unsure") unsure.push({ ...link, ...answer });
+	}
+	const print = (kind, list) => {
+		for (const { line, path: where, url, reason } of list)
+			console.log(`${source}:${line}: ${kind}: ${where}: ${url}: ${reason}`);
+	};
+	print("dead link", gone);
+	print("can't tell", unsure);
+	console.log(
+		`${source}: ${count(gone.length, "dead link")}, ${unsure.length} that can't be told`,
+	);
+	if (gone.length) process.exitCode = 1;
+};
+
+const count = (number, word, plural = "s") =>
+	`${number} ${word}${number === 1 ? "" : plural}`;
 
 for (const source of sources) {
 	let text;
@@ -63,4 +101,5 @@ for (const source of sources) {
 		`${source}: ${errors.length ? "not valid" : "valid"}, ${count(errors.length, "error")}, ${count(warnings.length, "warning")}`,
 	);
 	if (errors.length) process.exitCode = 1;
+	if (links) await printLinks(source, text);
 }

@@ -20,7 +20,18 @@ registry.json:42: error: apps[0].instances[1].tasks[0].url: ...
 - **Warnings** are likely mistakes: a missing checksum, a misspelt field, a file
   listed twice. The registry still works.
 
-The launcher can check it too, as you write: see
+To find downloads, pictures and links that are gone, add `--links`:
+
+```sh
+yarn registry-validate registry.json --links
+```
+
+It asks every address in the file for its first byte, so nothing is downloaded. An
+address that doesn't answer, or gives a web page instead of the file, is a dead
+link. Sites that refuse scripts, as most file hosts do, are listed apart: open those
+yourself. Steam, torrents and releases aren't checked.
+
+The launcher can check the registry too, as you write: see
 [Author mode](#author-mode).
 
 ## Test it

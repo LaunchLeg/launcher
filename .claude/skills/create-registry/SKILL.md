@@ -64,6 +64,8 @@ Easy to get wrong:
 yarn registry-validate <file>
 ```
 
+Add `--links` to ask every address whether it still answers; it downloads nothing.
+
 Fix every error. Fix warnings too, or tell the user why one stays.
 
 Checksums are what let the launcher detect damage and offer updates, so add them once the addresses are real. `registry-fill` downloads every file in full to hash it, even with `--dry-run`: for large games, ask first.

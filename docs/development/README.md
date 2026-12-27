@@ -132,7 +132,7 @@ Rust tests that need the network are skipped. Run them with
 | --- | --- |
 | `yarn tauri <command>` | Tauri's CLI, with the brand. Takes `--brand`. |
 | `yarn registry-schema` | Writes `public/registry.schema.json` |
-| `yarn registry-validate <file or address>` | [Checks a registry](../registry/publishing.md#check-it) |
+| `yarn registry-validate <file or address>` | [Checks a registry](../registry/publishing.md#check-it), with `--links` its addresses too |
 | `yarn registry-fill <file>` | [Fills in checksums](../registry/downloads.md#making-them) |
 | `yarn checksums <file or folder>` | Prints checksums |
 | `yarn licenses` | Writes [the licences of everything the launcher includes](releasing.md#licences) |
