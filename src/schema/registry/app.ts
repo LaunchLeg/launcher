@@ -9,6 +9,9 @@ import { tasksSchema } from "./tasks.ts";
 
 // Instances, apps and the registry itself. See ../registry.ts.
 
+const TEXT_FORMAT =
+	'Blank lines part paragraphs, lines starting with "- " are a list, **text** is bold, and [text](https://...) or a plain https:// address is a link. Anything else is shown as written: no HTML, no pictures.';
+
 const renamedFromSchema = (what: string, kept: string) =>
 	z
 		.array(z.string().min(1))
@@ -38,9 +41,12 @@ const instanceSchema = z
 				description: "Shown as its title. The app's name when not set.",
 				examples: ["Refracted Reality"],
 			}),
-		description: z.string().optional().meta({
-			description: "Shown under its title on its page, in place of the app's",
-		}),
+		description: z
+			.string()
+			.optional()
+			.meta({
+				description: `Shown under its title on its page, in place of the app's. ${TEXT_FORMAT}`,
+			}),
 		assets: z
 			.object({
 				background: z.string().optional().meta({
@@ -91,9 +97,12 @@ const newsSchema = z
 			description: "The day it was published, as YYYY-MM-DD: newest first",
 			examples: ["2026-12-23"],
 		}),
-		text: z.string().optional().meta({
-			description: "Plain text. Line breaks are kept.",
-		}),
+		text: z
+			.string()
+			.optional()
+			.meta({
+				description: `What it says. Line breaks are kept. ${TEXT_FORMAT}`,
+			}),
 		url: z.httpUrl().optional().meta({
 			description: "Where to read more, opened in the browser",
 		}),
@@ -125,10 +134,12 @@ const appSchema = z
 			"the installed files, saves, settings and play time",
 		),
 		name: z.string(),
-		description: z.string().optional().meta({
-			description:
-				"Shown under its title on its instances' pages, unless the instance has its own",
-		}),
+		description: z
+			.string()
+			.optional()
+			.meta({
+				description: `Shown under its title on its instances' pages, unless the instance has its own. ${TEXT_FORMAT}`,
+			}),
 		platform: platformSchema.optional(),
 		steamAppId: z
 			.number()

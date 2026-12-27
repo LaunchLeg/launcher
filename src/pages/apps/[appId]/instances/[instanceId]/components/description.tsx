@@ -1,9 +1,12 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
+import FormattedText, { Spans } from "#components/ui/formattedText.js";
+import { readSimpleText } from "#lib/core/simpleText.js";
 
 /** A game's description under its name: a few lines of it until asked for more. */
 const Description = ({ text }: { text: string }) => {
 	const t = useTranslations();
+	const blocks = useMemo(() => readSimpleText(text), [text]);
 	const paragraph = useRef<HTMLParagraphElement>(null);
 	const [whole, setWhole] = useState(false);
 	const [cut, setCut] = useState(false);
@@ -19,15 +22,25 @@ const Description = ({ text }: { text: string }) => {
 
 	return (
 		<div className="flex max-w-3xl flex-col items-start gap-1 text-sm text-fg-muted">
-			<p
-				ref={paragraph}
-				// No tooltip with all of it (see useCutText): the button shows it
-				title=""
-				// Its paragraphs would take the few lines there are
-				className={whole ? "whitespace-pre-line" : "line-clamp-3"}
-			>
-				{text}
-			</p>
+			{whole ? (
+				<FormattedText blocks={blocks} size="text-sm" />
+			) : (
+				<p
+					ref={paragraph}
+					// No tooltip with all of it (see useCutText): the button shows it
+					title=""
+					className="line-clamp-3"
+				>
+					{/* Its paragraphs would take the few lines there are */}
+					{blocks.map(({ spans }, index) => (
+						// biome-ignore lint/suspicious/noArrayIndexKey: a text that never changes
+						<Fragment key={index}>
+							{index > 0 && " "}
+							<Spans spans={spans} />
+						</Fragment>
+					))}
+				</p>
+			)}
 			{(cut || whole) && (
 				<button
 					type="button"

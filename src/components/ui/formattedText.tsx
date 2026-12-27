@@ -1,31 +1,41 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import type { ReactNode } from "react";
-import type { Block } from "#lib/mods/sites/text.js";
+import type { Block, Span } from "#lib/mods/sites/text.js";
+
+/** A run of text with its emphasis and links. */
+const Spans = ({ spans }: { spans: Span[] }) =>
+	spans.map(({ text, bold, code, link }, at) => {
+		if (!bold && !code && !link) return text;
+		const style = `${bold ? "font-medium text-fg" : ""} ${code ? "rounded-chip bg-tint px-1 font-mono text-xs" : ""}`;
+		// A list that never changes
+		const key = `${at}`;
+		return link ? (
+			<button
+				key={key}
+				type="button"
+				title={link}
+				onClick={() => openUrl(link)}
+				className={`cursor-pointer text-start underline decoration-line-strong underline-offset-2 outline-none hover:text-fg-strong focus-visible:ring-2 focus-visible:ring-focus/60 ${style}`}
+			>
+				{text}
+			</button>
+		) : (
+			<span key={key} className={style}>
+				{text}
+			</span>
+		);
+	});
 
 /** Text read from Markdown or HTML, its links opened in the browser. */
-const FormattedText = ({ blocks }: { blocks: Block[] }) => (
-	<div className="flex flex-col gap-2 text-[13px] leading-5 wrap-anywhere text-fg-muted">
+const FormattedText = ({
+	blocks,
+	size = "text-[13px] leading-5",
+}: {
+	blocks: Block[];
+	size?: string;
+}) => (
+	<div className={`flex flex-col gap-2 wrap-anywhere text-fg-muted ${size}`}>
 		{blocks.map(({ kind, spans }, index) => {
-			const content: ReactNode = spans.map(({ text, bold, code, link }, at) => {
-				const style = `${bold ? "font-medium text-fg" : ""} ${code ? "rounded-chip bg-tint px-1 font-mono text-xs" : ""}`;
-				// A list that never changes
-				const key = `${at}`;
-				return link ? (
-					<button
-						key={key}
-						type="button"
-						title={link}
-						onClick={() => openUrl(link)}
-						className={`cursor-pointer text-start underline decoration-line-strong underline-offset-2 outline-none hover:text-fg-strong focus-visible:ring-2 focus-visible:ring-focus/60 ${style}`}
-					>
-						{text}
-					</button>
-				) : (
-					<span key={key} className={style}>
-						{text}
-					</span>
-				);
-			});
+			const content = <Spans spans={spans} />;
 			const key = `${index}`;
 			if (kind === "heading")
 				return (
@@ -60,4 +70,5 @@ const FormattedText = ({ blocks }: { blocks: Block[] }) => (
 	</div>
 );
 
+export { Spans };
 export default FormattedText;

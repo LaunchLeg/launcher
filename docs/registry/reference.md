@@ -18,6 +18,7 @@ required, and all others are optional.
 - [Saves](#saves)
 - [Paths and file lists](#paths-and-file-lists)
 - [Tags and platforms](#tags-and-platforms)
+- [Text](#text)
 
 On their own pages: [downloads](downloads.md), [mods](mods.md),
 [patches](patches.md) and [tools](tools.md).
@@ -43,7 +44,7 @@ A game.
 | `steamAppId` | number | The game's app id on Steam. Games with the same one show as one whatever their names, and games with different ones never do. `launch.steam.appId` counts when this is not set, unless it is 480. It must be right: a wrong one shows two games as one. |
 | **`assets`** | object | See [Images](#images) |
 | **`instances`** | [Instance](#instance)[] | The versions |
-| `description` | string | Shown under the title. |
+| `description` | string | Shown under the title. [Formatted](#text). |
 | `renamedFrom` | string[] | The ids it had before. See [New ids](#new-ids). |
 | `launch` | [Launch](#launch) | How the game starts |
 | `platform` | string | The console it was made for. See [Platforms](#tags-and-platforms). |
@@ -139,7 +140,7 @@ date comes first, and a dot marks news the player hasn't opened yet.
 | --- | --- | --- |
 | **`title`** | string | |
 | **`date`** | string | The day it came out, as `YYYY-MM-DD` |
-| `text` | string | Plain text. `\n` starts a new line. |
+| `text` | string | What it says. [Formatted](#text); `\n` starts a new line. |
 | `url` | string | A page with more, opened in the browser |
 | `version` | string | The version it is about, shown next to the date |
 
@@ -362,3 +363,17 @@ shows as you write it.
 `ps3`, `ps4`, `ps5`, `psp`, `psvita`, `xbox`, `xbox360` and `dos`. Others show as written.
 Leave it out for a PC game: players can list only those, under **PC**.
 A game with a platform needs a `launch.file` and a [tool](tools.md).
+
+## Text
+
+The descriptions of games, versions and tools, and news can have simple formatting:
+
+| Write | Get |
+| --- | --- |
+| An empty line | A new paragraph |
+| `- item` at the start of a line | A list |
+| `**text**` | Bold |
+| `[text](https://example.com)`, or a plain `https://` address | A link |
+
+Everything else shows as you wrote it: HTML, headings and pictures don't work. A
+registry's own description is plain text, and so are those of mods and presets.

@@ -69,7 +69,7 @@
 					"type": "string"
 				},
 				"description": {
-					"description": "Shown under its title on its instances' pages, unless the instance has its own",
+					"description": "Shown under its title on its instances' pages, unless the instance has its own. Blank lines part paragraphs, lines starting with \"- \" are a list, **text** is bold, and [text](https://...) or a plain https:// address is a link. Anything else is shown as written: no HTML, no pictures.",
 					"type": "string"
 				},
 				"platform": {
@@ -388,7 +388,7 @@
 					]
 				},
 				"text": {
-					"description": "Plain text. Line breaks are kept.",
+					"description": "What it says. Line breaks are kept. Blank lines part paragraphs, lines starting with \"- \" are a list, **text** is bold, and [text](https://...) or a plain https:// address is a link. Anything else is shown as written: no HTML, no pictures.",
 					"type": "string"
 				},
 				"url": {
@@ -3449,7 +3449,7 @@
 					"type": "string"
 				},
 				"description": {
-					"description": "Shown under its title on its page, in place of the app's",
+					"description": "Shown under its title on its page, in place of the app's. Blank lines part paragraphs, lines starting with \"- \" are a list, **text** is bold, and [text](https://...) or a plain https:// address is a link. Anything else is shown as written: no HTML, no pictures.",
 					"type": "string"
 				},
 				"assets": {

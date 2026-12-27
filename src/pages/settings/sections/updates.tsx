@@ -11,9 +11,11 @@ import { useRegistry } from "#components/providers/registry.js";
 import { useRunning } from "#components/providers/running.js";
 import { useUpdates } from "#components/providers/updates.js";
 import Button from "#components/ui/button.js";
+import FormattedText from "#components/ui/formattedText.js";
 import AppLogo from "#components/ui/logo.js";
 import { SettingsSection, settingsRow } from "#components/ui/settings.js";
 import { useErrors } from "#lib/core/hooks.js";
+import { readSimpleText } from "#lib/core/simpleText.js";
 import type { GameUpdate } from "#lib/instance/updates.js";
 import { gameKey } from "#lib/launch/running.js";
 import { listedChanges } from "#lib/library/news.js";
@@ -170,9 +172,7 @@ const UpdatesSection = () => {
 												})}
 											</span>
 											{item.text && (
-												<p className="wrap-anywhere whitespace-pre-line text-fg-muted">
-													{item.text}
-												</p>
+												<FormattedText blocks={readSimpleText(item.text)} />
 											)}
 										</li>
 									))}

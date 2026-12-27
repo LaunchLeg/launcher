@@ -3,6 +3,8 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "use-intl";
 import Button from "#components/ui/button.js";
+import FormattedText from "#components/ui/formattedText.js";
+import { readSimpleText } from "#lib/core/simpleText.js";
 import type { NewsItem } from "#schema/registry.js";
 
 /** When a piece of news is from, and the version it is about. */
@@ -38,11 +40,7 @@ const NewsArticle = ({
 				{item.title}
 			</h3>
 			<span className="text-xs text-fg-subtle tabular-nums">{about(item)}</span>
-			{item.text && (
-				<p className="whitespace-pre-line text-[13px] leading-5 text-fg-muted wrap-anywhere">
-					{item.text}
-				</p>
-			)}
+			{item.text && <FormattedText blocks={readSimpleText(item.text)} />}
 			{item.url && (
 				<Button
 					variant="ghost"
