@@ -131,6 +131,23 @@
 					"description": "Shown under its title on its instances' pages, unless the instance has its own. Blank lines part paragraphs, lines starting with \"- \" are a list, **text** is bold, and [text](https://...) or a plain https:// address is a link. Anything else is shown as written: no HTML, no pictures.",
 					"type": "string"
 				},
+				"developer": {
+					"description": "Who made the game, shown on its page",
+					"examples": [
+						"Example Studio"
+					],
+					"type": "string",
+					"minLength": 1
+				},
+				"releasedAt": {
+					"description": "The day the game first came out, as YYYY-MM-DD: shown on its page, and Browse sorts by it",
+					"examples": [
+						"2024-05-17"
+					],
+					"type": "string",
+					"format": "date",
+					"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+				},
 				"notice": {
 					"description": "Shown on the pages of all its instances, above an instance's own",
 					"$ref": "#/$defs/Notice"

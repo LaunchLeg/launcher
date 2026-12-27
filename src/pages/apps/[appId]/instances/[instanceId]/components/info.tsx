@@ -91,6 +91,8 @@ const InstanceInfo = ({
 		// A tool's page is its only instance's, as an own game's: no version
 		// to name
 		version: tool || isOwnGame(appId) ? undefined : shownVersion(instanceData),
+		developer: appData.developer,
+		releasedAt: appData.releasedAt,
 		running: gameRunning,
 		unfinishedDir,
 	});

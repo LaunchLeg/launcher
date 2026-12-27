@@ -107,7 +107,8 @@
     "sort": {
       "label": "Sort games",
       "name": "Name",
-      "registry": "Registry order"
+      "registry": "Registry order",
+      "released": "Release date"
     },
     "tag_link": "Show games tagged {tag}"
   },
@@ -2620,9 +2621,11 @@
       }
     },
     "facts": {
+      "developer": "Developer",
       "downloaded": "Downloaded so far",
       "last_played": "Last played",
       "play_time": "Play time",
+      "released": "Released",
       "version": "Version"
     },
     "install": "Install",

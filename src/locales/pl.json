@@ -107,7 +107,8 @@
     "sort": {
       "label": "Sortuj gry",
       "name": "Nazwa",
-      "registry": "Kolejność w rejestrze"
+      "registry": "Kolejność w rejestrze",
+      "released": "Data premiery"
     },
     "tag_link": "Pokaż gry z tagiem {tag}"
   },
@@ -2620,9 +2621,11 @@
       }
     },
     "facts": {
+      "developer": "Twórca",
       "downloaded": "Pobrano do tej pory",
       "last_played": "Ostatnio grano",
       "play_time": "Czas gry",
+      "released": "Premiera",
       "version": "Wersja"
     },
     "install": "Zainstaluj",

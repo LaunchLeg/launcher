@@ -253,7 +253,7 @@ const setLibraryView = async ({ filter, platform }: LibraryView) => {
 };
 
 /** How the Browse page orders the games; by name unless changed. */
-const BROWSE_SORTS: readonly string[] = ["name", "registry"];
+const BROWSE_SORTS: readonly string[] = ["name", "registry", "released"];
 
 const getBrowseSort = async (): Promise<BrowseSort> => {
 	const saved = await preferenceStore.get<string>("browseSort");

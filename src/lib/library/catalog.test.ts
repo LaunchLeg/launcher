@@ -372,6 +372,25 @@ describe("catalogue", () => {
 		]);
 	});
 
+	it("lists the newest first by release date, those without one last", () => {
+		const games = groupGames([
+			{
+				id: "r",
+				name: "R",
+				apps: [
+					app("n", "Nameless"),
+					app("o", "Old", { releasedAt: "2001-02-03" }),
+					app("b", "Brand new", { releasedAt: "2026-02-03" }),
+				],
+			},
+		]);
+		expect(sortCatalog(games, "released", "").map((g) => g.id)).toEqual([
+			"b",
+			"o",
+			"n",
+		]);
+	});
+
 	it("finds a game by a tag as it is shown, after those found by name", () => {
 		const tagged = groupGames([
 			{

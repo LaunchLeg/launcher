@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 import { openPlayHistory } from "#components/dialogs/playHistory.js";
 import { useLibrary } from "#components/providers/library.js";
 import { usePlayTime, useTimeAgo } from "#components/shell/games.js";
@@ -24,6 +24,9 @@ interface FactsOptions {
 	appId: string;
 	instanceId: string;
 	version: string | undefined;
+	developer: string | undefined;
+	// The day it came out, as YYYY-MM-DD
+	releasedAt: string | undefined;
 	running: boolean;
 	// Where a download that stopped left its files
 	unfinishedDir: string | undefined;
@@ -34,12 +37,15 @@ const useFacts = ({
 	appId,
 	instanceId,
 	version,
+	developer,
+	releasedAt,
 	running,
 	unfinishedDir,
 }: FactsOptions): Fact[] => {
 	const t = useTranslations();
 	const library = useLibrary();
 	const timeAgo = useTimeAgo();
+	const language = useLocale();
 	const playTime = usePlayTime();
 	// Version, play time and when it was last played, of this version, as
 	// labelled figures under the name
@@ -73,6 +79,26 @@ const useFacts = ({
 						label: t("version.facts.last_played"),
 						value: timeAgo(lastPlayed),
 						inCards: true,
+					},
+				]
+			: []),
+		...(developer
+			? [
+					{
+						label: t("version.facts.developer"),
+						value: developer,
+						title: developer,
+					},
+				]
+			: []),
+		...(releasedAt
+			? [
+					{
+						label: t("version.facts.released"),
+						value: new Date(`${releasedAt}T12:00:00`).toLocaleDateString(
+							language,
+							{ dateStyle: "medium" },
+						),
 					},
 				]
 			: []),

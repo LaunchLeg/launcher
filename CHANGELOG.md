@@ -30,6 +30,8 @@ can do now, not how it was done.
   you point at it. In a narrow window the filters are behind one button.
 - **Registries** can tell you things: notices about a game, a version or everything
   they list. Descriptions and news have lists, bold text and links.
+- **More about a game:** its page says who made it and when, and Browse sorts by
+  release date.
 - **Renamed games** and versions keep your files, saves and play time.
 - **Menus** no longer open in the window's corner.
 - **Launching** says why when a game's file or its emulator is missing, and shows that

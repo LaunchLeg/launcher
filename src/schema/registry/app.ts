@@ -145,6 +145,23 @@ const appSchema = z
 			.meta({
 				description: `Shown under its title on its instances' pages, unless the instance has its own. ${TEXT_FORMAT}`,
 			}),
+		developer: z
+			.string()
+			.trim()
+			.min(1)
+			.optional()
+			.meta({
+				description: "Who made the game, shown on its page",
+				examples: ["Example Studio"],
+			}),
+		releasedAt: z.iso
+			.date()
+			.optional()
+			.meta({
+				description:
+					"The day the game first came out, as YYYY-MM-DD: shown on its page, and Browse sorts by it",
+				examples: ["2024-05-17"],
+			}),
 		notice: noticeSchema.optional().meta({
 			description:
 				"Shown on the pages of all its instances, above an instance's own",

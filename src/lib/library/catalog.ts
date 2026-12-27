@@ -302,7 +302,7 @@ const queuePercent = (items: DownloadItem[]) => {
 
 // --------------------------------------------------------------- browse ----
 
-type BrowseSort = "name" | "registry";
+type BrowseSort = "name" | "registry" | "released";
 
 // Several tags: games with every one of them, or with any of them
 type TagMatch = "all" | "any";
@@ -407,10 +407,15 @@ const countTags = (games: readonly CatalogGame[]) => {
 	return counts;
 };
 
+/** When a game came out, by the first of its registries that says. */
+const releaseDate = ({ offers }: CatalogGame): string | undefined =>
+	offers.find(({ app }) => app.releasedAt)?.app.releasedAt;
+
 /**
  * A search lists games whose name starts with it first, then those with it
  * elsewhere in the name, then those found by a tag, each by name; the registry
- * order keeps the games as the registries list them.
+ * order keeps the games as the registries list them, and the release order has
+ * the newest first and those without a date last.
  */
 const sortCatalog = (games: CatalogGame[], sort: BrowseSort, query: string) => {
 	if (sort === "registry" && !query.trim()) return games;
@@ -421,14 +426,26 @@ const sortCatalog = (games: CatalogGame[], sort: BrowseSort, query: string) => {
 			return 0;
 		return offers.some(({ app }) => matchesQuery(app.name, query)) ? 1 : 2;
 	};
+	const released = (game: CatalogGame) =>
+		sort === "released" ? (releaseDate(game) ?? "") : "";
 	// Worked out once per game rather than per comparison: a registry can
 	// list thousands
 	return games
 		.map((game) => {
 			const name = sortName(game.name);
-			return { game, name, rank: rankOf(game, name) };
+			return {
+				game,
+				name,
+				rank: rankOf(game, name),
+				date: released(game),
+			};
 		})
-		.sort((a, b) => a.rank - b.rank || compare(a.name, b.name))
+		.sort(
+			(a, b) =>
+				a.rank - b.rank ||
+				b.date.localeCompare(a.date) ||
+				compare(a.name, b.name),
+		)
 		.map(({ game }) => game);
 };
 
@@ -455,6 +472,7 @@ export {
 	offerPasses,
 	openingApp,
 	queuePercent,
+	releaseDate,
 	sortCatalog,
 	sortLibrary,
 	sortName,

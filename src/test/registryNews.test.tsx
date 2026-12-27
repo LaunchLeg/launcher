@@ -54,6 +54,17 @@ test("a game's page shows its notices and its registry's", async () => {
 	expect(screen.queryByText("Old")).toBeNull();
 });
 
+test("a game's page says who made it and when", async () => {
+	const { screen } = await renderApp("/apps/alpha/instances/main", {
+		registry: withAlpha({
+			developer: "Example Studio",
+			releasedAt: "2024-05-17",
+		}),
+	});
+	expect(await screen.findByText("Example Studio")).toBeTruthy();
+	expect(screen.getByText(/2024/)).toBeTruthy();
+});
+
 test("a registry's announcement stays away once dismissed", async () => {
 	const { screen } = await renderApp("/browse", {
 		registry: { ...games, notices: [{ text: "The server is down" }] },

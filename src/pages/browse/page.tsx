@@ -52,6 +52,7 @@ import {
 	groupByLetter,
 	indexLetters,
 	offerPasses,
+	releaseDate,
 	sortCatalog,
 	type TagMatch,
 } from "#lib/library/catalog.js";
@@ -152,7 +153,10 @@ const Browse = () => {
 	const [chosenTags, setChosenTags] = useState(browseMemory.tags);
 	const [tagMatch, setTagMatchState] = useState(browseMemory.tagMatch);
 	const [platform, setPlatform] = useState(browseMemory.platform ?? "");
-	const [sort, setSort] = useState<BrowseSort>("name");
+	const [chosenSort, setSort] = useState<BrowseSort>("name");
+	const dated = useMemo(() => games.some(releaseDate), [games]);
+	// Nothing to sort by when no game here says when it came out
+	const sort = chosenSort === "released" && !dated ? "name" : chosenSort;
 	const scrollRef = useRef<HTMLElement>(null);
 	const headRef = useRef<HTMLDivElement>(null);
 	const [headHeight, setHeadHeight] = useState(0);
@@ -518,6 +522,9 @@ const Browse = () => {
 	const sortOptions: { value: BrowseSort; label: string }[] = [
 		{ value: "name", label: t("browse.sort.name") },
 		{ value: "registry", label: t("browse.sort.registry") },
+		...(dated
+			? [{ value: "released" as const, label: t("browse.sort.released") }]
+			: []),
 	];
 	const present = new Set(groups.map((group) => group.letter));
 

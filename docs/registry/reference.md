@@ -47,6 +47,8 @@ A game.
 | **`assets`** | object | See [Images](#images) |
 | **`instances`** | [Instance](#instance)[] | The versions |
 | `description` | string | Shown under the title. [Formatted](#text). |
+| `developer` | string | Who made the game, shown on its page |
+| `releasedAt` | string | The day it came out, as `YYYY-MM-DD`. Shown on its page, and Browse can sort by it. |
 | `notice` | [Notice](#notices) | A message on its page |
 | `renamedFrom` | string[] | The ids it had before. See [New ids](#new-ids). |
 | `launch` | [Launch](#launch) | How the game starts |
