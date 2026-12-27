@@ -139,6 +139,9 @@ nothing updates by itself.
 
 ## What's new
 
+When a game in your library has news, the library gets a **News** tab with all of it,
+the newest first. The number is how much you haven't seen.
+
 In **Browse**, games and versions that appeared since you last looked are marked
 **New** and **New version**, and the **New** filter shows only them. The mark goes
 when you open the game, or with **Mark all as seen**. A registry you just added marks

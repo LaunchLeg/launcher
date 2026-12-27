@@ -26,7 +26,13 @@ const browseMemory = {
  * at once when the page opens again. Saved in the preferences, and read from
  * them the first time.
  */
-const libraryMemory = { read: false, filter: "", platform: "" };
+const libraryMemory = {
+	read: false,
+	filter: "",
+	platform: "",
+	// Not saved: a new start opens the games
+	tab: "games" as "games" | "news",
+};
 
 export { libraryMemory };
 export default browseMemory;

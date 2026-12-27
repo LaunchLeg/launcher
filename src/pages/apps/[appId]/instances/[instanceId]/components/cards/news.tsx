@@ -1,15 +1,14 @@
-import { RiExternalLinkLine, RiNewspaperLine } from "@remixicon/react";
-import { openUrl } from "@tauri-apps/plugin-opener";
-import { useLocale, useTranslations } from "use-intl";
+import { RiNewspaperLine } from "@remixicon/react";
+import { useTranslations } from "use-intl";
 import { useAppSettings } from "#components/providers/library.js";
-import Button from "#components/ui/button.js";
+import { NewsArticle, useNewsAbout } from "#components/shell/newsArticle.js";
 import Dialog, { openDialog } from "#components/ui/dialog.js";
 import { newestNews, sortedNews } from "#lib/library/news.js";
 import Card, {
 	type CardSize,
 	CardText,
 } from "#pages/apps/[appId]/instances/[instanceId]/components/cards/card.js";
-import type { AppDetails, NewsItem } from "#schema/registry.js";
+import type { AppDetails } from "#schema/registry.js";
 
 const NEWS_DIALOG = "news-dialog";
 
@@ -22,22 +21,13 @@ const NewsCard = ({
 	app: AppDetails;
 }) => {
 	const t = useTranslations();
-	const language = useLocale();
+	const about = useNewsAbout();
 	const { settings, loading, update } = useAppSettings(app.id);
 	const newest = newestNews(app);
 	const unseen = !loading && settings.newsSeen !== newest;
 	const news = sortedNews(app);
 	const [first, ...others] = news;
 	if (!first) return null;
-	const about = (item: NewsItem) =>
-		[
-			new Date(`${item.date}T12:00:00`).toLocaleDateString(language, {
-				dateStyle: "medium",
-			}),
-			item.version && t("version.label", { version: item.version }),
-		]
-			.filter(Boolean)
-			.join(" · ");
 
 	return (
 		<>
@@ -82,29 +72,7 @@ const NewsCard = ({
 							key={`${item.date} ${item.title}`}
 							className="flex flex-col items-start gap-1 py-3 first:pt-0 last:pb-0"
 						>
-							<h3 className="text-sm font-medium text-fg-strong wrap-anywhere">
-								{item.title}
-							</h3>
-							<span className="text-xs text-fg-subtle tabular-nums">
-								{about(item)}
-							</span>
-							{item.text && (
-								<p className="whitespace-pre-line text-[13px] leading-5 text-fg-muted wrap-anywhere">
-									{item.text}
-								</p>
-							)}
-							{item.url && (
-								<Button
-									variant="ghost"
-									size="sm"
-									className="-ms-3"
-									title={item.url}
-									onClick={() => openUrl(item.url ?? "")}
-								>
-									<RiExternalLinkLine />
-									{t("news.more")}
-								</Button>
-							)}
+							<NewsArticle item={item} />
 						</li>
 					))}
 				</ul>

@@ -11,7 +11,7 @@ import {
 	RiSettings3Line,
 	RiStarLine,
 } from "@remixicon/react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { useTranslations } from "use-intl";
 import { Link, Redirect, useLocation } from "wouter";
 import { openCollectionDelete } from "#components/dialogs/collections.js";
@@ -46,6 +46,7 @@ import Button, { buttonClass } from "#components/ui/button.js";
 import { useContextMenu } from "#components/ui/contextMenu.js";
 import AppLogo from "#components/ui/logo.js";
 import Select from "#components/ui/select.js";
+import { TabList, tabPanel } from "#components/ui/tabs.js";
 import { useTagLabel } from "#components/ui/tags.js";
 import BRAND from "#lib/core/brand.js";
 import { bytesToSize } from "#lib/core/utils.js";
@@ -59,6 +60,7 @@ import {
 	sortLibrary,
 } from "#lib/library/catalog.js";
 import { registryLabels } from "#lib/library/groups.js";
+import { newsFeed } from "#lib/library/news.js";
 import { canAddGames, isOwnGame } from "#lib/library/own.js";
 import {
 	isForPlatform,
@@ -75,6 +77,7 @@ import {
 	setLibrarySort,
 	setLibraryView,
 } from "#lib/settings/preferences.js";
+import LibraryNews from "#pages/library/news.js";
 
 const Section = ({
 	title,
@@ -107,7 +110,7 @@ const Library = () => {
 		loading,
 	} = useLibraryGames();
 	const { apps, toolOf, catalog, isUnlisted } = useRegistry();
-	const { entries } = useLibrary();
+	const { entries, appSettings } = useLibrary();
 	const { requestLaunch } = useDeepLinks();
 	const [, setLocation] = useLocation();
 	const timeAgo = useTimeAgo();
@@ -120,6 +123,8 @@ const Library = () => {
 	const menu = useContextMenu();
 	const gameMenu = useGameMenu();
 	const tagLabel = useTagLabel();
+	const [tab, setTab] = useState(libraryMemory.tab);
+	const tabs = useId();
 
 	useEffect(() => {
 		getLibrarySort().then(setSort);
@@ -299,6 +304,41 @@ const Library = () => {
 		);
 	};
 
+	const feed = newsFeed(
+		inLibrary.map(({ app }) => app),
+		(appId) => appSettings[appId]?.newsSeen,
+	);
+	const unread = feed.filter(({ unseen }) => unseen).length;
+	const tabList = feed.length > 0 && (
+		<TabList
+			base={tabs}
+			label={t("nav.library")}
+			value={tab}
+			onChange={(next) => {
+				libraryMemory.tab = next;
+				setTab(next);
+			}}
+			tabs={[
+				{ id: "games", label: t("library.tabs.games") },
+				{
+					id: "news",
+					label: t("news.title"),
+					badge: unread || undefined,
+				},
+			]}
+			className="px-6"
+		/>
+	);
+	if (tab === "news" && feed.length > 0)
+		return (
+			<ShellPage page="library">
+				<PageHead title={t("nav.library")}>{tabList}</PageHead>
+				<div {...tabPanel(tabs, tab)}>
+					<LibraryNews feed={feed} games={inLibrary} />
+				</div>
+			</ShellPage>
+		);
+
 	const sortOptions: { value: LibrarySort; label: string }[] = [
 		{ value: "played", label: t("library.sort.played") },
 		{ value: "time", label: t("library.sort.time") },
@@ -373,6 +413,7 @@ const Library = () => {
 					</>
 				}
 			>
+				{tabList}
 				{/* Collections outlive their games, and are deleted from here */}
 				{inLibrary.length + collections.length > 0 && (
 					<CollectionFilters

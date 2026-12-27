@@ -2,9 +2,44 @@
 import { waitFor, within } from "@testing-library/react";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { renderApp } from "#/test/app.js";
-import { games } from "#/test/games.js";
+import { games, installed } from "#/test/games.js";
 
+const SETTINGS = "C:\\Config\\library\\alpha\\settings.json";
 const [alpha, beta, gamma] = games.apps;
+
+test("the library lists the news of all its games, and marks them seen", async () => {
+	const news = (date: string, title: string) => ({ date, title, text: "Text" });
+	const { screen, user, backend } = await renderApp("/library", {
+		registry: {
+			...games,
+			apps: [
+				{
+					...alpha,
+					news: [news("2026-12-01", "Older"), news("2026-12-20", "Newest")],
+				},
+				{ ...beta, news: [news("2026-12-10", "Between")] },
+				{ ...gamma, news: [news("2026-12-25", "Not mine")] },
+			],
+		},
+		files: { ...installed("alpha"), ...installed("beta") },
+	});
+	const tab = await screen.findByRole("tab", { name: /News/ });
+	expect(tab.textContent).toBe("News2");
+	await user.click(tab);
+	const panel = within(screen.getByRole("tabpanel"));
+	expect(
+		panel.getAllByRole("heading").map((heading) => heading.textContent),
+	).toEqual(["Newest", "Between", "Older"]);
+	expect(panel.getAllByRole("img", { name: "New" })).toHaveLength(2);
+	await waitFor(() =>
+		expect(backend.files.json(SETTINGS)).toMatchObject({
+			newsSeen: "2026-12-20 Newest",
+		}),
+	);
+	expect(screen.getByRole("tab", { name: "News" })).toBeDefined();
+	await user.click(screen.getByRole("tab", { name: "Games" }));
+	await screen.findByRole("img", { name: "Alpha" });
+});
 
 test("Browse filters what is new, until the game is opened", async () => {
 	const many = Array.from({ length: 10 }, (_, index) => ({
