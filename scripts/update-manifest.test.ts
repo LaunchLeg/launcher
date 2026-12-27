@@ -38,10 +38,12 @@ it("links to the release's files", () => {
 	expect(
 		updateManifest({
 			...release,
+			notes: "- New",
 			signatures: { "LaunchLeg_1.2.3_amd64.deb": KEY },
 		}),
 	).toEqual({
 		version: "1.2.3",
+		notes: "- New",
 		pub_date: release.date,
 		platforms: {
 			"linux-x86_64-deb": {

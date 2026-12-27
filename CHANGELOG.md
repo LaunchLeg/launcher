@@ -1,0 +1,20 @@
+# Changelog
+
+What changed for players, the newest version first. The release notes and the
+launcher's **What's new** show a version's section, so write it for them: what they
+can do now, not how it was done.
+
+## Unreleased
+
+- **What's new:** after an update, the launcher shows what changed.
+
+## 1.0.0
+
+The first public release: a game launcher for Windows and Linux.
+
+- Add a **registry**, a list of games anyone can write and share, and its games are
+  ready to install, update and mod.
+- Downloads from Steam, web links, file hosts, GitHub and torrents.
+- Mods you turn on and off, and share as a profile.
+- Save backups, updates and one-button repairs.
+- Windows games on Linux, through Proton.

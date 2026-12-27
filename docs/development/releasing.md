@@ -32,6 +32,11 @@ Change it in all three, then run `yarn versions-check`:
 - `src-tauri/Cargo.toml`
 - `src-tauri/tauri.conf.json`
 
+In [CHANGELOG.md](../../CHANGELOG.md), rename **Unreleased** to the version. That
+section becomes the release's notes and the launcher's **What's new**, and **Release**
+stops at once without it. Add what players will notice to **Unreleased** along with
+the change itself.
+
 ## Licences
 
 Installers put `THIRD-PARTY-LICENSES.txt` beside the launcher's files (on Linux in
@@ -108,7 +113,7 @@ push: you start everything on the repository's **Actions** page.
 1. [Set the version](#set-the-version) and push it.
 2. Run **Release**. It leaves a draft unless you untick that.
 3. Go through [Before a release](release-checks.md) with the draft's installers.
-4. Edit the notes and press **Publish release**. Launchers find the update within
+4. Check the notes and press **Publish release**. Launchers find the update within
    a few hours, or when they start.
 
 A **pre-release** is only for people who download it: launchers don't update to it.

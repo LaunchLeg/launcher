@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { readChangelog } from "./changelog.mjs";
 
 // Tauri's updater looks for <system>-<processor>-<installer>. There is no
 // entry without the installer on purpose: a launcher installed another way
@@ -54,9 +55,17 @@ const keyId = (text) => {
 
 /**
  * @param {{ version: string, repository: string, pubkey: string, date: string,
- *   signatures: Record<string, string> }} release signatures by installer file
+ *   notes?: string, signatures: Record<string, string> }} release signatures by
+ *   installer file, and what changed
  */
-const updateManifest = ({ version, repository, pubkey, date, signatures }) => {
+const updateManifest = ({
+	version,
+	repository,
+	pubkey,
+	date,
+	notes,
+	signatures,
+}) => {
 	/** @type {Record<string, { url: string, signature: string }>} */
 	const platforms = {};
 	for (const [file, signature] of Object.entries(signatures)) {
@@ -73,7 +82,7 @@ const updateManifest = ({ version, repository, pubkey, date, signatures }) => {
 		};
 	}
 	if (!Object.keys(platforms).length) throw new Error("no signed installers");
-	return { version, pub_date: date, platforms };
+	return { version, ...(notes && { notes }), pub_date: date, platforms };
 };
 
 const main = () => {
@@ -105,6 +114,7 @@ const main = () => {
 		repository,
 		pubkey,
 		date: new Date().toISOString(),
+		notes: readChangelog(version),
 		signatures,
 	});
 	fs.writeFileSync(

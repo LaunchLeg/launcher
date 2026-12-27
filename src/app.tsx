@@ -10,6 +10,7 @@ import { LogDialog } from "#components/dialogs/gameLog.js";
 import LeaveSettingsDialog from "#components/dialogs/leaveSettings.js";
 import OwnGameDialog from "#components/dialogs/ownGame.js";
 import { StartFailedDialog } from "#components/dialogs/startFailed.js";
+import { WhatsNewDialog } from "#components/dialogs/whatsNew.js";
 import Unattended from "#components/download/unattended.js";
 import { AuthProvider } from "#components/providers/auth.js";
 import { AuthorMode } from "#components/providers/author.js";
@@ -144,6 +145,7 @@ function Launcher() {
 													<StartFailedDialog />
 													{/* After the one it is opened from */}
 													<LogDialog />
+													<WhatsNewDialog />
 													<Palette />
 													{/* The right-click menu of games and tools */}
 													<ContextMenuProvider>

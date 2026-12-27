@@ -71,7 +71,7 @@ for new versions. For a tool, this tab also has its **Games folder**.
 | **Report a problem** | | [Saves what a report needs](troubleshooting.md#reporting-a-problem) to one file |
 | **Send error reports** | On | Only in launchers that collect them. See [Privacy](files-and-privacy.md#error-reports). |
 | **Check for updates automatically** | On | Looks for a new version of the launcher at startup and every 6 hours. One you turn down stays in the sidebar. |
-| **About** | | The version, and **Check for updates** |
+| **About** | | The version, **What's new** in it, and **Check for updates** |
 
 ### Your data
 

@@ -2371,7 +2371,8 @@
     "downloading_percent": "Aktualizowanie launchera: {percent}%",
     "out": "Zaktualizuj do {version}",
     "restart": "Uruchom ponownie",
-    "title": "Aktualizacja launchera"
+    "title": "Aktualizacja launchera",
+    "whats_new": "Co nowego"
   },
   "updates": {
     "all": "Aktualizuj wszystko",

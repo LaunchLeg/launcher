@@ -22,6 +22,7 @@ import {
 } from "react";
 import { useTranslations } from "use-intl";
 import { Link } from "wouter";
+import { WhatsNewButton } from "#components/dialogs/whatsNew.js";
 import { useDownload } from "#components/providers/download.js";
 import { useLibrary } from "#components/providers/library.js";
 import { useRegistry } from "#components/providers/registry.js";
@@ -582,6 +583,7 @@ const Sidebar = ({
 				{layout !== "library" && registryTools.length > 0 && toolsLink}
 				<AuthorStatus compact={compact} />
 				<LauncherUpdate compact={compact} />
+				<WhatsNewButton compact={compact} />
 				<NavLink
 					to={`${settingsHref}/downloads`}
 					label={t("settings.tabs.downloads")}

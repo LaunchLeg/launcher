@@ -2371,7 +2371,8 @@
     "downloading_percent": "Updating the launcher: {percent}%",
     "out": "Update to {version}",
     "restart": "Restart to update",
-    "title": "Launcher update"
+    "title": "Launcher update",
+    "whats_new": "What's new"
   },
   "updates": {
     "all": "Update all",

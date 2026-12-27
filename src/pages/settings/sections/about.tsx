@@ -2,6 +2,7 @@ import { RiDownloadCloud2Line } from "@remixicon/react";
 import { getTauriVersion, getVersion } from "@tauri-apps/api/app";
 import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
+import { openWhatsNew } from "#components/dialogs/whatsNew.js";
 import Button from "#components/ui/button.js";
 import { SettingRow, SettingsSection } from "#components/ui/settings.js";
 import Spinner from "#components/ui/spinner.js";
@@ -88,6 +89,9 @@ const AboutSection = ({ draft }: { draft: LauncherDraft }) => {
 				</SettingRow>
 			)}
 			<SettingRow label={BRAND.name}>
+				<Button size="sm" onClick={openWhatsNew}>
+					{t("updater.whats_new")}
+				</Button>
 				<span className="font-mono text-[13px] text-fg-muted">
 					{versions?.app ?? "..."}
 				</span>

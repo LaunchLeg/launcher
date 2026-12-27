@@ -58,6 +58,8 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Check that the changelog has the version
+        run: node scripts/changelog.mjs
 
   checks:
     needs: prepare
@@ -227,9 +229,10 @@ jobs:
           DRAFT: ${{ inputs.draft }}
           PRERELEASE: ${{ inputs.prerelease }}
         run: |
+          node scripts/changelog.mjs > "$RUNNER_TEMP/notes.md"
           # A draft until every file is up, so no launcher finds half a release
           gh release create "$TAG" out/* --draft --prerelease="$PRERELEASE" \
-            --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+            --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
           if [ "$DRAFT" != true ]; then
             gh release edit "$TAG" --draft=false
           fi

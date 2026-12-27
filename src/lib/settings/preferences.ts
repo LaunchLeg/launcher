@@ -41,6 +41,9 @@ const migrateLegacyPreferences = async () => {
 // Runs before any getter below can be called; never blocks startup
 await migrateLegacyPreferences().catch(() => {});
 
+// Whether the launcher ran before this start: its first one saves the folder
+const ranBefore = !!(await preferenceStore.get<string>("storage"));
+
 /** The signed-in Steam account; empty when nobody is. See components/providers/auth. */
 const getAccount = async () =>
 	(await preferenceStore.get<string>("account")) || undefined;
@@ -103,6 +106,17 @@ const setGuideSeen = async (guide: DownloadGuide) => {
 	await preferenceStore.set("seenGuides", [...new Set([...seen, guide])]);
 	await preferenceStore.save();
 };
+
+/**
+ * The launcher's version whose news the user has seen: undefined on the very
+ * first start, "" after a release that didn't keep it. See lib/system/whatsNew.
+ */
+const getSeenVersion = async (): Promise<string | undefined> =>
+	(await preferenceStore.get<string>("seenVersion")) ??
+	(ranBefore ? "" : undefined);
+
+const setSeenVersion = (version: string) =>
+	savePreference("seenVersion", version);
 
 /** The ids of the registries read from a file that are in author mode. */
 const getAuthorRegistries = async (): Promise<string[]> => {
@@ -780,6 +794,7 @@ export {
 	getSaveBackupsFolder,
 	getSeedPreferences,
 	getSeenGuides,
+	getSeenVersion,
 	getSpeedLimits,
 	getSteamSpeed,
 	getStorage,
@@ -821,6 +836,7 @@ export {
 	setRegistryRefresh,
 	setRunInBackground,
 	setSeedPreferences,
+	setSeenVersion,
 	setSpeedLimits,
 	setSteamSpeed,
 	setThemeName,
