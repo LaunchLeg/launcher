@@ -111,6 +111,8 @@ const COMMANDS = [
 	"set_quit_question",
 	"hide_main",
 	"restore_main",
+	"get_autostart",
+	"set_autostart",
 	"keep_awake",
 	"power_off",
 	// Discord activity

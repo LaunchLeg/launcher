@@ -459,6 +459,9 @@
     "folder_sizes": {
       "failed": "Nie udało się sprawdzić, ile miejsca zajmują gry."
     },
+    "get_autostart": {
+      "failed": "Nie udało się sprawdzić, czy launcher uruchamia się z systemem."
+    },
     "guide": {
       "manager_not_found": "Nie znaleziono menedżera poradników. Uruchom ponownie launcher i zgłoś ten błąd jego twórcom."
     },
@@ -826,6 +829,9 @@
     },
     "session_place": {
       "failed": "Nie udało się sprawdzić, gdzie jest przechowywane logowanie."
+    },
+    "set_autostart": {
+      "failed": "Nie udało się zmienić uruchamiania launchera z systemem."
     },
     "set_error_reports": {
       "failed": "Nie udało się zmienić ustawienia raportów o błędach."
@@ -1760,6 +1766,15 @@
         "sign_in": "Zaloguj się",
         "sign_out": "Wyloguj się",
         "signed_in": "Zalogowano jako {account}"
+      },
+      "autostart": {
+        "hidden": {
+          "hint": "Bez okna, gdy uruchamia się z systemem.",
+          "label": "Uruchamiaj w zasobniku",
+          "needs_tray": "Najpierw włącz „{setting}”."
+        },
+        "hint": "Otwiera {name} po zalogowaniu.",
+        "label": "Uruchamiaj z systemem"
       },
       "background": {
         "hint": "Zamknięcie okna zostawia {name} w zasobniku, więc pobieranie trwa dalej.",

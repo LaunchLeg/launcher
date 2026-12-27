@@ -459,6 +459,9 @@
     "folder_sizes": {
       "failed": "Couldn't check how much space the games take."
     },
+    "get_autostart": {
+      "failed": "Couldn't read whether the launcher starts with the computer."
+    },
     "guide": {
       "manager_not_found": "Guide manager was not found. Restart the launcher and report this error to its developers."
     },
@@ -826,6 +829,9 @@
     },
     "session_place": {
       "failed": "Couldn't find out where the sign-in is kept."
+    },
+    "set_autostart": {
+      "failed": "Couldn't change whether the launcher starts with the computer."
     },
     "set_error_reports": {
       "failed": "Couldn't change the error reports setting."
@@ -1760,6 +1766,15 @@
         "sign_in": "Sign in",
         "sign_out": "Sign out",
         "signed_in": "Signed in as {account}"
+      },
+      "autostart": {
+        "hidden": {
+          "hint": "Without its window, when it starts with the computer.",
+          "label": "Start in the tray",
+          "needs_tray": "Turn on “{setting}” first."
+        },
+        "hint": "Opens {name} when you sign in.",
+        "label": "Start with the computer"
       },
       "background": {
         "hint": "Closing the window keeps {name} in the tray, so downloads continue.",

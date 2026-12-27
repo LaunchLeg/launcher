@@ -4,9 +4,10 @@ import { SettingRow, SettingsSection } from "#components/ui/settings.js";
 import Switch from "#components/ui/switch.js";
 import BRAND from "#lib/core/brand.js";
 import type { GameStartAction } from "#lib/settings/preferences.js";
+import AutostartRows from "#pages/settings/sections/autostart.js";
 import type { LauncherDraft } from "#pages/settings/sections/launcherDraft.js";
 
-/** The tray, notifications, and what a game that starts does. */
+/** The tray, starting with the computer, notifications, and what a game that starts does. */
 const BackgroundSection = ({ draft }: { draft: LauncherDraft }) => {
 	const t = useTranslations();
 
@@ -32,6 +33,7 @@ const BackgroundSection = ({ draft }: { draft: LauncherDraft }) => {
 					onCheckedChange={(on) => draft.set("runInBackground", on)}
 				/>
 			</SettingRow>
+			<AutostartRows inTray={draft.value("runInBackground")} />
 			<SettingRow
 				label={t("settings.launcher.notifications.label")}
 				hint={t("settings.launcher.notifications.hint")}

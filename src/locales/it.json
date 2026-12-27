@@ -459,6 +459,9 @@
     "folder_sizes": {
       "failed": "Impossibile controllare quanto spazio occupano i giochi."
     },
+    "get_autostart": {
+      "failed": "Impossibile verificare se il launcher si avvia con il computer."
+    },
     "guide": {
       "manager_not_found": "Gestore delle guide non trovato. Riavvia il launcher e segnala questo errore ai suoi sviluppatori."
     },
@@ -826,6 +829,9 @@
     },
     "session_place": {
       "failed": "Impossibile sapere dove è conservato l'accesso."
+    },
+    "set_autostart": {
+      "failed": "Impossibile modificare l'avvio del launcher con il computer."
     },
     "set_error_reports": {
       "failed": "Impossibile modificare l'impostazione delle segnalazioni di errori."
@@ -1760,6 +1766,15 @@
         "sign_in": "Accedi",
         "sign_out": "Esci",
         "signed_in": "Accesso effettuato come {account}"
+      },
+      "autostart": {
+        "hidden": {
+          "hint": "Senza finestra, quando si avvia con il computer.",
+          "label": "Avvia nell'area di notifica",
+          "needs_tray": "Attiva prima “{setting}”."
+        },
+        "hint": "Apre {name} quando accedi.",
+        "label": "Avvia con il computer"
       },
       "background": {
         "hint": "Chiudendo la finestra, {name} resta nell'area di notifica e i download continuano.",

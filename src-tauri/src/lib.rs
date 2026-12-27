@@ -21,6 +21,7 @@ pub fn run() {
     // starts)
     system::app_dirs::migrate(context.config_mut());
     let remember_window = system::window::remember(context.config_mut());
+    system::autostart::hide_window(context.config_mut());
     // Before the first window opens: Tauri builds them before setup runs
     #[cfg(windows)]
     set_app_user_model_id(&context.config().identifier);
@@ -56,7 +57,8 @@ pub fn run() {
                 use tauri_plugin_deep_link::DeepLinkExt;
                 app.deep_link().register_all()?;
             }
-            system::background::init(app.handle());
+            let has_tray = system::background::init(app.handle());
+            system::autostart::reveal(app.handle(), has_tray);
             system::presence::init(app.handle());
             launch::watch::init(app.handle());
             #[cfg(windows)]
@@ -175,6 +177,8 @@ pub fn run() {
             system::background::set_quit_question,
             system::background::hide_main,
             system::background::restore_main,
+            system::autostart::get_autostart,
+            system::autostart::set_autostart,
             system::power::keep_awake,
             system::power::power_off,
             system::presence::presence_sync,

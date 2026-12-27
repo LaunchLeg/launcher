@@ -13,6 +13,7 @@ can do now, not how it was done.
   settings.
 - **Taskbar and tray:** the launcher's icon shows how far downloads are. The tray's
   menu starts your last five games, and pauses and resumes downloads.
+- **Start with the computer**, with the window or in the tray.
 - **Installing:** only a Start menu shortcut is made at first, and the launcher
   remembers what you pick.
 - **Launching from the Library** no longer leaves it. The game's page opens only

@@ -7,6 +7,11 @@
 ; update. $LOCALAPPDATA\${PRODUCTNAME} is also the per-user install folder,
 ; so only its Data subfolder goes, and the folder itself once empty.
 !macro NSIS_HOOK_POSTUNINSTALL
+  ; Starting with the computer (src/system/autostart.rs)
+  ${If} $UpdateMode <> 1
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${PRODUCTNAME}"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "${PRODUCTNAME}"
+  ${EndIf}
   ${If} $DeleteAppDataCheckboxState = 1
   ${AndIf} $UpdateMode <> 1
     SetShellVarContext current

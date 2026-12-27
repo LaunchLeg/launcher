@@ -165,8 +165,8 @@ fn sync<R: Runtime>(app: &AppHandle<R>, texts: &TrayMenu) -> tauri::Result<()> {
 
 /// At startup: the tray icon from the setting as saved, and a click on a
 /// notification showing the window. Windows reports that click only while the
-/// toast is on screen, not from the Action Center.
-pub fn init<R: Runtime>(app: &AppHandle<R>) {
+/// toast is on screen, not from the Action Center. True when the icon is there.
+pub fn init<R: Runtime>(app: &AppHandle<R>) -> bool {
     let texts = TrayMenu {
         open: "Open".into(),
         quit: "Quit".into(),
@@ -177,6 +177,7 @@ pub fn init<R: Runtime>(app: &AppHandle<R>) {
     }
     let handle = app.clone();
     let _ = app.notification().on_action(move |_| show_main(&handle));
+    app.tray_by_id(TRAY_ID).is_some()
 }
 
 /// The latest hide; an older watcher ends when a newer one starts

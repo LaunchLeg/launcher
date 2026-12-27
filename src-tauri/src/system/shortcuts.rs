@@ -341,10 +341,10 @@ fn keep_icon<R: Runtime>(
     Ok(Some(path))
 }
 
-/// What the shortcut starts: the launcher itself, or on Linux the AppImage it
+/// What a shortcut starts, and the system at sign-in: the launcher itself, or on Linux the AppImage it
 /// runs from, since the launcher's own file is in a folder that goes away
 #[cfg_attr(not(target_os = "linux"), allow(unused_variables))]
-fn launcher_exe<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, CommandError> {
+pub(super) fn launcher_exe<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, CommandError> {
     #[cfg(target_os = "linux")]
     if let Some(appimage) = app.env().appimage {
         return Ok(appimage.into());
@@ -405,7 +405,7 @@ fn write_shortcut(
 /// A value of a desktop file's string type: backslashes and line breaks
 /// escaped
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
-fn desktop_string(value: &str) -> String {
+pub(super) fn desktop_string(value: &str) -> String {
     value
         .chars()
         .filter(|c| !c.is_control() || matches!(c, '\n' | '\t'))
@@ -419,7 +419,7 @@ fn desktop_string(value: &str) -> String {
 /// inside quotes escaped, then as a string value, with `%` doubled so it is
 /// not read as a field code
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
-fn exec_arg(arg: &str) -> String {
+pub(super) fn exec_arg(arg: &str) -> String {
     let mut quoted = String::from("\"");
     for c in arg.chars() {
         if matches!(c, '"' | '`' | '$' | '\\') {

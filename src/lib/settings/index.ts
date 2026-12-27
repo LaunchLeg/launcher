@@ -50,6 +50,16 @@ const SETTINGS: Setting[] = [
 		page: "launcher",
 	},
 	{
+		label: "settings.launcher.autostart.label",
+		group: "settings.sections.background",
+		page: "launcher",
+	},
+	{
+		label: "settings.launcher.autostart.hidden.label",
+		group: "settings.sections.background",
+		page: "launcher",
+	},
+	{
 		label: "settings.launcher.notifications.label",
 		group: "settings.sections.background",
 		page: "launcher",

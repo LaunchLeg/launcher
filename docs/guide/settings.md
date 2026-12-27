@@ -59,6 +59,8 @@ for new versions. For a tool, this tab also has its **Games folder**.
 | **Controller navigation** | On | See [Using a controller](playing.md#using-a-controller) |
 | **Custom theme** | None | A CSS file with your own look. See [Custom themes](themes.md). |
 | **Keep running in the background** | Off | Closing the window keeps the launcher in the tray, so downloads go on. **Quit** is in the tray icon's menu, and asks first while something downloads. |
+| **Start with the computer** | Off | Opens the launcher when you sign in |
+| **Start in the tray** | Off | Keeps the window closed then. Needs **Keep running in the background**. |
 | **Download notifications** | On | Tells you when an install, update or verify finishes or fails |
 | **When a game starts** | Do nothing | Minimize the window, or hide it to the tray |
 | **Discord activity** | On | Shows the game you're playing on your Discord profile |
