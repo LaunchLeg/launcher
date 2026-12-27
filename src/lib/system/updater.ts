@@ -14,6 +14,7 @@ import {
 	getCheckUpdates,
 	getUpdateChannel,
 } from "#lib/settings/preferences.js";
+import { isNightly } from "#lib/system/nightly.js";
 
 /** How a check ended, when it did not restart the launcher. */
 type UpdateResult =
@@ -57,9 +58,6 @@ const useUpdateProgress = (): UpdateProgress | undefined =>
 
 /** Restarts the launcher into the update it installed. */
 const restartToUpdate = () => relaunch();
-
-/** Whether a version is a nightly build's (scripts/nightly.mjs). */
-const isNightly = (version: string) => version.includes("-nightly.");
 
 /** The plugin's own check knows one address only, so the backend looks. */
 const check = async (): Promise<Update | undefined> => {

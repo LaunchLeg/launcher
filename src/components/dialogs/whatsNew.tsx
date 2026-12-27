@@ -1,5 +1,5 @@
 import { RiSparkling2Line } from "@remixicon/react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import Button from "#components/ui/button.js";
 import Dialog, { openDialog } from "#components/ui/dialog.js";
@@ -7,6 +7,7 @@ import FormattedText from "#components/ui/formattedText.js";
 import { readMarkdown } from "#lib/mods/sites/text.js";
 import {
 	checkWhatsNew,
+	listReleases,
 	markWhatsNewSeen,
 	releases,
 	useUnseenChanges,
@@ -24,7 +25,11 @@ const openWhatsNew = () => {
 /** What changed in each version of the launcher. Mounted once, in the app. */
 const WhatsNewDialog = () => {
 	const t = useTranslations();
+	const [listed, setListed] = useState(releases);
 	useEffect(() => {
+		listReleases()
+			.then(setListed)
+			.catch(() => {});
 		checkWhatsNew().catch((err) =>
 			console.warn("Checking for the launcher's changes failed:", err),
 		);
@@ -32,7 +37,7 @@ const WhatsNewDialog = () => {
 	return (
 		<Dialog id={WHATS_NEW_DIALOG} width="md" title={t("updater.whats_new")}>
 			<div className="flex max-h-[60vh] flex-col gap-6 overflow-y-auto">
-				{releases.map(({ version, text }) => (
+				{listed.map(({ version, text }) => (
 					<section key={version} className="flex flex-col gap-2">
 						<h3 className="type-heading text-base text-fg-strong">
 							{t("version.label", { version })}

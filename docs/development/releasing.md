@@ -158,6 +158,7 @@ the last ones. Started by hand, it always builds. It uses the same key as releas
 - **The version** is the next patch with the day, like `1.0.1-nightly.20260131`: newer
   than 1.0.0 and older than 1.0.1. `scripts/nightly.mjs` sets it in the build only, so
   a second build on the same day has the same version, and launchers skip it.
+- **What's new** shows the **Unreleased** section of the changelog as the build's own.
 - **No Arch package,** which can't update itself.
 - **GitHub turns the schedule off** after 60 days without activity in the repository.
   Turn it on again on the workflow's page.
