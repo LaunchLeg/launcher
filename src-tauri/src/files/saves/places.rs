@@ -26,7 +26,7 @@ const TOO_BIG: &str = "errors.saves.too_big";
 
 /// The base of a folder the player picked
 const CUSTOM: &str = "custom";
-const INSTALL: &str = "install";
+pub const INSTALL: &str = "install";
 
 /// More than any game's saves: a path that takes in more is a wrong one
 const MAX_FILES: usize = 50_000;
@@ -214,7 +214,7 @@ impl Places {
     }
 
     /// Whether what is at `path` may be backed up and replaced whole
-    fn check(&self, path: &Path) -> Result<(), CommandError> {
+    pub fn check(&self, path: &Path) -> Result<(), CommandError> {
         let inside_launcher = |real: &Path| {
             self.launcher
                 .iter()
@@ -229,6 +229,10 @@ impl Places {
 
     pub fn base(&self, name: &str) -> Option<&Path> {
         self.bases.get(name).map(PathBuf::as_path)
+    }
+
+    pub fn bases(&self) -> impl Iterator<Item = (&'static str, &Path)> {
+        self.bases.iter().map(|(name, dir)| (*name, dir.as_path()))
     }
 
     /// The files the rules name now, by their name in a backup. A base this

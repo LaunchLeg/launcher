@@ -39,6 +39,8 @@ can do now, not how it was done.
 - **Launching** says why when a game's file or its emulator is missing, and shows that
   it's starting.
 - **A mod the game needs to start:** pick its version right where you pick the mod.
+- **Finding saves:** when a registry doesn't say where a game's saves are, **Find
+  folder** suggests some to pick from.
 - **Starting the launcher** shows a loading screen instead of an empty window.
 
 ## 1.0.0

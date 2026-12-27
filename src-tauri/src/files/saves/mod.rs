@@ -6,6 +6,7 @@
 //! inside one of a few known folders (see `places`), never the whole of one,
 //! and links are not followed.
 
+mod guess;
 mod places;
 mod store;
 
@@ -23,6 +24,7 @@ use crate::{
         process::{game_running, GameFile, ProcessScanner},
     },
 };
+use guess::{guess, Guess};
 use places::{Places, SaveRule};
 use store::{relocate, Backup, Found, Store};
 
@@ -210,6 +212,17 @@ pub async fn find_saves(
         Ok(Found::of(&files))
     })
     .await
+}
+
+/// Folders the saves of a game nothing is known of may be in, by the names
+/// it goes by, the likeliest first
+#[tauri::command]
+pub async fn guess_saves(
+    app: tauri::AppHandle,
+    request: SavesRequest,
+    names: Vec<String>,
+) -> Result<Vec<Guess>, CommandError> {
+    blocking(move || Ok(guess(&request.places(&app)?, &names))).await
 }
 
 /// Backs the saves up, keeping the newest `keep` backups of the instance.

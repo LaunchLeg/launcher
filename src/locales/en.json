@@ -480,6 +480,9 @@
     "get_autostart": {
       "failed": "Couldn't read whether the launcher starts with the computer."
     },
+    "guess_saves": {
+      "failed": "The launcher couldn't look for the save folder."
+    },
     "guide": {
       "manager_not_found": "Guide manager was not found. Restart the launcher and report this error to its developers."
     },
@@ -1380,9 +1383,14 @@
     "files": "{count, plural, one {# file} other {# files}}",
     "folder": {
       "clear": "Forget the folder",
+      "find": "Find folder",
+      "found": "These may have the game's saves. Open one to check before you use it.",
       "hint": "Pick the folder with only this game's saves to back them up.",
       "label": "Save folder",
-      "placeholder": "Not set"
+      "not_found": "No folder looks like this game's. Save in the game once and try again, or pick it yourself.",
+      "pick": "Use",
+      "placeholder": "Not set",
+      "use": "Use {folder}"
     },
     "found": {
       "label": "Saves on this computer",

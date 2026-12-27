@@ -480,6 +480,9 @@
     "get_autostart": {
       "failed": "Impossibile verificare se il launcher si avvia con il computer."
     },
+    "guess_saves": {
+      "failed": "Impossibile cercare la cartella dei salvataggi."
+    },
     "guide": {
       "manager_not_found": "Gestore delle guide non trovato. Riavvia il launcher e segnala questo errore ai suoi sviluppatori."
     },
@@ -1380,9 +1383,14 @@
     "files": "{count, plural, one {# file} other {# file}}",
     "folder": {
       "clear": "Dimentica la cartella",
+      "find": "Trova cartella",
+      "found": "Potrebbero contenere i salvataggi del gioco. Aprine una per controllare prima di usarla.",
       "hint": "Scegli la cartella con i soli salvataggi di questo gioco.",
       "label": "Cartella dei salvataggi",
-      "placeholder": "Non impostata"
+      "not_found": "Nessuna cartella sembra di questo gioco. Salva una volta nel gioco e riprova, oppure sceglila tu.",
+      "pick": "Usa",
+      "placeholder": "Non impostata",
+      "use": "Usa {folder}"
     },
     "found": {
       "label": "Salvataggi su questo computer",

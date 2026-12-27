@@ -289,6 +289,7 @@ const mockBackend = (options: BackendOptions = {}) => {
 				"find_executables",
 				"running_games",
 				"list_save_backups",
+				"guess_saves",
 				"find_steam_games",
 				"shortcut_places",
 				"shared_mod_files",

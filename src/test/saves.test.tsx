@@ -50,3 +50,33 @@ test("names a save backup and locks it", async () => {
 		locked: true,
 	});
 });
+
+test("finds a folder for the saves, and uses it once picked", async () => {
+	const folder = "C:\\Users\\player\\Documents\\My Games\\Alpha";
+	const { screen, user, backend } = await renderApp(
+		"/apps/alpha/instances/main/settings/instance",
+		{
+			registry: games,
+			files: installed("alpha", { executable: "bin\\Alpha-Win64.exe" }),
+			commands: {
+				guess_saves: () => [
+					{ folder, files: 2, bytes: 2048, modified: Date.UTC(2026, 11, 20) },
+				],
+				find_saves: () => ({ files: 2, bytes: 2048, folders: [folder] }),
+			},
+		},
+	);
+	await user.click(await screen.findByRole("button", { name: "Find folder" }));
+	expect(backend.callsOf("guess_saves").at(-1)).toMatchObject({
+		request: { installDir: "C:\\Games\\alpha\\main", saves: [] },
+		names: ["Alpha", "Alpha-Win64"],
+	});
+	expect(backend.callsOf("find_saves")).toHaveLength(0);
+	await user.click(
+		await screen.findByRole("button", { name: `Use ${folder}` }),
+	);
+	await waitFor(() =>
+		expect(screen.queryByRole("button", { name: "Find folder" })).toBeNull(),
+	);
+	expect(backend.callsOf("find_saves")[0]?.request).toMatchObject({ folder });
+});

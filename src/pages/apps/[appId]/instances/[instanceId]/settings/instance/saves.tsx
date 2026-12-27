@@ -8,6 +8,7 @@ import {
 	RiLockUnlockLine,
 	RiPencilLine,
 	RiSave3Line,
+	RiSearchLine,
 } from "@remixicon/react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useState } from "react";
@@ -33,11 +34,13 @@ import {
 	deleteBackup,
 	type FoundSaves,
 	findSaves,
+	guessSaves,
 	KEEP_CHOICES,
 	labelBackup,
 	listBackups,
 	restoreBackup,
 	type SaveBackup,
+	type SavesGuess,
 	type SavesRequest,
 } from "#lib/instance/saves.js";
 import { openPath } from "#lib/system/open.js";
@@ -82,6 +85,8 @@ const SavesSection = ({
 	const [found, setFound] = useState<FoundSaves>();
 	const [backups, setBackups] = useState<SaveBackup[]>([]);
 	const [busy, setBusy] = useState(false);
+	// The folders found for a game without one; undefined until looked for
+	const [guesses, setGuesses] = useState<SavesGuess[]>();
 	const [note, setNote] = useState<string>();
 	// What a second click confirms
 	const [asked, setAsked] = useState<{
@@ -160,13 +165,26 @@ const SavesSection = ({
 			folder,
 		});
 		save({ savesFolder: folder });
+		setGuesses(undefined);
 	};
+	const lookForFolder = () =>
+		act(async () => {
+			const program = entry.executable?.split(/[\\/]/).pop();
+			setGuesses(
+				await guessSaves(entry, [
+					entry.appName,
+					...(program ? [program.replace(/\.[^.]+$/, "")] : []),
+				]),
+			);
+			return undefined;
+		});
 
-	const dateOf = (backup: SaveBackup) =>
-		new Date(backup.created).toLocaleString(language, {
+	const momentOf = (at: number) =>
+		new Date(at).toLocaleString(language, {
 			dateStyle: "medium",
 			timeStyle: "short",
 		});
+	const dateOf = (backup: SaveBackup) => momentOf(backup.created);
 	const reasonOf = (backup: SaveBackup) => {
 		const known = REASONS.find((reason) => reason === backup.reason);
 		return known && t(`saves.reason.${known}`);
@@ -223,7 +241,63 @@ const SavesSection = ({
 								<RiCloseLine />
 							</Button>
 						)}
+						{!settings.savesFolder && (
+							<Button disabled={busy} onClick={lookForFolder}>
+								<RiSearchLine />
+								{t("saves.folder.find")}
+							</Button>
+						)}
 					</div>
+					{!settings.savesFolder && guesses && (
+						<div role="status" className="flex flex-col gap-1.5 pt-1.5">
+							<span className="text-xs leading-4.5 text-fg-subtle">
+								{guesses.length
+									? t("saves.folder.found")
+									: t("saves.folder.not_found")}
+							</span>
+							{guesses.map((guess) => (
+								<div
+									key={guess.folder}
+									className="flex flex-row items-center justify-between gap-3 rounded-field border border-line px-3 py-2"
+								>
+									<div className="flex min-w-0 flex-col gap-0.5">
+										<span className="text-[13px] wrap-anywhere text-fg">
+											{guess.folder}
+										</span>
+										<span className="text-xs text-fg-subtle tabular-nums">
+											{[
+												t("saves.files", { count: guess.files }),
+												bytesToSize(guess.bytes),
+												momentOf(guess.modified),
+											].join(" · ")}
+										</span>
+									</div>
+									<div className="flex shrink-0 flex-row gap-1.5">
+										<Button
+											size="sm"
+											variant="ghost"
+											onClick={() =>
+												openPath(guess.folder).catch((err) => showError(err))
+											}
+										>
+											{t("common.open")}
+										</Button>
+										<Button
+											size="sm"
+											aria-label={t("saves.folder.use", {
+												folder: guess.folder,
+											})}
+											onClick={() =>
+												tryFolder(guess.folder).catch((err) => showError(err))
+											}
+										>
+											{t("saves.folder.pick")}
+										</Button>
+									</div>
+								</div>
+							))}
+						</div>
+					)}
 				</SettingField>
 			) : (
 				<SettingRow

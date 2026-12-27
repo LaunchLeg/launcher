@@ -59,6 +59,15 @@ interface SaveBackup {
 	locked: boolean;
 }
 
+/** A folder that may have a game's saves. */
+interface SavesGuess {
+	folder: string;
+	files: number;
+	bytes: number;
+	// When a file in it last changed, in milliseconds since 1970
+	modified: number;
+}
+
 /** The saves there are now. */
 interface FoundSaves {
 	files: number;
@@ -114,6 +123,24 @@ const backsUpOnChange = (settings: AppSettings) =>
 const findSaves = (request: SavesRequest) =>
 	invokeCommand<FoundSaves>("find_saves", { request });
 
+/**
+ * Folders on this computer that may have the saves of an installed game, by
+ * its names; the likeliest first.
+ */
+const guessSaves = (entry: LibraryEntry, names: string[]) =>
+	invokeCommand<SavesGuess[]>("guess_saves", {
+		request: {
+			appId: entry.appId,
+			instanceId: entry.instanceId,
+			installDir: entry.installPath,
+			variant: entryVariant(entry) ?? "windows",
+			executable: entry.executable ?? "",
+			prefix: entry.protonPrefix?.trim() || undefined,
+			saves: [],
+		} satisfies SavesRequest,
+		names,
+	});
+
 /** Resolves with nothing when the game has no saves yet. */
 const backupSaves = async (
 	request: SavesRequest,
@@ -160,7 +187,7 @@ const backupsDir = (appId: string) =>
 const setBackupsFolder = (folder: string | undefined, installed: string[]) =>
 	invokeCommand<void>("set_save_backups_dir", { folder, installed });
 
-export type { BackupReason, FoundSaves, SaveBackup, SavesRequest };
+export type { BackupReason, FoundSaves, SaveBackup, SavesGuess, SavesRequest };
 export {
 	backsUpOnChange,
 	backupSaves,
@@ -168,6 +195,7 @@ export {
 	DEFAULT_KEEP,
 	deleteBackup,
 	findSaves,
+	guessSaves,
 	KEEP_CHOICES,
 	labelBackup,
 	listBackups,

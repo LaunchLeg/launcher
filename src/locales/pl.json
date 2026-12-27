@@ -480,6 +480,9 @@
     "get_autostart": {
       "failed": "Nie udało się sprawdzić, czy launcher uruchamia się z systemem."
     },
+    "guess_saves": {
+      "failed": "Nie udało się poszukać folderu zapisów."
+    },
     "guide": {
       "manager_not_found": "Nie znaleziono menedżera poradników. Uruchom ponownie launcher i zgłoś ten błąd jego twórcom."
     },
@@ -1380,9 +1383,14 @@
     "files": "{count, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}}",
     "folder": {
       "clear": "Zapomnij folder",
+      "find": "Znajdź folder",
+      "found": "Tu mogą być zapisy gry. Otwórz folder i sprawdź, zanim go użyjesz.",
       "hint": "Wybierz folder z zapisami tylko tej gry, aby tworzyć ich kopie.",
       "label": "Folder zapisów",
-      "placeholder": "Nie ustawiono"
+      "not_found": "Żaden folder nie pasuje do tej gry. Zapisz raz w grze i spróbuj ponownie albo wskaż go samodzielnie.",
+      "pick": "Użyj",
+      "placeholder": "Nie ustawiono",
+      "use": "Użyj {folder}"
     },
     "found": {
       "label": "Zapisy na tym komputerze",

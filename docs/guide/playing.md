@@ -170,6 +170,8 @@ whether it has mods.
 
 In **Settings → Instance → Saves**. If the registry doesn't say where the saves
 are, pick the **Save folder** yourself: a folder with only that game's saves.
+**Find folder** looks through the usual places on this computer for folders named
+after the game. Open one to check it before you press **Use**.
 
 | Setting | What it does |
 | --- | --- |

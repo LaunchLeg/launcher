@@ -92,6 +92,7 @@ const COMMANDS = [
 	"disk_usage",
 	"find_leftovers",
 	"find_saves",
+	"guess_saves",
 	"backup_saves",
 	"list_save_backups",
 	"restore_saves",
