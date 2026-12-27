@@ -2,12 +2,13 @@
 //!
 //! A small BitTorrent client (librqbit) runs inside the launcher. Its session
 //! is only started by a torrent download, with the user's torrent settings
-//! (see download::settings), and keeps nothing on disk between runs (no
+//! (see download::settings), and restores nothing from earlier runs (no
 //! session or DHT state). A torrent is taken out of it once it finished
 //! (unless it seeds, see `seed`) or was cancelled, which also closes its
 //! files, and the session stops once nothing downloads or seeds.
 //! The files themselves stay, so a cancelled download resumes where it
-//! stopped: the client checks what is on disk before it fetches anything.
+//! stopped, from a note of what it had (see `resume`), or once the client
+//! checked what is on disk when there is no note or a file changed since.
 //!
 //! The paths inside a torrent are third-party data like the registry, so its
 //! metadata is fetched first and every path checked (see files::confine)
@@ -19,12 +20,21 @@
 
 mod client;
 mod metadata;
+mod resume;
 pub mod seed;
 #[cfg(test)]
 mod testing;
 mod transfer;
 
-use std::{net::SocketAddr, ops::Deref, path::Path, sync::Arc};
+use std::{
+    net::SocketAddr,
+    ops::Deref,
+    path::{Path, PathBuf},
+    sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    },
+};
 
 use librqbit::{
     api::TorrentIdOrHash, AddTorrent, AddTorrentOptions, AddTorrentResponse, ListOnlyResponse,
@@ -78,7 +88,13 @@ struct Request {
     /// again, and with `seed` it seeds once finished
     seeds: Arc<Seeds>,
     seed: Option<SeedSettings>,
+    /// The client's folder, with the notes of stopped downloads
+    scratch: PathBuf,
 }
+
+/// The id of the next torrent. The client would give a removed torrent's id
+/// again, and the seeds go by theirs.
+static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
 
 async fn run_torrent_download(
     session: impl Deref<Target = Arc<Session>>,
@@ -170,12 +186,20 @@ async fn download_into(
     // Seeding into another folder (another instance): the client holds one
     // copy of a torrent at a time
     request.seeds.stop_torrent(info_hash).await;
+    {
+        let (scratch, folder, files) = (request.scratch.clone(), folder.clone(), files.clone());
+        let _ = tokio::task::spawn_blocking(move || {
+            resume::offer(&scratch, info_hash, &folder, &files)
+        })
+        .await;
+    }
     let added = session
         .add_torrent(
             AddTorrent::TorrentFileBytes(torrent_bytes),
             Some(AddTorrentOptions {
                 // Files already there are checked and kept where they match
                 overwrite: true,
+                preferred_id: Some(NEXT_ID.fetch_add(1, Ordering::Relaxed)),
                 output_folder: Some(folder_name),
                 only_files: list.is_some().then(|| selected.clone()),
                 initial_peers: (!seen_peers.is_empty()).then_some(seen_peers),
@@ -201,6 +225,10 @@ async fn download_into(
     };
 
     let followed = follow(&handle, &files, &name, channel, cancel).await;
+    let cancelled = matches!(&followed, Err(error) if error == CANCELLED);
+    let had = cancelled
+        .then(|| resume::pieces(&session, &handle))
+        .flatten();
     // Seeds only when it finished whole, as it stays on disk: not unpacked
     // (its archives go) and with no placeholders (they go too)
     let seed = request
@@ -225,6 +253,16 @@ async fn download_into(
     }
     drop(session);
     remove_placeholders(&placeholders);
+    if let Some(had) = had {
+        let (scratch, folder, files) = (request.scratch.clone(), folder.clone(), files.clone());
+        let _ = tokio::task::spawn_blocking(move || {
+            resume::save(&scratch, info_hash, &folder, &files, had)
+        })
+        .await;
+    } else if !cancelled {
+        // Stopped while still checking, an earlier note stays good
+        resume::forget(&request.scratch, info_hash);
+    }
     let downloaded = followed?;
 
     if request.extract {
@@ -301,6 +339,7 @@ pub async fn download_torrent(
             // Only a session that shares can seed
             seed: (settings.seed.enabled && settings.torrent.upload && client.shares())
                 .then_some(settings.seed),
+            scratch: client::scratch_dir(&app)?,
         };
         run_torrent_download(session, request, &channel, &mut cancel).await
     }
@@ -314,10 +353,7 @@ mod tests {
     use super::*;
     use crate::files::confine::tests::scratch;
     use crate::providers::torrent::testing::*;
-    use std::{
-        sync::atomic::{AtomicU64, Ordering},
-        time::Duration,
-    };
+    use std::{sync::atomic::AtomicU64, time::Duration};
 
     #[tokio::test(flavor = "multi_thread")]
     async fn downloads_from_a_peer_and_lets_go_of_the_files() {
@@ -442,16 +478,14 @@ mod tests {
         std::fs::remove_dir_all(&root).unwrap();
     }
 
-    #[tokio::test(flavor = "multi_thread")]
-    async fn cancel_stops_the_download_and_the_next_one_resumes() {
-        let dir = scratch("torrent-cancel");
-        let content = write_content(&dir);
-        // 4 MB at 1 MB/s: far from done when the cancel comes
-        let (_seeder, torrent, peer) = seed_at(&dir, &content, Some(1024 * 1024)).await;
-        let leecher = local_session(&dir.join("leecher")).await;
-        let root = instance_root(dir.join("instance").to_str().unwrap()).unwrap();
-
-        // Cancels once some of it is there, however long that takes
+    /// Starts the download and cancels it once some of it is there, however
+    /// long that takes. Returns the bytes that arrived.
+    async fn cancelled_part_way(
+        leecher: &Arc<Session>,
+        torrent: &bytes::Bytes,
+        peer: SocketAddr,
+        request: Request,
+    ) -> u64 {
         let (cancel_tx, mut cancel) = watch::channel(false);
         let arrived = Arc::new(AtomicU64::new(0));
         let channel = {
@@ -472,9 +506,9 @@ mod tests {
         let result = tokio::time::timeout(
             Duration::from_secs(60),
             download_into(
-                &leecher,
+                leecher,
                 AddTorrent::TorrentFileBytes(torrent.clone()),
-                request(&root, None),
+                request,
                 vec![peer],
                 &channel,
                 &mut cancel,
@@ -483,6 +517,75 @@ mod tests {
         .await
         .expect("cancel timed out");
         assert_eq!(result.unwrap_err(), CANCELLED);
+        arrived.load(Ordering::SeqCst)
+    }
+
+    /// The client goes by the note of what the torrent had, also one started
+    /// anew, and doesn't look through the files: a note that says there is
+    /// nothing has it all fetched again. A changed file brings the check back.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_resumed_torrent_goes_by_its_note_unless_a_file_changed() {
+        for changed in [false, true] {
+            let dir = scratch(&format!("torrent-note-{changed}"));
+            let content = write_content(&dir);
+            let (_seeder, torrent, peer) = seed_at(&dir, &content, Some(1024 * 1024)).await;
+            let leecher = local_session(&dir.join("leecher")).await;
+            let root = instance_root(dir.join("instance").to_str().unwrap()).unwrap();
+            let arrived = cancelled_part_way(&leecher, &torrent, peer, request(&root, None)).await;
+            leecher.stop().await;
+            drop(leecher);
+
+            let notes = request(&root, None).scratch.join("resume");
+            let note = std::fs::read_dir(&notes).unwrap().next().unwrap().unwrap();
+            let mut json: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(note.path()).unwrap()).unwrap();
+            for byte in json["pieces"].as_array_mut().unwrap() {
+                *byte = 0.into();
+            }
+            std::fs::write(note.path(), json.to_string()).unwrap();
+            if changed {
+                std::fs::write(root.join("readme.txt"), b"changed").unwrap();
+            }
+
+            let leecher = local_session(&dir.join("leecher")).await;
+            let (_cancel_tx, mut cancel) = watch::channel(false);
+            tokio::time::timeout(
+                Duration::from_secs(60),
+                leech(&leecher, torrent, peer, request(&root, None), &mut cancel),
+            )
+            .await
+            .expect("download timed out")
+            .unwrap();
+            let fetched = leecher.stats_snapshot().counters.fetched_bytes;
+            let size = 4 * 1024 * 1024 + 3 + 6;
+            if changed {
+                // The last piece again at most: it holds the changed file
+                assert!(fetched <= size - arrived + 64 * 1024, "{fetched}");
+            } else {
+                assert!(fetched >= size, "{fetched}");
+            }
+            for file in ["bin/game.dll", "readme.txt"] {
+                assert_eq!(
+                    std::fs::read(root.join(file)).unwrap(),
+                    std::fs::read(content.join(file)).unwrap()
+                );
+            }
+            // Finished: the note is gone
+            assert_eq!(std::fs::read_dir(&notes).unwrap().count(), 0);
+            std::fs::remove_dir_all(&root).unwrap();
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn cancel_stops_the_download_and_the_next_one_resumes() {
+        let dir = scratch("torrent-cancel");
+        let content = write_content(&dir);
+        // 4 MB at 1 MB/s: far from done when the cancel comes
+        let (_seeder, torrent, peer) = seed_at(&dir, &content, Some(1024 * 1024)).await;
+        let leecher = local_session(&dir.join("leecher")).await;
+        let root = instance_root(dir.join("instance").to_str().unwrap()).unwrap();
+
+        let arrived = cancelled_part_way(&leecher, &torrent, peer, request(&root, None)).await;
         // Closed: a copy of what arrived can be moved and back right away
         // (Windows refuses to rename an open file)
         let dll = root.join("bin/game.dll");
@@ -507,7 +610,6 @@ mod tests {
         // What had arrived was not fetched again
         let size = 4 * 1024 * 1024 + 3 + 6;
         let resumed = fetched() - before;
-        let arrived = arrived.load(Ordering::SeqCst);
         assert!(
             resumed <= size - arrived,
             "{resumed} more after {arrived} of {size}"

@@ -41,7 +41,6 @@ async fn start_local(dir: &Path, listen: Option<ListenerOptions>) -> Arc<Session
         dir.join("session"),
         SessionOptions {
             dht: None,
-            persistence: None,
             disable_trackers: true,
             disable_local_service_discovery: true,
             listen,
@@ -127,6 +126,8 @@ pub(super) fn request(root: &Path, files: Option<Vec<String>>) -> Request {
         password: None,
         seeds: Arc::default(),
         seed: None,
+        // The folder of the tests' leecher
+        scratch: root.with_file_name("leecher").join("session"),
     }
 }
 

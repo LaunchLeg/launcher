@@ -12,7 +12,9 @@ use std::{
     time::Duration,
 };
 
-use librqbit::{DhtSessionConfig, ListenerOptions, Session, SessionOptions};
+use librqbit::{
+    DhtSessionConfig, ListenerOptions, Session, SessionOptions, SessionPersistenceConfig,
+};
 use tauri::Manager;
 
 use crate::{
@@ -20,7 +22,7 @@ use crate::{
     providers::torrent::seed::Seeds,
 };
 
-use super::CLIENT_FAILED;
+use super::{resume::session_dir, CLIENT_FAILED};
 
 /// How often a running session is checked for having nothing to do. It stops
 /// at the second check in a row that finds it idle, so that torrents queued
@@ -216,16 +218,21 @@ impl TorrentClient {
 
     /// The session, started in the app's cache folder when it is not yet
     pub(super) async fn session_for(&self, app: &tauri::AppHandle) -> Result<InUse, String> {
-        let scratch = app
-            .path()
-            .app_cache_dir()
-            .map_err(|_| CLIENT_FAILED.to_string())?
-            .join("torrents");
+        let scratch = scratch_dir(app)?;
         let settings = app.state::<Transfer>().get();
         let session = self.session(scratch, settings.torrent).await?;
         apply_limits(&session, settings.limits);
         Ok(session)
     }
+}
+
+/// The client's folder, in the app's cache
+pub(super) fn scratch_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    let cache = app
+        .path()
+        .app_cache_dir()
+        .map_err(|_| CLIENT_FAILED.to_string())?;
+    Ok(cache.join("torrents"))
 }
 
 /// Starts the client with `settings`. A chosen port may be taken (another
@@ -265,17 +272,13 @@ pub(crate) fn apply_limits(session: &Session, limits: SpeedLimits) {
     }
 }
 
-/// The client's settings, from the user's (see download::settings). Nothing
-/// is remembered between runs: torrents come from the registry each time,
-/// so there is nothing to restore.
+/// The client's settings, from the user's (see download::settings)
 pub(super) fn session_options(settings: &TorrentSettings) -> SessionOptions {
     SessionOptions {
         dht: settings.dht.then(|| DhtSessionConfig {
             persistence: None,
             ..Default::default()
         }),
-        persistence: None,
-        fastresume: false,
         // Incoming connections find more peers. A port is opened on the
         // router only when the user turned UPnP on.
         listen: Some(ListenerOptions {
@@ -294,6 +297,10 @@ pub(super) fn session_options(settings: &TorrentSettings) -> SessionOptions {
     }
 }
 
+/// Starts a client in `scratch`. It restores no torrents: they come from the
+/// registry each time, so what an earlier one left is removed first. It keeps
+/// state only because it reads the pieces a torrent has from there (see
+/// `resume`).
 pub(super) async fn start_session(
     scratch: PathBuf,
     options: SessionOptions,
@@ -302,6 +309,19 @@ pub(super) async fn start_session(
     steamroom::tls::ensure_crypto_provider();
     // Every torrent names its own folder; this one only has to exist
     std::fs::create_dir_all(&scratch).map_err(|_| CLIENT_FAILED.to_string())?;
+    let state = session_dir(&scratch);
+    let emptied = match std::fs::remove_dir_all(&state) {
+        Err(error) => error.kind() == std::io::ErrorKind::NotFound,
+        Ok(()) => true,
+    };
+    let options = SessionOptions {
+        // Without it, every torrent is checked whole
+        persistence: emptied.then_some(SessionPersistenceConfig::Json {
+            folder: Some(state),
+        }),
+        fastresume: emptied,
+        ..options
+    };
     Session::new_with_opts(scratch, options)
         .await
         .map_err(|error| {
