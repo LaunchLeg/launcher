@@ -29,6 +29,7 @@ can do now, not how it was done.
 - **Menus** no longer open in the window's corner.
 - **Launching** says why when a game's file or its emulator is missing, and shows that
   it's starting.
+- **Starting the launcher** shows a loading screen instead of an empty window.
 
 ## 1.0.0
 

@@ -1,10 +1,17 @@
 import { RiFolderOpenLine, RiRestartLine } from "@remixicon/react";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { Component, type ErrorInfo, type ReactNode, useState } from "react";
+import {
+	Component,
+	type ErrorInfo,
+	type ReactNode,
+	useEffect,
+	useState,
+} from "react";
 import Button from "#components/ui/button.js";
 import { invokeCommand, toLauncherError } from "#lib/core/errors.js";
 import { errorMessage, translate } from "#lib/core/i18n.js";
 import { openLogsFolder } from "#lib/launch/game.js";
+import { hideSplash } from "#lib/system/splash.js";
 
 /** An error's name, message and stack, whatever was thrown. */
 const errorDetails = (error: unknown): string => {
@@ -30,6 +37,8 @@ const ErrorScreen = ({
 	logged: boolean;
 }) => {
 	const [failure, setFailure] = useState<string>();
+	// It may have failed while still loading
+	useEffect(hideSplash, []);
 	const run = (action: () => Promise<void>) => () => {
 		setFailure(undefined);
 		action().catch((err) => {

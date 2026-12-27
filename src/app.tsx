@@ -17,9 +17,12 @@ import { AuthProvider } from "#components/providers/auth.js";
 import { AuthorMode } from "#components/providers/author.js";
 import { DownloadProvider } from "#components/providers/download.js";
 import { GuideProvider } from "#components/providers/guide.js";
-import { LibraryProvider } from "#components/providers/library.js";
+import { LibraryProvider, useLibrary } from "#components/providers/library.js";
 import { DeepLinkProvider } from "#components/providers/links.js";
-import { RegistryProvider } from "#components/providers/registry.js";
+import {
+	RegistryProvider,
+	useRegistry,
+} from "#components/providers/registry.js";
 import { RunningProvider } from "#components/providers/running.js";
 import { SessionBackups } from "#components/providers/saves.js";
 import { ScriptProvider } from "#components/providers/script.js";
@@ -38,6 +41,7 @@ import { RememberGames } from "#components/shell/unlisted.js";
 import { ContextMenuProvider } from "#components/ui/contextMenu.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { syncTransferSettings } from "#lib/download/transfer.js";
+import { hideSplash } from "#lib/system/splash.js";
 import updater, { CHECK_EVERY } from "#lib/system/updater.js";
 import BackgroundLaunches from "#pages/apps/[appId]/instances/[instanceId]/components/backgroundLaunch.js";
 import Instance from "#pages/apps/[appId]/instances/[instanceId]/page.js";
@@ -61,6 +65,18 @@ const UpdateCheck = () => {
 		return () => window.clearInterval(timer);
 	}, []);
 
+	return null;
+};
+
+// Below the translation provider too: by then the pages can show, with the
+// registries and the library they need
+const SplashEnd = () => {
+	const { loading } = useRegistry();
+	const { loading: libraryLoading } = useLibrary();
+	const ready = !loading && !libraryLoading;
+	useEffect(() => {
+		if (ready) hideSplash();
+	}, [ready]);
 	return null;
 };
 
@@ -110,6 +126,7 @@ function Launcher() {
 				<RegistryProvider>
 					<RunningProvider>
 						<TranslationProvider>
+							<SplashEnd />
 							<UpdateCheck />
 							<LeaveSettingsDialog />
 							<GameCollectionsDialog />
