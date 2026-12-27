@@ -17,7 +17,7 @@ Collect these from the request and any files or links given. Ask for what is mis
 
 Never invent download addresses, Steam depot or manifest ids, `steamAppId`, checksums or image addresses. A made-up one passes validation and fails only for the player, or merges two different games into one. If the user wants a draft before they have a value, use an `https://example.com/...` address and list every placeholder at the end. For a value without an obvious placeholder, leave out the optional field or ask.
 
-Ids and versions can't change after release (they name folders and links), so show the ones you picked. An app's id starts with the registry's: `example.mygame`.
+Ids and versions shouldn't change after release (they name folders and links), so show the ones you picked. One that has to change lists the old one in `renamedFrom`. An app's id starts with the registry's: `example.mygame`.
 
 ## 2. Start from the closest example
 

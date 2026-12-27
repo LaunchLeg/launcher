@@ -3,6 +3,7 @@ import { useTranslations } from "use-intl";
 import Button from "#components/ui/button.js";
 import Choices from "#components/ui/choices.js";
 import Dialog, { closeDialog } from "#components/ui/dialog.js";
+import { shownVersion } from "#lib/library/renamed.js";
 import {
 	UPGRADE_DIALOG,
 	type Upgrade,
@@ -32,11 +33,15 @@ const UpgradeDialog = ({
 			{options.length > 1 && (
 				<Choices
 					legend={t("version.unlisted.dialog.pick")}
-					options={options.map(({ version, name }) => ({
-						value: version,
-						label: name ?? version,
-						hint: name && name !== version ? version : undefined,
-					}))}
+					options={options.map((option) => {
+						const version = shownVersion(option);
+						const { name } = option;
+						return {
+							value: option.version,
+							label: name ?? version,
+							hint: name && name !== version ? version : undefined,
+						};
+					})}
 					value={next?.version}
 					onChange={pick}
 				/>
@@ -60,7 +65,7 @@ const UpgradeDialog = ({
 				>
 					<RiRefreshLine />
 					{next
-						? t("version.unlisted.update_to", { version: next.version })
+						? t("version.unlisted.update_to", { version: shownVersion(next) })
 						: t("version.update")}
 				</Button>
 			</div>

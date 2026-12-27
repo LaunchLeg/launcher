@@ -4,6 +4,7 @@ import { invokeCommand, LauncherError } from "#lib/core/errors.js";
 import { checkDiskSpace, type DiskSpace } from "#lib/core/utils.js";
 import { uninstallInstance } from "#lib/instance/dirs.js";
 import { entryVariant } from "#lib/instance/variants.js";
+import { entryVersion } from "#lib/library/renamed.js";
 import { instanceExecutable } from "#lib/mods/core.js";
 import { modFilesRunner } from "#lib/mods/files.js";
 import { removeShortcuts } from "#lib/system/shortcuts.js";
@@ -161,7 +162,7 @@ const switchVersion = async (
 			throw new LauncherError(
 				SWITCH_NOT_GAME,
 				"The installed version's folder doesn't hold the game",
-				{ version: instanceOf(app, entry)?.name ?? entry.instanceId },
+				{ version: instanceOf(app, entry)?.name ?? entryVersion(entry) },
 			);
 		if (await deps.blockedByRunningGame(entry)) return undefined;
 	}

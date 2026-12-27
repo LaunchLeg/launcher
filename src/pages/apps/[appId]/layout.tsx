@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Redirect, useParams } from "wouter";
-import { useApp } from "#components/providers/instance.js";
+import { useApp, useMovedTo } from "#components/providers/instance.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { useSeen } from "#components/shell/fresh.js";
 import { useNoSidebar } from "#components/shell/games.js";
@@ -22,10 +22,11 @@ const InstanceLayout = ({ children, sidebar }: InstanceLayoutProps) => {
 	const { appId, instanceId } = useParams();
 	const appData = useApp(appId);
 	const noSidebar = useNoSidebar(instanceId);
+	const movedTo = useMovedTo();
 	useSeen(appData?.id);
 	if (!appId) return <Redirect to="~/apps" />;
 	if (loading) return null;
-	if (!appData) return <Redirect to="~/apps" />;
+	if (!appData) return <Redirect to={movedTo(appId, instanceId)} />;
 
 	return (
 		<div className="flex h-screen flex-row font-body">

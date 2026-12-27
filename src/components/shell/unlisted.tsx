@@ -22,6 +22,7 @@ import { bytesToSize } from "#lib/core/utils.js";
 import { uninstallEntry } from "#lib/instance/uninstall.js";
 import { entryVariant } from "#lib/instance/variants.js";
 import { startInstance } from "#lib/launch/instance.js";
+import { entryVersion } from "#lib/library/renamed.js";
 import {
 	rememberedChange,
 	unlistedApp,
@@ -187,8 +188,8 @@ const UnlistedGames = ({ entries: listed }: { entries: LibraryEntry[] }) => {
 										instanceId === TOOL_VERSION
 											? t("version.tool")
 											: entry.instanceName
-												? `${entry.instanceName}, ${t("version.label", { version: instanceId })}`
-												: t("version.label", { version: instanceId }),
+												? `${entry.instanceName}, ${t("version.label", { version: entryVersion(entry) })}`
+												: t("version.label", { version: entryVersion(entry) }),
 										size && bytesToSize(size),
 										!playing && !file && t("library.unlisted.no_file"),
 									]

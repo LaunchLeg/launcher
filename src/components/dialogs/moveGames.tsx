@@ -15,6 +15,7 @@ import { invokeCommand } from "#lib/core/errors.js";
 import { useDiskSpace } from "#lib/core/hooks.js";
 import { bytesToSize } from "#lib/core/utils.js";
 import { isInside, moveJobs, samePath } from "#lib/instance/move.js";
+import { entryVersion } from "#lib/library/renamed.js";
 import { usePreferences } from "#lib/settings/preferences.js";
 import { inFolder, runningAs } from "#lib/tools/target.js";
 import { isPending, type MoveJob } from "#schema/download.js";
@@ -216,7 +217,9 @@ const MoveGames = ({ storage, from = [], onStart }: MoveGamesProps) => {
 									<span className="text-fg-subtle">
 										{" · "}
 										{entry?.instanceName ??
-											t("version.label", { version: job.instanceId })}
+											t("version.label", {
+												version: entry ? entryVersion(entry) : job.instanceId,
+											})}
 									</span>
 								</span>
 								<span

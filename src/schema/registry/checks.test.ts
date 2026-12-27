@@ -66,6 +66,21 @@ describe("registryProblems", () => {
 		]);
 	});
 
+	it("finds earlier ids that are still in use, or had by two", () => {
+		const renamed = registry({
+			renamedFrom: ["a", "old"],
+			instances: [
+				{ version: "1", renamedFrom: ["2", "0"], tasks: [] },
+				{ version: "2", renamedFrom: ["0"], tasks: [] },
+			],
+		});
+		expect(registryProblems(renamed)).toEqual([
+			"a: renamedFrom names a, which is still defined",
+			"a: instance 1: renamedFrom names 2, which is still an instance",
+			"a: renamedFrom names 0 more than once",
+		]);
+	});
+
 	it("finds repeated versions and instances mods and patches don't have", () => {
 		expect(
 			registryProblems(

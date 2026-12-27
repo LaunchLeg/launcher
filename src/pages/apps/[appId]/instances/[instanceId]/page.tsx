@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Redirect, useParams } from "wouter";
 import CancelDownloadDialog from "#components/dialogs/cancelDownload.js";
 import { useDownload } from "#components/providers/download.js";
-import { useInstance } from "#components/providers/instance.js";
+import { useInstance, useMovedTo } from "#components/providers/instance.js";
 import { useLibrary } from "#components/providers/library.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { cssUrl } from "#lib/core/css.js";
@@ -301,9 +301,11 @@ const Instance = () => {
 	const { appId, instanceId } = useParams();
 	// The entry is read again with library.getEntry where it may have changed
 	const { appData, instanceData } = useInstance(appId, instanceId);
+	const movedTo = useMovedTo();
 	if (!appId || !instanceId) return <Redirect to="~/apps" />;
 	if (loading) return null;
-	if (!appData || !instanceData) return <Redirect to="~/apps" />;
+	if (!appData || !instanceData)
+		return <Redirect to={movedTo(appId, instanceId)} />;
 	return (
 		<InstanceView
 			// Another game is a new page; another version of it is not

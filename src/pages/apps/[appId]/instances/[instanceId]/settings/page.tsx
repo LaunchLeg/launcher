@@ -16,6 +16,7 @@ import { draftScope, useHasDraft } from "#components/settings/draft.js";
 import Button from "#components/ui/button.js";
 import AppLogo from "#components/ui/logo.js";
 import { Notice } from "#components/ui/settings.js";
+import { shownVersion } from "#lib/library/renamed.js";
 import { instanceMods } from "#lib/mods/enabled.js";
 import { hasModsSection } from "#lib/mods/local.js";
 import { isSection, type SettingsSection } from "#lib/system/links.js";
@@ -88,7 +89,9 @@ const SettingsScreen = () => {
 	const modCount = mods.registryMods + mods.localMods;
 	const versionLabel = entry?.own
 		? t("library.own.label")
-		: t("version.label", { version: instanceId });
+		: t("version.label", {
+				version: instanceData ? shownVersion(instanceData) : instanceId,
+			});
 	const versionName =
 		instanceData?.name === appData?.name ? undefined : instanceData?.name;
 

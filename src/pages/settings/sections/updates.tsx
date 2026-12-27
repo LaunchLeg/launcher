@@ -17,6 +17,7 @@ import { useErrors } from "#lib/core/hooks.js";
 import type { GameUpdate } from "#lib/instance/updates.js";
 import { gameKey } from "#lib/launch/running.js";
 import { listedChanges } from "#lib/library/news.js";
+import { shownVersion } from "#lib/library/renamed.js";
 import { TOOL_VERSION } from "#lib/tools/core.js";
 
 /**
@@ -101,7 +102,7 @@ const UpdatesSection = () => {
 					const { appId, instanceId, appData, instanceData } = item;
 					const playing = isRunning(appId, instanceId);
 					const key = gameKey(appId, instanceId);
-					const changes = listedChanges(appData, instanceId);
+					const changes = listedChanges(appData, shownVersion(instanceData));
 					return (
 						<div
 							key={key}
@@ -126,7 +127,9 @@ const UpdatesSection = () => {
 												? instanceData.name
 												: instanceId === TOOL_VERSION
 													? t("version.tool")
-													: t("version.label", { version: instanceId })}
+													: t("version.label", {
+															version: shownVersion(instanceData),
+														})}
 										</span>
 									</span>
 									<span className="truncate text-xs text-fg-subtle">

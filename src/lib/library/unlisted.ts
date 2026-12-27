@@ -28,7 +28,13 @@ interface DelistedInstance {
  */
 const instanceSnapshot = (
 	app: AppDetails,
-	{ assets: _, hidden: __, tasks: ___, ...instance }: InstanceDetails,
+	{
+		assets: _,
+		hidden: __,
+		tasks: ___,
+		renamedFrom: ____,
+		...instance
+	}: InstanceDetails,
 ): InstanceSnapshot => {
 	const file = launchFile(app, instance);
 	const executable = {

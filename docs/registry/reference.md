@@ -6,6 +6,7 @@ required, and all others are optional.
 - [Registry](#registry)
 - [App](#app)
 - [Instance](#instance)
+- [New ids](#new-ids)
 - [Images](#images)
 - [Launch](#launch)
 - [Presets](#presets)
@@ -42,7 +43,8 @@ A game.
 | `steamAppId` | number | The game's app id on Steam. Games with the same one show as one whatever their names, and games with different ones never do. `launch.steam.appId` counts when this is not set, unless it is 480. It must be right: a wrong one shows two games as one. |
 | **`assets`** | object | See [Images](#images) |
 | **`instances`** | [Instance](#instance)[] | The versions |
-| `description` | string | Shown under the title |
+| `description` | string | Shown under the title. |
+| `renamedFrom` | string[] | The ids it had before. See [New ids](#new-ids). |
 | `launch` | [Launch](#launch) | How the game starts |
 | `platform` | string | The console it was made for. See [Platforms](#tags-and-platforms). |
 | `tags` | string[] | See [Tags](#tags-and-platforms) |
@@ -67,11 +69,34 @@ A version of a game.
 | **`tasks`** | [Task](#tasks)[] | What installing it does |
 | `name` | string | The title. The app's name when not set. |
 | `description` | string | Replaces the app's |
+| `renamedFrom` | string[] | The versions it was before. See [New ids](#new-ids). |
 | `assets` | object | `background`: replaces the app's |
 | `launch` | [Launch](#launch) | Adds to the app's |
 | `saves` | [Save](#saves)[] | Replaces the app's. An empty list means it has none. |
 | `size` | number | What it takes on disk once installed, in bytes. Shown instead of the launcher's estimate. |
 | `hidden` | boolean | Left out of the list. Links to it still work. |
+
+## New ids
+
+Changing a game's `id` or an instance's `version` makes it something new to the
+launcher, unless `renamedFrom` says what it was:
+
+```json
+{
+	"id": "example.mygame",
+	"renamedFrom": ["example.my-game"],
+	"instances": [{ "version": "2.0", "renamedFrom": ["beta"] }]
+}
+```
+
+Players who have it keep their files, saves, settings and play time, and old links
+and shortcuts still work. On their computer it stays under the old id, and its
+folder isn't moved.
+
+- Leave the old ids in the list for good: someone may come back after a year.
+- Don't use an old id for anything else, and don't list one in two places.
+- Launchers up to 1.0.0 don't know this field, and see a new game.
+- A registry's own id, and those of tools, mods and presets, can't change.
 
 ## Images
 

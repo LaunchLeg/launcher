@@ -55,8 +55,8 @@ so a Windows-only game works there too.
 
 **Ids are forever.** The launcher remembers installs and choices by the ids you
 write: of games, versions, mods, presets, settings and options. Change one after
-release and players lose what was saved under it. Names and descriptions can
-change any time.
+release and players lose what was saved under it. Only games and versions can get
+[new ids](reference.md#new-ids). Names and descriptions can change any time.
 
 **Players come first.** The launcher shows every script before it runs, asks
 before each program, and never clicks through a download site for the player.

@@ -20,6 +20,7 @@ import BRAND from "#lib/core/brand.js";
 import { invokeCommand, LauncherError } from "#lib/core/errors.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { fetchRegistry } from "#lib/data/registry.js";
+import { findApp, findVersion } from "#lib/library/renamed.js";
 import { type DeepLink, parseDeepLink, routeFor } from "#lib/system/links.js";
 import type { RegistryDetails } from "#schema/registry.js";
 
@@ -205,6 +206,20 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 			new LauncherError("errors.deeplink.not_found", undefined, { target }),
 		);
 
+	// The link by the ids its game and version go by here: one made elsewhere,
+	// or before its registry renamed them, may name others
+	const local = (link: DeepLink): DeepLink => {
+		const app = "appId" in link && findApp(apps, link.appId);
+		if (!app) return link;
+		if (!("instanceId" in link)) return { ...link, appId: app.id };
+		const instance = findVersion(app, link.instanceId);
+		return {
+			...link,
+			appId: app.id,
+			instanceId: instance?.version ?? link.instanceId,
+		};
+	};
+
 	// Whether what a link points at is offered by a registry
 	const check = (link: DeepLink): boolean => {
 		if (link.kind === "apps" || link.kind === "addRegistry") return true;
@@ -237,7 +252,7 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 			showError(`errors.deeplink.${parsed.problem}`);
 			return;
 		}
-		const { link } = parsed;
+		const link = local(parsed.link);
 		if (!check(link)) return;
 		if (link.kind === "addRegistry") {
 			if (!BRAND.customRegistries) {

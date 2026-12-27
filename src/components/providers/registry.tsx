@@ -46,6 +46,7 @@ import {
 	ownedApps,
 	shadowedNames,
 } from "#lib/library/owners.js";
+import { type Renames, renamesOf, withRenames } from "#lib/library/renamed.js";
 import {
 	type DelistedInstance,
 	delistedInstances,
@@ -120,7 +121,7 @@ const ASSETS_WAIT_MS = 300;
 const RegistryContext = createContext<RegistryManager | undefined>(undefined);
 
 export const RegistryProvider = ({ children }: { children: ReactNode }) => {
-	const [registries, setRegistries] = useState<RegistryDetails[]>([]);
+	const [saved, setSaved] = useState<RegistryDetails[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [failures, setFailures] = useState<Record<string, LauncherError>>({});
 	const [unreachable, setUnreachable] = useState<ReadonlySet<string>>(
@@ -138,7 +139,7 @@ export const RegistryProvider = ({ children }: { children: ReactNode }) => {
 	const change = useCallback(
 		(next: (current: RegistryDetails[]) => RegistryDetails[]) => {
 			registriesRef.current = next(registriesRef.current);
-			setRegistries(registriesRef.current);
+			setSaved(registriesRef.current);
 		},
 		[],
 	);
@@ -150,6 +151,38 @@ export const RegistryProvider = ({ children }: { children: ReactNode }) => {
 	} = useLibrary();
 	const entriesRef = useRef(entries);
 	entriesRef.current = entries;
+	const settingsRef = useRef(appSettings);
+	settingsRef.current = appSettings;
+
+	// The registries as they are saved, with the games the player has under an
+	// earlier id under that one (lib/library/renamed); made again only when
+	// that changes, not on every write to the library
+	const renamesKey = useMemo(
+		() =>
+			JSON.stringify(
+				renamesOf(saved, {
+					entries,
+					settings: appSettings,
+					unreadable: unreadable.length > 0,
+				}),
+			),
+		[saved, entries, appSettings, unreadable],
+	);
+	const registries = useMemo(() => {
+		const renames: Renames = JSON.parse(renamesKey);
+		return saved.map((registry) => withRenames(registry, renames));
+	}, [saved, renamesKey]);
+	// The same as things are now, for what runs in the background
+	const currentRegistries = useCallback(() => {
+		const renames = renamesOf(registriesRef.current, {
+			entries: entriesRef.current,
+			settings: settingsRef.current,
+			unreadable: unreadableRef.current.length > 0,
+		});
+		return registriesRef.current.map((registry) =>
+			withRenames(registry, renames),
+		);
+	}, []);
 
 	// Images are kept only for installed games (registryAssets.ts). The
 	// registries hold the images' own addresses; the kept files' addresses,
@@ -182,7 +215,7 @@ export const RegistryProvider = ({ children }: { children: ReactNode }) => {
 	const syncAssets = useCallback(() => {
 		const sync = async () => {
 			const next: Record<string, KeptAssets> = {};
-			for (const registry of registriesRef.current) {
+			for (const registry of currentRegistries()) {
 				const plan = JSON.stringify(
 					wantedAssets(registry, installedRef.current),
 				);
@@ -223,7 +256,7 @@ export const RegistryProvider = ({ children }: { children: ReactNode }) => {
 		const result = assetsSync.current.then(sync, sync);
 		assetsSync.current = result.catch(() => {});
 		return result;
-	}, []);
+	}, [currentRegistries]);
 
 	// Before the library is read nothing is installed as far as this knows,
 	// and every kept image would be removed
@@ -491,17 +524,20 @@ export const RegistryProvider = ({ children }: { children: ReactNode }) => {
 	const ownRef = useRef(own);
 	ownRef.current = own;
 
-	const keptApp = useCallback(async (appId: string) => {
-		const mine = ownRef.current.find((app) => app.id === appId);
-		if (mine) return mine;
-		await assetsSync.current;
-		const owner = appOwners(registriesRef.current, entriesRef.current).get(
-			appId,
-		);
-		const registry = registriesRef.current.find((r) => r.id === owner);
-		const app = registry && registryApps(registry).find((a) => a.id === appId);
-		return app && withKeptAssets(app, keptRef.current[registry.id]);
-	}, []);
+	const keptApp = useCallback(
+		async (appId: string) => {
+			const mine = ownRef.current.find((app) => app.id === appId);
+			if (mine) return mine;
+			await assetsSync.current;
+			const now = currentRegistries();
+			const owner = appOwners(now, entriesRef.current).get(appId);
+			const registry = now.find((r) => r.id === owner);
+			const app =
+				registry && registryApps(registry).find((a) => a.id === appId);
+			return app && withKeptAssets(app, keptRef.current[registry.id]);
+		},
+		[currentRegistries],
+	);
 
 	const shown = useMemo(
 		() =>

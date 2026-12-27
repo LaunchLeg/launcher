@@ -11,6 +11,7 @@ import {
 	type UpgradeLibrary,
 } from "#lib/instance/upgrade.js";
 import type { LaunchLibrary, LaunchTarget } from "#lib/launch/instance.js";
+import { shownVersion } from "#lib/library/renamed.js";
 import { enabledMods, installMods, modChoice } from "#lib/mods/core.js";
 import { reinstallLocalMods } from "#lib/mods/local.js";
 import { settleModOrder } from "#lib/mods/settle.js";
@@ -130,7 +131,7 @@ const installFiles = (
 						new LauncherError(
 							"errors.launcher.upgrade_kept",
 							"The new version could not be downloaded",
-							{ version: instanceData.name ?? instanceId },
+							{ version: instanceData.name ?? shownVersion(instanceData) },
 						),
 					);
 			} catch (undo) {

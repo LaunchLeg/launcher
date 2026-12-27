@@ -23,9 +23,11 @@ import { fetchRegistry } from "#lib/data/registry.js";
 import {
 	importedGame,
 	importedShelf,
+	localGame,
 	readLauncherData,
 	writeLauncherData,
 } from "#lib/data/transfer.js";
+import { findApp } from "#lib/library/renamed.js";
 import { readTransferred, saveTransferred } from "#lib/settings/preferences.js";
 import { updateShelf, useShelfState } from "#lib/settings/shelf.js";
 import type { LauncherData, Picture } from "#schema/launcherData.js";
@@ -37,7 +39,7 @@ const FILTERS = [{ name: "JSON", extensions: ["json"] }];
 const DataSection = () => {
 	const t = useTranslations();
 	const { showError } = useErrors();
-	const { registries, add } = useRegistry();
+	const { registries, apps, add } = useRegistry();
 	const { appSettings, getAppSettings, updateAppSettings, loading } =
 		useLibrary();
 	const shelf = useShelfState();
@@ -93,7 +95,10 @@ const DataSection = () => {
 		: [];
 
 	const importData = async (data: LauncherData) => {
-		for (const [appId, game] of Object.entries(data.games)) {
+		for (const [id, transferred] of Object.entries(data.games)) {
+			const app = findApp(apps, id);
+			const appId = app?.id ?? id;
+			const game = localGame(app, transferred);
 			const own = getAppSettings(appId);
 			const { cover, background } = game;
 			await updateAppSettings(appId, {

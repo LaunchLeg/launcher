@@ -44,7 +44,18 @@ const parseShelf = (saved: unknown): Shelf =>
 const shelfGame = (catalog: CatalogGame[], appId: string): ShelfGame => {
 	const game = gameOf(catalog, appId);
 	return game
-		? { key: game.key, ids: game.offers.map((offer) => offer.app.id) }
+		? {
+				key: game.key,
+				ids: [
+					...new Set(
+						// Under an earlier id too, when a registry gave it another
+						game.offers.flatMap(({ app }) => [
+							app.id,
+							...(app.renamedFrom ?? []),
+						]),
+					),
+				],
+			}
 		: { key: `id:${appId}`, ids: [appId] };
 };
 

@@ -87,7 +87,8 @@ default while the launcher runs.
 | Change an image | Replace it, at the same address or a new one |
 
 **Don't change ids** or the `version` of an instance once they're out. The
-launcher would treat it as something new. A registry whose own `id` changes is
+launcher would treat it as something new. If you have to, list the old one in
+[`renamedFrom`](reference.md#new-ids). A registry whose own `id` changes is
 not refreshed any more: players see an error there and keep what they had.
 
 ## Good to know

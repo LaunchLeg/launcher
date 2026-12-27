@@ -48,4 +48,21 @@ describe("what is new in the registries", () => {
 			compareListed(both, [hidden, registry("s", { a: ["1"] })]).fresh,
 		).toEqual({});
 	});
+
+	it("knows a game and a version its registry gave another id", () => {
+		const renamed = {
+			id: "r",
+			apps: [
+				{
+					id: "b",
+					renamedFrom: ["a"],
+					instances: [
+						{ version: "1.0", renamedFrom: ["1"] },
+						{ version: "2.0" },
+					],
+				},
+			],
+		};
+		expect(compareListed(first, [renamed]).fresh).toEqual({ b: ["2.0"] });
+	});
 });

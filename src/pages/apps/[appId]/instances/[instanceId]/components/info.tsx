@@ -22,6 +22,7 @@ import type { LaunchTarget } from "#lib/launch/instance.js";
 import type { GameOffer } from "#lib/library/groups.js";
 import { isOwnGame } from "#lib/library/own.js";
 import { platformName, samePlatform } from "#lib/library/platforms.js";
+import { shownVersion } from "#lib/library/renamed.js";
 import { gameTags } from "#lib/library/tags.js";
 import Description from "#pages/apps/[appId]/instances/[instanceId]/components/description.js";
 import { RegistryPicker } from "#pages/apps/[appId]/instances/[instanceId]/components/registryPicker.js";
@@ -87,7 +88,7 @@ const InstanceInfo = ({
 		instanceId,
 		// A tool's page is its only instance's, as an own game's: no version
 		// to name
-		version: tool || isOwnGame(appId) ? undefined : instanceData.version,
+		version: tool || isOwnGame(appId) ? undefined : shownVersion(instanceData),
 		running: gameRunning,
 		unfinishedDir,
 	});
@@ -178,9 +179,11 @@ const InstanceInfo = ({
 										<Select
 											size="sm"
 											value={instanceId}
-											options={versions.map(({ version, name }) => ({
-												value: version,
-												label: name ? `${name} (${version})` : version,
+											options={versions.map((instance) => ({
+												value: instance.version,
+												label: instance.name
+													? `${instance.name} (${shownVersion(instance)})`
+													: shownVersion(instance),
 											}))}
 											onChange={(version) =>
 												setLocation(`~/apps/${appId}/instances/${version}`)
@@ -221,7 +224,7 @@ const InstanceInfo = ({
 								<Link
 									key="newer"
 									to={`~/apps/${appId}/instances/${newer.version}`}
-									title={newer.name ?? newer.version}
+									title={newer.name ?? shownVersion(newer)}
 									className="rounded-chip text-highlight underline decoration-dotted underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-focus/60"
 								>
 									{t("version.newer_available")}

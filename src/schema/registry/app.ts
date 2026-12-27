@@ -9,6 +9,14 @@ import { tasksSchema } from "./tasks.ts";
 
 // Instances, apps and the registry itself. See ../registry.ts.
 
+const renamedFromSchema = (what: string, kept: string) =>
+	z
+		.array(z.string().min(1))
+		.optional()
+		.meta({
+			description: `The ${what}s it had before. A player who has it under one of them keeps ${kept}. Keep the old ${what}s listed here for good, and never give one to something else.`,
+		});
+
 const instanceSchema = z
 	.object({
 		version: z.string().meta({
@@ -16,6 +24,13 @@ const instanceSchema = z
 				"Identifies the instance within the app, in its address and on disk, and is shown as its version: a version number, a build id or a channel like beta. Keep it once released.",
 			examples: ["13.5.1", "beta"],
 		}),
+		renamedFrom: renamedFromSchema(
+			"version",
+			"the installed files, their settings and the play time",
+		),
+		// The version the registry gives it now, while the launcher knows it by
+		// one it had before (see lib/library/renamed)
+		shownAs: z.string().optional().meta({ internal: true }),
 		name: z
 			.string()
 			.optional()
@@ -105,6 +120,10 @@ const appSchema = z
 				"Unique across every registry the user has; prefix it with the registry's id. Used in addresses and folder names, so keep it once released.",
 			examples: ["example.game"],
 		}),
+		renamedFrom: renamedFromSchema(
+			"id",
+			"the installed files, saves, settings and play time",
+		),
 		name: z.string(),
 		description: z.string().optional().meta({
 			description:

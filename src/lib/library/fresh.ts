@@ -18,7 +18,12 @@ const NOTHING_FRESH: Fresh = { known: {}, fresh: {} };
 type Listed = Pick<RegistryDetails, "id"> & {
 	apps: {
 		id: string;
-		instances: { version: string; hidden?: boolean }[];
+		renamedFrom?: string[];
+		instances: {
+			version: string;
+			hidden?: boolean;
+			renamedFrom?: string[];
+		}[];
 	}[];
 };
 
@@ -44,8 +49,14 @@ const compareListed = (before: Fresh, registries: readonly Listed[]): Fresh => {
 		changed = true;
 		known[id] = now;
 		if (!last) continue;
-		for (const [appId, versions] of Object.entries(now)) {
-			if (!Object.hasOwn(last, appId)) {
+		for (const app of apps) {
+			const appId = app.id;
+			const versions = now[appId];
+			// What it was listed under before, when it got another id
+			const listedAs = [appId, ...(app.renamedFrom ?? [])].find((name) =>
+				Object.hasOwn(last, name),
+			);
+			if (listedAs === undefined) {
 				// Another registry may have had the same game for long
 				const elsewhere = Object.values(before.known).some((listed) =>
 					Object.hasOwn(listed, appId),
@@ -54,7 +65,12 @@ const compareListed = (before: Fresh, registries: readonly Listed[]): Fresh => {
 				continue;
 			}
 			const added = versions.filter(
-				(version) => !last[appId].includes(version),
+				(version) =>
+					![
+						version,
+						...(app.instances.find((instance) => instance.version === version)
+							?.renamedFrom ?? []),
+					].some((name) => last[listedAs].includes(name)),
 			);
 			const waiting = Object.hasOwn(fresh, appId) ? fresh[appId] : undefined;
 			// A new game stays one, whatever versions it gets

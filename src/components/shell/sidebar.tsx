@@ -46,6 +46,7 @@ import { PHASE_KEYS } from "#lib/download/work.js";
 import { compareNames, queuePercent } from "#lib/library/catalog.js";
 import { registryLabels } from "#lib/library/groups.js";
 import { isOwnGame } from "#lib/library/own.js";
+import { shownVersion } from "#lib/library/renamed.js";
 import { favouritesFirst } from "#lib/library/shelf.js";
 import { TOOL_VERSION } from "#lib/tools/core.js";
 import type { AppDetails, InstanceDetails } from "#schema/registry.js";
@@ -270,7 +271,10 @@ const Sidebar = ({
 		// A tool has one instance, whose version means nothing to the player
 		if (tag === TOOL_VERSION) return t("version.tool");
 		if (isOwnGame(app.id)) return t("library.own.label");
-		return t("version.label", { version: tag });
+		const instance = app.instances.find(({ version }) => version === tag);
+		return t("version.label", {
+			version: instance ? shownVersion(instance) : tag,
+		});
 	};
 
 	const appHref = (app: AppDetails) =>
@@ -344,7 +348,8 @@ const Sidebar = ({
 				)}`}
 			>
 				<span className={`grow truncate ${active ? "font-medium" : ""}`}>
-					{instance.name ?? t("version.label", { version: instance.version })}
+					{instance.name ??
+						t("version.label", { version: shownVersion(instance) })}
 				</span>
 				{playing ? (
 					<span className="shrink-0 text-xs text-highlight">
@@ -353,7 +358,7 @@ const Sidebar = ({
 				) : (
 					instance.name && (
 						<span className="shrink-0 text-xs text-fg-faint tabular-nums">
-							{instance.version}
+							{shownVersion(instance)}
 						</span>
 					)
 				)}
@@ -440,11 +445,11 @@ const Sidebar = ({
 							>
 								<span className="grow truncate">
 									{instance.name ??
-										t("version.label", { version: instance.version })}
+										t("version.label", { version: shownVersion(instance) })}
 								</span>
 								{instance.name && (
 									<span className="shrink-0 text-xs text-fg-faint tabular-nums">
-										{instance.version}
+										{shownVersion(instance)}
 									</span>
 								)}
 								{installed && (

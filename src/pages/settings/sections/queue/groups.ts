@@ -1,6 +1,7 @@
 import { useTranslations } from "use-intl";
 import { useLibrary } from "#components/providers/library.js";
 import { useRegistry } from "#components/providers/registry.js";
+import { shownVersion } from "#lib/library/renamed.js";
 import { type DownloadItem, DownloadStatus } from "#schema/download.js";
 
 /** Everything going into one game's folder. */
@@ -40,7 +41,9 @@ const useQueueGroups = (listed: DownloadItem[]): Group[] => {
 				instance:
 					entry?.instanceName ??
 					instance?.name ??
-					t("version.label", { version: item.instanceId }),
+					t("version.label", {
+						version: instance ? shownVersion(instance) : item.instanceId,
+					}),
 				items: [],
 			};
 			groups.push(group);

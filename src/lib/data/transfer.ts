@@ -1,5 +1,6 @@
 import { LauncherError } from "#lib/core/errors.js";
 import { later } from "#lib/library/playtime.js";
+import { findVersion } from "#lib/library/renamed.js";
 import {
 	addCollection,
 	collectionNamed,
@@ -15,7 +16,7 @@ import {
 	launcherDataSchema,
 } from "#schema/launcherData.js";
 import type { AppSettings, PlayRecord } from "#schema/library.js";
-import type { RegistryDetails } from "#schema/registry.js";
+import type { AppDetails, RegistryDetails } from "#schema/registry.js";
 
 /*
  * Taking the player's data to another computer: a file with the launcher's
@@ -123,6 +124,23 @@ const withMissing = <T extends { id: string }>(
 	...added.filter((item) => !own?.some(({ id }) => id === item.id)),
 ];
 
+/**
+ * The data by the versions as they are called here: a registry may have
+ * renamed them since, or the game may be installed here under an earlier name.
+ */
+const localGame = (
+	app: Pick<AppDetails, "instances"> | undefined,
+	game: GameData,
+): GameData => {
+	if (!app || !game.playtime) return game;
+	const playtime: Record<string, PlayRecord> = {};
+	for (const [name, record] of Object.entries(game.playtime)) {
+		const version = findVersion(app, name)?.version ?? name;
+		playtime[version] = mostPlayed(playtime[version], record);
+	}
+	return { ...game, playtime };
+};
+
 /** What a game's imported data changes in its settings. */
 const importedGame = (
 	own: AppSettings,
@@ -182,4 +200,10 @@ const importedShelf = (own: Shelf, added: Shelf): Shelf => {
 	return shelf;
 };
 
-export { importedGame, importedShelf, readLauncherData, writeLauncherData };
+export {
+	importedGame,
+	importedShelf,
+	localGame,
+	readLauncherData,
+	writeLauncherData,
+};

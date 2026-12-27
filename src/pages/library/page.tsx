@@ -70,6 +70,7 @@ import {
 	platformName,
 	samePlatform,
 } from "#lib/library/platforms.js";
+import { shownVersion } from "#lib/library/renamed.js";
 import { matchesQuery } from "#lib/library/search.js";
 import { favouritesFirst } from "#lib/library/shelf.js";
 import { unlistedEntries } from "#lib/library/unlisted.js";
@@ -612,7 +613,9 @@ const Hero = ({
 	);
 	const versionLabel = isOwnGame(game.app.id)
 		? t("library.own.label")
-		: t("version.label", { version: game.instanceId });
+		: t("version.label", {
+				version: instance ? shownVersion(instance) : game.instanceId,
+			});
 	// The art that failed to load: the fallback behind it shows instead
 	const [failed, setFailed] = useState<string>();
 	const background = game.app.assets.background;

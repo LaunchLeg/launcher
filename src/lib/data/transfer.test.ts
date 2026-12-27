@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
 	importedGame,
 	importedShelf,
+	localGame,
 	readLauncherData,
 	writeLauncherData,
 } from "#lib/data/transfer.js";
@@ -116,5 +117,17 @@ describe("launcher data", () => {
 		expect(once.collections).toHaveLength(1);
 		expect(once.collections[0].games.map(({ key }) => key)).toEqual(["b", "a"]);
 		expect(importedShelf(once, shelf)).toEqual(once);
+	});
+
+	it("puts play time under the versions as they are called here", () => {
+		const record = (seconds: number) => ({ seconds, launches: 1 });
+		expect(
+			localGame(
+				{
+					instances: [{ version: "1.0", renamedFrom: ["2.0"], tasks: [] }],
+				},
+				{ playtime: { "1.0": record(5), "2.0": record(9), old: record(1) } },
+			).playtime,
+		).toEqual({ "1.0": record(9), old: record(1) });
 	});
 });

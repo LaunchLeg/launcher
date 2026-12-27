@@ -12,6 +12,7 @@ import {
 	openingInstance,
 } from "#lib/instance/variants.js";
 import type { GameOffer } from "#lib/library/groups.js";
+import { shownVersion } from "#lib/library/renamed.js";
 import knownSize from "#pages/apps/[appId]/instances/[instanceId]/hooks/size.js";
 
 /*
@@ -56,9 +57,10 @@ const useOffers = (offers: GameOffer[]) => {
 		const installed = !!game && isInstalled(app.id);
 		const playable =
 			!!game || (!!opening && hostVariants(app, opening).length > 0);
+		const version = app.instances.find((instance) => instance.version === tag);
 		// The version its page opens on, and what is there of it
 		const hint = [
-			tag && t("version.label", { version: tag }),
+			version && t("version.label", { version: shownVersion(version) }),
 			downloads.has(app.id)
 				? downloads.get(app.id)?.moving
 					? t("version.status.moving")
@@ -69,7 +71,6 @@ const useOffers = (offers: GameOffer[]) => {
 		]
 			.filter(Boolean)
 			.join(" · ");
-		const version = app.instances.find((instance) => instance.version === tag);
 		const size =
 			version &&
 			!installed &&

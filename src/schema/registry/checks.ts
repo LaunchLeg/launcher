@@ -19,6 +19,27 @@ const duplicates = (ids: string[]): string[] => [
 	...new Set(ids.filter((id, index) => ids.indexOf(id) !== index)),
 ];
 
+/**
+ * Earlier names that are still in use, or that two things say they had: a
+ * player's install under one could be either's.
+ */
+const renameProblems = (
+	what: string,
+	things: { name: string; before: readonly string[] | undefined }[],
+	taken: readonly string[],
+): string[] => [
+	...things.flatMap(({ name, before = [] }) =>
+		before
+			.filter((old) => taken.includes(old))
+			.map(
+				(old) => `${name}: renamedFrom names ${old}, which is still ${what}`,
+			),
+	),
+	...duplicates(things.flatMap(({ before }) => [...new Set(before)])).map(
+		(old) => `renamedFrom names ${old} more than once`,
+	),
+];
+
 const presetProblems = (app: App): string[] => {
 	const problems: string[] = [];
 	const groupIds = (app.presetGroups ?? []).map((group) => group.id);
@@ -63,6 +84,16 @@ const instanceProblems = (app: App): string[] => {
 	const versions = app.instances.map((instance) => instance.version);
 	for (const version of duplicates(versions))
 		problems.push(`defines instance ${version} twice`);
+	problems.push(
+		...renameProblems(
+			"an instance",
+			app.instances.map(({ version, renamedFrom }) => ({
+				name: `instance ${version}`,
+				before: renamedFrom,
+			})),
+			versions,
+		),
+	);
 	const named = [
 		...(app.mods ?? []).map((mod) => [`mod ${mod.id}`, mod.instances] as const),
 		...(app.patches ?? []).map(
@@ -518,6 +549,14 @@ const registryProblems = (registry: RegistryDetails): string[] => [
 		...registry.apps.map((app) => app.id),
 		...(registry.tools ?? []).map((tool) => tool.id),
 	]).map((id) => `defines app or tool ${id} twice`),
+	...renameProblems(
+		"defined",
+		registry.apps.map(({ id, renamedFrom }) => ({
+			name: id,
+			before: renamedFrom,
+		})),
+		[...registry.apps, ...(registry.tools ?? [])].map(({ id }) => id),
+	),
 	...registry.apps.flatMap((app) =>
 		[
 			...presetProblems(app),

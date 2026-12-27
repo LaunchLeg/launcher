@@ -57,6 +57,14 @@
 						"example.game"
 					]
 				},
+				"renamedFrom": {
+					"description": "The ids it had before. A player who has it under one of them keeps the installed files, saves, settings and play time. Keep the old ids listed here for good, and never give one to something else.",
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
 				"name": {
 					"type": "string"
 				},
@@ -3424,6 +3432,14 @@
 						"13.5.1",
 						"beta"
 					]
+				},
+				"renamedFrom": {
+					"description": "The versions it had before. A player who has it under one of them keeps the installed files, their settings and the play time. Keep the old versions listed here for good, and never give one to something else.",
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
 				},
 				"name": {
 					"description": "Shown as its title. The app's name when not set.",
