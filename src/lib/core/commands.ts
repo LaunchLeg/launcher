@@ -89,6 +89,8 @@ const COMMANDS = [
 	"uninstall_instance",
 	"move_instance",
 	"folder_sizes",
+	"disk_usage",
+	"find_leftovers",
 	"find_saves",
 	"backup_saves",
 	"list_save_backups",

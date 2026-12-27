@@ -148,6 +148,30 @@ fn load(file: &Path, root: &Path) -> Option<Record> {
     (record.dir == dir_name(root)).then_some(record)
 }
 
+/// What the mods' files take in the instance folders `dirs`, by the records
+/// kept in `data`, the launcher's folder
+pub(crate) fn bytes_in(data: &Path, dirs: &[PathBuf]) -> u64 {
+    let roots: Vec<PathBuf> = dirs
+        .iter()
+        .filter_map(|dir| fs::canonicalize(dir).ok())
+        .collect();
+    let inside = |dir: &Path| fs::read_dir(dir).into_iter().flatten().flatten();
+    inside(&data.join("mod-files"))
+        .flat_map(|app| inside(&app.path()))
+        .filter_map(|file| serde_json::from_slice::<Record>(&fs::read(file.path()).ok()?).ok())
+        .filter_map(|record| {
+            let root = fs::canonicalize(&record.dir).ok()?;
+            roots.contains(&root).then_some((root, record))
+        })
+        .flat_map(|(root, record)| {
+            let files = record.mods.into_values().flat_map(Files::into_values);
+            files
+                .filter(|entry| entry.held)
+                .filter_map(move |entry| Some(quick(&root.join(&entry.path))?.0))
+        })
+        .sum()
+}
+
 fn save(file: &Path, record: &Record) -> Result<(), String> {
     let fail = |_| RECORD_FAILED.to_string();
     if let Some(parent) = file.parent() {

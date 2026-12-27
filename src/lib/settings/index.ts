@@ -86,6 +86,11 @@ const SETTINGS: Setting[] = [
 		page: "launcher",
 	},
 	{
+		label: "settings.storage.title",
+		group: "settings.sections.install",
+		page: "launcher",
+	},
+	{
 		label: "saves.backups_folder.label",
 		group: "saves.title",
 		page: "launcher",

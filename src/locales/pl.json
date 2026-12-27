@@ -367,6 +367,9 @@
       "path_does_not_exist": "Wybrana ścieżka nie istnieje.",
       "path_empty": "Wybrana ścieżka jest pusta."
     },
+    "disk_usage": {
+      "failed": "Nie udało się sprawdzić, co zajmuje miejsce."
+    },
     "download": {
       "actions_failed": "Nie udało się sprawdzić buildów repozytorium {repo}. Spróbuj ponownie później: GitHub pozwala tylko na kilka sprawdzeń na godzinę.",
       "actions_no_file": "Najnowsze buildy repozytorium {repo} z gałęzi {branch} nie mają pliku pasującego do {file}. Zgłoś to autorom rejestru.",
@@ -443,6 +446,9 @@
     },
     "find_files": {
       "failed": "Nie udało się przejrzeć plików w folderze gry. Sprawdź, czy da się go odczytać, i spróbuj ponownie."
+    },
+    "find_leftovers": {
+      "failed": "Nie udało się poszukać pozostałości po instalacjach."
     },
     "find_programs": {
       "failed": "Nie udało się wyszukać programu z rejestru."
@@ -2255,6 +2261,39 @@
       "torrents": "Torrenty",
       "uninstall": "Odinstalowanie",
       "web": "Pobieranie z internetu"
+    },
+    "storage": {
+      "games": {
+        "empty": "Nie ma zainstalowanych gier.",
+        "never": "Jeszcze nie grano",
+        "title": "Zainstalowane gry"
+      },
+      "hint": "Zobacz, co zajmuje miejsce, i usuń pozostałości po instalacjach.",
+      "leftovers": {
+        "confirm": {
+          "delete": "Usuń {size}",
+          "description": "Tego nie można cofnąć. Znikną też zapisy i mody z tych folderów.",
+          "title": "{count, plural, one {Usunąć # folder?} few {Usunąć # foldery?} many {Usunąć # folderów?} other {Usunąć # folderu?}}"
+        },
+        "delete": "Usuń zaznaczone...",
+        "empty": "Nie ma żadnych pozostałości.",
+        "footer": "Niedokończone instalacje i foldery gier, których nie ma w bibliotece.",
+        "title": "Pozostałości",
+        "unfinished": "Niedokończona instalacja",
+        "unlisted": "Nie ma w bibliotece"
+      },
+      "measuring": "Mierzenie...",
+      "open": "Zobacz szczegóły",
+      "parts": {
+        "cache": "Pamięć podręczna",
+        "games": "Gry",
+        "logs": "Dzienniki",
+        "mods": "Mody",
+        "saves": "Kopie zapisów",
+        "title": "Co zajmuje miejsce",
+        "total": "Razem {size}."
+      },
+      "title": "Miejsce na dysku"
     },
     "tabs": {
       "app": "Aplikacja",

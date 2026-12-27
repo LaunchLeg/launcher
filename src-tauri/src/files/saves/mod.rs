@@ -17,7 +17,7 @@ use tauri_plugin_store::StoreExt;
 
 use crate::{
     error::CommandError,
-    files::confine::is_plain_name,
+    files::{confine::is_plain_name, usage::taken},
     launch::{
         paths::resolve_lenient,
         process::{game_running, GameFile, ProcessScanner},
@@ -156,6 +156,19 @@ fn store(app: &tauri::AppHandle, app_id: &str) -> Result<Store, CommandError> {
         None => own_folder(app)?,
     };
     Ok(Store::new(root.join(app_id)))
+}
+
+/// What the backups take: all in the launcher's own folder, but only those of
+/// `apps` in one the user picked, which may hold other files
+pub(crate) fn bytes(app: &tauri::AppHandle, apps: &[String]) -> u64 {
+    match picked_folder(app) {
+        Some(folder) => apps
+            .iter()
+            .filter(|id| is_plain_name(id))
+            .map(|id| taken(&folder.join(id)))
+            .sum(),
+        None => own_folder(app).map_or(0, |folder| taken(&folder)),
+    }
 }
 
 /// Runs file work on a thread of its own, off the async runtime's

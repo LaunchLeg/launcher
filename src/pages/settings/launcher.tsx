@@ -20,9 +20,9 @@ import WebSection from "#pages/settings/sections/web.js";
 
 /**
  * The launcher-wide settings: each section shows its part of one draft (see
- * sections/launcherDraft).
+ * sections/launcherDraft). `onStorage` opens the disk space page.
  */
-const LauncherSettings = () => {
+const LauncherSettings = ({ onStorage }: { onStorage: () => void }) => {
 	const providers = useProvidersInUse();
 	const auth = useAuth();
 	const compat = useCompatStatus();
@@ -33,7 +33,11 @@ const LauncherSettings = () => {
 		<div className="flex flex-col gap-6">
 			<DisplaySection draft={draft} />
 			<BackgroundSection draft={draft} />
-			<InstallFolderSection draft={draft} storage={storage} />
+			<InstallFolderSection
+				draft={draft}
+				storage={storage}
+				onStorage={onStorage}
+			/>
 			<SaveBackupsSection />
 			<DownloadHoursSection />
 

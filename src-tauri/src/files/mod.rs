@@ -11,6 +11,7 @@ pub mod keep;
 pub mod relocate;
 pub mod rules;
 pub mod saves;
+pub mod usage;
 
 /// The folder of an instance the originals of the files patches change are
 /// kept in (patches::backup)

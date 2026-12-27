@@ -11,10 +11,11 @@ import {
 	SettingsBody,
 	SettingsSidebar,
 } from "#pages/settings/shell.js";
+import StorageSettings from "#pages/settings/storage.js";
 
 /**
  * The launcher-wide sections on their own, without an instance:
- * /settings/launcher and /settings/downloads, next to the launcher's
+ * /settings/launcher, /settings/downloads and /settings/storage, next to the launcher's
  * sidebar, which links to both. An instance's settings show the same two
  * next to its own, and the sidebar links there from an instance's page. A launcher without a sidebar (one game, one version)
  * brings the two sections and a way back to the game instead.
@@ -22,7 +23,8 @@ import {
 const LauncherSettingsScreen = () => {
 	const [, setLocation] = useLocation();
 	const { section: param } = useParams<{ section?: string }>();
-	const section = param === "downloads" ? "downloads" : "launcher";
+	const section =
+		param === "downloads" || param === "storage" ? param : "launcher";
 	const noSidebar = useNoSidebar();
 	if (noSidebar === undefined) return null;
 
@@ -47,7 +49,12 @@ const LauncherSettingsScreen = () => {
 			)}
 			<main className="@container flex h-full min-w-0 grow flex-col">
 				<SettingsBody section={section}>
-					{section === "launcher" && <LauncherSettings />}
+					{section === "launcher" && (
+						<LauncherSettings
+							onStorage={() => setLocation("~/settings/storage")}
+						/>
+					)}
+					{section === "storage" && <StorageSettings />}
 					{section === "downloads" && (
 						<DownloadsSettings
 							onSettings={() =>

@@ -155,6 +155,8 @@ pub fn run() {
             launch::paths::uninstall_instance,
             files::relocate::move_instance,
             files::relocate::folder_sizes,
+            files::usage::disk_usage,
+            files::usage::find_leftovers,
             files::saves::find_saves,
             files::saves::backup_saves,
             files::saves::list_save_backups,

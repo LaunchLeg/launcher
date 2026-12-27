@@ -94,6 +94,7 @@ const useSectionLabels = (inGame = false): Record<SettingsSection, string> => {
 			? t("settings.tabs.launcher")
 			: t("version.actions.settings"),
 		downloads: t("settings.tabs.downloads"),
+		storage: t("settings.storage.title"),
 	};
 };
 
@@ -134,7 +135,8 @@ const LauncherSections = ({
 				label={labels.launcher}
 				icon={RiSettings3Line}
 				activeIcon={RiSettings3Fill}
-				active={active === "launcher"}
+				// The disk space page opens from the launcher's settings
+				active={active === "launcher" || active === "storage"}
 				onSelect={() => onSelect("launcher")}
 				pending={launcherPending}
 			/>

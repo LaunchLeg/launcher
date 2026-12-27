@@ -1,18 +1,25 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { useTranslations } from "use-intl";
+import Button from "#components/ui/button.js";
 import { PathField } from "#components/ui/field.js";
-import { SettingField, SettingsSection } from "#components/ui/settings.js";
+import {
+	SettingField,
+	SettingRow,
+	SettingsSection,
+} from "#components/ui/settings.js";
 import { openPath } from "#lib/system/open.js";
 import type { LauncherDraft } from "#pages/settings/sections/launcherDraft.js";
 import MoveGamesRow from "#pages/settings/sections/moveGames.js";
 
-/** Where new games go, and moving the ones there are. */
+/** Where new games go, and moving the ones there are, and what takes space. */
 const InstallFolderSection = ({
 	draft,
 	storage,
+	onStorage,
 }: {
 	draft: LauncherDraft;
 	storage: string;
+	onStorage: () => void;
 }) => {
 	const t = useTranslations();
 
@@ -42,6 +49,14 @@ const InstallFolderSection = ({
 				/>
 			</SettingField>
 			<MoveGamesRow storage={storage} />
+			<SettingRow
+				label={t("settings.storage.title")}
+				hint={t("settings.storage.hint")}
+			>
+				<Button size="sm" onClick={onStorage}>
+					{t("settings.storage.open")}
+				</Button>
+			</SettingRow>
 		</SettingsSection>
 	);
 };

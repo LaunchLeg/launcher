@@ -367,6 +367,9 @@
       "path_does_not_exist": "Il percorso selezionato non esiste.",
       "path_empty": "Il percorso selezionato è vuoto."
     },
+    "disk_usage": {
+      "failed": "Impossibile verificare cosa occupa spazio."
+    },
     "download": {
       "actions_failed": "Non è stato possibile cercare le build di {repo}. Riprova più tardi: GitHub consente solo poche ricerche all'ora.",
       "actions_no_file": "Le build più recenti di {repo} sul ramo {branch} non hanno nessun file corrispondente a {file}. Segnalalo agli autori del registro.",
@@ -443,6 +446,9 @@
     },
     "find_files": {
       "failed": "Impossibile esaminare i file nella cartella del gioco. Controlla che sia leggibile e riprova."
+    },
+    "find_leftovers": {
+      "failed": "Impossibile cercare i residui delle installazioni."
     },
     "find_programs": {
       "failed": "Impossibile cercare il programma del registro."
@@ -2255,6 +2261,39 @@
       "torrents": "Torrent",
       "uninstall": "Disinstallazione",
       "web": "Download dal web"
+    },
+    "storage": {
+      "games": {
+        "empty": "Nessun gioco installato.",
+        "never": "Mai giocato",
+        "title": "Giochi installati"
+      },
+      "hint": "Vedi cosa occupa spazio ed elimina ciò che è rimasto dalle installazioni.",
+      "leftovers": {
+        "confirm": {
+          "delete": "Elimina {size}",
+          "description": "L'operazione non si può annullare. Verranno eliminati anche i salvataggi e le mod in queste cartelle.",
+          "title": "{count, plural, one {Eliminare # cartella?} other {Eliminare # cartelle?}}"
+        },
+        "delete": "Elimina selezionati...",
+        "empty": "Non è rimasto nulla.",
+        "footer": "Installazioni mai completate e cartelle di giochi che non sono nella tua libreria.",
+        "title": "Residui",
+        "unfinished": "Installazione incompleta",
+        "unlisted": "Non nella libreria"
+      },
+      "measuring": "Misurazione...",
+      "open": "Vedi dettagli",
+      "parts": {
+        "cache": "Cache",
+        "games": "Giochi",
+        "logs": "Log",
+        "mods": "Mod",
+        "saves": "Backup dei salvataggi",
+        "title": "Cosa occupa spazio",
+        "total": "{size} in totale."
+      },
+      "title": "Spazio su disco"
     },
     "tabs": {
       "app": "App",

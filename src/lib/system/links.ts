@@ -23,6 +23,7 @@ const SETTINGS_SECTIONS = [
 	"app",
 	"launcher",
 	"downloads",
+	"storage",
 ] as const;
 type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 

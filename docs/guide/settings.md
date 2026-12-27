@@ -66,6 +66,7 @@ for new versions. For a tool, this tab also has its **Games folder**.
 | **Discord activity** | On | Shows the game you're playing on your Discord profile |
 | **Default install folder** | `Games/<launcher>` | Where new games go |
 | **Move installed games** | | See [Moving a game](installing.md#moving-a-game) |
+| **Disk space** | | What games, mods, save backups, the cache and logs take. See [Disk space](#disk-space). |
 | **Backups folder** | The launcher's own | Where [save backups](playing.md#save-backups) of every game are kept |
 | **Continue downloads at startup** | Off | Goes on with what was in the queue |
 | **Download only between** | Off | Two times of the day |
@@ -79,6 +80,15 @@ for new versions. For a tool, this tab also has its **Games folder**.
 | **Send error reports** | On | Only in launchers that collect them. See [Privacy](files-and-privacy.md#error-reports). |
 | **Check for updates automatically** | On | Looks for a new version of the launcher at startup and every 6 hours. One you turn down stays in the sidebar. |
 | **About** | | The version, **What's new** in it, and **Check for updates** |
+
+### Disk space
+
+Lists your installed games, the biggest first, with when you last played each.
+
+**Leftovers** are first installs that never finished, and folders of games that
+aren't in your library. Only the places where the launcher itself puts games are
+looked through. Tick what you don't need and choose **Delete selected**: nothing goes
+before you confirm the list. Saves or mods in those folders go too.
 
 ### Your data
 

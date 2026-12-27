@@ -35,6 +35,7 @@ import {
 	SettingsSidebar,
 	useSectionLabels,
 } from "#pages/settings/shell.js";
+import StorageSettings from "#pages/settings/storage.js";
 import { isPending } from "#schema/download.js";
 
 // An instance's settings: its own sections, its app's, and the launcher-wide
@@ -176,7 +177,10 @@ const SettingsScreen = () => {
 				{active === "instance" && !moving && <InstanceSettings />}
 				{active === "mods" && !moving && <ModsSettings />}
 				{active === "app" && <AppSettingsSection />}
-				{active === "launcher" && <LauncherSettings />}
+				{active === "launcher" && (
+					<LauncherSettings onStorage={() => select("storage")} />
+				)}
+				{active === "storage" && <StorageSettings />}
 				{active === "downloads" && (
 					<DownloadsSettings onSettings={() => select("launcher")} />
 				)}

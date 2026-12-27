@@ -367,6 +367,9 @@
       "path_does_not_exist": "The selected path does not exist.",
       "path_empty": "The selected path is empty."
     },
+    "disk_usage": {
+      "failed": "Couldn't check what takes space."
+    },
     "download": {
       "actions_failed": "The builds of {repo} could not be looked up. Try again later: GitHub allows only a few lookups an hour.",
       "actions_no_file": "The newest builds of {repo} on branch {branch} have no file that matches {file}. Report this to the registry's authors.",
@@ -443,6 +446,9 @@
     },
     "find_files": {
       "failed": "Couldn't look through the game's folder for its files. Check that it can be read and try again."
+    },
+    "find_leftovers": {
+      "failed": "Couldn't look for leftovers of installs."
     },
     "find_programs": {
       "failed": "Couldn't look for the registry's program."
@@ -2255,6 +2261,39 @@
       "torrents": "Torrents",
       "uninstall": "Uninstalling",
       "web": "Web downloads"
+    },
+    "storage": {
+      "games": {
+        "empty": "No games are installed.",
+        "never": "Never played",
+        "title": "Installed games"
+      },
+      "hint": "See what takes space, and delete what installs left behind.",
+      "leftovers": {
+        "confirm": {
+          "delete": "Delete {size}",
+          "description": "This can't be undone. Saves or mods in these folders go too.",
+          "title": "{count, plural, one {Delete # folder?} other {Delete # folders?}}"
+        },
+        "delete": "Delete selected...",
+        "empty": "Nothing was left behind.",
+        "footer": "Installs that never finished, and games' folders that aren't in your library.",
+        "title": "Leftovers",
+        "unfinished": "Unfinished install",
+        "unlisted": "Not in the library"
+      },
+      "measuring": "Measuring...",
+      "open": "See details",
+      "parts": {
+        "cache": "Cache",
+        "games": "Games",
+        "logs": "Logs",
+        "mods": "Mods",
+        "saves": "Save backups",
+        "title": "What takes space",
+        "total": "{size} in total."
+      },
+      "title": "Disk space"
     },
     "tabs": {
       "app": "App",

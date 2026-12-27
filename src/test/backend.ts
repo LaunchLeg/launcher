@@ -265,6 +265,14 @@ const mockBackend = (options: BackendOptions = {}) => {
 		resolve_release: () => {
 			throw { key: "errors.resolve_release.failed", values: {} };
 		},
+		disk_usage: () => ({
+			installedMods: 0,
+			keptMods: 0,
+			saveBackups: 0,
+			cache: 0,
+			logs: 0,
+		}),
+		find_leftovers: () => [],
 		folder_sizes: ({ dirs }) => (dirs as string[]).map(() => null),
 		scoped_checksums: ({ downloads }) =>
 			(downloads as { checksum?: unknown }[]).map((dl) => dl.checksum ?? null),
