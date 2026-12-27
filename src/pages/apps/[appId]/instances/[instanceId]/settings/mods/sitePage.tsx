@@ -5,10 +5,11 @@ import {
 	RiExternalLinkLine,
 } from "@remixicon/react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "use-intl";
 import { useTimeAgo } from "#components/shell/games.js";
 import Button from "#components/ui/button.js";
+import FormattedText from "#components/ui/formattedText.js";
 import { settingsCard } from "#components/ui/settings.js";
 import Spinner from "#components/ui/spinner.js";
 import Tabs from "#components/ui/tabs.js";
@@ -22,66 +23,7 @@ import {
 	siteReleases,
 	withNeeds,
 } from "#lib/mods/sites/index.js";
-import type { Block } from "#lib/mods/sites/text.js";
 import type { ModSource } from "#schema/registry.js";
-
-/** What its author wrote about a mod, its links opened in the browser. */
-const SiteText = ({ blocks }: { blocks: Block[] }) => (
-	<div className="flex flex-col gap-2 text-[13px] leading-5 wrap-anywhere text-fg-muted">
-		{blocks.map(({ kind, spans }, index) => {
-			const content: ReactNode = spans.map(({ text, bold, code, link }, at) => {
-				const style = `${bold ? "font-medium text-fg" : ""} ${code ? "rounded-chip bg-tint px-1 font-mono text-xs" : ""}`;
-				// A list that never changes
-				const key = `${at}`;
-				return link ? (
-					<button
-						key={key}
-						type="button"
-						title={link}
-						onClick={() => openUrl(link)}
-						className={`cursor-pointer text-start underline decoration-line-strong underline-offset-2 outline-none hover:text-fg-strong focus-visible:ring-2 focus-visible:ring-focus/60 ${style}`}
-					>
-						{text}
-					</button>
-				) : (
-					<span key={key} className={style}>
-						{text}
-					</span>
-				);
-			});
-			const key = `${index}`;
-			if (kind === "heading")
-				return (
-					<h4 key={key} className="pt-1 text-sm font-medium text-fg">
-						{content}
-					</h4>
-				);
-			if (kind === "code")
-				return (
-					<pre
-						key={key}
-						className="overflow-x-auto rounded-inset bg-tint px-3 py-2 font-mono text-xs"
-					>
-						{content}
-					</pre>
-				);
-			if (kind === "item")
-				return (
-					<div key={key} className="flex flex-row gap-2 ps-1">
-						<span aria-hidden className="text-fg-faint">
-							•
-						</span>
-						<p className="min-w-0 whitespace-pre-line">{content}</p>
-					</div>
-				);
-			return (
-				<p key={key} className="whitespace-pre-line">
-					{content}
-				</p>
-			);
-		})}
-	</div>
-);
 
 interface Loaded {
 	about?: SiteAbout;
@@ -272,7 +214,7 @@ const SiteModPage = ({
 							</Button>
 						</div>
 					) : about?.text.length ? (
-						<SiteText blocks={about.text} />
+						<FormattedText blocks={about.text} />
 					) : (
 						<p className="text-[13px] text-fg-subtle">
 							{mod.description ?? t("settings.mods.sites.no_text")}
