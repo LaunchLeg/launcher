@@ -290,6 +290,9 @@
       "sign_in_cancelled": "The Steam sign-in was closed.",
       "too_many_requests": "Too many requests. Please try again later."
     },
+    "backup_launcher_data": {
+      "failed": "Couldn't copy your settings and library, so the nightly version was not installed."
+    },
     "backup_saves": {
       "failed": "The saves could not be backed up."
     },
@@ -318,6 +321,9 @@
     },
     "check_files": {
       "failed": "Couldn't verify the game files."
+    },
+    "check_launcher_update": {
+      "failed": "Failed to check for launcher updates."
     },
     "compat_check_prefix": {
       "failed": "Couldn't check the prefix folder."
@@ -1999,6 +2005,15 @@
         "upnp": {
           "hint": "Forwards the listening port, so more peers can reach you.",
           "label": "Open the port on the router (UPnP)"
+        }
+      },
+      "update_channel": {
+        "confirm": "Turn on nightly versions? They are built every day from the newest changes and may not work or may damage your library. Your settings and library are copied before each one is installed. Going back to Stable keeps the version you have until a newer stable one is out.",
+        "hint": "Nightly gets the newest changes every day, before anyone tried them.",
+        "label": "Update channel",
+        "options": {
+          "nightly": "Nightly",
+          "stable": "Stable"
         }
       },
       "web": {

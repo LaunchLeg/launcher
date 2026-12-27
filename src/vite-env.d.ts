@@ -17,6 +17,7 @@ declare const __BRAND__: {
 	layout: "library" | "versions" | "game";
 	registryRefreshMinutes: number;
 	updater: boolean;
+	nightly: boolean;
 	discord: boolean;
 	errorReports: boolean;
 };

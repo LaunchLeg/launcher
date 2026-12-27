@@ -30,6 +30,8 @@ const BRAND = {
 	registryRefreshMinutes: __BRAND__.registryRefreshMinutes,
 	/** Whether the build has an update server to check */
 	updater: __BRAND__.updater,
+	/** Whether the player may choose nightly builds as updates */
+	nightly: __BRAND__.nightly,
 	/** Whether the build has a Discord application to show the user's activity with */
 	discord: __BRAND__.discord,
 	/** Whether the build has a server to send error reports to */

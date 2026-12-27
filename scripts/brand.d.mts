@@ -27,7 +27,8 @@ export interface Brand {
 	startMaximized: boolean;
 	/** How often registries refresh while the launcher runs, in minutes */
 	registryRefreshMinutes: number;
-	updater: { endpoint: string; pubkey: string } | undefined;
+	/** `nightly`: where the nightly channel looks; empty without one */
+	updater: { endpoint: string; nightly: string; pubkey: string } | undefined;
 	/** The Discord application for the activity, and the logo in its corner */
 	discord: { clientId: string; logo: string } | undefined;
 	/** The DSN error reports go to; empty without */
@@ -46,6 +47,7 @@ export interface PageBrand {
 	layout: "library" | "versions" | "game";
 	registryRefreshMinutes: number;
 	updater: boolean;
+	nightly: boolean;
 	discord: boolean;
 	errorReports: boolean;
 }

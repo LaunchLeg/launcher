@@ -21,6 +21,7 @@ export default defineConfig({
 			layout: "library",
 			registryRefreshMinutes: 60,
 			updater: false,
+			nightly: false,
 			errorReports: false,
 		}),
 	},

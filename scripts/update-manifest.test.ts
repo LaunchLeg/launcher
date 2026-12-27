@@ -54,6 +54,18 @@ it("links to the release's files", () => {
 	});
 });
 
+it("links to a release under another tag", () => {
+	const { platforms } = updateManifest({
+		...release,
+		version: "1.2.4-nightly.20260101",
+		tag: "nightly",
+		signatures: { "a_amd64.deb": KEY },
+	});
+	expect(platforms["linux-x86_64-deb"].url).toBe(
+		"https://github.com/acme/launcher/releases/download/nightly/a_amd64.deb",
+	);
+});
+
 it("stops when launchers would not accept the signature", () => {
 	expect(() =>
 		updateManifest({

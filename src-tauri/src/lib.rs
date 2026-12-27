@@ -183,6 +183,9 @@ pub fn run() {
             system::autostart::set_autostart,
             system::power::keep_awake,
             system::power::power_off,
+            // Updates of the launcher
+            system::updates::check_launcher_update,
+            system::updates::backup_launcher_data,
             system::presence::presence_sync,
             system::presence::presence_game,
             system::presence::presence_game_ended,

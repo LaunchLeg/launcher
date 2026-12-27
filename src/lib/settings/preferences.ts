@@ -278,6 +278,18 @@ const getCheckUpdates = async () =>
 
 const setCheckUpdates = (on: boolean) => savePreference("checkUpdates", on);
 
+/** Which builds of the launcher it updates to. */
+type UpdateChannel = "stable" | "nightly";
+
+/** Stable unless chosen. Only builds with nightly updates have it (BRAND.nightly). */
+const getUpdateChannel = async (): Promise<UpdateChannel> =>
+	(await preferenceStore.get<string>("updateChannel")) === "nightly"
+		? "nightly"
+		: "stable";
+
+const setUpdateChannel = (channel: UpdateChannel) =>
+	savePreference("updateChannel", channel);
+
 /** The interface's size in percent; undefined is 100. See lib/settings/interfaceSize. */
 const getInterfaceSize = async (): Promise<number | undefined> => {
 	const saved = await preferenceStore.get<number>("interfaceSize");
@@ -619,7 +631,8 @@ const onGameUpdatesChange = (listener: () => void) =>
 /**
  * The settings that go to another computer in a file (see lib/data/transfer).
  * Left out: the account, folders, what depends on this computer (Proton, the
- * torrent client's port) and consent to error reports.
+ * torrent client's port), consent to error reports and the update channel,
+ * which is chosen after a warning.
  */
 const TRANSFERRED = [
 	"language",
@@ -765,6 +778,7 @@ export type {
 	SpeedLimits,
 	SteamSpeed,
 	TorrentPreferences,
+	UpdateChannel,
 	WhilePlaying,
 	WhilePlayingPreferences,
 };
@@ -801,6 +815,7 @@ export {
 	getThemeName,
 	getTorrentPreferences,
 	getUmuPrompted,
+	getUpdateChannel,
 	getWhilePlaying,
 	isSpeedLimit,
 	isTorrentPort,
@@ -842,6 +857,7 @@ export {
 	setThemeName,
 	setTorrentPreferences,
 	setUmuPrompted,
+	setUpdateChannel,
 	setWhilePlaying,
 	usePreferences,
 };

@@ -1,14 +1,17 @@
 import { RiDownloadCloud2Line } from "@remixicon/react";
 import { getTauriVersion, getVersion } from "@tauri-apps/api/app";
+import { confirm } from "@tauri-apps/plugin-dialog";
 import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import { openWhatsNew } from "#components/dialogs/whatsNew.js";
 import Button from "#components/ui/button.js";
+import Select from "#components/ui/select.js";
 import { SettingRow, SettingsSection } from "#components/ui/settings.js";
 import Spinner from "#components/ui/spinner.js";
 import Switch from "#components/ui/switch.js";
 import BRAND from "#lib/core/brand.js";
 import { useErrors } from "#lib/core/hooks.js";
+import type { UpdateChannel } from "#lib/settings/preferences.js";
 import { checkForUpdate, type UpdateResult } from "#lib/system/updater.js";
 import type { LauncherDraft } from "#pages/settings/sections/launcherDraft.js";
 
@@ -36,6 +39,29 @@ const AboutSection = ({ draft }: { draft: LauncherDraft }) => {
 		} finally {
 			setChecking(false);
 		}
+	};
+
+	const channelOptions: { value: UpdateChannel; label: string }[] = [
+		{
+			value: "stable",
+			label: t("settings.launcher.update_channel.options.stable"),
+		},
+		{
+			value: "nightly",
+			label: t("settings.launcher.update_channel.options.nightly"),
+		},
+	];
+	const changeChannel = async (channel: UpdateChannel) => {
+		if (
+			channel === "nightly" &&
+			!(await confirm(t("settings.launcher.update_channel.confirm"), {
+				title: t("settings.launcher.update_channel.label"),
+				kind: "warning",
+			}))
+		)
+			return;
+		setUpdateResult(undefined);
+		draft.set("updateChannel", channel);
 	};
 
 	// What the last check found, under the version card
@@ -85,6 +111,21 @@ const AboutSection = ({ draft }: { draft: LauncherDraft }) => {
 						id="launcher-check-updates"
 						checked={draft.value("checkUpdates")}
 						onCheckedChange={(on) => draft.set("checkUpdates", on)}
+					/>
+				</SettingRow>
+			)}
+			{BRAND.nightly && (
+				<SettingRow
+					label={t("settings.launcher.update_channel.label")}
+					hint={t("settings.launcher.update_channel.hint")}
+					htmlFor="launcher-update-channel"
+				>
+					<Select
+						id="launcher-update-channel"
+						className="w-48"
+						value={draft.value("updateChannel")}
+						options={channelOptions}
+						onChange={changeChannel}
 					/>
 				</SettingRow>
 			)}

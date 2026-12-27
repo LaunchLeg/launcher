@@ -41,6 +41,20 @@ afterEach(() => {
 	fs.rmSync(root, { recursive: true, force: true });
 });
 
+test("nightly updates need the stable ones", () => {
+	const nightly =
+		"BRAND_UPDATER_NIGHTLY_ENDPOINT=https://acme.example/n.json\n";
+	write("brands/acme/logo.svg");
+	write("brands/acme/brand.env", IDENTITY + nightly);
+	expect(load).toThrow("BRAND_UPDATER_NIGHTLY_ENDPOINT");
+
+	write(
+		"brands/acme/brand.env",
+		`${IDENTITY}${nightly}BRAND_UPDATER_ENDPOINT=https://acme.example/s.json\nBRAND_UPDATER_PUBKEY=key\n`,
+	);
+	expect(load().brand.updater?.nightly).toBe("https://acme.example/n.json");
+});
+
 test("a brand folder's files are used by their usual names", () => {
 	write("brands/acme/brand.env", IDENTITY);
 	write("brands/acme/logo.svg");

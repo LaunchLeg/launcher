@@ -117,6 +117,9 @@ const COMMANDS = [
 	"set_autostart",
 	"keep_awake",
 	"power_off",
+	// Updates of the launcher
+	"check_launcher_update",
+	"backup_launcher_data",
 	// Discord activity
 	"presence_sync",
 	"presence_game",

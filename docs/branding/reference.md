@@ -84,7 +84,7 @@ names it.
 
 | Variable | What it is | Default |
 | --- | --- | --- |
-| `BRAND_UPDATER_ENDPOINT`, `BRAND_UPDATER_PUBKEY` | See [Updates](#updates) | none |
+| `BRAND_UPDATER_ENDPOINT`, `BRAND_UPDATER_PUBKEY`, `BRAND_UPDATER_NIGHTLY_ENDPOINT` | See [Updates](#updates) | none |
 | `BRAND_DISCORD_CLIENT_ID`, `BRAND_DISCORD_LOGO` | See [Discord](#discord) | LaunchLeg's application, and the scheme |
 | `BRAND_ERROR_DSN` | See [Error reports](#error-reports) | none |
 
@@ -149,6 +149,11 @@ A build updates itself when it has an endpoint and a public key.
 3. **Build with the private key** in `TAURI_SIGNING_PRIVATE_KEY`, and its password
    in `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. The build then also makes the signed
    update files for your server.
+
+**A nightly channel** is optional. With a second address in
+`BRAND_UPDATER_NIGHTLY_ENDPOINT`, players can choose **Nightly** in the settings and
+get its builds too. Their versions have to look like `1.0.1-nightly.20260131`, and the
+key is the same.
 
 What the server has to answer is in
 [Tauri's updater guide](https://v2.tauri.app/plugin/updater/).

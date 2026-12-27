@@ -88,6 +88,7 @@ const useCommands = (): Command[] => {
 		discord: !!BRAND.discord,
 		error_reports: !!BRAND.errorReports,
 		updater: !!BRAND.updater,
+		nightly: !!BRAND.nightly,
 	};
 
 	return [

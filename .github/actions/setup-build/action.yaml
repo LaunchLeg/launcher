@@ -1,0 +1,32 @@
+name: Set up a build
+description: Node, Rust, the Linux libraries and the npm packages an installer is built with
+
+# Actions are pinned to commits, and nothing is cached, so no earlier run can
+# reach into a release
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "22.24.0"
+        package-manager-cache: false
+    # The same list as in checks.yaml
+    - name: Install Linux dependencies
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential pkg-config file \
+          libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+          libayatana-appindicator3-dev librsvg2-dev xdg-utils
+    - name: Install Rust
+      uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+      with:
+        toolchain: stable
+        cache: false
+        # The action's own flags would deny warnings and rebuild every crate
+        rustflags: ""
+    - run: npm install -g yarn@1.22.22
+      shell: bash
+    - run: yarn install --frozen-lockfile
+      shell: bash

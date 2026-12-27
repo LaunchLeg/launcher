@@ -3,7 +3,9 @@
  * Writes latest.json, the file installed launchers read to find an update,
  * for the installers of a release. The release workflow runs it.
  *
- *   node scripts/update-manifest.mjs <folder with installers and their .sig>
+ *   node scripts/update-manifest.mjs <folder with installers and their .sig> [tag]
+ *
+ * The release's tag is v<version> unless given: "nightly" for nightly builds.
  *
  * Reads GITHUB_REPOSITORY, and BRAND_UPDATER_PUBKEY to make sure the
  * launchers being released will accept updates signed with this key.
@@ -54,12 +56,13 @@ const keyId = (text) => {
 };
 
 /**
- * @param {{ version: string, repository: string, pubkey: string, date: string,
+ * @param {{ version: string, tag?: string, repository: string, pubkey: string, date: string,
  *   notes?: string, signatures: Record<string, string> }} release signatures by
  *   installer file, and what changed
  */
 const updateManifest = ({
 	version,
+	tag = `v${version}`,
 	repository,
 	pubkey,
 	date,
@@ -77,7 +80,7 @@ const updateManifest = ({
 				`${file}: signed with another key than UPDATER_PUBKEY, so no launcher would accept it`,
 			);
 		platforms[target] = {
-			url: `https://github.com/${repository}/releases/download/v${version}/${encodeURIComponent(file)}`,
+			url: `https://github.com/${repository}/releases/download/${tag}/${encodeURIComponent(file)}`,
 			signature,
 		};
 	}
@@ -86,7 +89,7 @@ const updateManifest = ({
 };
 
 const main = () => {
-	const dir = process.argv[2];
+	const [dir, tag] = process.argv.slice(2);
 	const repository = process.env.GITHUB_REPOSITORY;
 	const pubkey = process.env.BRAND_UPDATER_PUBKEY;
 	if (!dir || !repository || !pubkey)
@@ -111,10 +114,12 @@ const main = () => {
 	);
 	const manifest = updateManifest({
 		version,
+		tag,
 		repository,
 		pubkey,
 		date: new Date().toISOString(),
-		notes: readChangelog(version),
+		// A nightly build's version is in no changelog
+		notes: tag ? undefined : readChangelog(version),
 		signatures,
 	});
 	fs.writeFileSync(

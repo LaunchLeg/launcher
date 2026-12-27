@@ -441,7 +441,16 @@ const resolveBrand = (env, root) => {
 		);
 	if (endpoint && !/^https:\/\//.test(endpoint))
 		fail("BRAND_UPDATER_ENDPOINT", "use an https:// address");
-	const updater = endpoint ? { endpoint, pubkey } : undefined;
+	// A second address, for players who choose nightly builds
+	const nightly = value("BRAND_UPDATER_NIGHTLY_ENDPOINT", "");
+	if (nightly && !endpoint)
+		fail(
+			"BRAND_UPDATER_NIGHTLY_ENDPOINT",
+			"nightly updates need BRAND_UPDATER_ENDPOINT too",
+		);
+	if (nightly && !/^https:\/\//.test(nightly))
+		fail("BRAND_UPDATER_NIGHTLY_ENDPOINT", "use an https:// address");
+	const updater = endpoint ? { endpoint, nightly, pubkey } : undefined;
 
 	return {
 		name,
@@ -507,6 +516,7 @@ const pageBrand = (brand) => ({
 	layout: brand.layout,
 	registryRefreshMinutes: brand.registryRefreshMinutes,
 	updater: !!brand.updater,
+	nightly: !!brand.updater?.nightly,
 	discord: !!brand.discord,
 	errorReports: !!brand.errorDsn,
 });
@@ -637,6 +647,7 @@ const rustBrandEnv = (brand) => ({
 	BRAND_DISCORD_CLIENT_ID: brand.discord?.clientId ?? "",
 	BRAND_DISCORD_LOGO: brand.discord?.logo ?? "",
 	BRAND_ERROR_DSN: brand.errorDsn,
+	BRAND_UPDATER_NIGHTLY_ENDPOINT: brand.updater?.nightly ?? "",
 });
 
 /**

@@ -1,12 +1,19 @@
 import { confirm } from "@tauri-apps/plugin-dialog";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { check } from "@tauri-apps/plugin-updater";
+import { Update } from "@tauri-apps/plugin-updater";
 import { useSyncExternalStore } from "react";
 
 import BRAND from "#lib/core/brand.js";
-import { LauncherError, toLauncherError } from "#lib/core/errors.js";
+import {
+	invokeCommand,
+	LauncherError,
+	toLauncherError,
+} from "#lib/core/errors.js";
 import { translate } from "#lib/core/i18n.js";
-import { getCheckUpdates } from "#lib/settings/preferences.js";
+import {
+	getCheckUpdates,
+	getUpdateChannel,
+} from "#lib/settings/preferences.js";
 
 /** How a check ended, when it did not restart the launcher. */
 type UpdateResult =
@@ -51,6 +58,18 @@ const useUpdateProgress = (): UpdateProgress | undefined =>
 /** Restarts the launcher into the update it installed. */
 const restartToUpdate = () => relaunch();
 
+/** Whether a version is a nightly build's (scripts/nightly.mjs). */
+const isNightly = (version: string) => version.includes("-nightly.");
+
+/** The plugin's own check knows one address only, so the backend looks. */
+const check = async (): Promise<Update | undefined> => {
+	const nightly = BRAND.nightly && (await getUpdateChannel()) === "nightly";
+	const found = await invokeCommand<
+		ConstructorParameters<typeof Update>[0] | null
+	>("check_launcher_update", { nightly });
+	return found ? new Update(found) : undefined;
+};
+
 const run = async (ask: boolean): Promise<UpdateResult> => {
 	// One already waits for the restart: nothing to download again
 	if (progress?.status === "installed") return progress;
@@ -67,6 +86,8 @@ const run = async (ask: boolean): Promise<UpdateResult> => {
 			title: translate("updater.title"),
 		}));
 	if (!proceed) return { status: "declined", version };
+	// Nobody tried a nightly build before, and it opens the same library
+	if (isNightly(version)) await invokeCommand("backup_launcher_data");
 	let downloaded = 0;
 	let contentLength = 0;
 	setProgress({ status: "downloading" });
@@ -118,7 +139,7 @@ const CHECK_EVERY = 6 * 60 * 60 * 1000;
  * The check at startup, and with `ask` off the later ones, which bring up no
  * prompt over a game: skipped by builds without an update server and when
  * the user turned it off, and quiet when it fails. Throws only when an update
- * the user agreed to could not be installed.
+ * the user agreed to could not be installed, or its backup made.
  */
 const update = async (ask = true) => {
 	if (!BRAND.updater) return;
@@ -127,7 +148,7 @@ const update = async (ask = true) => {
 		await checkForUpdate(ask);
 	} catch (err) {
 		console.error("Update check failed:", err);
-		if (toLauncherError(err).key === "errors.updater.install_failed") throw err;
+		if (toLauncherError(err).key !== "errors.updater.check_failed") throw err;
 	}
 };
 

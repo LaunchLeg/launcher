@@ -1,0 +1,122 @@
+name: Nightly
+
+# Every night, when there are new commits: builds the installers and puts them
+# in the "nightly" pre-release, in place of the last ones. Only launchers set to
+# the nightly channel update to it. Started by hand, it always builds.
+on:
+  schedule:
+    # In UTC, and not on the hour, when GitHub is busiest
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      day: ${{ steps.changes.outputs.day }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for new commits
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            for tag in nightly "v$version"; do
+              built=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha 2>/dev/null || true)
+              if [ "$built" = "$GITHUB_SHA" ]; then
+                echo "Nothing new since $tag" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            done
+          fi
+          echo "day=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: prepare
+    if: needs.prepare.outputs.day != ''
+    uses: ./.github/workflows/checks.yaml
+
+  build:
+    needs: [prepare, checks]
+    uses: ./.github/workflows/build.yaml
+    with:
+      nightly: ${{ needs.prepare.outputs.day }}
+    secrets: inherit
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      # Both for the attestation
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: out
+          merge-multiple: true
+      - name: Write latest.json, which launchers look for updates in
+        env:
+          BRAND_UPDATER_PUBKEY: ${{ vars.UPDATER_PUBKEY }}
+          DAY: ${{ needs.prepare.outputs.day }}
+        run: |
+          node scripts/nightly.mjs "$DAY"
+          node scripts/update-manifest.mjs out nightly
+          rm out/*.sig
+      # Lets anyone check that a file was built here: gh attestation verify.
+      # GitHub has it only for public repositories.
+      - name: Attest where the files were built
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/*
+      - name: Update the nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "Built from the newest changes at $GITHUB_SHA. Nobody tried it yet, so it may not work or may damage your library."
+            echo
+            echo "To get these builds as updates, choose **Nightly** under **Launcher settings → About → Update channel**."
+            echo
+            # Empty right after a release
+            node scripts/changelog.mjs Unreleased || true
+          } > "$RUNNER_TEMP/notes.md"
+          title="Nightly $(node -p 'require("./package.json").version')"
+          if ! gh release view nightly > /dev/null 2>&1; then
+            gh release create nightly out/* --prerelease --target "$GITHUB_SHA" \
+              --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+            exit 0
+          fi
+          # latest.json after the files it names, and the old ones last, so
+          # launchers always find a whole build
+          mv out/latest.json "$RUNNER_TEMP"
+          gh release upload nightly out/* --clobber
+          gh release upload nightly "$RUNNER_TEMP/latest.json" --clobber
+          gh release edit nightly --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+          for name in $(gh release view nightly --json assets --jq '.assets[].name'); do
+            if [ "$name" != latest.json ] && [ ! -e "out/$name" ]; then
+              gh release delete-asset nightly "$name" --yes
+            fi
+          done
+          # Last: a run that failed before this is made again the next night
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/nightly" \
+            -f sha="$GITHUB_SHA" -F force=true --silent

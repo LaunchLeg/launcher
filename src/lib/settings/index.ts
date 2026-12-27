@@ -20,7 +20,8 @@ interface Setting {
 		| "linux"
 		| "discord"
 		| "error_reports"
-		| "updater";
+		| "updater"
+		| "nightly";
 }
 
 const SETTINGS: Setting[] = [
@@ -173,6 +174,12 @@ const SETTINGS: Setting[] = [
 		group: "settings.launcher.about.header",
 		page: "launcher",
 		needs: "updater",
+	},
+	{
+		label: "settings.launcher.update_channel.label",
+		group: "settings.launcher.about.header",
+		page: "launcher",
+		needs: "nightly",
 	},
 	{
 		label: "settings.downloads.when.continue.label",

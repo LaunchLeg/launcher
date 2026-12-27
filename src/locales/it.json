@@ -290,6 +290,9 @@
       "sign_in_cancelled": "L'accesso a Steam è stato chiuso.",
       "too_many_requests": "Troppe richieste. Riprova più tardi."
     },
+    "backup_launcher_data": {
+      "failed": "Impossibile copiare le impostazioni e la libreria, quindi la versione nightly non è stata installata."
+    },
     "backup_saves": {
       "failed": "Impossibile eseguire il backup dei salvataggi."
     },
@@ -318,6 +321,9 @@
     },
     "check_files": {
       "failed": "Impossibile verificare i file del gioco."
+    },
+    "check_launcher_update": {
+      "failed": "Impossibile verificare la presenza di aggiornamenti del launcher."
     },
     "compat_check_prefix": {
       "failed": "Impossibile controllare la cartella del prefisso."
@@ -1999,6 +2005,15 @@
         "upnp": {
           "hint": "Inoltra la porta di ascolto, così ti raggiungono più peer.",
           "label": "Apri la porta sul router (UPnP)"
+        }
+      },
+      "update_channel": {
+        "confirm": "Attivare le versioni nightly? Vengono create ogni giorno dalle ultime modifiche e potrebbero non funzionare o danneggiare la libreria. Prima di installarne una, il launcher copia le impostazioni e la libreria. Tornando al canale stabile resta la versione attuale finché non ne esce una stabile più recente.",
+        "hint": "Nightly riceve ogni giorno le ultime modifiche, prima che qualcuno le provi.",
+        "label": "Canale di aggiornamento",
+        "options": {
+          "nightly": "Nightly",
+          "stable": "Stabile"
         }
       },
       "web": {

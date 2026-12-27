@@ -22,6 +22,7 @@ import {
 	getSpeedLimits,
 	getSteamSpeed,
 	getTorrentPreferences,
+	getUpdateChannel,
 	type SeedPreferences,
 	type SpeedLimits,
 	type SteamSpeed,
@@ -36,11 +37,14 @@ import {
 	setSpeedLimits,
 	setSteamSpeed,
 	setTorrentPreferences,
+	setUpdateChannel,
 	type TorrentPreferences,
+	type UpdateChannel,
 	usePreferences,
 } from "#lib/settings/preferences.js";
 import { syncPresence } from "#lib/system/presence.js";
 import { syncTray } from "#lib/system/tray.js";
+import updateLauncher from "#lib/system/updater.js";
 
 // The switches and selects, saved as soon as they change
 const INSTANT = [
@@ -52,6 +56,7 @@ const INSTANT = [
 	"steamSpeed",
 	"gameStart",
 	"checkUpdates",
+	"updateChannel",
 	"registryRefresh",
 	"torrentUpload",
 	"torrentDht",
@@ -78,6 +83,8 @@ const useLauncherSettings = (linux: boolean) => {
 	const [steamSpeed, setSavedSteamSpeed] = useState<SteamSpeed>("normal");
 	const [gameStart, setSavedGameStart] = useState<GameStartAction>("none");
 	const [checkUpdates, setSavedCheckUpdates] = useState(true);
+	const [updateChannel, setSavedUpdateChannel] =
+		useState<UpdateChannel>("stable");
 	const [limits, setSavedLimits] = useState<SpeedLimits>({});
 	const [seed, setSavedSeed] = useState<SeedPreferences>({
 		enabled: false,
@@ -114,6 +121,9 @@ const useLauncherSettings = (linux: boolean) => {
 			.catch(() => {});
 		getCheckUpdates()
 			.then(setSavedCheckUpdates)
+			.catch(() => {});
+		getUpdateChannel()
+			.then(setSavedUpdateChannel)
 			.catch(() => {});
 		getRegistryRefresh()
 			.then((minutes) => setSavedRegistryRefresh(minutes?.toString() ?? ""))
@@ -153,6 +163,7 @@ const useLauncherSettings = (linux: boolean) => {
 		steamSpeed,
 		gameStart,
 		checkUpdates,
+		updateChannel,
 		registryRefresh,
 		torrentUpload: torrent.upload,
 		torrentDht: torrent.dht,
@@ -253,6 +264,17 @@ const useLauncherSettings = (linux: boolean) => {
 				await setCheckUpdates(changes.checkUpdates);
 				setSavedCheckUpdates(changes.checkUpdates);
 				saved.checkUpdates = changes.checkUpdates;
+			} catch (err) {
+				await showError(err);
+			}
+		}
+		if (changes.updateChannel !== undefined) {
+			try {
+				await setUpdateChannel(changes.updateChannel);
+				setSavedUpdateChannel(changes.updateChannel);
+				saved.updateChannel = changes.updateChannel;
+				// What the other channel has is offered at once
+				updateLauncher().catch((err) => showError(err));
 			} catch (err) {
 				await showError(err);
 			}

@@ -79,7 +79,22 @@ for new versions. For a tool, this tab also has its **Games folder**.
 | **Report a problem** | | [Saves what a report needs](troubleshooting.md#reporting-a-problem) to one file |
 | **Send error reports** | On | Only in launchers that collect them. See [Privacy](files-and-privacy.md#error-reports). |
 | **Check for updates automatically** | On | Looks for a new version of the launcher at startup and every 6 hours. One you turn down stays in the sidebar. |
+| **Update channel** | Stable | **Nightly** gets a build of the newest changes every day. See [Nightly versions](#nightly-versions). |
 | **About** | | The version, **What's new** in it, and **Check for updates** |
+
+### Nightly versions
+
+They are built every night from the newest changes, before anyone tried them. One may
+not work or may damage your library, so only choose them to help with testing.
+
+- **Your settings and library are copied** before each one is installed, to
+  `backups/<version>/` in the [settings folder](files-and-privacy.md#where-things-are).
+  The last three copies are kept. To go back to one, close the launcher and copy its
+  files over the ones in the settings folder. On Linux, what's in its `data` folder
+  goes to `~/.local/share/<launcher>`.
+- **Going back to Stable** keeps the version you have until a newer stable one is out.
+  To go back sooner, install the stable version yourself and put your copy back.
+- **The Arch package** has no channels, since it doesn't update itself.
 
 ### Disk space
 

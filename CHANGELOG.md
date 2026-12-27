@@ -6,6 +6,8 @@ can do now, not how it was done.
 
 ## Unreleased
 
+- **Nightly versions:** choose the Nightly update channel to get the newest changes
+  every day. Your settings and library are copied before each one.
 - **What's new:** after an update, the launcher shows what changed.
 - **Save backups:** give a backup a name, and lock it so it's never deleted by itself.
 - **Downloads:** a history of what downloaded and why something failed. The queue,

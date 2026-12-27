@@ -5,6 +5,7 @@
 - [Licences](#licences)
 - [Signing for Windows](#signing-for-windows)
 - [Publishing](#publishing)
+- [Nightly builds](#nightly-builds)
 
 ## Build installers
 
@@ -80,12 +81,14 @@ tool, so also add a step to `release.yaml` that installs it before the build.
 ## Publishing
 
 Releases are made on GitHub, and launchers update from there. Nothing runs on a
-push: you start everything on the repository's **Actions** page.
+push: you start everything but the nightly builds on the repository's **Actions**
+page.
 
 | Workflow | What it does |
 | --- | --- |
 | [Checks](../../.github/workflows/checks.yaml) | Tests the page and the backend, on Windows and on Linux for x64 and ARM |
 | [Release](../../.github/workflows/release.yaml) | Runs the checks, builds the installers and makes a GitHub release |
+| [Nightly](../../.github/workflows/nightly.yaml) | The same every night, for the [nightly channel](#nightly-builds) |
 
 ### Once, before the first release
 
@@ -142,3 +145,21 @@ a leftover draft first.
   ```sh
   git ls-remote --tags https://github.com/<owner>/<action>
   ```
+
+## Nightly builds
+
+**Nightly** runs at 2:17 UTC. When there are commits since the last build, it runs the
+checks, builds the installers and puts them in the `nightly` pre-release, in place of
+the last ones. Started by hand, it always builds. It uses the same key as releases.
+
+- **Who gets them:** launchers set to **Nightly** in the settings. They get stable
+  releases too, once newer. The first release with the setting has to be out before
+  anyone can choose it.
+- **The version** is the next patch with the day, like `1.0.1-nightly.20260131`: newer
+  than 1.0.0 and older than 1.0.1. `scripts/nightly.mjs` sets it in the build only, so
+  a second build on the same day has the same version, and launchers skip it.
+- **No Arch package,** which can't update itself.
+- **GitHub turns the schedule off** after 60 days without activity in the repository.
+  Turn it on again on the workflow's page.
+- **To stop a bad build,** delete `latest.json` from the `nightly` release. The next
+  build puts it back.

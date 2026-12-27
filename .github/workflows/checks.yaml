@@ -1,6 +1,6 @@
 name: Checks
 
-# Started by hand, or by a release before it builds. Nothing runs on a push.
+# Started by hand, or by a release or a nightly build before it builds. Nothing runs on a push.
 on:
   workflow_dispatch:
   workflow_call:
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The same list as in release.yaml
+      # The same list as in .github/actions/setup-build
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: |

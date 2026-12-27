@@ -31,7 +31,7 @@ cargo fmt --check
 - **Always run Tauri through `yarn tauri`** (`scripts/tauri.mjs`), never `npx tauri` or `cargo tauri`: the wrapper applies the brand to the window config, installer and Rust build.
 - **Don't run `yarn build` / `vite build` to check that code compiles.** With Sentry credentials in `.env` it uploads source maps of the current tree, and it overwrites `dist/`. Verify with `yarn typecheck`, `yarn lint` and `yarn test`; ask before building a real bundle.
 - `yarn dev` serves only the page in a browser, with no backend: useful for layout only.
-- CI (`.github/workflows/checks.yaml`) runs `yarn verify` and the cargo checks, but only when started by hand or by a release (`release.yaml`, also by hand); run them yourself before committing. Don't add push or pull request triggers.
+- CI (`.github/workflows/checks.yaml`) runs `yarn verify` and the cargo checks, but only when started by hand, by a release (`release.yaml`, also by hand) or by the nightly build (`nightly.yaml`, on a schedule); run them yourself before committing. Don't add push or pull request triggers.
 
 ## Architecture
 

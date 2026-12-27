@@ -1,0 +1,85 @@
+name: Build
+
+# The installers that update themselves, for release.yaml and nightly.yaml
+on:
+  workflow_call:
+    inputs:
+      nightly:
+        description: The day of a nightly build, like 20260131; a release without it
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# Each secret goes only to the step that uses it
+jobs:
+  build:
+    name: build (${{ matrix.name }})
+    strategy:
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            bundles: nsis
+          # The oldest Ubuntu there is: what it builds also runs on newer
+          # systems, but not the other way round (glibc)
+          - name: linux-x64
+            os: ubuntu-22.04
+            bundles: deb,rpm,appimage
+          - name: linux-arm64
+            os: ubuntu-22.04-arm
+            bundles: deb,rpm,appimage
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Only the built brand's files: no other brand's logo, registry or images
+      STRIP_OTHER_BRANDS: "true"
+      # Both in every build: the player picks the channel in the settings
+      BRAND_UPDATER_ENDPOINT: https://github.com/${{ github.repository }}/releases/latest/download/latest.json
+      BRAND_UPDATER_NIGHTLY_ENDPOINT: https://github.com/${{ github.repository }}/releases/download/nightly/latest.json
+      BRAND_UPDATER_PUBKEY: ${{ vars.UPDATER_PUBKEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      - name: Set the nightly version
+        if: inputs.nightly != ''
+        env:
+          DAY: ${{ inputs.nightly }}
+        run: node scripts/nightly.mjs "$DAY"
+
+      - name: Build
+        run: yarn tauri build --bundles ${{ matrix.bundles }}
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Optional: without it, Windows warns about an unknown publisher
+          WINDOWS_SIGN_COMMAND: ${{ runner.os == 'Windows' && secrets.WINDOWS_SIGN_COMMAND || '' }}
+          AZURE_TENANT_ID: ${{ runner.os == 'Windows' && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ runner.os == 'Windows' && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ runner.os == 'Windows' && secrets.AZURE_CLIENT_SECRET || '' }}
+
+      - name: Collect the files
+        run: |
+          mkdir out
+          shopt -s nullglob
+          cd src-tauri/target/release/bundle
+          cp nsis/*.exe{,.sig} deb/*.deb{,.sig} rpm/*.rpm{,.sig} appimage/*.AppImage{,.sig} \
+            "$GITHUB_WORKSPACE/out"
+          cd "$GITHUB_WORKSPACE/out"
+          # A nightly package's version has a ~, which GitHub changes in the
+          # names of a release's files
+          for file in *"~"*; do mv "$file" "${file//"~"/-}"; done
+          ls -l
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: out
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

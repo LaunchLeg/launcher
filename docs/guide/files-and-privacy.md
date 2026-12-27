@@ -21,6 +21,7 @@ Inside the settings folder:
 | `library/` | Which games are installed, their settings, and the pictures and notes you gave them |
 | `registries/` | A copy of each registry, so your games show offline |
 | `saves/` | Save backups |
+| `backups/` | Copies of your settings and library, made before a [nightly version](settings.md#nightly-versions) |
 | `download-history.json` | The last downloads, for the **History** tab |
 | `new-games.json` | What the registries listed last, to mark what is new |
 | `logs/` | Game logs, and `launcher.log` |
