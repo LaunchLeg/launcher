@@ -22,6 +22,7 @@ Inside the settings folder:
 | `registries/` | A copy of each registry, so your games show offline |
 | `saves/` | Save backups |
 | `download-history.json` | The last downloads, for the **History** tab |
+| `new-games.json` | What the registries listed last, to mark what is new |
 | `logs/` | Game logs, and `launcher.log` |
 | `theme.css` | Your custom theme |
 

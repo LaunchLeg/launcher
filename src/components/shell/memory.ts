@@ -10,6 +10,7 @@ const browseMemory = {
 	hideLibrary: false,
 	mods: false,
 	playable: false,
+	fresh: false,
 	// Tags the games must have, all of them or any; none for any
 	tags: [] as string[],
 	tagMatch: "all" as TagMatch,

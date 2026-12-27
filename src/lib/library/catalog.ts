@@ -320,11 +320,15 @@ interface CatalogFilter {
 	tagMatch: TagMatch;
 	// Only games for this platform, "pc" for those without one; "" for any
 	platform: string;
+	// Only games that are new, or have a new version
+	fresh: boolean;
 }
 
 interface CatalogFacts {
 	inLibrary: ReadonlySet<string>;
 	playable: ReadonlySet<string>;
+	// By app id, see lib/library/fresh
+	fresh: Readonly<Record<string, unknown>>;
 }
 
 /**
@@ -366,6 +370,8 @@ const filterCatalog = (
 				filter.hideLibrary &&
 				offers.some(({ app }) => facts.inLibrary.has(app.id))
 			) &&
+			(!filter.fresh ||
+				offers.some(({ app }) => Object.hasOwn(facts.fresh, app.id))) &&
 			offers.some(({ app }) => isForPlatform(app.platform, filter.platform)) &&
 			hasTags(
 				offers.map(({ app }) => app),

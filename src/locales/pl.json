@@ -75,6 +75,7 @@
       "and": "i",
       "any_platform": "Wszystkie platformy",
       "clear": "Wyczyść filtry",
+      "fresh": "Nowe ({count})",
       "hide_library": "Ukryj gry z Twojej biblioteki",
       "match": "Gry muszą mieć",
       "match_all": "Wszystkie tagi",
@@ -93,6 +94,9 @@
     },
     "in_library": "W bibliotece",
     "index": "Przejdź do litery",
+    "mark_seen": "Oznacz wszystkie jako obejrzane",
+    "new": "Nowa",
+    "new_version": "Nowa wersja",
     "registries": "{count, plural, one {# rejestr} few {# rejestry} many {# rejestrów} other {# rejestru}}",
     "results_of": "{count} z {total, plural, one {# gry} few {# gier} many {# gier} other {# gry}}",
     "search": {

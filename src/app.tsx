@@ -29,6 +29,7 @@ import {
 } from "#components/settings/draft.js";
 import Accessibility from "#components/shell/accessibility.js";
 import ErrorBoundary from "#components/shell/errorScreen.js";
+import FreshGames from "#components/shell/fresh.js";
 import Palette from "#components/shell/palette.js";
 import { Taskbar, TrayMenu } from "#components/shell/tray.js";
 import { RememberGames } from "#components/shell/unlisted.js";
@@ -111,6 +112,7 @@ function Launcher() {
 							<LeaveSettingsDialog />
 							<GameCollectionsDialog />
 							<OwnGameDialog />
+							<FreshGames />
 							<SessionBackups />
 							<RememberGames />
 							<AuthorMode />

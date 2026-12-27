@@ -7,6 +7,7 @@ import {
 	RiFilter3Line,
 	RiPuzzle2Line,
 	RiSearchLine,
+	RiSparklingLine,
 	RiStackLine,
 } from "@remixicon/react";
 import {
@@ -39,6 +40,7 @@ import { openDialog } from "#components/ui/dialog.js";
 import Select from "#components/ui/select.js";
 import { useTagLabel } from "#components/ui/tags.js";
 import BRAND from "#lib/core/brand.js";
+import { markSeen, useFresh } from "#lib/data/fresh.js";
 import { PHASE_KEYS } from "#lib/download/work.js";
 import { hostOsName, hostVariants } from "#lib/instance/variants.js";
 import {
@@ -143,6 +145,8 @@ const Browse = () => {
 	const [hideLibrary, setHideLibrary] = useState(browseMemory.hideLibrary);
 	const [mods, setMods] = useState(browseMemory.mods);
 	const [playable, setPlayable] = useState(browseMemory.playable);
+	const [fresh, setFresh] = useState(browseMemory.fresh);
+	const freshIds = useFresh();
 	const [showFilters, setShowFilters] = useState(false);
 	const [chosenTags, setChosenTags] = useState(browseMemory.tags);
 	const [tagMatch, setTagMatchState] = useState(browseMemory.tagMatch);
@@ -243,6 +247,7 @@ const Browse = () => {
 						tags: listedTags,
 						tagMatch,
 						platform: listedPlatform,
+						fresh,
 					}
 				: {
 						query,
@@ -252,6 +257,7 @@ const Browse = () => {
 						tags: [],
 						tagMatch,
 						platform: "",
+						fresh: false,
 					},
 		[
 			tools,
@@ -263,11 +269,16 @@ const Browse = () => {
 			listedTags,
 			tagMatch,
 			listedPlatform,
+			fresh,
 		],
 	);
 	const facts = useMemo(
-		() => ({ inLibrary: libraryIds, playable: playableIds }),
-		[libraryIds, playableIds],
+		() => ({
+			inLibrary: libraryIds,
+			playable: playableIds,
+			fresh: freshIds,
+		}),
+		[libraryIds, playableIds, freshIds],
 	);
 	// Not again on every step of a download, which renders the page too
 	const filtered = useMemo(
@@ -295,7 +306,15 @@ const Browse = () => {
 		filter.playable,
 		filter.tags.length > 0,
 		!!filter.platform,
+		filter.fresh,
 	].filter(Boolean).length;
+	const freshCount = useMemo(
+		() =>
+			games.filter(({ offers }) =>
+				offers.some(({ app }) => Object.hasOwn(freshIds, app.id)),
+			).length,
+		[games, freshIds],
+	);
 	const byLetter =
 		!filter.query.trim() && sort === "name" && results.length >= LETTERS_FROM;
 	const groups = useMemo(
@@ -391,11 +410,13 @@ const Browse = () => {
 		browseMemory.hideLibrary = false;
 		browseMemory.mods = false;
 		browseMemory.playable = false;
+		browseMemory.fresh = false;
 		setTags([]);
 		choosePlatform("");
 		setHideLibrary(false);
 		setMods(false);
 		setPlayable(false);
+		setFresh(false);
 	};
 
 	// A card's badge: playing, downloading, in the library or not for here
@@ -415,6 +436,10 @@ const Browse = () => {
 						? t("library.status.queued")
 						: `${download.percent}%`}
 			</Badge>
+		) : Object.hasOwn(freshIds, appId) ? (
+			<Badge strong>
+				{freshIds[appId].length ? t("browse.new_version") : t("browse.new")}
+			</Badge>
 		) : inLibrary ? (
 			<Badge>
 				<RiCheckLine className="text-highlight" />
@@ -425,10 +450,10 @@ const Browse = () => {
 		) : undefined;
 
 	// The tools the search finds; the filters are the games'
-	// Tools have no tags or mods: those filters leave them out; the others
+	// Tools have no tags or mods, and aren't watched for news: those filters leave them out; the others
 	// apply to them as to games
 	const shownTools =
-		filter.tags.length > 0 || filter.mods
+		filter.tags.length > 0 || filter.mods || filter.fresh
 			? []
 			: toolList.filter((tool) => {
 					const id = toolApp(tool).id;
@@ -541,6 +566,17 @@ const Browse = () => {
 							)}
 						</button>
 						<div className={showFilters ? "contents" : "hidden @4xl:contents"}>
+							{(freshCount > 0 || fresh) && (
+								<Chip
+									label={t("browse.filter.fresh", { count: freshCount })}
+									icon={RiSparklingLine}
+									pressed={fresh}
+									onToggle={() => {
+										browseMemory.fresh = !fresh;
+										setFresh(!fresh);
+									}}
+								/>
+							)}
 							<Chip
 								label={t("browse.filter.hide_library")}
 								icon={RiEyeOffLine}
@@ -606,6 +642,12 @@ const Browse = () => {
 								</button>
 							)}
 						</div>
+						{fresh && freshCount > 0 && (
+							<Button variant="ghost" size="sm" onClick={() => markSeen()}>
+								<RiCheckLine />
+								{t("browse.mark_seen")}
+							</Button>
+						)}
 						<span className="grow" />
 						{/* The head shows how many there are; this, how many are left */}
 						{results.length !== games.length && (

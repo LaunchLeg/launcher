@@ -7,6 +7,7 @@
 - [Shortcuts](#shortcuts)
 - [Links](#links)
 - [Favourites and collections](#favourites-and-collections)
+- [What's new](#whats-new)
 - [Save backups](#save-backups)
 - [Games that open in a tool](#games-that-open-in-a-tool)
 - [Using a controller](#using-a-controller)
@@ -135,6 +136,14 @@ asks first, leaves your saves and the `user` folder alone, and puts your version
 when the download fails before any file was replaced. **Newer version available**
 shows on games whose installed version isn't the first one the registry lists;
 nothing updates by itself.
+
+## What's new
+
+In **Browse**, games and versions that appeared since you last looked are marked
+**New** and **New version**, and the **New** filter shows only them. The mark goes
+when you open the game, or with **Mark all as seen**. A registry you just added marks
+nothing. Point at a game to see its tags, its size when the registry gives it, and
+whether it has mods.
 
 ## Save backups
 

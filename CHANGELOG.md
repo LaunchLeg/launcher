@@ -20,8 +20,8 @@ can do now, not how it was done.
   remembers what you pick.
 - **Launching from the Library** no longer leaves it. The game's page opens only
   when there's something to answer or fix.
-- **Browse** shows a game's tags, size and mods when you point at it. In a narrow
-  window the filters are behind one button.
+- **Browse** marks new games and versions, and shows a game's tags, size and mods when
+  you point at it. In a narrow window the filters are behind one button.
 
 ## 1.0.0
 

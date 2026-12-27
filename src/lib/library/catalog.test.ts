@@ -331,6 +331,7 @@ describe("catalogue", () => {
 	const facts = {
 		inLibrary: new Set(["z"]),
 		playable: new Set(["z", "i"]),
+		fresh: { h: [] },
 	};
 	const none = {
 		query: "",
@@ -340,6 +341,7 @@ describe("catalogue", () => {
 		tags: [] as string[],
 		tagMatch: "all" as const,
 		platform: "",
+		fresh: false,
 	};
 
 	it("filters by search, library, mods and system", () => {
@@ -349,6 +351,7 @@ describe("catalogue", () => {
 		expect(ids({ hideLibrary: true })).toEqual(["i", "h"]);
 		expect(ids({ mods: true })).toEqual(["i"]);
 		expect(ids({ playable: true })).toEqual(["z", "i"]);
+		expect(ids({ fresh: true })).toEqual(["h"]);
 	});
 
 	it("keeps registry order, or sorts by name with prefix matches first", () => {
@@ -407,7 +410,11 @@ describe("catalogue", () => {
 			filterCatalog(
 				shared,
 				{ ...none, ...filter },
-				{ inLibrary: new Set(inLibrary), playable: new Set(playable) },
+				{
+					inLibrary: new Set(inLibrary),
+					playable: new Set(playable),
+					fresh: {},
+				},
 			).length === 1;
 		expect(found({ query: "who's" })).toBe(true);
 		expect(found({ query: "whos" })).toBe(true);

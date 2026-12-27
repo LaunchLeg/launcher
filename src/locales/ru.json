@@ -75,6 +75,7 @@
       "and": "и",
       "any_platform": "Все платформы",
       "clear": "Сбросить фильтры",
+      "fresh": "Новое ({count})",
       "hide_library": "Скрыть игры из библиотеки",
       "match": "Игры должны иметь",
       "match_all": "Все теги",
@@ -93,6 +94,9 @@
     },
     "in_library": "В библиотеке",
     "index": "Перейти к букве",
+    "mark_seen": "Отметить всё как просмотренное",
+    "new": "Новая",
+    "new_version": "Новая версия",
     "registries": "{count, plural, one {# реестр} few {# реестра} many {# реестров} other {# реестра}}",
     "results_of": "{count} из {total, plural, one {# игры} few {# игр} many {# игр} other {# игры}}",
     "search": {

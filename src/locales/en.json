@@ -75,6 +75,7 @@
       "and": "and",
       "any_platform": "All platforms",
       "clear": "Clear filters",
+      "fresh": "New ({count})",
       "hide_library": "Hide games in your library",
       "match": "Games need",
       "match_all": "All tags",
@@ -93,6 +94,9 @@
     },
     "in_library": "In library",
     "index": "Jump to letter",
+    "mark_seen": "Mark all as seen",
+    "new": "New",
+    "new_version": "New version",
     "registries": "{count, plural, one {# registry} other {# registries}}",
     "results_of": "{count} of {total, plural, one {# game} other {# games}}",
     "search": {
