@@ -15,6 +15,7 @@ use sha2::{Digest, Sha256};
 use zip::{write::SimpleFileOptions, CompressionMethod, ZipArchive, ZipWriter};
 
 use super::{
+    computer::Computer,
     failed,
     places::{no_base, restorable, Places, SaveFile, SaveRule, MAX_BYTES},
 };
@@ -36,6 +37,9 @@ const STAGED: &str = ".restoring";
 const MAX_NAME: usize = 80;
 /// A label file bigger than this is not one of ours
 const MAX_LABEL: u64 = 4096;
+/// Saves this much newer, in milliseconds, are newer: drives round the times
+/// of files differently
+const NEWER: u64 = 2000;
 
 /// Backups and restores run one at a time: two at once would name, compare
 /// and clean up over each other
@@ -88,6 +92,9 @@ struct Details {
     /// the same
     digest: String,
     files: Vec<DetailsFile>,
+    /// Where it was made; none in backups of version 1.0.0
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    computer: Option<Computer>,
 }
 
 /// What the player says of a backup, in a file beside it: the zip is never
@@ -144,6 +151,10 @@ pub struct Backup {
     /// What the player called it, "" for nothing
     pub name: String,
     pub locked: bool,
+    /// The other computer it was made on; none for this one's
+    pub computer: Option<String>,
+    /// When its newest file was changed, in milliseconds since 1970
+    pub saved: Option<u64>,
     #[serde(skip)]
     digest: String,
 }
@@ -197,6 +208,28 @@ impl<W: Write> Write for Hashed<'_, W> {
     }
 }
 
+/// Adds a file to what tells two backups apart, and copies it
+fn digest_file(
+    save: &SaveFile,
+    hash: &mut Sha256,
+    to: &mut impl Write,
+) -> Result<u64, CommandError> {
+    let mut reader = File::open(&save.path).map_err(|err| failed(&save.path, &err))?;
+    hash.update(save.name.as_bytes());
+    hash.update([0]);
+    let size =
+        io::copy(&mut reader, &mut Hashed { to, hash }).map_err(|err| failed(&save.path, &err))?;
+    hash.update(size.to_le_bytes());
+    Ok(size)
+}
+
+fn hex(hash: Sha256) -> String {
+    hash.finalize()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
 /// Writes `files` to a zip at `path`, and what it holds
 fn write_zip(
     path: &Path,
@@ -204,6 +237,7 @@ fn write_zip(
     instance: &str,
     reason: &str,
     created: u64,
+    computer: Option<&Computer>,
 ) -> Result<Details, CommandError> {
     let file = File::create(path).map_err(|err| failed(path, &err))?;
     let mut zip = ZipWriter::new(io::BufWriter::new(file));
@@ -211,23 +245,12 @@ fn write_zip(
     let mut hash = Sha256::new();
     let mut listed = Vec::with_capacity(files.len());
     for save in files {
-        let mut reader = File::open(&save.path).map_err(|err| failed(&save.path, &err))?;
         zip.start_file(
             &save.name,
             options.large_file(save.size >= u64::from(u32::MAX)),
         )
         .map_err(|err| zip_error(path, err))?;
-        hash.update(save.name.as_bytes());
-        hash.update([0]);
-        let size = io::copy(
-            &mut reader,
-            &mut Hashed {
-                to: &mut zip,
-                hash: &mut hash,
-            },
-        )
-        .map_err(|err| failed(&save.path, &err))?;
-        hash.update(size.to_le_bytes());
+        let size = digest_file(save, &mut hash, &mut zip)?;
         listed.push(DetailsFile {
             path: save.name.clone(),
             size,
@@ -238,12 +261,9 @@ fn write_zip(
         instance: instance.into(),
         reason: reason.into(),
         created,
-        digest: hash
-            .finalize()
-            .iter()
-            .map(|byte| format!("{byte:02x}"))
-            .collect(),
+        digest: hex(hash),
         files: listed,
+        computer: computer.cloned(),
     };
     let text = serde_json::to_vec(&details).map_err(|err| failed(path, &err.into()))?;
     zip.start_file(DETAILS, options)
@@ -296,11 +316,20 @@ impl Drop for StagingDir {
 /// A game's backups
 pub struct Store {
     dir: PathBuf,
+    computer: Option<Computer>,
 }
 
 impl Store {
     pub fn new(dir: PathBuf) -> Self {
-        Self { dir }
+        Self {
+            dir,
+            computer: None,
+        }
+    }
+
+    /// The computer its backups are made on
+    pub fn on(self, computer: Option<Computer>) -> Self {
+        Self { computer, ..self }
     }
 
     pub fn folder(&self) -> Result<PathBuf, CommandError> {
@@ -325,7 +354,7 @@ impl Store {
                 Some(Backup {
                     name: label.name,
                     locked: label.locked,
-                    ..backup_of(file, &details, entry.metadata().ok()?.len(), false)
+                    ..self.backup_of(file, &details, entry.metadata().ok()?.len(), false)
                 })
             })
             .collect();
@@ -366,7 +395,15 @@ impl Store {
             .unwrap_or_default()
             .max(before.first().map_or(0, |newest| newest.created + 1));
         let temp = self.dir.join(UNFINISHED);
-        let details = write_zip(&temp, files, instance, reason, created).inspect_err(|_| {
+        let details = write_zip(
+            &temp,
+            files,
+            instance,
+            reason,
+            created,
+            self.computer.as_ref(),
+        )
+        .inspect_err(|_| {
             let _ = fs::remove_file(&temp);
         })?;
         if let Some(same) = before
@@ -397,7 +434,39 @@ impl Store {
                 Err(error) => eprintln!("An old backup could not be deleted: {error}"),
             }
         }
-        Ok(Some(backup_of(file, &details, size, false)))
+        Ok(Some(self.backup_of(file, &details, size, false)))
+    }
+
+    /// Another computer's newest backup of the instance, when its saves were
+    /// changed after `files`, the ones here, and are not the same
+    pub fn newer_elsewhere(
+        &self,
+        files: &[SaveFile],
+        instance: &str,
+    ) -> Result<Option<Backup>, CommandError> {
+        if self.computer.is_none() {
+            return Ok(None);
+        }
+        let here = files
+            .iter()
+            .filter_map(|file| file.modified.and_then(millis))
+            .max();
+        let Some(newest) = self
+            .list()
+            .into_iter()
+            .filter(|backup| backup.instance_id == instance && backup.computer.is_some())
+            .max_by_key(|backup| backup.saved)
+        else {
+            return Ok(None);
+        };
+        if newest.saved.unwrap_or_default() <= here.map_or(0, |at| at + NEWER) {
+            return Ok(None);
+        }
+        let mut hash = Sha256::new();
+        for file in files {
+            digest_file(file, &mut hash, &mut io::sink())?;
+        }
+        Ok((hex(hash) != newest.digest).then_some(newest))
     }
 
     fn path_of(&self, file: &str) -> Result<PathBuf, CommandError> {
@@ -477,6 +546,28 @@ impl Store {
             fs::remove_file(&gone.path).map_err(|err| failed(&gone.path, &err))?;
         }
         Ok(())
+    }
+
+    fn backup_of(&self, file: String, details: &Details, size: u64, unchanged: bool) -> Backup {
+        let elsewhere = details.computer.as_ref().filter(|made_on| {
+            self.computer
+                .as_ref()
+                .is_some_and(|here| here.id != made_on.id)
+        });
+        Backup {
+            file,
+            instance_id: details.instance.clone(),
+            reason: details.reason.clone(),
+            created: details.created,
+            size,
+            files: details.files.len(),
+            unchanged,
+            name: String::new(),
+            locked: false,
+            computer: elsewhere.map(|computer| computer.name.clone()),
+            saved: details.files.iter().filter_map(|file| file.modified).max(),
+            digest: details.digest.clone(),
+        }
     }
 
     /// Unpacks a backup's files into `to`, under numbers for names
@@ -621,21 +712,6 @@ pub fn relocate(
     copied
 }
 
-fn backup_of(file: String, details: &Details, size: u64, unchanged: bool) -> Backup {
-    Backup {
-        file,
-        instance_id: details.instance.clone(),
-        reason: details.reason.clone(),
-        created: details.created,
-        size,
-        files: details.files.len(),
-        unchanged,
-        name: String::new(),
-        locked: false,
-        digest: details.digest.clone(),
-    }
-}
-
 /// Copies an unpacked file to where it belongs, beside the one there first,
 /// so a full disk leaves that one whole
 fn put_in_place(save: &Staged, places: &Places) -> Result<(), CommandError> {
@@ -727,6 +803,58 @@ mod tests {
         .unwrap();
         relocate(&from, &to, || Ok(())).unwrap();
         assert_eq!(moved.list().len(), 2);
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn finds_newer_saves_of_another_computer() {
+        let home = scratch("saves-elsewhere");
+        let (store, places, rules) = game(&home);
+        let computer = |name: &str| {
+            Some(Computer {
+                id: name.into(),
+                name: name.into(),
+            })
+        };
+        let here = store.on(computer("desk"));
+        let there = Store::new(here.dir.clone()).on(computer("deck"));
+        let slot = home.join("Documents/Game/slot1.sav");
+        let at = |seconds| {
+            for file in [&slot, &home.join("Documents/Game/deep/slot2.sav")] {
+                File::options()
+                    .write(true)
+                    .open(file)
+                    .unwrap()
+                    .set_modified(UNIX_EPOCH + Duration::from_secs(seconds))
+                    .unwrap();
+            }
+            places.scan(&rules).unwrap()
+        };
+        let newer = |files: &[SaveFile]| here.newer_elsewhere(files, "1.0").unwrap();
+
+        // Its own newer backup is not another's
+        here.backup(&at(9000), "1.0", "manual", 10, None).unwrap();
+        assert_eq!(newer(&at(1000)), None);
+
+        write(&slot, "further");
+        let made = there
+            .backup(&at(5000), "1.0", "session", 10, None)
+            .unwrap()
+            .unwrap();
+        assert_eq!(made.computer, None);
+        // The same saves, only with older times
+        assert_eq!(newer(&at(1000)), None);
+        write(&slot, "behind");
+        let found = newer(&at(1000)).unwrap();
+        assert_eq!(
+            (found.file, found.computer.as_deref()),
+            (made.file, Some("deck"))
+        );
+        assert_eq!(here.newer_elsewhere(&at(1000), "2.0").unwrap(), None);
+        // Played here since
+        assert_eq!(newer(&at(6000)), None);
+        // None here yet
+        assert!(newer(&[]).is_some());
         fs::remove_dir_all(home).unwrap();
     }
 
@@ -911,7 +1039,7 @@ mod tests {
             size: 3,
             modified: None,
         };
-        write_zip(&path, &[evil], "1.0", "manual", 1).unwrap();
+        write_zip(&path, &[evil], "1.0", "manual", 1, None).unwrap();
         assert_eq!(key("evil.zip", &rules), OTHER_PATHS);
         assert_eq!(read(home.join("Documents/Game/slot1.sav")), "now");
         fs::remove_dir_all(home).unwrap();

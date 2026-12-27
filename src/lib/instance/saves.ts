@@ -57,6 +57,10 @@ interface SaveBackup {
 	name: string;
 	// Never deleted to make room for a newer one
 	locked: boolean;
+	// The other computer it was made on; null for this one's
+	computer?: string | null;
+	// When its newest file was changed, in milliseconds since 1970
+	saved?: number | null;
 }
 
 /** A folder that may have a game's saves. */
@@ -67,6 +71,9 @@ interface SavesGuess {
 	// When a file in it last changed, in milliseconds since 1970
 	modified: number;
 }
+
+// A synced folder may fetch the backups first: a launch doesn't wait long
+const NEWER_TIMEOUT = 10_000;
 
 /** The saves there are now. */
 interface FoundSaves {
@@ -141,6 +148,31 @@ const guessSaves = (entry: LibraryEntry, names: string[]) =>
 		names,
 	});
 
+/**
+ * Another computer's backup with newer saves than there are here, in a
+ * backups folder they share. A folder that can't be read has none: the game
+ * starts all the same.
+ */
+const newerBackup = async (
+	request: SavesRequest,
+): Promise<SaveBackup | undefined> => {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		const found = await Promise.race([
+			invokeCommand<SaveBackup | null>("newer_save_backup", { request }),
+			new Promise<null>((resolve) => {
+				timer = setTimeout(() => resolve(null), NEWER_TIMEOUT);
+			}),
+		]);
+		return found ?? undefined;
+	} catch (err) {
+		console.warn("Looking for newer saves failed:", err);
+		return undefined;
+	} finally {
+		clearTimeout(timer);
+	}
+};
+
 /** Resolves with nothing when the game has no saves yet. */
 const backupSaves = async (
 	request: SavesRequest,
@@ -199,6 +231,7 @@ export {
 	KEEP_CHOICES,
 	labelBackup,
 	listBackups,
+	newerBackup,
 	registrySaves,
 	restoreBackup,
 	savesRequest,

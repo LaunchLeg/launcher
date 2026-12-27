@@ -621,6 +621,9 @@
     "move_instance": {
       "failed": "Nie udało się przenieść gry."
     },
+    "newer_save_backup": {
+      "failed": "Nie udało się sprawdzić, czy są nowsze zapisy."
+    },
     "open_path": {
       "failed": "Nie udało się otworzyć folderu lub pliku.",
       "missing": "{path} nie istnieje. Mógł zostać przeniesiony lub usunięty.",
@@ -1377,6 +1380,7 @@
       "moving": "Przenoszenie kopii...",
       "placeholder": "Własny folder launchera"
     },
+    "computer": "Z komputera {name}",
     "delete": "Usuń kopię",
     "delete_confirm": "Usunąć tę kopię na stałe?",
     "delete_from": "Usuń kopię z {date}",
@@ -1405,6 +1409,13 @@
     "made": "Utworzono kopię.",
     "name": "Nazwij kopię",
     "name_of": "Nazwa kopii z {date}",
+    "newer": {
+      "description": "W folderze kopii są zapisy z {date}, z komputera: {computer}. Tutejsze są starsze. Przed przywróceniem powstanie ich kopia.",
+      "keep": "Graj na tutejszych",
+      "restore": "Przywróć i graj",
+      "title": "Nowsze zapisy z innego komputera",
+      "unnamed": "bez nazwy"
+    },
     "on_change": {
       "hint": "Przed aktualizacją, sprawdzeniem plików i odinstalowaniem.",
       "label": "Kopia przed zmianami"

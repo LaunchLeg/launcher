@@ -159,6 +159,7 @@ pub fn run() {
             files::usage::find_leftovers,
             files::saves::find_saves,
             files::saves::guess_saves,
+            files::saves::newer_save_backup,
             files::saves::backup_saves,
             files::saves::list_save_backups,
             files::saves::restore_saves,

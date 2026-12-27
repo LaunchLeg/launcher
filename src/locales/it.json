@@ -621,6 +621,9 @@
     "move_instance": {
       "failed": "Impossibile spostare il gioco."
     },
+    "newer_save_backup": {
+      "failed": "Impossibile cercare salvataggi più recenti."
+    },
     "open_path": {
       "failed": "Impossibile aprire la cartella o il file.",
       "missing": "{path} non esiste. Potrebbe essere stato spostato o eliminato.",
@@ -1377,6 +1380,7 @@
       "moving": "Spostamento dei backup...",
       "placeholder": "La cartella del launcher"
     },
+    "computer": "Da {name}",
     "delete": "Elimina backup",
     "delete_confirm": "Eliminare definitivamente questo backup?",
     "delete_from": "Elimina il backup del {date}",
@@ -1405,6 +1409,13 @@
     "made": "Backup eseguito.",
     "name": "Dai un nome al backup",
     "name_of": "Nome del backup del {date}",
+    "newer": {
+      "description": "Nella cartella dei backup ci sono salvataggi del {date}, fatti su {computer}. Quelli qui sono più vecchi. Prima del ripristino ne viene fatto un backup.",
+      "keep": "Gioca con quelli qui",
+      "restore": "Ripristina e gioca",
+      "title": "Salvataggi più recenti su un altro computer",
+      "unnamed": "un altro computer"
+    },
     "on_change": {
       "hint": "Prima di aggiornare, verificare i file e disinstallare.",
       "label": "Backup prima delle modifiche"

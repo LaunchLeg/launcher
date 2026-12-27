@@ -93,6 +93,7 @@ const COMMANDS = [
 	"find_leftovers",
 	"find_saves",
 	"guess_saves",
+	"newer_save_backup",
 	"backup_saves",
 	"list_save_backups",
 	"restore_saves",

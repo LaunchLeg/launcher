@@ -19,6 +19,7 @@ import { scanRunning } from "#lib/launch/running.js";
 import { instanceExecutable } from "#lib/mods/core.js";
 import type { InstallFolder } from "#pages/apps/[appId]/instances/[instanceId]/hooks/folder.js";
 import type { InstallCheck } from "#pages/apps/[appId]/instances/[instanceId]/hooks/installCheck.js";
+import useNewerSaves from "#pages/apps/[appId]/instances/[instanceId]/hooks/newerSaves.js";
 import useToolOffer from "#pages/apps/[appId]/instances/[instanceId]/hooks/toolOffer.js";
 import useUmuOffer from "#pages/apps/[appId]/instances/[instanceId]/hooks/umuOffer.js";
 import { type DownloadOptions, isPending } from "#schema/download.js";
@@ -56,6 +57,7 @@ const usePlay = ({
 	const { backupBefore } = useSaves();
 	const { offerUmu, umuDialog } = useUmuOffer(onAsk);
 	const { offerTool, toolDialog } = useToolOffer(onAsk);
+	const { offerSaves, savesDialog } = useNewerSaves(appId, onAsk);
 
 	const { policyOf } = useUpdates();
 	// A launch brings the game's newer files first
@@ -147,6 +149,8 @@ const usePlay = ({
 		setPreparing(true);
 		setBusy(true);
 		try {
+			const entry = library.getEntry(appId, instanceId);
+			if (entry && !gameRunning && !(await offerSaves(entry))) return false;
 			await launchInstance({
 				appId,
 				instanceId,
@@ -271,6 +275,7 @@ const usePlay = ({
 		startUpdate,
 		umuDialog,
 		toolDialog,
+		savesDialog,
 	};
 };
 

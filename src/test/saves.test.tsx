@@ -80,3 +80,49 @@ test("finds a folder for the saves, and uses it once picked", async () => {
 	);
 	expect(backend.callsOf("find_saves")[0]?.request).toMatchObject({ folder });
 });
+
+test("asks before playing over another computer's newer saves", async () => {
+	const { screen, user, backend } = await renderApp(
+		"/apps/alpha/instances/main",
+		{
+			registry: {
+				...games,
+				apps: games.apps.map((app) => ({ ...app, saves: [{ path: "save" }] })),
+			},
+			files: installed("alpha"),
+			commands: {
+				start_game: () => "native",
+				newer_save_backup: () => ({
+					file: "deck.zip",
+					instanceId: "main",
+					reason: "session",
+					created: Date.UTC(2026, 11, 20),
+					saved: Date.UTC(2026, 11, 20),
+					size: 10,
+					files: 1,
+					unchanged: false,
+					name: "",
+					locked: false,
+					computer: "deck",
+				}),
+			},
+		},
+	);
+	const launch = await screen.findByRole("button", { name: "Launch" });
+	await user.click(launch);
+	expect(await screen.findByText(/made on deck/)).toBeTruthy();
+	// Closed: nothing starts, nothing is restored
+	await user.click(screen.getByRole("button", { name: "Close" }));
+	await waitFor(() => expect(launch).toHaveProperty("disabled", false));
+	expect(backend.callsOf("start_game")).toHaveLength(0);
+	expect(backend.callsOf("restore_saves")).toHaveLength(0);
+
+	await user.click(launch);
+	await user.click(
+		await screen.findByRole("button", { name: "Restore and play" }),
+	);
+	await waitFor(() => expect(backend.callsOf("start_game")).toHaveLength(1));
+	expect(backend.callsOf("restore_saves")).toMatchObject([
+		{ file: "deck.zip" },
+	]);
+});

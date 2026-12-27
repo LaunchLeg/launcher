@@ -98,8 +98,15 @@ const InstanceView = (target: LaunchTarget) => {
 		outdated,
 		variant,
 	});
-	const { busy, setBusy, gameStarting, startGame, umuDialog, toolDialog } =
-		play;
+	const {
+		busy,
+		setBusy,
+		gameStarting,
+		startGame,
+		umuDialog,
+		toolDialog,
+		savesDialog,
+	} = play;
 	const { linkArgs, setLinkArgs } = useLinkLaunch(appId, instanceId, startGame);
 
 	const mods = useModPicks({
@@ -182,6 +189,7 @@ const InstanceView = (target: LaunchTarget) => {
 					/>
 					{umuDialog}
 					{toolDialog}
+					{savesDialog}
 					<CancelDownloadDialog
 						id={CANCEL_DOWNLOAD_DIALOG}
 						game={instanceData.name ?? appData.name}

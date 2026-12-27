@@ -482,6 +482,8 @@ const SavesSection = ({
 										{[
 											backup.name && date,
 											reasonOf(backup),
+											backup.computer &&
+												t("saves.computer", { name: backup.computer }),
 											backup.instanceId !== entry.instanceId &&
 												t("version.label", { version: backup.instanceId }),
 											t("saves.files", { count: backup.files }),

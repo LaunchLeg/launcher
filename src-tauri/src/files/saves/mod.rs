@@ -6,6 +6,7 @@
 //! inside one of a few known folders (see `places`), never the whole of one,
 //! and links are not followed.
 
+mod computer;
 mod guess;
 mod places;
 mod store;
@@ -24,6 +25,7 @@ use crate::{
         process::{game_running, GameFile, ProcessScanner},
     },
 };
+use computer::this_computer;
 use guess::{guess, Guess};
 use places::{Places, SaveRule};
 use store::{relocate, Backup, Found, Store};
@@ -157,7 +159,12 @@ fn store(app: &tauri::AppHandle, app_id: &str) -> Result<Store, CommandError> {
         Some(folder) => reachable(folder)?,
         None => own_folder(app)?,
     };
-    Ok(Store::new(root.join(app_id)))
+    let computer = app
+        .path()
+        .app_local_data_dir()
+        .ok()
+        .and_then(|dir| this_computer(&dir));
+    Ok(Store::new(root.join(app_id)).on(computer))
 }
 
 /// What the backups take: all in the launcher's own folder, but only those of
@@ -223,6 +230,23 @@ pub async fn guess_saves(
     names: Vec<String>,
 ) -> Result<Vec<Guess>, CommandError> {
     blocking(move || Ok(guess(&request.places(&app)?, &names))).await
+}
+
+/// The newest backup another computer made, when it has newer saves than
+/// there are here. Only a folder the player picked can be shared.
+#[tauri::command]
+pub async fn newer_save_backup(
+    app: tauri::AppHandle,
+    request: SavesRequest,
+) -> Result<Option<Backup>, CommandError> {
+    if picked_folder(&app).is_none() {
+        return Ok(None);
+    }
+    blocking(move || {
+        let files = request.places(&app)?.scan(&request.rules())?;
+        store(&app, &request.app_id)?.newer_elsewhere(&files, &request.instance_id)
+    })
+    .await
 }
 
 /// Backs the saves up, keeping the newest `keep` backups of the instance.

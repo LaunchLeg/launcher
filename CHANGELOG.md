@@ -41,6 +41,8 @@ can do now, not how it was done.
 - **A mod the game needs to start:** pick its version right where you pick the mod.
 - **Finding saves:** when a registry doesn't say where a game's saves are, **Find
   folder** suggests some to pick from.
+- **Several computers:** with a synced backups folder, launching a game asks which
+  saves to use when another computer has newer ones.
 - **Starting the launcher** shows a loading screen instead of an empty window.
 
 ## 1.0.0
