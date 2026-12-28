@@ -69,7 +69,13 @@ describe("platforms", () => {
 		expect(platformName("pc")).toBe("PC");
 		expect(pickPlatforms([{ platform: "ps2" }, {}])).toEqual(["pc", "ps2"]);
 		expect(pickPlatforms([{ platform: "PC" }, {}])).toEqual([]);
-		expect(pickPlatforms([{ platform: "ps2" }])).toEqual(["ps2"]);
+		expect(pickPlatforms([{ platform: "ps2" }, { platform: "PS2" }])).toEqual(
+			[],
+		);
+		expect(pickPlatforms([{ platform: "ps3" }, { platform: "ps2" }])).toEqual([
+			"ps2",
+			"ps3",
+		]);
 	});
 });
 

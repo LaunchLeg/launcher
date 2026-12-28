@@ -53,13 +53,12 @@ const isForPlatform = (platform: string | undefined, picked: string) =>
 
 /**
  * The platforms to pick from for the apps: theirs, with PC first when some
- * are for one. None when all are, with nothing to tell apart.
+ * are for one. None when all are for the same, with nothing to tell apart.
  */
 const pickPlatforms = (apps: readonly { platform?: string }[]): string[] => {
 	const platforms = listPlatforms(apps).filter((platform) => !isPc(platform));
-	return platforms.length && apps.some(({ platform }) => isPc(platform))
-		? [PC, ...platforms]
-		: platforms;
+	if (apps.some(({ platform }) => isPc(platform))) platforms.unshift(PC);
+	return platforms.length > 1 ? platforms : [];
 };
 
 /**
