@@ -85,18 +85,21 @@ const LETTERS_FROM = 60;
 
 interface ChipProps {
 	label: string;
+	// In place of the label in a narrow window
+	short?: string;
 	icon: ComponentType<{ className?: string }>;
 	pressed: boolean;
 	onToggle: () => void;
 }
 
 // A filter that is on or off.
-const Chip = ({ label, icon: Icon, pressed, onToggle }: ChipProps) => (
+const Chip = ({ label, short, icon: Icon, pressed, onToggle }: ChipProps) => (
 	<button
 		type="button"
 		aria-pressed={pressed}
 		onClick={onToggle}
 		title={label}
+		aria-label={label}
 		className={`inline-flex h-9 shrink-0 cursor-pointer flex-row items-center gap-1.5 rounded-field border px-2.5 text-[13px] whitespace-nowrap transition-colors duration-150 ease-out-quint outline-none focus-visible:ring-2 focus-visible:ring-focus/60 @4xl:px-3 ${
 			pressed
 				? "border-focus/60 bg-tint-strong text-fg-strong"
@@ -106,7 +109,10 @@ const Chip = ({ label, icon: Icon, pressed, onToggle }: ChipProps) => (
 		<Icon
 			className={`size-4 shrink-0 ${pressed ? "text-highlight" : "text-fg-faint"}`}
 		/>
-		{label}
+		{short !== undefined && <span className="@4xl:hidden">{short}</span>}
+		<span className={short === undefined ? "" : "hidden @4xl:inline"}>
+			{label}
+		</span>
 	</button>
 );
 
@@ -538,9 +544,8 @@ const Browse = () => {
 			<PageHead
 				ref={headRef}
 				title={registry?.name ?? t("browse.all")}
-				count={
-					tools && results.length !== games.length ? undefined : games.length
-				}
+				count={games.length}
+				found={results.length}
 				description={registry?.description}
 				actions={
 					games.length > 0 && (
@@ -580,7 +585,7 @@ const Browse = () => {
 								]}
 								onChange={(id) => navigate(id ? `~/browse/${id}` : "~/browse")}
 								aria-label={t("browse.filter.registry")}
-								className="w-52 shrink-0"
+								className="max-w-52 min-w-0 grow basis-28"
 							/>
 						)}
 						{tools && (
@@ -597,12 +602,13 @@ const Browse = () => {
 										]}
 										onChange={choosePlatform}
 										aria-label={t("browse.filter.platform")}
-										className="w-44 shrink-0"
+										className="max-w-44 min-w-0 grow basis-28"
 									/>
 								)}
 								{(freshCount > 0 || fresh) && (
 									<Chip
 										label={t("browse.filter.fresh", { count: freshCount })}
+										short={String(freshCount)}
 										icon={RiSparklingLine}
 										pressed={fresh}
 										onToggle={() => {
@@ -613,6 +619,7 @@ const Browse = () => {
 								)}
 								<button
 									type="button"
+									title={t("browse.filter.title")}
 									aria-expanded={showFilters}
 									aria-controls={moreId}
 									onClick={() => setShowFilters(!showFilters)}
@@ -623,39 +630,15 @@ const Browse = () => {
 									}`}
 								>
 									<RiFilter3Line className="size-4 shrink-0" />
-									{t("browse.filter.title")}
+									<span className="sr-only @2xl:not-sr-only">
+										{t("browse.filter.title")}
+									</span>
 									{moreOn > 0 && (
 										<span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-pill bg-button-primary px-1 text-[11px] font-medium text-button-primary-fg tabular-nums">
 											{moreOn}
 										</span>
 									)}
 								</button>
-								{filtersOn > 0 && (
-									<button
-										type="button"
-										onClick={clearFilters}
-										className="inline-flex h-9 shrink-0 cursor-pointer flex-row items-center gap-1 rounded-button px-2.5 text-[13px] text-fg-subtle transition-colors duration-150 ease-out-quint outline-none hover:bg-tint-strong hover:text-fg focus-visible:ring-2 focus-visible:ring-focus/60"
-									>
-										<RiCloseLine className="size-4" />
-										{t("browse.filter.clear")}
-									</button>
-								)}
-								{fresh && freshCount > 0 && (
-									<Button variant="ghost" size="sm" onClick={() => markSeen()}>
-										<RiCheckLine />
-										{t("browse.mark_seen")}
-									</Button>
-								)}
-								<span className="grow" />
-								{/* In place of the head's count */}
-								{results.length !== games.length && (
-									<span className="shrink-0 text-[13px] text-fg-subtle tabular-nums">
-										{t("browse.results_of", {
-											count: results.length,
-											total: games.length,
-										})}
-									</span>
-								)}
 								<Select
 									value={sort}
 									options={sortOptions}
@@ -664,96 +647,115 @@ const Browse = () => {
 										setBrowseSort(value).catch(() => {});
 									}}
 									aria-label={t("browse.sort.label")}
-									className="w-40 shrink-0"
+									className="ml-auto max-w-40 min-w-0 grow basis-28"
 								/>
 							</>
 						)}
 					</div>
 				)}
-				{/* The filters used less often, behind the button */}
-				{tools && showFilters && (
+				{/* One row for what comes and goes, so the controls above stay in
+				    place: the filters used less often, behind their button, and what
+				    to do with those that are on */}
+				{tools && (showFilters || filtersOn > 0) && (
 					<div
 						id={moreId}
 						className="flex flex-row flex-wrap items-center gap-2 pr-10 pb-2.5 pl-6"
 					>
-						<Chip
-							label={t("browse.filter.hide_library")}
-							icon={RiEyeOffLine}
-							pressed={hideLibrary}
-							onToggle={() => {
-								browseMemory.hideLibrary = !hideLibrary;
-								setHideLibrary(!hideLibrary);
-							}}
-						/>
-						{anyMods && (
-							<Chip
-								label={t("browse.filter.mods")}
-								icon={RiPuzzle2Line}
-								pressed={mods}
-								onToggle={() => {
-									browseMemory.mods = !mods;
-									setMods(!mods);
-								}}
-							/>
-						)}
-						<Chip
-							label={t("browse.filter.playable")}
-							icon={RiComputerLine}
-							pressed={playable}
-							onToggle={() => {
-								browseMemory.playable = !playable;
-								setPlayable(!playable);
-							}}
-						/>
-						{tags.length > 0 && (
-							<TagFilter
-								tags={tags}
-								selected={listedTags}
-								match={tagMatch}
-								counts={tagCounts}
-								onChange={setTags}
-								onMatchChange={setTagMatch}
-							/>
-						)}
-					</div>
-				)}
-				{/* The tags asked for, joined by how they combine */}
-				{tools && listedTags.length > 0 && (
-					<div className="flex flex-row flex-wrap items-center gap-1.5 pr-10 pb-2.5 pl-6 text-[13px]">
-						<span className="pr-0.5 text-fg-subtle">
-							{t("browse.filter.tagged")}
-						</span>
-						{listedTags.map((listed, index) => (
-							<span key={listed} className="contents">
-								{index > 0 && (
-									<span className="text-xs text-fg-faint">
-										{t(
-											tagMatch === "all"
-												? "browse.filter.and"
-												: "browse.filter.or",
-										)}
-									</span>
+						{showFilters && (
+							<>
+								<Chip
+									label={t("browse.filter.hide_library")}
+									icon={RiEyeOffLine}
+									pressed={hideLibrary}
+									onToggle={() => {
+										browseMemory.hideLibrary = !hideLibrary;
+										setHideLibrary(!hideLibrary);
+									}}
+								/>
+								{anyMods && (
+									<Chip
+										label={t("browse.filter.mods")}
+										icon={RiPuzzle2Line}
+										pressed={mods}
+										onToggle={() => {
+											browseMemory.mods = !mods;
+											setMods(!mods);
+										}}
+									/>
 								)}
-								<span className="inline-flex h-7 flex-row items-center gap-0.5 rounded-tag border border-line-overlay bg-tint-strong pr-0.5 pl-2.5 text-fg">
-									{tagLabel(listed)}
-									<button
-										type="button"
-										onClick={() =>
-											setTags(listedTags.filter((other) => other !== listed))
-										}
-										aria-label={t("browse.filter.remove", {
-											name: tagLabel(listed),
-										})}
-										title={t("browse.filter.remove", {
-											name: tagLabel(listed),
-										})}
-										className="flex size-6 cursor-pointer items-center justify-center rounded-tag text-fg-faint transition-colors duration-150 ease-out-quint outline-none hover:bg-tint-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-focus/60"
-									>
-										<RiCloseLine className="size-3.5" />
-									</button>
+								<Chip
+									label={t("browse.filter.playable")}
+									icon={RiComputerLine}
+									pressed={playable}
+									onToggle={() => {
+										browseMemory.playable = !playable;
+										setPlayable(!playable);
+									}}
+								/>
+								{tags.length > 0 && (
+									<TagFilter
+										tags={tags}
+										selected={listedTags}
+										match={tagMatch}
+										counts={tagCounts}
+										onChange={setTags}
+										onMatchChange={setTagMatch}
+									/>
+								)}
+							</>
+						)}
+						{listedTags.length > 0 && (
+							<div className="flex flex-row flex-wrap items-center gap-1.5 text-[13px]">
+								<span className="pr-0.5 text-fg-subtle">
+									{t("browse.filter.tagged")}
 								</span>
-							</span>
-						))}
+								{listedTags.map((listed, index) => (
+									<span key={listed} className="contents">
+										{index > 0 && (
+											<span className="text-xs text-fg-faint">
+												{t(
+													tagMatch === "all"
+														? "browse.filter.and"
+														: "browse.filter.or",
+												)}
+											</span>
+										)}
+										<span className="inline-flex h-7 flex-row items-center gap-0.5 rounded-tag border border-line-overlay bg-tint-strong pr-0.5 pl-2.5 text-fg">
+											{tagLabel(listed)}
+											<button
+												type="button"
+												onClick={() =>
+													setTags(
+														listedTags.filter((other) => other !== listed),
+													)
+												}
+												aria-label={t("browse.filter.remove", {
+													name: tagLabel(listed),
+												})}
+												title={t("browse.filter.remove", {
+													name: tagLabel(listed),
+												})}
+												className="flex size-6 cursor-pointer items-center justify-center rounded-tag text-fg-faint transition-colors duration-150 ease-out-quint outline-none hover:bg-tint-hover hover:text-fg focus-visible:ring-2 focus-visible:ring-focus/60"
+											>
+												<RiCloseLine className="size-3.5" />
+											</button>
+										</span>
+									</span>
+								))}
+							</div>
+						)}
+						{fresh && freshCount > 0 && (
+							<Button variant="ghost" size="sm" onClick={() => markSeen()}>
+								<RiCheckLine />
+								{t("browse.mark_seen")}
+							</Button>
+						)}
+						{filtersOn > 0 && (
+							<Button variant="ghost" size="sm" onClick={clearFilters}>
+								<RiCloseLine />
+								{t("browse.filter.clear")}
+							</Button>
+						)}
 					</div>
 				)}
 			</PageHead>

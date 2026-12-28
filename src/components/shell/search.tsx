@@ -48,7 +48,7 @@ const SearchField = ({
 	}, [shortcut]);
 
 	return (
-		<div className={`shrink-0 ${className}`}>
+		<div className={`min-w-32 ${className}`}>
 			<TextInput
 				ref={ref}
 				type="search"

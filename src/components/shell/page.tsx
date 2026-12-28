@@ -25,6 +25,8 @@ const ShellPage = ({ children, scrollRef, ...sidebar }: ShellPageProps) => (
 interface PageHeadProps {
 	title: ReactNode;
 	count?: number;
+	// How many of them are shown, when a search or filter leaves some out
+	found?: number;
 	description?: ReactNode;
 	// Search and sorting, on the right
 	actions?: ReactNode;
@@ -37,6 +39,7 @@ interface PageHeadProps {
 const PageHead = ({
 	title,
 	count,
+	found = count,
 	description,
 	actions,
 	children,
@@ -48,9 +51,10 @@ const PageHead = ({
 			ref={ref}
 			className="sticky top-0 z-20 shrink-0 border-b border-line bg-canvas"
 		>
-			<div className="flex min-h-14 flex-row flex-wrap items-center gap-x-4 gap-y-2 py-2 pr-10 pl-6">
-				<div className="flex min-w-0 grow flex-row items-baseline gap-3">
-					<h1 className="type-heading shrink-0 text-xl text-fg-strong">
+			<div className="flex min-h-14 flex-row flex-wrap items-center @xl:flex-nowrap gap-x-4 gap-y-2 py-2 pr-10 pl-6">
+				{/* The actions narrow first, and a long title is cut before they wrap */}
+				<div className="flex min-w-32 grow basis-0 flex-row items-baseline gap-3">
+					<h1 className="min-w-0 truncate type-heading text-xl text-fg-strong">
 						{title}
 					</h1>
 					{count !== undefined && (
@@ -58,17 +62,19 @@ const PageHead = ({
 							className="shrink-0 text-[13px] text-fg-faint tabular-nums"
 							title={t("library.count", { count })}
 						>
-							{count}
+							{found === undefined || found === count
+								? count
+								: t("browse.results_of", { count: found, total: count })}
 						</span>
 					)}
 					{description && (
-						<span className="min-w-0 truncate text-[13px] text-fg-subtle">
+						<span className="hidden min-w-0 shrink-[999] truncate text-[13px] text-fg-subtle @4xl:inline">
 							{description}
 						</span>
 					)}
 				</div>
 				{actions && (
-					<div className="flex max-w-full min-w-0 flex-row flex-wrap items-center gap-x-4 gap-y-2">
+					<div className="flex max-w-full min-w-0 flex-row flex-wrap items-center gap-2 @xl:flex-nowrap">
 						{actions}
 					</div>
 				)}
