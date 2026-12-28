@@ -22,14 +22,11 @@ import {
 import { useTranslations } from "use-intl";
 import { Redirect, useParams } from "wouter";
 import AddRegistryDialog from "#components/dialogs/addRegistry.js";
+import { useLibraryGames } from "#components/providers/libraryGames.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { Badge, CardGrid, GameCard } from "#components/shell/card.js";
 import useGameMenu from "#components/shell/gameMenu.js";
-import {
-	gameHref,
-	useLibraryGames,
-	useWithoutBrowse,
-} from "#components/shell/games.js";
+import { gameHref, useWithoutBrowse } from "#components/shell/games.js";
 import { LazyCardGrid, LazyCards } from "#components/shell/lazyGrid.js";
 import browseMemory from "#components/shell/memory.js";
 import { RegistryNotices } from "#components/shell/notices.js";

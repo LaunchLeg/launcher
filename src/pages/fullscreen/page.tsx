@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useTranslations } from "use-intl";
 import { Link } from "wouter";
+import { useLibraryGames } from "#components/providers/libraryGames.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { useFullscreenSettings } from "#components/settings/fullscreen.js";
 import { Badge } from "#components/shell/card.js";
@@ -17,11 +18,7 @@ import {
 	FullscreenFrame,
 	fullscreenHref,
 } from "#components/shell/fullscreen.js";
-import {
-	useLibraryGames,
-	usePlayTime,
-	useTimeAgo,
-} from "#components/shell/games.js";
+import { usePlayTime, useTimeAgo } from "#components/shell/games.js";
 import { LazyCardGrid, LazyCards } from "#components/shell/lazyGrid.js";
 import { fullscreenMemory } from "#components/shell/memory.js";
 import { EmptyState } from "#components/shell/page.js";

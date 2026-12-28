@@ -30,6 +30,7 @@ import { openOwnGame } from "#components/dialogs/ownGame.js";
 import { canPause } from "#components/download/state.js";
 import { useDownload } from "#components/providers/download.js";
 import { useLibrary } from "#components/providers/library.js";
+import { useLibraryGames } from "#components/providers/libraryGames.js";
 import { useDeepLinks } from "#components/providers/links.js";
 import {
 	useProvidersInUse,
@@ -38,7 +39,7 @@ import {
 import { useUpdates } from "#components/providers/updates.js";
 import { goToLabel } from "#components/settings/goTo.js";
 import { FULLSCREEN, hasFullscreen } from "#components/shell/fullscreen.js";
-import { gameHref, useLibraryGames } from "#components/shell/games.js";
+import { gameHref } from "#components/shell/games.js";
 import Dialog, { closeDialog, openDialog } from "#components/ui/dialog.js";
 import { TextInput } from "#components/ui/field.js";
 import BRAND from "#lib/core/brand.js";

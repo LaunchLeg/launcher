@@ -25,16 +25,13 @@ import { Link } from "wouter";
 import { WhatsNewButton } from "#components/dialogs/whatsNew.js";
 import { useDownload } from "#components/providers/download.js";
 import { useLibrary } from "#components/providers/library.js";
+import { useLibraryGames } from "#components/providers/libraryGames.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { useRunning } from "#components/providers/running.js";
 import { useUpdates } from "#components/providers/updates.js";
 import AuthorStatus from "#components/shell/authorStatus.js";
 import useGameMenu from "#components/shell/gameMenu.js";
-import {
-	gameHref,
-	listedInstances,
-	useLibraryGames,
-} from "#components/shell/games.js";
+import { gameHref, listedInstances } from "#components/shell/games.js";
 import LauncherUpdate from "#components/shell/launcherUpdate.js";
 import { openPalette } from "#components/shell/palette.js";
 import useShelf from "#components/shell/shelf.js";

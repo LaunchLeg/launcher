@@ -22,6 +22,7 @@ import PlayHistoryDialog, {
 	openPlayHistory,
 } from "#components/dialogs/playHistory.js";
 import { useLibrary } from "#components/providers/library.js";
+import { useLibraryGames } from "#components/providers/libraryGames.js";
 import { useDeepLinks } from "#components/providers/links.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { useUpdates } from "#components/providers/updates.js";
@@ -33,12 +34,7 @@ import CollectionFilters, {
 } from "#components/shell/collections.js";
 import { FULLSCREEN, hasFullscreen } from "#components/shell/fullscreen.js";
 import useGameMenu from "#components/shell/gameMenu.js";
-import {
-	gameHref,
-	useLibraryGames,
-	usePlayTime,
-	useTimeAgo,
-} from "#components/shell/games.js";
+import { gameHref, usePlayTime, useTimeAgo } from "#components/shell/games.js";
 import browseMemory, { libraryMemory } from "#components/shell/memory.js";
 import { EmptyState, PageHead, ShellPage } from "#components/shell/page.js";
 import SearchField from "#components/shell/search.js";

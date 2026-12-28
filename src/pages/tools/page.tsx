@@ -9,11 +9,12 @@ import {
 import { type ReactNode, useState } from "react";
 import { useTranslations } from "use-intl";
 import { Link } from "wouter";
+import { useLibraryGames } from "#components/providers/libraryGames.js";
 import { useDeepLinks } from "#components/providers/links.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { useUpdates } from "#components/providers/updates.js";
 import useGameMenu from "#components/shell/gameMenu.js";
-import { gameHref, useLibraryGames } from "#components/shell/games.js";
+import { gameHref } from "#components/shell/games.js";
 import { EmptyState, PageHead, ShellPage } from "#components/shell/page.js";
 import SearchField from "#components/shell/search.js";
 import { useToolGames } from "#components/shell/tools.js";

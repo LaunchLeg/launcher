@@ -19,6 +19,7 @@ import { AuthorMode } from "#components/providers/author.js";
 import { DownloadProvider } from "#components/providers/download.js";
 import { GuideProvider } from "#components/providers/guide.js";
 import { LibraryProvider, useLibrary } from "#components/providers/library.js";
+import { LibraryGamesProvider } from "#components/providers/libraryGames.js";
 import { DeepLinkProvider } from "#components/providers/links.js";
 import {
 	RegistryProvider,
@@ -151,65 +152,70 @@ function Launcher() {
 											<Taskbar />
 											<UpdatesProvider>
 												<DeepLinkProvider>
-													<Accessibility />
-													<TrayMenu />
-													<StartFailedDialog />
-													<MoveGamesDialog />
-													{/* After the one it is opened from */}
-													<LogDialog />
-													<WhatsNewDialog />
-													<FileDrop />
-													<FullscreenWindow />
-													<WelcomeDialog />
-													<Palette />
-													{/* The right-click menu of games and tools */}
-													<ContextMenuProvider>
-														<BackgroundLaunches />
-														<Switch>
-															<Route path="/">
-																<Redirect to="/apps" />
-															</Route>
-															<Route path="/apps" nest>
-																<Route path="/" component={Apps} />
-																<Route path="/:appId" nest>
-																	<Route path="/" component={AppInfo} />
-																	<Route path="/instances" nest>
-																		<Route path="/:instanceId" nest>
-																			<Route path="/">
-																				<Instance />
+													<LibraryGamesProvider>
+														<Accessibility />
+														<TrayMenu />
+														<StartFailedDialog />
+														<MoveGamesDialog />
+														{/* After the one it is opened from */}
+														<LogDialog />
+														<WhatsNewDialog />
+														<FileDrop />
+														<FullscreenWindow />
+														<WelcomeDialog />
+														<Palette />
+														{/* The right-click menu of games and tools */}
+														<ContextMenuProvider>
+															<BackgroundLaunches />
+															<Switch>
+																<Route path="/">
+																	<Redirect to="/apps" />
+																</Route>
+																<Route path="/apps" nest>
+																	<Route path="/" component={Apps} />
+																	<Route path="/:appId" nest>
+																		<Route path="/" component={AppInfo} />
+																		<Route path="/instances" nest>
+																			<Route path="/:instanceId" nest>
+																				<Route path="/">
+																					<Instance />
+																				</Route>
+																				<Route
+																					path="/settings/:section?"
+																					component={InstanceSettings}
+																				/>
 																			</Route>
-																			<Route
-																				path="/settings/:section?"
-																				component={InstanceSettings}
-																			/>
 																		</Route>
 																	</Route>
 																</Route>
-															</Route>
-															<Route path="/library" component={Library} />
-															<Route
-																path="/fullscreen"
-																component={Fullscreen}
-															/>
-															<Route path="/fullscreen/:appId/:instanceId">
-																<Instance fullscreen />
-															</Route>
-															<Route path="/tools" component={Tools} />
-															<Route
-																path="/browse/:registryId?"
-																component={Browse}
-															/>
-															{/* Downloads and Launcher without an instance */}
-															<Route
-																path="/settings/:section?"
-																component={LauncherSettings}
-															/>
-															<Route path="/developer" component={Developer} />
-															<Route>
-																<Redirect to="/apps" />
-															</Route>
-														</Switch>
-													</ContextMenuProvider>
+																<Route path="/library" component={Library} />
+																<Route
+																	path="/fullscreen"
+																	component={Fullscreen}
+																/>
+																<Route path="/fullscreen/:appId/:instanceId">
+																	<Instance fullscreen />
+																</Route>
+																<Route path="/tools" component={Tools} />
+																<Route
+																	path="/browse/:registryId?"
+																	component={Browse}
+																/>
+																{/* Downloads and Launcher without an instance */}
+																<Route
+																	path="/settings/:section?"
+																	component={LauncherSettings}
+																/>
+																<Route
+																	path="/developer"
+																	component={Developer}
+																/>
+																<Route>
+																	<Redirect to="/apps" />
+																</Route>
+															</Switch>
+														</ContextMenuProvider>
+													</LibraryGamesProvider>
 												</DeepLinkProvider>
 											</UpdatesProvider>
 										</DownloadProvider>

@@ -1,10 +1,11 @@
 import { useTranslations } from "use-intl";
 import { Link, useLocation } from "wouter";
+import { useLibraryGames } from "#components/providers/libraryGames.js";
 import {
 	fullscreenHref,
 	useInFullscreen,
 } from "#components/shell/fullscreen.js";
-import { gameHref, useLibraryGames } from "#components/shell/games.js";
+import { gameHref } from "#components/shell/games.js";
 import Choices, { tileEdge } from "#components/ui/choices.js";
 import { closeDialog } from "#components/ui/dialog.js";
 import { bytesToSize } from "#lib/core/utils.js";

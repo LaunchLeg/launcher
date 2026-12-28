@@ -1,11 +1,8 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { useTranslations } from "use-intl";
+import { useLibraryGames } from "#components/providers/libraryGames.js";
 import { FullscreenFrame } from "#components/shell/fullscreen.js";
-import {
-	useLibraryGames,
-	usePlayTime,
-	useTimeAgo,
-} from "#components/shell/games.js";
+import { usePlayTime, useTimeAgo } from "#components/shell/games.js";
 import { bytesToSize } from "#lib/core/utils.js";
 import type { LaunchTarget } from "#lib/launch/instance.js";
 import type { GameOffer } from "#lib/library/groups.js";

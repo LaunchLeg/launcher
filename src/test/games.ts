@@ -42,6 +42,45 @@ const torrentGames = {
 	],
 };
 
+/**
+ * What real registries bring and plain test data doesn't: letters outside
+ * ASCII, a long name, brackets in an image's address, several versions, and
+ * an installed one ("0.9") the registry no longer lists.
+ */
+const awkward = {
+	...games,
+	apps: [
+		{
+			...game("alpha", "Łódź (Żółta) - Edycja Kolekcjonerska Zażółć Gęślą", []),
+			assets: {
+				logo: "https://files.example.com/logo (1).png",
+				background: "https://files.example.com/tło (1).jpg",
+				card: "https://files.example.com/cover (1).jpg",
+			},
+			instances: ["3.0", "2.0", "1.0"].map((version) => ({
+				version,
+				tasks: [https(`alpha/${version}`)],
+			})),
+		},
+		...games.apps.slice(1),
+	],
+};
+
+/** The library's file of an installed version of its first game. */
+const awkwardInstalled = (version: string, settings: object = {}) => ({
+	[`C:\\Config\\library\\alpha\\${version}.json`]: {
+		appId: "alpha",
+		instanceId: version,
+		appName: awkward.apps[0].name,
+		os: "windows",
+		installPath: `C:\\Gry (moje)\\Łódź\\${version}`,
+		status: "installed",
+		startFile: "Game.exe",
+		...settings,
+	},
+	[`C:\\Gry (moje)\\Łódź\\${version}\\Game.exe`]: "game",
+});
+
 const folderOf = (appId: string) => `C:\\Games\\${appId}\\main`;
 
 /** The library's file of an installed game, for the `files` of renderApp. */
@@ -59,4 +98,4 @@ const installed = (appId: string, settings: object = {}) => ({
 	[`${folderOf(appId)}\\Game.exe`]: "game",
 });
 
-export { folderOf, games, installed, torrentGames };
+export { awkward, awkwardInstalled, folderOf, games, installed, torrentGames };

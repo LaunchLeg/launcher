@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl";
 import { canPause } from "#components/download/state.js";
 import { useDownload } from "#components/providers/download.js";
+import { useLibraryGames } from "#components/providers/libraryGames.js";
 import { useDeepLinks } from "#components/providers/links.js";
-import { useLibraryGames } from "#components/shell/games.js";
 import { sortLibrary } from "#lib/library/catalog.js";
 import {
 	showTaskbarProgress,

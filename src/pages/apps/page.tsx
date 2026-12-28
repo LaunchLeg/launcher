@@ -1,6 +1,7 @@
 import { Redirect } from "wouter";
+import { useLibraryGames } from "#components/providers/libraryGames.js";
 import { useRegistry } from "#components/providers/registry.js";
-import { gameHref, useLibraryGames } from "#components/shell/games.js";
+import { gameHref } from "#components/shell/games.js";
 import BRAND from "#lib/core/brand.js";
 import { openingApp } from "#lib/library/catalog.js";
 
