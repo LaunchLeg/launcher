@@ -71,7 +71,7 @@ launcher asks for one that **owns the game**. Free downloads need none.
 
 The sign-in is only used to download game files, and is
 [kept on your computer](files-and-privacy.md#steam-sign-ins). Sign in or out any
-time in **Launcher settings → Steam**.
+time in **Launcher settings → Downloads → Steam**.
 
 ## Using files you already have
 
@@ -128,7 +128,7 @@ If you don't trust the registry, say no.
 - **One game:** pick another **Install folder** in **Settings → Instance**, then
   **Move them there**. If you already moved the files yourself, choose **Only
   change the folder**.
-- **Several games:** **Launcher settings → Move installed games**.
+- **Several games:** **Launcher settings → Downloads → Move installed games**.
 
 Saves and mods inside the folder go along, and shortcuts keep working. The old
 folder is deleted only once everything has arrived, so stopping halfway leaves

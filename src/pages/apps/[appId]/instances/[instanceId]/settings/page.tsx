@@ -185,7 +185,11 @@ const SettingsScreen = () => {
 				)}
 				{active === "storage" && <StorageSettings />}
 				{active === "downloads" && (
-					<DownloadsSettings onSettings={() => select("launcher")} />
+					<DownloadsSettings
+						onSettings={() =>
+							setLocation("/settings/launcher?tab=downloads", { replace: true })
+						}
+					/>
 				)}
 			</SettingsBody>
 		</InstanceLayout>

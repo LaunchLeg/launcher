@@ -20,7 +20,7 @@ const AuthorStatus = ({ compact = false }: { compact?: boolean }) => {
 	});
 	return (
 		<Link
-			to="~/settings/launcher"
+			to="~/settings/launcher?tab=registries"
 			title={`${t("author.label")}: ${label}`}
 			aria-label={compact ? `${t("author.label")}: ${label}` : undefined}
 			className={buttonClass(

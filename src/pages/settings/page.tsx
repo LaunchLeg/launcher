@@ -58,7 +58,9 @@ const LauncherSettingsScreen = () => {
 					{section === "downloads" && (
 						<DownloadsSettings
 							onSettings={() =>
-								setLocation("~/settings/launcher", { replace: true })
+								setLocation("~/settings/launcher?tab=downloads", {
+									replace: true,
+								})
 							}
 						/>
 					)}

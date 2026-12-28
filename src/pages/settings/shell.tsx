@@ -170,6 +170,9 @@ interface SettingsBodyProps {
 	children: ReactNode;
 }
 
+// Fewer groups than this need no index or search
+const INDEX_FROM = 3;
+
 interface IndexEntry {
 	section: HTMLElement;
 	title: string;
@@ -178,7 +181,8 @@ interface IndexEntry {
 /**
  * The groups of a long settings page and which one it shows. It reads the
  * page's titled cards (SettingsSection), so it follows groups that come and
- * go.
+ * go. A closed tab's are left out, but count for whether to offer the search,
+ * which finds settings on every tab.
  */
 const useSectionIndex = (
 	section: SettingsSection,
@@ -187,6 +191,7 @@ const useSectionIndex = (
 ) => {
 	const [entries, setEntries] = useState<IndexEntry[]>([]);
 	const [current, setCurrent] = useState(0);
+	const [total, setTotal] = useState(0);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: each section brings a page of its own
 	useEffect(() => {
@@ -194,12 +199,14 @@ const useSectionIndex = (
 		const scroller = scrollRef.current;
 		if (!content || !scroller) return;
 		let frame = 0;
+		const all = () => [
+			...content.querySelectorAll<HTMLElement>(
+				"section[data-settings-section]",
+			),
+		];
 		const read = () =>
-			[
-				...content.querySelectorAll<HTMLElement>(
-					"section[data-settings-section]",
-				),
-			]
+			all()
+				.filter((section) => !section.closest("[hidden]"))
 				.map((section) => ({
 					section,
 					title: section.querySelector("h2")?.textContent?.trim() ?? "",
@@ -226,6 +233,7 @@ const useSectionIndex = (
 			frame = requestAnimationFrame(() => {
 				list = read();
 				setEntries(list);
+				setTotal(all().length);
 				setCurrent(locate(list));
 			});
 		};
@@ -235,7 +243,11 @@ const useSectionIndex = (
 		};
 		update();
 		const observer = new MutationObserver(update);
-		observer.observe(content, { childList: true, subtree: true });
+		observer.observe(content, {
+			childList: true,
+			subtree: true,
+			attributeFilter: ["hidden"],
+		});
 		scroller.addEventListener("scroll", onScroll, { passive: true });
 		return () => {
 			cancelAnimationFrame(frame);
@@ -245,7 +257,11 @@ const useSectionIndex = (
 	}, [section, scrollRef, contentRef]);
 
 	// A short page needs no index
-	return { entries: entries.length < 3 ? [] : entries, current };
+	return {
+		entries: entries.length < INDEX_FROM ? [] : entries,
+		current,
+		searchable: total >= INDEX_FROM,
+	};
 };
 
 const jumpTo = (entry: IndexEntry | undefined) =>
@@ -255,7 +271,7 @@ const jumpTo = (entry: IndexEntry | undefined) =>
 const SectionIndex = ({
 	entries,
 	current,
-}: ReturnType<typeof useSectionIndex>) => {
+}: Pick<ReturnType<typeof useSectionIndex>, "entries" | "current">) => {
 	const t = useTranslations();
 	if (!entries.length) return null;
 	return (
@@ -314,7 +330,7 @@ const SettingsBody = ({ section, inGame, children }: SettingsBodyProps) => {
 							className="ml-auto w-44 shrink-0 @min-[72rem]:hidden"
 						/>
 					)}
-					{index.entries.length > 0 && (
+					{index.searchable && (
 						<SettingsSearch key={section} content={contentRef} />
 					)}
 				</div>
@@ -333,7 +349,7 @@ const SettingsBody = ({ section, inGame, children }: SettingsBodyProps) => {
 					>
 						{children}
 					</div>
-					<SectionIndex {...index} />
+					<SectionIndex entries={index.entries} current={index.current} />
 				</div>
 			</div>
 		</div>

@@ -12,31 +12,34 @@ const sizes: Record<string, number> = {
 
 test("shows what takes space, and deletes only what was picked and confirmed", async () => {
 	let unlisted = "";
-	const { screen, user, backend } = await renderApp("/settings/launcher", {
-		registry: games,
-		files: {
-			...installed("alpha"),
-			...installed("beta", { status: "incomplete", createdFolder: true }),
-		},
-		commands: {
-			folder_sizes: ({ dirs }) =>
-				(dirs as string[]).map((dir) => sizes[dir] ?? null),
-			disk_usage: () => ({
-				installedMods: GB,
-				keptMods: GB,
-				saveBackups: 0,
-				cache: 0,
-				logs: 0,
-			}),
-			// As if there was a folder where Gamma would go
-			find_leftovers: ({ candidates }) => {
-				unlisted =
-					(candidates as string[]).find((dir) => dir.includes("gamma")) ?? "";
-				return [{ path: unlisted, bytes: 3 * GB }];
+	const { screen, user, backend } = await renderApp(
+		"/settings/launcher?tab=downloads",
+		{
+			registry: games,
+			files: {
+				...installed("alpha"),
+				...installed("beta", { status: "incomplete", createdFolder: true }),
 			},
-			uninstall_instance: () => true,
+			commands: {
+				folder_sizes: ({ dirs }) =>
+					(dirs as string[]).map((dir) => sizes[dir] ?? null),
+				disk_usage: () => ({
+					installedMods: GB,
+					keptMods: GB,
+					saveBackups: 0,
+					cache: 0,
+					logs: 0,
+				}),
+				// As if there was a folder where Gamma would go
+				find_leftovers: ({ candidates }) => {
+					unlisted =
+						(candidates as string[]).find((dir) => dir.includes("gamma")) ?? "";
+					return [{ path: unlisted, bytes: 3 * GB }];
+				},
+				uninstall_instance: () => true,
+			},
 		},
-	});
+	);
 	await user.click(await screen.findByRole("button", { name: "See details" }));
 	await screen.findByRole("heading", { level: 1, name: "Disk space" });
 

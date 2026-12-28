@@ -242,21 +242,24 @@ test("has no default folder of its own to pick, as other games do", async () => 
 });
 
 test("moves games to a new folder, but a tool's only into its games folder", async () => {
-	const { screen, user, backend } = await show("/settings/launcher", {
-		files: {
-			...romIn("E:\\Old\\rom"),
-			"C:\\Config\\library\\alpha\\main.json": {
-				appId: "alpha",
-				instanceId: "main",
-				appName: "Alpha",
-				os: "windows",
-				installPath: "E:\\Old\\alpha",
-				status: "installed",
+	const { screen, user, backend } = await show(
+		"/settings/launcher?tab=downloads",
+		{
+			files: {
+				...romIn("E:\\Old\\rom"),
+				"C:\\Config\\library\\alpha\\main.json": {
+					appId: "alpha",
+					instanceId: "main",
+					appName: "Alpha",
+					os: "windows",
+					installPath: "E:\\Old\\alpha",
+					status: "installed",
+				},
+				"E:\\Old\\alpha\\Game.exe": "game",
 			},
-			"E:\\Old\\alpha\\Game.exe": "game",
+			commands: { move_instance: () => true },
 		},
-		commands: { move_instance: () => true },
-	});
+	);
 	await user.click(
 		await screen.findByRole("button", { name: "Choose games..." }),
 	);

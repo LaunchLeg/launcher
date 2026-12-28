@@ -51,11 +51,11 @@ computer. Some things do involve others:
 They're kept in your system's password store: Credential Manager on Windows, or
 the keyring on Linux. Where neither can be used, they're saved as plain text in
 the Steam accounts folder above. **Saved sign-in** in **Launcher settings →
-Steam** says which it is. **Sign out** removes them.
+Downloads → Steam** says which it is. **Sign out** removes them.
 
 ### Report data
 
-**Save report data** in **Launcher settings** makes a file for you to send when you
+**Save report data** in **Launcher settings → Advanced** makes a file for you to send when you
 [report a problem](troubleshooting.md#reporting-a-problem). The launcher itself
 sends it nowhere.
 

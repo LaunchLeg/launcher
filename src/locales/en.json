@@ -2423,6 +2423,7 @@
     "tabs": {
       "app": "App",
       "downloads": "Downloads",
+      "general": "General",
       "instance": "Instance",
       "launcher": "Launcher settings",
       "mods": "Mods"

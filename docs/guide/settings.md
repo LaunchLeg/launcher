@@ -5,8 +5,8 @@ version you opened, **App** is for the whole game, and **Downloads** and
 **Launcher settings** are for everything. The last one is also **Settings** at the
 bottom of the main sidebar.
 
-**Search settings** (press **/**) finds a setting on the open tab by its name or
-description. **Ctrl K** finds one from anywhere, and [much more](playing.md#search-everything).
+**Search settings** (press **/**) finds a setting of the open page by its name or
+description, on any of its tabs. **Ctrl K** finds one from anywhere, and [much more](playing.md#search-everything).
 
 Switches and lists save right away. Text, folders and presets wait for **Apply
 changes** at the bottom, and so does everything in **Mods** and **App**.
@@ -52,6 +52,10 @@ for new versions. For a tool, this tab also has its **Games folder**.
 
 ## Launcher settings
 
+They are on four tabs.
+
+**General**
+
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Language** | Your system's | English, Italian, Polish or Russian |
@@ -65,23 +69,35 @@ for new versions. For a tool, this tab also has its **Games folder**.
 | **Download notifications** | On | Tells you when an install, update or verify finishes or fails |
 | **When a game starts** | Do nothing | Minimize the window, or hide it to the tray |
 | **Discord activity** | On | Shows the game you're playing on your Discord profile |
+| **Check for updates automatically** | On | Looks for a new version of the launcher at startup and every 6 hours. One you turn down stays in the sidebar. |
+| **Update channel** | Stable | **Nightly** gets a build of the newest changes every day. See [Nightly versions](#nightly-versions). |
+| **About** | | The version, **What's new** in it, and **Check for updates** |
+
+**Downloads**
+
+| Setting | Default | What it does |
+| --- | --- | --- |
 | **Default install folder** | `Games/<launcher>` | Where new games go |
 | **Move installed games** | | See [Moving a game](installing.md#moving-a-game) |
 | **Disk space** | | What games, mods, save backups, the cache and logs take. See [Disk space](#disk-space). |
-| **Backups folder** | The launcher's own | Where [save backups](playing.md#save-backups) of every game are kept |
 | **Continue downloads at startup** | Off | Goes on with what was in the queue |
 | **Download only between** | Off | Two times of the day |
 | **Game updates** | | Only tell you about them, download them on their own, or neither. See [Updates](installing.md#updates). |
 | **While a game is running** | | Download normally, up to a speed you set, or not at all |
 | **Keep the computer awake** | On | While something downloads or installs. The screen can still turn off. |
-| **Registries** | | See [Looking after your registries](getting-started.md#looking-after-your-registries) |
+
+**Registries** lists where your games come from. See [Looking after your
+registries](getting-started.md#looking-after-your-registries).
+
+**Advanced**
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Backups folder** | The launcher's own | Where [save backups](playing.md#save-backups) of every game are kept |
 | **Your data** | | [Take it to another computer](#your-data) |
 | **Game logs** | | What each game printed the last time it ran: read, copy or delete it |
 | **Report a problem** | | [Saves what a report needs](troubleshooting.md#reporting-a-problem) to one file |
 | **Send error reports** | On | Only in launchers that collect them. See [Privacy](files-and-privacy.md#error-reports). |
-| **Check for updates automatically** | On | Looks for a new version of the launcher at startup and every 6 hours. One you turn down stays in the sidebar. |
-| **Update channel** | Stable | **Nightly** gets a build of the newest changes every day. See [Nightly versions](#nightly-versions). |
-| **About** | | The version, **What's new** in it, and **Check for updates** |
 
 ### Nightly versions
 

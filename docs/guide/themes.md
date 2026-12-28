@@ -7,7 +7,7 @@ have to build anything. (Making a theme part of a launcher you ship is covered i
 ## Try one
 
 1. Download the [light theme](../examples/light-theme.css).
-2. Open **Launcher settings → Display → Custom theme** and press **Choose
+2. Open **Launcher settings → General → Display → Custom theme** and press **Choose
    file**.
 
 The look changes at once. **Remove** goes back to the normal one.

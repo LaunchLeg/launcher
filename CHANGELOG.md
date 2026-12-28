@@ -25,6 +25,7 @@ can do now, not how it was done.
   tray's menu, and an option to start with the computer.
 - **Drag and drop** a registry, a mod or a mod profile on the window to add it.
 - **Nightly versions:** pick the Nightly update channel to get new changes every day.
+- **Launcher settings** are on four tabs, and the search finds a setting on any of them.
 - **Smaller things:** a short setup on the first start, **What's new** after an update,
   only a Start menu shortcut by default, and what each tool is for.
 

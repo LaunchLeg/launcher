@@ -190,7 +190,7 @@ saves are backed up first, so you can undo it. If the game also uses Steam Cloud
 Steam may bring the newer saves back.
 
 **Keeping them elsewhere:** pick a **Backups folder** in **Launcher settings →
-Saves**. The backups you have move there. In a folder that a program such as
+Advanced → Saves**. The backups you have move there. In a folder that a program such as
 OneDrive, Dropbox or Syncthing syncs, they are safe if this computer breaks, and
 another computer with the same folder set can restore them. The launcher never
 restores a backup by itself.

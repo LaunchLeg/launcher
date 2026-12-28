@@ -136,7 +136,7 @@ Problems with the **launcher** go to its developers. Include:
 
 - what you did, what you expected and what happened, with the exact message
 - the game, its version and its registry
-- the file from **Launcher settings → Report a problem → Save report data**
+- the file from **Launcher settings → Advanced → Report a problem → Save report data**
 
 That file is a zip with the logs, the launcher's and your system's versions, your
 settings, registries, games with their mods, and the latest errors. You see the

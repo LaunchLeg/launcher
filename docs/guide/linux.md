@@ -41,19 +41,19 @@ launcher once so that `launchleg://` links work.
    problems. It needs Python 3.10 or newer, and the first start takes longer.
 
 You can add, update or remove umu-launcher later in **Launcher settings →
-Compatibility**.
+Advanced → Compatibility**.
 
 ## Picking a Proton build
 
 The launcher finds builds from Steam (native, Flatpak and Snap),
 `compatibilitytools.d`, Heroic and Lutris. Missing one you just installed? Press
-**Look for Proton builds again** in **Launcher settings → Compatibility**, or
+**Look for Proton builds again** in **Launcher settings → Advanced → Compatibility**, or
 point to it with **Custom folder...**.
 
 A game uses the first of these that is set:
 
 1. its own choice, in **Settings → Instance → Proton**
-2. your **Default Proton**, in **Launcher settings → Compatibility**
+2. your **Default Proton**, in **Launcher settings → Advanced → Compatibility**
 3. **Automatic**: the newest stable Valve Proton, then Proton Experimental, then
    the newest GE-Proton
 
@@ -89,7 +89,7 @@ it. The registry picks the right one, and you can change it per version.
 
 | Runtime | Where it comes from |
 | --- | --- |
-| **1.0 (scout)**, for most older games | Steam, or the **Download** button in **Launcher settings → Compatibility** |
+| **1.0 (scout)**, for most older games | Steam, or the **Download** button in **Launcher settings → Advanced → Compatibility** |
 | **2.0 (soldier)**, **3.0 (sniper)**, **4.0** | Steam, or umu-launcher on the first start |
 
 ## Games that need Steam running

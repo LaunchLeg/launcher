@@ -5,8 +5,11 @@ import { renderApp } from "#/test/app.js";
 import type { BackendOptions } from "#/test/backend.js";
 import { games, installed, torrentGames } from "#/test/games.js";
 
-const show = (options: BackendOptions = {}) =>
-	renderApp("/settings/launcher", { registry: games, ...options });
+const showTab =
+	(tab: string) =>
+	(options: BackendOptions = {}) =>
+		renderApp(`/settings/launcher?tab=${tab}`, { registry: games, ...options });
+const show = showTab("general");
 
 const community = {
 	...games,
@@ -76,7 +79,7 @@ test("puts a switch back when it could not be saved", async () => {
 });
 
 test("saves a speed limit once it is applied, and refuses a wrong one", async () => {
-	const { screen, user, backend } = await show();
+	const { screen, user, backend } = await showTab("downloads")();
 	const limit = await screen.findByRole("spinbutton", {
 		name: "Download speed limit",
 	});
@@ -109,7 +112,9 @@ test("saves a speed limit once it is applied, and refuses a wrong one", async ()
 });
 
 test("shows the torrent settings of a registry with torrents", async () => {
-	const { screen, user, backend } = await show({ registry: torrentGames });
+	const { screen, user, backend } = await showTab("downloads")({
+		registry: torrentGames,
+	});
 	const port = await screen.findByRole("spinbutton", {
 		name: "Listening port",
 	});
@@ -138,7 +143,7 @@ test("shows the torrent settings of a registry with torrents", async () => {
 });
 
 test("asks before leaving with a folder not applied", async () => {
-	const { screen, user, backend } = await show({
+	const { screen, user, backend } = await showTab("downloads")({
 		commands: { "plugin:dialog|open": () => "D:\\Games" },
 	});
 	const pick = await screen.findByTitle("C:\\Users\\player\\Games\\LaunchLeg");
@@ -164,7 +169,7 @@ test("asks before leaving with a folder not applied", async () => {
 });
 
 test("applies a new install folder", async () => {
-	const { screen, user, backend } = await show({
+	const { screen, user, backend } = await showTab("downloads")({
 		commands: { "plugin:dialog|open": () => "D:\\Games" },
 	});
 	await user.click(
@@ -179,7 +184,7 @@ test("applies a new install folder", async () => {
 });
 
 test("adds a registry after showing what it holds", async () => {
-	const { screen, user, backend } = await show({
+	const { screen, user, backend } = await showTab("registries")({
 		commands: { fetch_registry: () => ({ body: JSON.stringify(community) }) },
 	});
 	await user.click(await screen.findByRole("button", { name: "Add registry" }));
@@ -198,7 +203,9 @@ test("adds a registry after showing what it holds", async () => {
 test("adds a registry by the path of its file", async () => {
 	const path = "C:\\Work\\registry.json";
 	const { url: _, ...local } = community;
-	const { screen, user, backend } = await show({ files: { [path]: local } });
+	const { screen, user, backend } = await showTab("registries")({
+		files: { [path]: local },
+	});
 	await user.click(await screen.findByRole("button", { name: "Add registry" }));
 	const dialog = within(
 		await screen.findByRole("dialog", { name: "Add registry" }),
@@ -219,7 +226,7 @@ test("adds a registry by the path of its file", async () => {
 });
 
 test("adds a registry the launcher ships, by its address", async () => {
-	const { screen, user, backend } = await show();
+	const { screen, user, backend } = await showTab("registries")();
 	const ownFetch = globalThis.fetch;
 	globalThis.fetch = (async (input: RequestInfo | URL) =>
 		String(input) === "/other/registry.json"
@@ -257,7 +264,7 @@ test("counts a registry's tools, without games when it has none", async () => {
 		run: { args: ["{file}"] },
 		tasks: games.apps[0].instances[0].tasks,
 	}));
-	const { screen, user } = await show({
+	const { screen, user } = await showTab("registries")({
 		commands: {
 			fetch_registry: () => ({
 				body: JSON.stringify({ ...community, apps: [], tools }),
@@ -341,7 +348,7 @@ test("shows a refreshed registry before its checksums are fetched", async () => 
 });
 
 test("tells when a registry was refreshed", async () => {
-	const { screen, backend } = await show({
+	const { screen, backend } = await showTab("registries")({
 		files: savedCommunity,
 		commands: { fetch_registry: () => ({ body: JSON.stringify(community) }) },
 	});
@@ -356,7 +363,7 @@ test("tells when a registry was refreshed", async () => {
 test("asks only for a registry that changed", async () => {
 	const refreshed = "C:\\Config\\registries\\community\\refreshed.json";
 	let served = { etag: '"1"', name: "Community" };
-	const { screen, backend, user } = await show({
+	const { screen, backend, user } = await showTab("registries")({
 		files: savedCommunity,
 		commands: {
 			fetch_registry: ({ etag }) =>
@@ -398,7 +405,7 @@ test.each([
 	["this version", "0.0.0", '"1"'],
 	["another version", "0.0.0-old", undefined],
 ])("a copy saved by %s of the launcher", async (_, launcher, asked) => {
-	const { backend } = await show({
+	const { backend } = await showTab("registries")({
 		files: {
 			...savedCommunity,
 			"C:\\Config\\registries\\community\\refreshed.json": {
@@ -417,7 +424,7 @@ test.each([
 
 test("tells how old the copy of a registry it can't reach is", async () => {
 	let online = false;
-	const { screen, user } = await show({
+	const { screen, user } = await showTab("registries")({
 		files: {
 			...savedCommunity,
 			"C:\\Config\\registries\\community\\refreshed.json": {
@@ -441,7 +448,7 @@ test("tells how old the copy of a registry it can't reach is", async () => {
 
 test("doesn't bring back a registry removed during its lookup", async () => {
 	let answer = (_: string) => {};
-	const { screen, user, backend } = await show({
+	const { screen, user, backend } = await showTab("registries")({
 		commands: {
 			fetch_registry: () => ({ body: JSON.stringify(checksummed) }),
 			fetch_checksums: () =>
@@ -472,7 +479,7 @@ test("doesn't bring back a registry removed during its lookup", async () => {
 });
 
 test("removes a registry only once it is confirmed", async () => {
-	const { screen, user, backend } = await show({
+	const { screen, user, backend } = await showTab("registries")({
 		files: { ...savedCommunity, ...installed("delta") },
 		commands: { fetch_registry: () => ({ body: JSON.stringify(community) }) },
 	});
@@ -493,7 +500,7 @@ test("removes a registry only once it is confirmed", async () => {
 });
 
 test("signs out of Steam, where the account shows without Steam games", async () => {
-	const { screen, user, backend } = await show({
+	const { screen, user, backend } = await showTab("downloads")({
 		preferences: { account: "player1" },
 		commands: {
 			list_accounts: () => [{ accountName: "player1", personaName: "Player" }],
@@ -517,7 +524,7 @@ test("signs out of Steam, where the account shows without Steam games", async ()
 
 test("sets Proton, umu and the Steam Linux Runtime up on Linux", async () => {
 	let scout: object | undefined;
-	const { screen, user, backend } = await show({
+	const { screen, user, backend } = await showTab("advanced")({
 		os: "linux",
 		commands: {
 			compat_status: () => ({
@@ -549,7 +556,7 @@ test("sets Proton, umu and the Steam Linux Runtime up on Linux", async () => {
 });
 
 test("moves the save backups to a picked folder", async () => {
-	const { screen, user, backend } = await show({
+	const { screen, user, backend } = await showTab("advanced")({
 		files: installed("alpha"),
 		commands: { "plugin:dialog|open": () => "D:\\Cloud" },
 	});
@@ -566,7 +573,7 @@ test("saves the player's data to a file and adds it elsewhere", async () => {
 	const path = "D:\\data.json";
 	const settings = "C:\\Config\\library\\alpha\\settings.json";
 	const playtime = { main: { seconds: 600, launches: 3 } };
-	const first = await show({
+	const first = await showTab("advanced")({
 		preferences: { gameStart: "minimize", account: "someone" },
 		files: {
 			...savedCommunity,
@@ -582,7 +589,7 @@ test("saves the player's data to a file and adds it elsewhere", async () => {
 	const file = first.backend.files.read(path) ?? "";
 	expect(file).not.toMatch(/someone|-mine/);
 
-	const next = await show({
+	const next = await showTab("advanced")({
 		files: { [path]: file },
 		commands: {
 			"plugin:dialog|open": () => path,
@@ -606,7 +613,7 @@ test("saves the player's data to a file and adds it elsewhere", async () => {
 });
 
 test("saves the logs and what a report of a problem needs", async () => {
-	const { screen, user, backend } = await show({
+	const { screen, user, backend } = await showTab("advanced")({
 		files: installed("alpha"),
 		commands: {
 			list_logs: () => [
@@ -636,7 +643,7 @@ test("saves the logs and what a report of a problem needs", async () => {
 });
 
 test("shows the newest log, with the others to pick", async () => {
-	const { screen, user } = await show({
+	const { screen, user } = await showTab("advanced")({
 		commands: {
 			list_logs: () => [
 				{ name: "launcher.log", size: 10, modified: 2 },
@@ -653,4 +660,42 @@ test("shows the newest log, with the others to pick", async () => {
 		await within(dialog).findByRole("option", { name: "beta-main.log" }),
 	);
 	expect(await within(dialog).findByText("from beta-main.log")).toBeTruthy();
+});
+
+test("keeps the settings on tabs, and finds one on a closed tab", async () => {
+	const { screen, user } = await show();
+	const open = () => screen.getByRole("tab", { selected: true }).textContent;
+	await screen.findByRole("combobox", { name: "Language" });
+	expect(open()).toBe("General");
+	expect(screen.queryByRole("button", { name: "Add registry" })).toBeNull();
+
+	await user.click(screen.getByRole("tab", { name: "Registries" }));
+	expect(
+		await screen.findByRole("button", { name: "Add registry" }),
+	).toBeTruthy();
+	expect(window.location.search).toBe("?tab=registries");
+	expect(screen.queryByRole("combobox", { name: "Language" })).toBeNull();
+
+	// The search stays, though this tab has one group
+	await user.type(
+		screen.getByRole("searchbox", { name: "Search settings" }),
+		"awake{Enter}",
+	);
+	const awake = screen.getByRole("switch", {
+		name: /^Keep the computer awake/,
+	});
+	expect(document.activeElement).toBe(awake);
+	expect(open()).toBe("Downloads");
+});
+
+test("keeps a change not applied yet while another tab is open", async () => {
+	const { screen, user } = await showTab("downloads")();
+	const limit = await screen.findByRole("spinbutton", {
+		name: "Download speed limit",
+	});
+	await user.type(limit, "3");
+	await user.click(screen.getByRole("tab", { name: "General" }));
+	expect(screen.getByText("1 change not applied yet")).toBeTruthy();
+	await user.click(screen.getByRole("tab", { name: "Downloads" }));
+	expect((limit as HTMLInputElement).value).toBe("3");
 });

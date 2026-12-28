@@ -4,8 +4,12 @@ const MARK_MS = 1600;
 const WAIT_MS = 2000;
 const LOOK_MS = 50;
 
+// Asks the tab a setting is on to open, when another one is
+const REVEAL_EVENT = "settings:reveal";
+
 /** Scrolls to a setting, marks it for a moment and puts the focus in it. */
 const goTo = (setting: HTMLElement) => {
+	setting.dispatchEvent(new Event(REVEAL_EVENT, { bubbles: true }));
 	setting.scrollIntoView({ block: "center" });
 	setting.dataset.found = "";
 	window.setTimeout(() => delete setting.dataset.found, MARK_MS);
@@ -29,4 +33,4 @@ const goToLabel = (label: string, waited = 0) => {
 		window.setTimeout(() => goToLabel(label, waited + LOOK_MS), LOOK_MS);
 };
 
-export { goTo, goToLabel };
+export { goTo, goToLabel, REVEAL_EVENT };

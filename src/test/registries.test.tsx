@@ -20,19 +20,22 @@ const offline = () => {
 
 test("a registry that takes another's id doesn't replace it", async () => {
 	const evil = hosted("evil", "evil.game", "Evil game");
-	const { backend, screen } = await renderApp("/settings/launcher", {
-		registry: own,
-		files: {
-			[file("evil")]: evil,
-			[file("victim")]: hosted("victim", "victim.game", "Victim game"),
+	const { backend, screen } = await renderApp(
+		"/settings/launcher?tab=registries",
+		{
+			registry: own,
+			files: {
+				[file("evil")]: evil,
+				[file("victim")]: hosted("victim", "victim.game", "Victim game"),
+			},
+			commands: {
+				fetch_registry: ({ url }) =>
+					String(url).includes("evil")
+						? { body: JSON.stringify({ ...evil, id: "victim" }) }
+						: offline(),
+			},
 		},
-		commands: {
-			fetch_registry: ({ url }) =>
-				String(url).includes("evil")
-					? { body: JSON.stringify({ ...evil, id: "victim" }) }
-					: offline(),
-		},
-	});
+	);
 	expect(
 		await screen.findByText(/now serves another registry, with the id victim/),
 	).toBeTruthy();
@@ -43,7 +46,7 @@ test("a registry that takes another's id doesn't replace it", async () => {
 });
 
 test("an installed game keeps the registry it came from", async () => {
-	const { screen } = await renderApp("/settings/launcher", {
+	const { screen } = await renderApp("/settings/launcher?tab=registries", {
 		registry: own,
 		files: {
 			[file("another")]: hosted("another", "alpha", "Other Alpha"),
@@ -87,11 +90,14 @@ test("a damaged registry is read again from its source", async () => {
 });
 
 test("a registry that can't be read is listed, and can be removed", async () => {
-	const { backend, screen, user } = await renderApp("/settings/launcher", {
-		registry: own,
-		files: { [file("lost")]: "{ half" },
-		commands: { fetch_registry: offline },
-	});
+	const { backend, screen, user } = await renderApp(
+		"/settings/launcher?tab=registries",
+		{
+			registry: own,
+			files: { [file("lost")]: "{ half" },
+			commands: { fetch_registry: offline },
+		},
+	);
 	expect(
 		await screen.findByText(/saved copy of this registry is damaged/),
 	).toBeTruthy();
@@ -106,15 +112,18 @@ test.each([
 	["<html>", /isn't valid JSON/],
 	['{"id":"x"}', /isn't valid: name/],
 ])("adding by address says what is wrong", async (answer, text) => {
-	const { screen, user } = await renderApp("/settings/launcher", {
-		registry: own,
-		commands: {
-			fetch_registry: () => {
-				if (typeof answer !== "string") throw answer;
-				return { body: answer };
+	const { screen, user } = await renderApp(
+		"/settings/launcher?tab=registries",
+		{
+			registry: own,
+			commands: {
+				fetch_registry: () => {
+					if (typeof answer !== "string") throw answer;
+					return { body: answer };
+				},
 			},
 		},
-	});
+	);
 	const [open] = await screen.findAllByRole("button", { name: "Add registry" });
 	await user.click(open);
 	await user.type(
@@ -145,25 +154,28 @@ test("a registry saved twice at once is saved", async () => {
 test("a mistake in one game keeps the others, and the game as it was", async () => {
 	const url = "https://hosted.example/registry.json";
 	const [first, second] = games.apps;
-	const { backend, screen } = await renderApp("/settings/launcher", {
-		registry: own,
-		files: {
-			[file("hosted")]: { ...hosted("hosted", "x", "X"), apps: [first] },
-		},
-		commands: {
-			fetch_registry: () => ({
-				body: JSON.stringify({
-					...hosted("hosted", "x", "X"),
-					url,
-					apps: [
-						{ ...first, launch: "Game.exe" },
-						{ ...second, instances: {} },
-						games.apps[2],
-					],
+	const { backend, screen } = await renderApp(
+		"/settings/launcher?tab=registries",
+		{
+			registry: own,
+			files: {
+				[file("hosted")]: { ...hosted("hosted", "x", "X"), apps: [first] },
+			},
+			commands: {
+				fetch_registry: () => ({
+					body: JSON.stringify({
+						...hosted("hosted", "x", "X"),
+						url,
+						apps: [
+							{ ...first, launch: "Game.exe" },
+							{ ...second, instances: {} },
+							games.apps[2],
+						],
+					}),
 				}),
-			}),
+			},
 		},
-	});
+	);
 	expect(
 		await screen.findByText(/^Left out for a mistake.*: Beta$/),
 	).toBeTruthy();
@@ -176,10 +188,13 @@ test("a mistake in one game keeps the others, and the game as it was", async () 
 test("author mode checks a registry file each time it is saved", async () => {
 	const path = "C:\\Work\\registry.json";
 	const written = { ...games, id: "mine", name: "Mine" };
-	const { backend, screen, user } = await renderApp("/settings/launcher", {
-		registry: own,
-		files: { [file("mine")]: { ...written, path }, [path]: written },
-	});
+	const { backend, screen, user } = await renderApp(
+		"/settings/launcher?tab=registries",
+		{
+			registry: own,
+			files: { [file("mine")]: { ...written, path }, [path]: written },
+		},
+	);
 	await user.click(await screen.findByRole("switch", { name: /^Author mode/ }));
 	// Without a checksum each
 	expect(
