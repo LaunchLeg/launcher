@@ -3614,7 +3614,7 @@
 					"type": "string"
 				},
 				"description": {
-					"description": "Shown on its page",
+					"description": "What it is for, on its page and in the list of tools",
 					"type": "string"
 				},
 				"platforms": {

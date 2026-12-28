@@ -21,6 +21,7 @@ import { useToolGames } from "#components/shell/tools.js";
 import { buttonClass } from "#components/ui/button.js";
 import { useContextMenu } from "#components/ui/contextMenu.js";
 import AppLogo from "#components/ui/logo.js";
+import { readSimpleText } from "#lib/core/simpleText.js";
 import { PHASE_KEYS } from "#lib/download/work.js";
 import { compareNames, type LibraryGame } from "#lib/library/catalog.js";
 import { platformName } from "#lib/library/platforms.js";
@@ -53,6 +54,21 @@ const Section = ({
 		</ul>
 	</section>
 );
+
+const platformsOf = (tool: ToolDetails | undefined) =>
+	(tool?.platforms ?? []).map(platformName).join(", ");
+
+/** What a tool is for: its description's first paragraph, without formatting. */
+const Description = ({ tool }: { tool: ToolDetails | undefined }) => {
+	const [first] = readSimpleText(tool?.description ?? "");
+	if (!first) return null;
+	const text = first.spans.map((span) => span.text).join("");
+	return (
+		<span title={text} className="truncate text-xs leading-4.5 text-fg-subtle">
+			{text}
+		</span>
+	);
+};
 
 /** The installed games that open in a tool, as a row of their logos. */
 const GameStack = ({ games }: { games: AppDetails[] }) => {
@@ -167,15 +183,17 @@ const Tools = () => {
 		const download = downloads.get(app.id);
 		const ready = isInstalled(app.id) && !download;
 		const games = toolGames(app.id);
+		const tool = registryTools.find(({ id }) => id === app.id);
+		const platforms = platformsOf(tool);
 		return (
 			<li
 				key={app.id}
 				onContextMenu={menu(() => gameMenu(app))}
-				className="relative flex h-16 flex-row items-center gap-3 border-line pr-3 not-first:border-t"
+				className="relative flex min-h-16 flex-row items-center gap-3 border-line pr-3 not-first:border-t"
 			>
 				<Link
 					to={href}
-					className={`flex h-full min-w-0 grow flex-row items-center gap-3 pl-3 transition-colors duration-150 ease-out-quint hover:bg-raised ${focusRing} focus-visible:ring-inset`}
+					className={`flex min-w-0 grow flex-row items-center gap-3 self-stretch py-2.5 pl-3 transition-colors duration-150 ease-out-quint hover:bg-raised ${focusRing} focus-visible:ring-inset`}
 				>
 					<AppLogo
 						src={app.assets.logo}
@@ -186,8 +204,10 @@ const Tools = () => {
 						<span className="truncate text-sm leading-5 font-medium text-fg-strong">
 							{app.name}
 						</span>
+						<Description tool={tool} />
 						<span className="truncate text-xs leading-4 text-fg-faint tabular-nums">
 							{status(app.id, games.length)}
+							{platforms && ` · ${platforms}`}
 						</span>
 					</span>
 				</Link>
@@ -231,6 +251,7 @@ const Tools = () => {
 
 	const availableRow = (tool: ToolDetails) => {
 		const app = toolApp(tool);
+		const platforms = platformsOf(tool);
 		return (
 			<li
 				key={tool.id}
@@ -239,7 +260,7 @@ const Tools = () => {
 			>
 				<Link
 					to={`~/apps/${tool.id}`}
-					className={`flex h-14 flex-row items-center gap-3 px-3 transition-colors duration-150 ease-out-quint hover:bg-raised ${focusRing} focus-visible:ring-inset`}
+					className={`flex min-h-14 flex-row items-center gap-3 px-3 py-2 transition-colors duration-150 ease-out-quint hover:bg-raised ${focusRing} focus-visible:ring-inset`}
 				>
 					<AppLogo
 						src={app.assets.logo}
@@ -250,9 +271,10 @@ const Tools = () => {
 						<span className="truncate text-sm leading-5 text-fg-muted">
 							{tool.name}
 						</span>
-						{!!tool.platforms?.length && (
+						<Description tool={tool} />
+						{platforms && (
 							<span className="truncate text-xs leading-4 text-fg-faint">
-								{tool.platforms.map(platformName).join(", ")}
+								{platforms}
 							</span>
 						)}
 					</span>

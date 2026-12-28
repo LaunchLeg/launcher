@@ -264,7 +264,7 @@ const toolSchema = z
 		}),
 		name: z.string(),
 		description: z.string().optional().meta({
-			description: "Shown on its page",
+			description: "What it is for, on its page and in the list of tools",
 		}),
 		platforms: z
 			.array(platformSchema)
