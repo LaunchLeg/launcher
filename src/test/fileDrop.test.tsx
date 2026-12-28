@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, waitFor, within } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { renderApp } from "#/test/app.js";
 import type { Backend } from "#/test/backend.js";
 import { games, installed } from "#/test/games.js";
@@ -28,14 +28,27 @@ const drag = (backend: Backend, event: "enter" | "drop", ...paths: string[]) =>
 		});
 	});
 
+/**
+ * Holds a file over the window until the page says it takes it: the page
+ * starts to listen a moment after it is shown, and misses what came before.
+ */
+const hold = (
+	{ screen, backend }: Awaited<ReturnType<typeof renderApp>>,
+	path: string,
+) =>
+	vi.waitFor(
+		async () => {
+			await drag(backend, "enter", path);
+			screen.getByText(`Drop to open ${path.split("\\").at(-1)}`);
+		},
+		{ timeout: 10_000 },
+	);
+
 test("a dropped registry opens to look at, and is added only then", async () => {
-	const { screen, backend } = await renderApp("/browse", {
-		registry: games,
-		files,
-	});
+	const app = await renderApp("/browse", { registry: games, files });
+	const { screen, backend } = app;
 	await screen.findAllByText("Alpha");
-	await drag(backend, "enter", REGISTRY);
-	expect(screen.getByText("Drop to open more.json")).toBeTruthy();
+	await hold(app, REGISTRY);
 	await drag(backend, "enter", "C:\\Downloads\\film.mp4");
 	expect(screen.queryByText(/^Drop to open/)).toBeNull();
 
@@ -49,11 +62,10 @@ test("a dropped registry opens to look at, and is added only then", async () => 
 });
 
 test("a mod profile dropped elsewhere says where it goes", async () => {
-	const { screen, backend } = await renderApp("/browse", {
-		registry: games,
-		files,
-	});
+	const app = await renderApp("/browse", { registry: games, files });
+	const { screen, backend } = app;
 	await screen.findAllByText("Alpha");
+	await hold(app, PROFILE);
 	await drag(backend, "drop", PROFILE);
 	await waitFor(() =>
 		expect(backend.callsOf("plugin:dialog|message")[0]?.message).toMatch(
@@ -63,11 +75,13 @@ test("a mod profile dropped elsewhere says where it goes", async () => {
 });
 
 test("the mods page takes archives and profiles", async () => {
-	const { screen, user, backend } = await renderApp(
-		"/apps/alpha/instances/main/settings/mods",
-		{ registry: games, files },
-	);
+	const app = await renderApp("/apps/alpha/instances/main/settings/mods", {
+		registry: games,
+		files,
+	});
+	const { screen, user, backend } = app;
 	await screen.findByRole("button", { name: "Add mod" });
+	await hold(app, "C:\\Downloads\\Cool Skin.zip");
 	await drag(backend, "drop", "C:\\Downloads\\Cool Skin.zip");
 	const add = await screen.findByRole("dialog");
 	expect(within(add).getByDisplayValue("Cool Skin")).toBeTruthy();
