@@ -212,7 +212,9 @@ advance where the host gives them:
 | FileDitch | Name only |
 | Gofile | No |
 
-Other hosts work too. When the name isn't known in advance and you use a map of
+Other hosts work too. Most of their ads are blocked as well: their pages load only
+their own scripts, common libraries and checks. If that breaks a page, closing its
+window and trying again opens it with everything. When the name isn't known in advance and you use a map of
 checksums, give the file's name in `path`.
 
 **Pitfalls:**

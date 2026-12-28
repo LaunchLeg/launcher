@@ -27,9 +27,10 @@
 //! first: a file is the download, and a page is left alone (see `look_at`).
 
 use std::{
+    collections::HashSet,
     sync::{
         atomic::{AtomicBool, AtomicU64, Ordering},
-        Arc,
+        Arc, LazyLock, Mutex,
     },
     time::Duration,
 };
@@ -46,7 +47,7 @@ use crate::{
     error::CommandError,
     providers::{
         https::{http_client, http_client_for},
-        page::hosts::{ad_filter, file_referer, host_of},
+        page::hosts::{ad_filter, file_referer, general_ad_filter, host_of},
     },
 };
 
@@ -64,6 +65,29 @@ const ASK_TIMEOUT: Duration = Duration::from_secs(10);
 
 // Each window gets its own label: two downloads may wait on a site at once
 static WINDOW: AtomicU64 = AtomicU64::new(0);
+
+// The hosts that aren't known whose window the user closed with no file: the
+// general ad filter may have kept out what the page needs, so it opens without
+// it from then on, until the launcher closes
+static UNFILTERED: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(Mutex::default);
+
+/// The ad filter for the window of `url`: a known host's own, else the general
+/// one, for a page the user downloads from
+fn filter_for(url: &Url, wait: Wait) -> Option<String> {
+    if host_of(url).is_some() {
+        return ad_filter(url);
+    }
+    let general =
+        matches!(wait, Wait::Download(_)) && !UNFILTERED.lock().unwrap().contains(url.host_str()?);
+    general.then(general_ad_filter).flatten()
+}
+
+/// Leaves the general ad filter out the next time the window of `url` opens
+fn leave_unfiltered(url: &Url) {
+    if let Some(host) = url.host_str().filter(|_| host_of(url).is_none()) {
+        UNFILTERED.lock().unwrap().insert(host.to_string());
+    }
+}
 
 /// Whether `response` is a challenge page rather than the file. Cloudflare
 /// marks its own with this header.
@@ -385,7 +409,7 @@ async fn wait_for_user(
         );
         builder = builder.initialization_script(script);
     }
-    if let Some(script) = ad_filter(url) {
+    if let Some(script) = filter_for(url, wait) {
         builder = builder.initialization_script(script);
     }
     if matches!(wait, Wait::Download(_)) {
@@ -475,7 +499,13 @@ async fn wait_for_user(
                         compare(site, false);
                     }
                 }
-                Some(Outcome::Closed) | None => break None,
+                Some(Outcome::Closed) => {
+                    if matches!(wait, Wait::Download(_)) {
+                        leave_unfiltered(url);
+                    }
+                    break None;
+                }
+                None => break None,
             },
             _ = wait_cancelled(cancel) => break None,
         }
@@ -593,6 +623,21 @@ mod tests {
             HeaderValue::from_static("attachment; filename=\"game.zip\""),
         );
         assert!(is_file(StatusCode::OK, &sent));
+    }
+
+    #[test]
+    fn a_closed_page_opens_without_the_general_filter() {
+        let page = Url::parse("https://closed.example/file").unwrap();
+        let wait = Wait::Download(None);
+        assert!(filter_for(&page, wait).is_some());
+        // A check alone needs no filter
+        assert!(filter_for(&page, Wait::Check).is_none());
+        leave_unfiltered(&page);
+        assert!(filter_for(&page, wait).is_none());
+        // A known host's page is known to work with its own
+        let known = Url::parse("https://mocha.my/share/abc").unwrap();
+        leave_unfiltered(&known);
+        assert!(filter_for(&known, wait).is_some());
     }
 
     #[test]

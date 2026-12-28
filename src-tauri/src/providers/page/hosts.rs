@@ -141,6 +141,36 @@ pub(crate) struct Host {
 const TURNSTILE: &str = "https://challenges.cloudflare.com";
 const JQUERY: &str = "https://code.jquery.com";
 
+// Whose scripts a page of a host that isn't known may load besides its own:
+// the checks, the libraries pages are made with, and the domains that big
+// sites keep their own scripts on
+const GENERAL_NEEDS: &[&str] = &[
+    TURNSTILE,
+    "https://hcaptcha.com",
+    "https://*.hcaptcha.com",
+    "https://www.google.com/recaptcha/",
+    "https://www.recaptcha.net/recaptcha/",
+    "https://www.gstatic.com",
+    JQUERY,
+    "https://ajax.googleapis.com",
+    "https://ajax.aspnetcdn.com",
+    "https://cdnjs.cloudflare.com",
+    "https://cdn.jsdelivr.net",
+    "https://unpkg.com",
+    "https://cdn.tailwindcss.com",
+    "https://*.bootstrapcdn.com",
+    "https://*.fontawesome.com",
+    "https://*.dropboxstatic.com",
+    "https://*.fsdn.com",
+    "https://*.githubassets.com",
+    "https://*.gjcdn.net",
+    "https://*.gracza.pl",
+    "https://*.mega.co.nz",
+    "https://*.utdstc.com",
+    // Scripts and workers that the allowed ones make
+    "blob:",
+];
+
 const HOSTS: &[Host] = &[
     Host {
         domains: VIKINGFILE_HOSTS,
@@ -279,11 +309,27 @@ pub(crate) fn ad_filter(url: &reqwest::Url) -> Option<String> {
         .flat_map(|domain| [format!("https://{domain}"), format!("https://*.{domain}")])
         .chain(needs.iter().map(|source| source.to_string()))
         .collect();
+    no_ads(Some(host.domains), &sources, host.any_frame)
+}
+
+/// The same for the pages of a host that isn't known. It may keep out a
+/// script such a page needs, so the user must have a way to open the page
+/// without it.
+pub(crate) fn general_ad_filter() -> Option<String> {
+    no_ads(None, GENERAL_NEEDS, true)
+}
+
+/// `no_ads.js` with its lists filled in. Without `domains` it is for any page.
+fn no_ads<S: Serialize>(
+    domains: Option<&[&str]>,
+    sources: &[S],
+    any_frame: bool,
+) -> Option<String> {
     Some(
         include_str!("no_ads.js")
-            .replace("__DOMAINS__", &serde_json::to_string(host.domains).ok()?)
-            .replace("__SOURCES__", &serde_json::to_string(&sources).ok()?)
-            .replace("__ANY_FRAME__", &host.any_frame.to_string()),
+            .replace("__DOMAINS__", &serde_json::to_string(&domains).ok()?)
+            .replace("__SOURCES__", &serde_json::to_string(sources).ok()?)
+            .replace("__ANY_FRAME__", &any_frame.to_string()),
     )
 }
 
@@ -1236,6 +1282,15 @@ mod tests {
         let script = of("https://itsfileditchfiles.st/a/b/game.zip").unwrap();
         assert!(script.contains("const anyFrame = true;"));
         assert_eq!(of("https://example.com/abc"), None);
+    }
+
+    #[test]
+    fn keeps_ads_off_any_other_page() {
+        let script = general_ad_filter().unwrap();
+        assert!(script.contains("const domains = null;"));
+        assert!(script.contains(TURNSTILE));
+        assert!(script.contains("const anyFrame = true;"));
+        assert!(!script.contains("__"));
     }
 
     #[test]
