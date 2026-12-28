@@ -154,6 +154,7 @@
       "description": "Right-click a game and select Collections to add it.",
       "header": "No games here yet"
     },
+    "manage": "Manage \"{name}\"",
     "menu": "Collections...",
     "name": "Collection name",
     "name_taken": "You already have a collection with this name.",

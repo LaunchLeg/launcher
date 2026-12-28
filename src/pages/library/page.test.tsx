@@ -19,10 +19,11 @@ test.each([
 		files,
 	});
 	await user.click(await screen.findByRole("button", { name: "Old ones" }));
-	// Next to the filters, and in the empty list itself
-	const buttons = await screen.findAllByRole("button", { name: "Delete" });
-	expect(buttons).toHaveLength(2);
-	await user.click(buttons[1] as HTMLElement);
+	// In the menu next to the filters, and in the empty list itself
+	await user.click(screen.getByRole("button", { name: 'Manage "Old ones"' }));
+	expect(await screen.findByRole("menuitem", { name: "Delete" })).toBeTruthy();
+	await user.keyboard("{Escape}");
+	await user.click(await screen.findByRole("button", { name: "Delete" }));
 	const dialog = await screen.findByRole("dialog", {
 		name: 'Delete "Old ones"?',
 	});

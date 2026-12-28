@@ -7,6 +7,7 @@ import {
 	RiFullscreenLine,
 	RiGamepadLine,
 	RiHistoryLine,
+	RiMoreLine,
 	RiPlayFill,
 	RiRefreshLine,
 	RiSearchLine,
@@ -377,6 +378,27 @@ const Library = () => {
 				count={games.length}
 				actions={
 					<>
+						{games.length > 0 && (
+							<SearchField
+								value={query}
+								onChange={setQuery}
+								placeholder={t("library.search")}
+								shortcut
+								className="w-56 @4xl:w-72"
+							/>
+						)}
+						{games.length > 0 && (
+							<Select
+								value={sort}
+								options={sortOptions}
+								onChange={(value) => {
+									setSort(value);
+									setLibrarySort(value).catch(() => {});
+								}}
+								aria-label={t("library.sort.label")}
+								className="w-48 min-w-28"
+							/>
+						)}
 						{canAddGames && (
 							<Button
 								size="icon"
@@ -388,59 +410,32 @@ const Library = () => {
 							</Button>
 						)}
 						{games.length > 0 && (
-							<>
-								<SearchField
-									value={query}
-									onChange={setQuery}
-									placeholder={t("library.search")}
-									shortcut
-									className="w-56 @4xl:w-72"
-								/>
-								{platforms.length > 0 && (
-									<Select
-										value={listedPlatform}
-										options={[
-											{ value: "", label: t("browse.filter.any_platform") },
-											...platforms.map((listed) => ({
-												value: listed,
-												label: platformName(listed),
-											})),
-										]}
-										onChange={(value) => narrow({ platform: value })}
-										aria-label={t("browse.filter.platform")}
-										className="w-44 shrink-0"
-									/>
-								)}
-								<Select
-									value={sort}
-									options={sortOptions}
-									onChange={(value) => {
-										setSort(value);
-										setLibrarySort(value).catch(() => {});
-									}}
-									aria-label={t("library.sort.label")}
-									className="w-52 shrink-0"
-								/>
-								<Button
-									variant="ghost"
-									size="icon"
-									title={t("history.title")}
-									aria-label={t("history.title")}
-									onClick={openPlayHistory}
-								>
-									<RiHistoryLine />
-								</Button>
-								{hasFullscreen && (
-									<Link
-										to={`~${FULLSCREEN}`}
-										title={t("fullscreen.enter")}
-										aria-label={t("fullscreen.enter")}
-										className={buttonClass("ghost", "icon")}
-									>
-										<RiFullscreenLine />
-									</Link>
-								)}
-							</>
+							<Button
+								variant="ghost"
+								size="icon"
+								title={t("version.actions.more")}
+								aria-label={t("version.actions.more")}
+								aria-haspopup="menu"
+								onClick={menu([
+									{
+										label: t("history.title"),
+										icon: RiHistoryLine,
+										onSelect: openPlayHistory,
+									},
+									...(hasFullscreen
+										? [
+												{
+													label: t("fullscreen.enter"),
+													icon: RiFullscreenLine,
+													hint: "F11",
+													onSelect: () => setLocation(`~${FULLSCREEN}`),
+												},
+											]
+										: []),
+								])}
+							>
+								<RiMoreLine />
+							</Button>
 						)}
 					</>
 				}
@@ -456,7 +451,23 @@ const Library = () => {
 						}
 						updates={inLibrary.filter(isOutdated).length}
 						onChange={(next) => narrow({ filter: next })}
-					/>
+					>
+						{games.length > 0 && platforms.length > 0 && (
+							<Select
+								value={listedPlatform}
+								options={[
+									{ value: "", label: t("browse.filter.any_platform") },
+									...platforms.map((listed) => ({
+										value: listed,
+										label: platformName(listed),
+									})),
+								]}
+								onChange={(value) => narrow({ platform: value })}
+								aria-label={t("browse.filter.platform")}
+								className="max-w-44 min-w-0 grow basis-28"
+							/>
+						)}
+					</CollectionFilters>
 				)}
 			</PageHead>
 			{inLibrary.length + unlisted.length === 0 && !openCollection ? (

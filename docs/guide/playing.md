@@ -27,8 +27,8 @@ While a game runs you can't verify, move or uninstall it, or change its mods.
 **Play time** is counted for each version while the launcher is open. It stays on
 your computer, and survives uninstalling.
 
-Click the **Activity** card on the game's page to see the last 30 days. The clock button in the
-library shows them for all your games. Days are counted since the launcher has this
+Click the **Activity** card on the game's page to see the last 30 days. **Play history**, in
+the library's **⋯** menu, shows them for all your games. Days are counted since the launcher has this
 page, so older time is only in the total.
 
 ## Adding a game from your computer
@@ -120,9 +120,10 @@ may hold only letters, digits, spaces and `+ - _ . , : / = @`.
 Press the star on a game to make it a **favourite**: favourites come first in the
 library and the sidebar.
 
-**Collections** are your own lists. Press **New collection** in the library, then
-right-click a game and choose **Collections...**. Deleting a collection doesn't
-touch its games.
+**Collections** are your own lists. Press **New collection** (**+** once you have one)
+next to the library's filters, then right-click a game and choose **Collections...**.
+With more than three, you pick one from a list. The **⋯** next to an open collection
+renames or deletes it; its games stay.
 
 Next to them, **Installed** and **Updates** show only those games. The library
 remembers the filter and the order you picked. Sort by **Size on disk** to see what
@@ -231,7 +232,7 @@ use **Controller navigation** in **Launcher settings**.
 
 ## Full screen
 
-The full screen button at the top of the library, or F11, opens a view made for a TV:
+**Full screen** in the library's **⋯** menu, or F11, opens a view made for a TV:
 large covers, and a game's page with one main button. You can start, stop and download
 games there; everything else is in the window.
 

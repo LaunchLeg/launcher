@@ -8,7 +8,8 @@ can do now, not how it was done.
 
 - **Full screen:** a view with large covers for a controller, a keyboard or a mouse.
 - **Library:** select several games to update, move or uninstall them together. Give a
-  game your own name, cover and note, and read the news of all your games in one list.
+  game your own name, cover and note, and read the news of all your games in one list. Many
+  collections are a list to pick from.
 - **Launching** no longer leaves the library, and says why when a game can't start.
 - **Downloads:** a history that says why something failed. When a server fails, others
   the registry lists are tried.

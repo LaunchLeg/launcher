@@ -2,6 +2,7 @@ import {
 	RiAddLine,
 	RiDeleteBinLine,
 	RiHardDrive3Line,
+	RiMoreLine,
 	RiPencilLine,
 	RiRefreshLine,
 	RiStarLine,
@@ -16,6 +17,8 @@ import {
 } from "#components/dialogs/collections.js";
 import useShelf from "#components/shell/shelf.js";
 import Button from "#components/ui/button.js";
+import { useContextMenu } from "#components/ui/contextMenu.js";
+import Select from "#components/ui/select.js";
 
 /**
  * What the library is narrowed to besides a collection, whose ids are random:
@@ -24,6 +27,9 @@ import Button from "#components/ui/button.js";
 const INSTALLED = "installed";
 const UPDATES = "updates";
 const FAVOURITES = "favourites";
+
+// More collections than this are a list to pick from, not a row that keeps growing
+const MOST_CHIPS = 3;
 
 const FilterChip = ({
 	pressed,
@@ -63,15 +69,19 @@ const CollectionFilters = ({
 	installed,
 	updates,
 	onChange,
+	children,
 }: {
 	value: string;
 	// How many games are installed, and have an update
 	installed: number;
 	updates: number;
 	onChange: (value: string) => void;
+	// The library's other filters, at the end of the row
+	children?: ReactNode;
 }) => {
 	const t = useTranslations();
 	const { collections } = useShelf();
+	const menu = useContextMenu();
 	const open = collections.find((collection) => collection.id === value);
 	// What the name dialog is about: the open collection, or a new one
 	const [renaming, setRenaming] = useState(false);
@@ -107,45 +117,70 @@ const CollectionFilters = ({
 				<RiStarLine />
 				{t("favourites.title")}
 			</FilterChip>
-			{collections.map((collection) => (
-				<FilterChip
-					key={collection.id}
-					pressed={collection.id === value}
-					onClick={() => pick(collection.id)}
+			{collections.length > MOST_CHIPS ? (
+				<Select
+					value={open?.id ?? ""}
+					options={[
+						{ value: "", label: t("collections.title") },
+						...collections.map(({ id, name }) => ({ value: id, label: name })),
+					]}
+					onChange={onChange}
+					aria-label={t("collections.title")}
+					className="max-w-48 min-w-0 grow basis-28"
+				/>
+			) : (
+				collections.map((collection) => (
+					<FilterChip
+						key={collection.id}
+						pressed={collection.id === value}
+						onClick={() => pick(collection.id)}
+					>
+						<span className="truncate">{collection.name}</span>
+					</FilterChip>
+				))
+			)}
+			{open && (
+				<Button
+					variant="ghost"
+					size="icon"
+					title={t("collections.manage", { name: open.name })}
+					aria-label={t("collections.manage", { name: open.name })}
+					aria-haspopup="menu"
+					onClick={menu([
+						{
+							label: t("collections.rename"),
+							icon: RiPencilLine,
+							onSelect: () => {
+								setRenaming(true);
+								openCollectionName();
+							},
+						},
+						{
+							label: t("collections.delete"),
+							icon: RiDeleteBinLine,
+							danger: true,
+							onSelect: openCollectionDelete,
+						},
+					])}
 				>
-					<span className="truncate">{collection.name}</span>
-				</FilterChip>
-			))}
+					<RiMoreLine />
+				</Button>
+			)}
 			<Button
 				variant="ghost"
-				size="sm"
+				size={collections.length ? "icon" : "sm"}
+				title={collections.length ? t("collections.new") : undefined}
+				aria-label={t("collections.new")}
 				onClick={() => {
 					setRenaming(false);
 					openCollectionName();
 				}}
 			>
 				<RiAddLine />
-				{t("collections.new")}
+				{/* Spelled out until the player knows what it makes */}
+				{!collections.length && t("collections.new")}
 			</Button>
-			{open && (
-				<div className="ml-auto flex flex-row gap-1.5">
-					<Button
-						variant="ghost"
-						size="sm"
-						onClick={() => {
-							setRenaming(true);
-							openCollectionName();
-						}}
-					>
-						<RiPencilLine />
-						{t("collections.rename")}
-					</Button>
-					<Button variant="ghost" size="sm" onClick={openCollectionDelete}>
-						<RiDeleteBinLine />
-						{t("collections.delete")}
-					</Button>
-				</div>
-			)}
+			{children}
 			<CollectionNameDialog
 				collection={renaming ? open : undefined}
 				onCreated={onChange}

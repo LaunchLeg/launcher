@@ -148,3 +148,36 @@ test("writes only what changes when many games have to", async () => {
 	// Its registry, and what it is remembered by
 	expect(written).toBe(versions.length * 2);
 });
+
+const shelfOf = (names: string[]) => ({
+	favourites: [],
+	collections: names.map((name) => ({ id: name, name, games: [] })),
+});
+
+test("a few collections are buttons, more are a list to pick from", async () => {
+	const few = await renderApp("/library", {
+		registry: games,
+		files: installed("alpha"),
+		preferences: { shelf: shelfOf(["One", "Two", "Three"]) },
+	});
+	expect(await few.screen.findByRole("button", { name: "Two" })).toBeTruthy();
+	expect(
+		few.screen.queryByRole("combobox", { name: "Collections" }),
+	).toBeNull();
+
+	const { screen, user } = await renderApp("/library", {
+		registry: games,
+		files: installed("alpha"),
+		preferences: { shelf: shelfOf(["One", "Two", "Three", "Four"]) },
+	});
+	const list = await screen.findByRole("combobox", { name: "Collections" });
+	expect(screen.queryByRole("button", { name: "Two" })).toBeNull();
+	await user.click(list);
+	await user.click(screen.getByRole("option", { name: "Two" }));
+	expect(list.textContent).toBe("Two");
+
+	await user.click(screen.getByRole("button", { name: 'Manage "Two"' }));
+	await user.click(await screen.findByRole("menuitem", { name: "Rename" }));
+	expect(await screen.findByRole("dialog", { name: "Rename" })).toBeTruthy();
+	expect(screen.getByDisplayValue("Two")).toBeTruthy();
+});

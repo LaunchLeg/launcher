@@ -187,8 +187,9 @@ test("shows the days played, of one game and of all", async () => {
 	expect(within(game).getByText("2.5 hr")).toBeTruthy();
 
 	const all = await renderApp("/library", { registry, files });
+	await all.user.click(await all.screen.findByRole("button", { name: "More" }));
 	await all.user.click(
-		await all.screen.findByRole("button", { name: "Play history" }),
+		await all.screen.findByRole("menuitem", { name: "Play history" }),
 	);
 	const library = await all.screen.findByRole("dialog", {
 		name: "Play history",

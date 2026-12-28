@@ -154,6 +154,7 @@
       "description": "Kliknij grę prawym przyciskiem i wybierz Kolekcje, aby ją dodać.",
       "header": "Nie ma tu jeszcze gier"
     },
+    "manage": "Zarządzaj \"{name}\"",
     "menu": "Kolekcje...",
     "name": "Nazwa kolekcji",
     "name_taken": "Masz już kolekcję o tej nazwie.",

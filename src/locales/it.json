@@ -154,6 +154,7 @@
       "description": "Fai clic destro su un gioco e seleziona Raccolte per aggiungerlo.",
       "header": "Ancora nessun gioco qui"
     },
+    "manage": "Gestisci \"{name}\"",
     "menu": "Raccolte...",
     "name": "Nome della raccolta",
     "name_taken": "Hai già una raccolta con questo nome.",

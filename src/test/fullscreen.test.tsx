@@ -72,7 +72,10 @@ test("fills the screen with the library, and starts a game in two presses", asyn
 		files: installed("alpha"),
 		commands: { start_game: () => "native" },
 	});
-	await user.click(await screen.findByRole("link", { name: "Full screen" }));
+	await user.click(await screen.findByRole("button", { name: "More" }));
+	await user.click(
+		await screen.findByRole("menuitem", { name: /^Full screen/ }),
+	);
 	const cover = await screen.findByRole("link", { name: /^Alpha, / });
 	await waitFor(() => expect(document.activeElement).toBe(cover));
 	await waitFor(() =>
