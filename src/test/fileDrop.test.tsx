@@ -67,7 +67,7 @@ test("the mods page takes archives and profiles", async () => {
 		"/apps/alpha/instances/main/settings/mods",
 		{ registry: games, files },
 	);
-	await screen.findByText("Custom mods");
+	await screen.findByRole("button", { name: "Add mod" });
 	await drag(backend, "drop", "C:\\Downloads\\Cool Skin.zip");
 	const add = await screen.findByRole("dialog");
 	expect(within(add).getByDisplayValue("Cool Skin")).toBeTruthy();

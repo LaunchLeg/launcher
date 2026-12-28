@@ -26,6 +26,8 @@ can do now, not how it was done.
   update, verify, move or uninstall them together, or put them into collections.
 - **News:** the library shows the news of all your games in one list.
 - **Your own look:** give a game your own name, cover, background and a note.
+- **Mods:** the search, the filter and **Add mod** are in one row, with the rest in its
+  **...** menu. A new filter shows only the mods with an update.
 - **Browse** marks new games and versions, and shows a game's tags, size and mods when
   you point at it. In a narrow window the filters are behind one button.
 - **Registries** can tell you things: notices about a game, a version or everything

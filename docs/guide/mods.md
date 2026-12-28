@@ -28,19 +28,20 @@ since. If the game still acts oddly, run
 
 ## When a mod causes trouble
 
-1. Press **Turn off all mods** and apply.
+1. Open the **...** menu over the mods, press **Turn off all mods** and apply.
 2. Start the game. If it works, a mod was the cause.
 3. Press **Back as before**, then turn them off one at a time.
 
 ## Load order
 
-When two mods bring the same file, only one can win. **Load order** lists your
-mods, and **the lower one wins**. Move them with the arrows, or press **Default
+When two mods bring the same file, only one can win. **Load order**, in the **...**
+menu over the mods, lists them, and **the lower one wins**. Move them with the arrows, or press **Default
 order** to go back to the registry's.
 
 ## Mod profiles
 
 A profile remembers which mods are on, with their versions, settings and order.
+**Mod profiles** is in the **...** menu too.
 
 - **Save the current mods** under a name, and **Use** it later on any version of
   the game.
@@ -50,7 +51,7 @@ A profile remembers which mods are on, with their versions, settings and order.
 
 ## Adding your own mods
 
-Press **Add mod** under **Custom mods**, or drop an archive on the page. You can add
+Press **Add mod** over the mods, or drop an archive on the page. You can add
 a file, a folder, an archive (zip, 7z or RAR) or an `https://` address.
 
 **Example:** a BepInEx plugin you downloaded as `CoolPlugin.zip`:
@@ -66,13 +67,14 @@ offer custom mods.
 
 ## Mods from Thunderstore and other sites
 
-For some games, **Custom mods** also has **Browse mods**. Search, press **Add**,
-then apply. Anything the mod needs is added too.
+For some games, **Add mod** also offers **Browse mods**. Search, press **Add**, then
+apply. Anything the mod needs is added too.
 
 Sort the list by popularity or date, or pick a category. Click a mod to read its
 description, see its size and versions, and what else it would add.
 
-- When a newer version is out, **Update** shows next to the mod.
+- When a newer version is out, **Update** shows next to the mod. Pick **Updates** in
+  the list next to the search to see only those.
 - Settings a mod came with are yours once they are there: updating or removing the
   mod leaves them.
 - Turning off a mod that others need doesn't turn those off.

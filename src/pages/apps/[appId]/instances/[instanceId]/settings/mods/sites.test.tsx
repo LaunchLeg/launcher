@@ -162,12 +162,23 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+/** Opens the sites' mods, from the Add mod menu. */
+const browse = async ({
+	screen,
+	user,
+}: Pick<Awaited<ReturnType<typeof openMods>>, "screen" | "user">) => {
+	await user.click(await screen.findByRole("button", { name: "Add mod" }));
+	await user.click(
+		await screen.findByRole("menuitem", { name: "Browse mods" }),
+	);
+};
+
 const THUNDERSTORE = { type: "thunderstore", community: "test-game" };
 
 test("adds a mod with what it needs, on once applied", async () => {
 	const page = await openMods([THUNDERSTORE, { type: "newer-site", x: 1 }]);
 	const { screen, user, backend } = page;
-	await user.click(await screen.findByRole("button", { name: "Browse mods" }));
+	await browse(page);
 	const dialog = await screen.findByRole("dialog", { name: "Browse mods" });
 	await user.click(
 		await within(dialog).findByRole("button", { name: "Add Big Mod" }),
@@ -197,7 +208,7 @@ test("adds a mod with what it needs, on once applied", async () => {
 test("shows a mod with what it needs before adding it", async () => {
 	const page = await openMods([THUNDERSTORE]);
 	const { screen, user } = page;
-	await user.click(await screen.findByRole("button", { name: "Browse mods" }));
+	await browse(page);
 	const dialog = within(
 		await screen.findByRole("dialog", { name: "Browse mods" }),
 	);
@@ -218,8 +229,9 @@ test("shows a mod with what it needs before adding it", async () => {
 });
 
 test("sorts and narrows the list", async () => {
-	const { screen, user } = await openMods([THUNDERSTORE]);
-	await user.click(await screen.findByRole("button", { name: "Browse mods" }));
+	const page = await openMods([THUNDERSTORE]);
+	const { screen, user } = page;
+	await browse(page);
 	const last = () =>
 		new URL(
 			fetch.mock.calls
@@ -242,7 +254,7 @@ test("leaves out what the game brings itself", async () => {
 		{ ...THUNDERSTORE, bundled: ["BepInEx-BepInExPack"] },
 	]);
 	const { screen, user } = page;
-	await user.click(await screen.findByRole("button", { name: "Browse mods" }));
+	await browse(page);
 	await user.click(await screen.findByRole("button", { name: "Add Big Mod" }));
 	await waitFor(() =>
 		expect(page.saved().map((mod) => mod.name)).toEqual(["Core", "Big Mod"]),
@@ -276,8 +288,15 @@ test("puts an update in the place of a mod that is on", async () => {
 		],
 	);
 	const { screen, user, backend } = page;
+	await screen.findByRole("button", { name: "Update Core to 2.0.0" });
+	// The filter leaves only what has an update
+	expect(screen.getByRole("switch", { name: "Use BepInExPack" })).toBeTruthy();
+	await user.click(screen.getByRole("combobox", { name: "Show" }));
+	await user.click(await screen.findByRole("option", { name: "Updates (1)" }));
+	expect(screen.queryByRole("switch", { name: "Use BepInExPack" })).toBeNull();
+	expect(screen.queryByRole("switch", { name: "Use Tweaks" })).toBeNull();
 	await user.click(
-		await screen.findByRole("button", { name: "Update Core to 2.0.0" }),
+		screen.getByRole("button", { name: "Update Core to 2.0.0" }),
 	);
 	await waitFor(() =>
 		expect(page.saved()[0]).toMatchObject({
@@ -297,26 +316,32 @@ test("puts an update in the place of a mod that is on", async () => {
 });
 
 test("finds the game on Thunderstore by its Steam app", async () => {
-	const { screen, user } = await openMods([{ type: "thunderstore" }], [], 1234);
-	await user.click(await screen.findByRole("button", { name: "Browse mods" }));
+	const page = await openMods([{ type: "thunderstore" }], [], 1234);
+	const { screen } = page;
+	await browse(page);
 	expect(await screen.findByText("Big Mod")).toBeTruthy();
 });
 
 test("goes by the Steam app the registry names for a game run as Spacewar", async () => {
-	const { screen, user } = await openMods(
+	const page = await openMods(
 		[{ type: "thunderstore", steamAppId: 1234 }],
 		[],
 		480,
 	);
-	await user.click(await screen.findByRole("button", { name: "Browse mods" }));
+	const { screen } = page;
+	await browse(page);
 	expect(await screen.findByText("Big Mod")).toBeTruthy();
 });
 
 test("never takes Spacewar for the game", async () => {
-	const { screen } = await openMods([{ type: "thunderstore" }], [], 480);
-	expect(await screen.findByRole("button", { name: "Add mod" })).toBeTruthy();
+	const { screen, user } = await openMods([{ type: "thunderstore" }], [], 480);
 	expect(fetch).not.toHaveBeenCalled();
-	expect(screen.queryByRole("button", { name: "Browse mods" })).toBeNull();
+	// With no site to browse, it opens the form right away
+	await user.click(await screen.findByRole("button", { name: "Add mod" }));
+	expect(
+		await screen.findByRole("dialog", { name: "Add a custom mod" }),
+	).toBeTruthy();
+	expect(screen.queryByRole("menuitem")).toBeNull();
 });
 
 test("asks which file when a mod has several", async () => {
@@ -324,7 +349,7 @@ test("asks which file when a mod has several", async () => {
 		{ type: "gamebanana", game: 1, folder: "mods" },
 	]);
 	const { screen, user, backend } = page;
-	await user.click(await screen.findByRole("button", { name: "Browse mods" }));
+	await browse(page);
 	await user.click(await screen.findByRole("button", { name: "Add Skin" }));
 	expect(screen.queryByText("Hidden")).toBeNull();
 	await user.click(await screen.findByRole("button", { name: /blue\.pak/ }));
@@ -342,9 +367,7 @@ test("asks which file when a mod has several", async () => {
 test("says so when a site can't be read, and has none without sources", async () => {
 	fetch.mockResolvedValue(new Response("", { status: 500 }));
 	const page = await openMods([THUNDERSTORE]);
-	await page.user.click(
-		await page.screen.findByRole("button", { name: "Browse mods" }),
-	);
+	await browse(page);
 	expect(
 		await page.screen.findByText(/^Thunderstore could not be read/),
 	).toBeTruthy();

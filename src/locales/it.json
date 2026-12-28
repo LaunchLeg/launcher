@@ -2096,8 +2096,7 @@
         "back": "Torna come prima",
         "button": "Disattiva tutte le mod",
         "done": "Hai disattivato tutte le mod. Lo stato precedente è salvato, quindi puoi ripristinarlo.",
-        "forget": "Lascia così",
-        "hint": "Per capire se un problema dipende da una mod. Poi puoi riattivarle insieme."
+        "forget": "Lascia così"
       },
       "apply": "Applica modifiche",
       "applying": "Applicazione in corso",
@@ -2150,6 +2149,7 @@
         "label": "Mostra",
         "on": "Attive",
         "registry": "Dal registro",
+        "updates": "Da aggiornare ({count})",
         "yours": "Personalizzate"
       },
       "group": {
@@ -2182,6 +2182,7 @@
       "local": {
         "add": "Aggiungi mod",
         "add_description": "Il launcher ne conserva una copia e la mette nella cartella del gioco finché la mod è attiva.",
+        "add_own": "Da un file o un indirizzo",
         "add_title": "Aggiungi una mod personalizzata",
         "cancel": "Annulla",
         "header": "Mod personalizzate",
@@ -2213,6 +2214,7 @@
         "url_hint": "L'indirizzo https:// da cui scaricare il file.",
         "warning": "Disattivare la mod rimuove i file che ha aggiunto. I file del gioco che ha sostituito restano; \"Verifica i file\" ripristina gli originali."
       },
+      "more": "Altre opzioni per le mod",
       "no_filter_match": "Nessuna mod da mostrare con questo filtro.",
       "no_match": "Nessuna mod corrisponde a “{query}”.",
       "none": "Non ci sono mod disponibili per questa istanza.",

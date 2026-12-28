@@ -11,6 +11,7 @@ import {
 	PendingBar,
 	useDraft,
 } from "#components/settings/draft.js";
+import { openDialog } from "#components/ui/dialog.js";
 import { Notice } from "#components/ui/settings.js";
 import BRAND from "#lib/core/brand.js";
 import { useErrors } from "#lib/core/hooks.js";
@@ -26,9 +27,7 @@ import { type ProfileIssue, readProfileFile } from "#lib/mods/profiles.js";
 import type { LeftFiles } from "#lib/mods/takeOut.js";
 import { isJson, useDropTarget } from "#lib/system/fileDrop.js";
 import modActions from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/actions.js";
-import ModFilters, {
-	type Filter,
-} from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/filters.js";
+import { SITES_DIALOG } from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/browser.js";
 import {
 	useConfigValues,
 	useEditableFiles,
@@ -39,15 +38,22 @@ import {
 import LocalMods, {
 	ARCHIVE,
 } from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/local.js";
+import {
+	AllOffNotice,
+	IssuesNotice,
+	LeftNotice,
+} from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/notices.js";
 import ModOrderDialog from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/order.js";
 import ModProfilesDialog from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/profiles.js";
 import ModSections from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/sections.js";
 import SelectedModDialog from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/selected.js";
-import { useModSources } from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/sites.js";
-import ModTools, {
-	IssuesNotice,
-	LeftNotice,
-} from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/tools.js";
+import {
+	useModSources,
+	useSiteUpdates,
+} from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/sites.js";
+import ModToolbar, {
+	type Filter,
+} from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/toolbar.js";
 import { modsView } from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/view.js";
 import { isPending as isPendingItem } from "#schema/download.js";
 import type { ModProfileData } from "#schema/modProfile.js";
@@ -97,6 +103,7 @@ const ModsSettings = () => {
 	const modSources = useModSources(appData, instanceData, variant);
 	// None when the brand doesn't let users add mods of their own
 	const localMods = usableLocalModsOf(entry);
+	const updates = useSiteUpdates(localMods, modSources);
 
 	// The downloads and patches still to come into the folder
 	const pendingHere = downloadState.filter(
@@ -144,22 +151,27 @@ const ModsSettings = () => {
 	// Mods write into the game folder, which a running game has locked
 	const gameRunning = isRunning(appId, instanceId);
 	const frozen = gameRunning || applying;
-	const [dropped, setDropped] = useState<{ mod?: string; profile?: string }>(
-		{},
-	);
+	// A mod of the user's being added, with the archive dropped on the page
+	const [adding, setAdding] = useState<{ archive?: string } | undefined>();
+	const [browsing, setBrowsing] = useState(false);
+	const [busyLocal, setBusyLocal] = useState(false);
+	const [droppedProfile, setDroppedProfile] = useState<string | undefined>();
+	const startAdding = (archive?: string) => {
+		// Their list is hidden among the others
+		if (filter === "registry" || filter === "updates") setFilter("all");
+		setAdding({ archive });
+	};
 	useDropTarget({
 		accepts: (path) =>
 			!!entry && (isJson(path) || (BRAND.customMods && ARCHIVE.test(path))),
 		onDrop: async (path) => {
 			if (!isJson(path)) {
 				if (frozen) return true;
-				// Their list is hidden among the registry's
-				if (filter === "registry") setFilter("all");
-				setDropped({ mod: path });
+				startAdding(path);
 				return true;
 			}
 			const profile = await readProfileFile(path);
-			if (profile) setDropped({ profile });
+			if (profile) setDroppedProfile(profile);
 			return !!profile;
 		},
 	});
@@ -229,7 +241,7 @@ const ModsSettings = () => {
 	};
 
 	// Filtering and search
-	const showRegistry = filter !== "yours";
+	const showRegistry = filter !== "yours" && filter !== "updates";
 	const showLocal = BRAND.customMods && filter !== "registry";
 	const search = query.trim();
 	const visible = showRegistry
@@ -241,35 +253,49 @@ const ModsSettings = () => {
 		? localMods.filter(
 				(mod) =>
 					mod.name.toLowerCase().includes(search.toLowerCase()) &&
-					(filter !== "on" || wantedLocal(mod)),
+					(filter !== "on" || wantedLocal(mod)) &&
+					(filter !== "updates" || updates.has(mod.id)),
 			)
 		: [];
 
 	return (
 		<div className="flex flex-col gap-4">
-			<ModFilters
+			<ModToolbar
 				query={query}
 				onQuery={setQuery}
 				filter={filter}
 				onFilter={setFilter}
 				enabled={view.enabledCount}
 				total={mods.length}
-			/>
-
-			<ModTools
-				disabled={frozen}
-				onAllOff={view.turnAllOff}
-				onBack={
-					modsBefore
-						? () => takeProfile(t("settings.mods.all_off.back"), modsBefore)
+				updates={
+					BRAND.customMods && modSources.length ? updates.size : undefined
+				}
+				onAdd={() => startAdding()}
+				onBrowse={
+					modSources.length
+						? () => {
+								setBrowsing(true);
+								openDialog(SITES_DIALOG);
+							}
 						: undefined
 				}
-				onForget={() =>
-					updateEntry(appId, instanceId, { modsBefore: undefined }).catch(
-						(err) => showError(err),
-					)
-				}
+				addDisabled={frozen || busyLocal}
+				onAllOff={frozen ? undefined : view.turnAllOff}
 			/>
+
+			{modsBefore && (
+				<AllOffNotice
+					disabled={frozen}
+					onBack={() =>
+						takeProfile(t("settings.mods.all_off.back"), modsBefore)
+					}
+					onForget={() =>
+						updateEntry(appId, instanceId, { modsBefore: undefined }).catch(
+							(err) => showError(err),
+						)
+					}
+				/>
+			)}
 			{issues && (
 				<IssuesNotice {...issues} onClose={() => setIssues(undefined)} />
 			)}
@@ -306,8 +332,14 @@ const ModsSettings = () => {
 				onOpen={openDetails}
 			/>
 
-			{showLocal && (
+			{BRAND.customMods && (
 				<LocalMods
+					listed={showLocal && (visibleLocal.length > 0 || !showRegistry)}
+					updates={updates}
+					busy={busyLocal}
+					onBusy={setBusyLocal}
+					browsing={browsing}
+					onBrowsed={() => setBrowsing(false)}
 					modKey={{ appId, instanceId }}
 					installPath={entry.installPath}
 					sources={modSources}
@@ -322,8 +354,8 @@ const ModsSettings = () => {
 					pending={(mod) => draft.isPending(localKey(mod.id))}
 					onToggle={(mod, on) => draft.set(localKey(mod.id), on)}
 					disabled={frozen}
-					dropped={dropped.mod}
-					onDropTaken={() => setDropped({})}
+					adding={adding}
+					onAdding={() => setAdding(undefined)}
 				/>
 			)}
 
@@ -352,8 +384,8 @@ const ModsSettings = () => {
 				current={view.selection}
 				onUse={(profile) => takeProfile(profile.name, profile.data)}
 				disabled={frozen}
-				dropped={dropped.profile}
-				onDropTaken={() => setDropped({})}
+				dropped={droppedProfile}
+				onDropTaken={() => setDroppedProfile(undefined)}
 			/>
 			<SelectedModDialog
 				mod={selected}

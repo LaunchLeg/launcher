@@ -67,6 +67,15 @@ const openMods = async (
 		saved: () => backend.files.json<LibraryEntry>(ENTRY),
 		click: (name: string | RegExp) =>
 			user.click(screen.getByRole("button", { name })),
+		/** Picks from the menu of what acts on all of the mods. */
+		more: async (name: string) => {
+			await user.click(screen.getByRole("button", { name: "More for mods" }));
+			await user.click(await screen.findByRole("menuitem", { name }));
+		},
+		show: async (name: string) => {
+			await user.click(screen.getByRole("combobox", { name: "Show" }));
+			await user.click(await screen.findByRole("option", { name }));
+		},
 		apply: () =>
 			user.click(screen.getByRole("button", { name: "Apply changes" })),
 		/** Until the draft is empty and the changes are being made no more. */
@@ -565,7 +574,7 @@ describe("all of them", () => {
 			{ mods, localMods: [customMod(true)] },
 			{ commands: { install_local_mod: () => ["skins/mine.png"] } },
 		);
-		await page.click("Turn off all mods");
+		await page.more("Turn off all mods");
 		// The client the game needs and its update stay
 		expect(page.screen.getByText("3 changes not applied yet")).toBeTruthy();
 		await page.apply();
@@ -590,7 +599,7 @@ describe("all of them", () => {
 
 	test("the load order is part of the draft", async () => {
 		const page = await openMods({ mods });
-		await page.click("Load order");
+		await page.more("Load order");
 		const dialog = await page.dialog("Load order");
 		const rows = () =>
 			within(dialog)
@@ -626,7 +635,7 @@ describe("all of them", () => {
 
 	test("a profile saves them and puts them in the draft", async () => {
 		const page = await openMods({ mods });
-		await page.click("Mod profiles");
+		await page.more("Mod profiles");
 		const dialog = await page.dialog("Mod profiles");
 		await page.user.type(
 			within(dialog).getByPlaceholderText("Name"),
@@ -649,13 +658,13 @@ describe("all of them", () => {
 	test("the search and the filters pick the ones shown", async () => {
 		const page = await openMods({ localMods: [customMod(false)] });
 		const { screen, user } = page;
-		await page.click("Custom");
+		await page.show("Custom");
 		expect(screen.queryByRole("switch", { name: "Use Tweaks" })).toBeNull();
 		expect(page.toggle("My skin")).toBeTruthy();
-		await page.click("On");
+		await page.show("On");
 		expect(screen.queryByRole("switch", { name: "Use Tweaks" })).toBeNull();
 		expect(page.toggle("Game update")).toBeTruthy();
-		await page.click("All");
+		await page.show("All");
 		await user.type(screen.getByPlaceholderText("Search mods"), "nothing");
 		expect(screen.getByText("No mods match “nothing”.")).toBeTruthy();
 	});

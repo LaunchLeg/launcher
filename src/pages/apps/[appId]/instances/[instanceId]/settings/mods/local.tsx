@@ -4,7 +4,6 @@ import {
 	RiErrorWarningLine,
 	RiExternalLinkLine,
 	RiLoopRightLine,
-	RiSearchLine,
 	RiUser3Line,
 } from "@remixicon/react";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -34,13 +33,8 @@ import {
 	type SiteRelease,
 	siteName,
 } from "#lib/mods/sites/index.js";
-import ModBrowser, {
-	SITES_DIALOG,
-} from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/browser.js";
-import {
-	useSiteMods,
-	useSiteUpdates,
-} from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/sites.js";
+import ModBrowser from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/browser.js";
+import { useSiteMods } from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/sites.js";
 import type { LocalMod } from "#schema/library.js";
 import type { ModSource } from "#schema/registry.js";
 
@@ -58,6 +52,8 @@ const baseName = (path: string) =>
 	(path.split(/[\\/]/).filter(Boolean).pop() ?? "").replace(ARCHIVE, "");
 
 interface LocalModsProps {
+	// Whether their list is shown; adding one works without it
+	listed: boolean;
 	modKey: LocalModKey;
 	installPath: string;
 	// The sites the registry has mods from
@@ -68,6 +64,14 @@ interface LocalModsProps {
 	takeOut: (mod: LocalMod) => Promise<void>;
 	// One was removed for good
 	onRemoved: () => void;
+	// The newer versions on those sites, by mod
+	updates: ReadonlyMap<string, SiteRelease>;
+	// Whether one is being added, updated or removed
+	busy: boolean;
+	onBusy: (busy: boolean) => void;
+	// The sites' mods are open to pick from
+	browsing: boolean;
+	onBrowsed: () => void;
 	// The ones to list, and all there are
 	mods: LocalMod[];
 	all: LocalMod[];
@@ -76,9 +80,9 @@ interface LocalModsProps {
 	pending: (mod: LocalMod) => boolean;
 	onToggle: (mod: LocalMod, on: boolean) => void;
 	disabled: boolean;
-	// An archive dropped on the page, to add once the user looked at it
-	dropped: string | undefined;
-	onDropTaken: () => void;
+	// Opens the form for a new one, with an archive dropped on the page
+	adding: { archive?: string } | undefined;
+	onAdding: () => void;
 }
 
 /**
@@ -86,29 +90,33 @@ interface LocalModsProps {
  * rest of the screen, and adding or removing one, which happens right away.
  */
 const LocalMods = ({
+	listed,
 	modKey,
 	installPath,
 	sources,
 	blocked,
 	takeOut,
 	onRemoved,
+	updates,
+	busy,
+	onBusy: setBusy,
+	browsing,
+	onBrowsed,
 	mods,
 	all,
 	wanted,
 	pending,
 	onToggle,
 	disabled,
-	dropped,
-	onDropTaken,
+	adding,
+	onAdding,
 }: LocalModsProps) => {
 	const t = useTranslations();
 	const { updateEntry } = useLibrary();
 	const { enqueue } = useDownload();
 	const { showError } = useErrors();
-	const [busy, setBusy] = useState(false);
 	const [deleting, setDeleting] = useState<LocalMod | undefined>();
 
-	const [browsing, setBrowsing] = useState(false);
 	const sites = useSiteMods({
 		modKey,
 		installPath,
@@ -116,7 +124,6 @@ const LocalMods = ({
 		takeOut,
 		blocked,
 	});
-	const updates = useSiteUpdates(all, sources);
 	const updatable = mods.filter((mod) => updates.has(mod.id));
 
 	const addFromSite = async (source: ModSource, release: SiteRelease) => {
@@ -169,15 +176,17 @@ const LocalMods = ({
 		openDialog(ADD_DIALOG);
 	};
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: once per file
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once each time it is asked for
 	useEffect(() => {
-		if (!dropped) return;
+		if (!adding) return;
 		openAdd();
-		setKind("zip");
-		setPath(dropped);
-		setName(baseName(dropped));
-		onDropTaken();
-	}, [dropped]);
+		if (adding.archive) {
+			setKind("zip");
+			setPath(adding.archive);
+			setName(baseName(adding.archive));
+		}
+		onAdding();
+	}, [adding]);
 
 	const pick = async () => {
 		const picked = await open({
@@ -261,137 +270,120 @@ const LocalMods = ({
 		t(`settings.mods.local.kind.${mod.source.kind}`);
 
 	return (
-		<section className="flex flex-col gap-1.5">
-			<div className="flex min-h-7 flex-row items-end justify-between gap-4 px-0.5 pb-0.5">
-				<h2 className="type-label text-[13px] text-fg-subtle">
-					{t("settings.mods.local.header")}
-				</h2>
-				<div className="flex flex-row gap-1">
-					{updatable.length > 1 && (
-						<Button
-							variant="ghost"
-							size="sm"
-							disabled={disabled || busy}
-							onClick={() => update(updatable)}
-						>
-							<RiLoopRightLine />
-							{t("settings.mods.sites.update_all", {
-								count: updatable.length,
-							})}
-						</Button>
-					)}
-					{sources.length > 0 && (
-						<Button
-							variant="ghost"
-							size="sm"
-							disabled={disabled || busy}
-							onClick={() => {
-								setBrowsing(true);
-								openDialog(SITES_DIALOG);
-							}}
-						>
-							<RiSearchLine />
-							{t("settings.mods.sites.browse")}
-						</Button>
-					)}
-					<Button
-						variant="ghost"
-						size="sm"
-						disabled={disabled || busy}
-						onClick={openAdd}
-					>
-						<RiAddLine />
-						{t("settings.mods.local.add")}
-					</Button>
-				</div>
-			</div>
-			{mods.length ? (
-				<div className={settingsCard}>
-					{mods.map((mod) => (
-						<div
-							key={mod.id}
-							className="flex flex-row items-center gap-3 px-3 py-2"
-						>
-							<RiUser3Line className="size-4 shrink-0 text-fg-faint" />
-							<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-								<span className="truncate text-[13px] leading-5 text-fg">
-									{mod.name}
-									{pending(mod) && (
-										<span className="ml-2 text-xs text-highlight">
-											{wanted(mod)
-												? t("settings.mods.pending_on")
-												: t("settings.mods.pending_off")}
-										</span>
-									)}
-								</span>
-								<span
-									title={sourceText(mod)}
-									className="truncate font-mono text-[11px] text-fg-faint"
-								>
-									{mod.target ? `${mod.target}/ ← ` : ""}
-									{sourceText(mod)}
-								</span>
-							</div>
-							{updates.has(mod.id) && (
-								<Button
-									variant="secondary"
-									size="sm"
-									disabled={disabled || busy}
-									aria-label={t("settings.mods.sites.update_label", {
-										name: mod.name,
-										version: updates.get(mod.id)?.label ?? "",
-									})}
-									onClick={() => update([mod])}
-								>
-									<RiLoopRightLine />
-									{t("settings.mods.sites.update")}
-								</Button>
-							)}
-							{mod.origin && originPage(mod, sources) && (
-								<Button
-									variant="ghost"
-									size="icon"
-									aria-label={t("settings.mods.sites.open_page", {
-										name: mod.name,
-										site: siteName(mod.origin.site),
-									})}
-									onClick={() => openUrl(originPage(mod, sources) ?? "")}
-								>
-									<RiExternalLinkLine />
-								</Button>
-							)}
+		<>
+			{listed && (
+				<section className="flex flex-col gap-1.5">
+					<div className="flex min-h-7 flex-row items-end justify-between gap-4 px-0.5 pb-0.5">
+						<h2 className="type-label text-[13px] text-fg-subtle">
+							{t("settings.mods.local.header")}
+						</h2>
+						{updatable.length > 1 && (
 							<Button
 								variant="ghost"
-								size="icon"
+								size="sm"
 								disabled={disabled || busy}
-								aria-label={t("settings.mods.local.remove", { name: mod.name })}
-								onClick={() => {
-									setDeleting(mod);
-									openDialog(DELETE_DIALOG);
-								}}
+								onClick={() => update(updatable)}
 							>
-								<RiDeleteBinLine />
+								<RiLoopRightLine />
+								{t("settings.mods.sites.update_all", {
+									count: updatable.length,
+								})}
 							</Button>
-							<Switch
-								aria-label={t("settings.mods.toggle", { name: mod.name })}
-								checked={wanted(mod)}
-								disabled={disabled || busy}
-								onCheckedChange={(on) => onToggle(mod, on)}
-							/>
+						)}
+					</div>
+					{mods.length ? (
+						<div className={settingsCard}>
+							{mods.map((mod) => (
+								<div
+									key={mod.id}
+									className="flex flex-row items-center gap-3 px-3 py-2"
+								>
+									<RiUser3Line className="size-4 shrink-0 text-fg-faint" />
+									<div className="flex min-w-0 flex-1 flex-col gap-0.5">
+										<span className="truncate text-[13px] leading-5 text-fg">
+											{mod.name}
+											{pending(mod) && (
+												<span className="ml-2 text-xs text-highlight">
+													{wanted(mod)
+														? t("settings.mods.pending_on")
+														: t("settings.mods.pending_off")}
+												</span>
+											)}
+										</span>
+										<span
+											title={sourceText(mod)}
+											className="truncate font-mono text-[11px] text-fg-faint"
+										>
+											{mod.target ? `${mod.target}/ ← ` : ""}
+											{sourceText(mod)}
+										</span>
+									</div>
+									{updates.has(mod.id) && (
+										<Button
+											variant="secondary"
+											size="sm"
+											disabled={disabled || busy}
+											aria-label={t("settings.mods.sites.update_label", {
+												name: mod.name,
+												version: updates.get(mod.id)?.label ?? "",
+											})}
+											onClick={() => update([mod])}
+										>
+											<RiLoopRightLine />
+											{t("settings.mods.sites.update")}
+										</Button>
+									)}
+									{mod.origin && originPage(mod, sources) && (
+										<Button
+											variant="ghost"
+											size="icon"
+											aria-label={t("settings.mods.sites.open_page", {
+												name: mod.name,
+												site: siteName(mod.origin.site),
+											})}
+											onClick={() => openUrl(originPage(mod, sources) ?? "")}
+										>
+											<RiExternalLinkLine />
+										</Button>
+									)}
+									<Button
+										variant="ghost"
+										size="icon"
+										disabled={disabled || busy}
+										aria-label={t("settings.mods.local.remove", {
+											name: mod.name,
+										})}
+										onClick={() => {
+											setDeleting(mod);
+											openDialog(DELETE_DIALOG);
+										}}
+									>
+										<RiDeleteBinLine />
+									</Button>
+									<Switch
+										aria-label={t("settings.mods.toggle", { name: mod.name })}
+										checked={wanted(mod)}
+										disabled={disabled || busy}
+										onCheckedChange={(on) => onToggle(mod, on)}
+									/>
+								</div>
+							))}
 						</div>
-					))}
-				</div>
-			) : (
-				<span className="px-0.5 text-xs leading-4.5 text-fg-faint">
-					{t("settings.mods.local.none")}
-				</span>
+					) : (
+						<span className="px-0.5 text-xs leading-4.5 text-fg-faint">
+							{all.length
+								? t("settings.mods.no_filter_match")
+								: t("settings.mods.local.none")}
+						</span>
+					)}
+				</section>
 			)}
 
 			{sources.length > 0 && (
 				<ModBrowser
 					sources={sources}
 					open={browsing}
-					onClose={() => setBrowsing(false)}
+					onClose={onBrowsed}
 					mods={all}
 					onAdd={addFromSite}
 					disabled={disabled || busy}
@@ -538,7 +530,7 @@ const LocalMods = ({
 					</Button>
 				</div>
 			</Dialog>
-		</section>
+		</>
 	);
 };
 

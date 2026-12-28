@@ -2096,8 +2096,7 @@
         "back": "Back as before",
         "button": "Turn off all mods",
         "done": "You turned off all mods. Their earlier state is kept, so you can bring it back.",
-        "forget": "Keep as it is now",
-        "hint": "To see whether a mod causes a problem. You can turn them back on together."
+        "forget": "Keep as it is now"
       },
       "apply": "Apply changes",
       "applying": "Applying",
@@ -2150,6 +2149,7 @@
         "label": "Show",
         "on": "On",
         "registry": "From the registry",
+        "updates": "Updates ({count})",
         "yours": "Custom"
       },
       "group": {
@@ -2182,6 +2182,7 @@
       "local": {
         "add": "Add mod",
         "add_description": "The launcher keeps a copy and adds it to the game folder while the mod is on.",
+        "add_own": "From a file or an address",
         "add_title": "Add a custom mod",
         "cancel": "Cancel",
         "header": "Custom mods",
@@ -2213,6 +2214,7 @@
         "url_hint": "The https:// address the file downloads from.",
         "warning": "Turning the mod off removes the files it added. Files of the game it replaced stay; Verify files restores the originals."
       },
+      "more": "More for mods",
       "no_filter_match": "No mods to show with this filter.",
       "no_match": "No mods match “{query}”.",
       "none": "No mods are available for this instance.",

@@ -107,7 +107,7 @@ const ModFacts = ({ mod, view }: ModProps) => {
 	});
 	const overlap = view.overlapText(mod.id);
 	return (
-		<span className="flex min-w-0 flex-row gap-x-3 text-fg-faint">
+		<span className="flex min-w-0 flex-row gap-x-3 text-fg-faint *:truncate">
 			<span>{t(`settings.mods.stage.${mod.when}.label`)}</span>
 			{version && (
 				<span

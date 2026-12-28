@@ -138,7 +138,9 @@ const TileGrid = ({
 	onOpen,
 	children,
 }: ListProps & { children?: ReactNode }) => (
-	<div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-2">
+	<div
+		className={`grid gap-2 ${list.length === 1 ? "" : "grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]"}`}
+	>
 		{list.map((mod) => (
 			<ModTile key={mod.id} mod={mod} view={view} onOpen={onOpen} />
 		))}

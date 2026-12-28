@@ -3,80 +3,49 @@ import {
 	RiCloseLine,
 	RiErrorWarningLine,
 	RiFileWarningLine,
-	RiForbidLine,
-	RiSortAsc,
-	RiStackLine,
 } from "@remixicon/react";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import Button from "#components/ui/button.js";
-import { openDialog } from "#components/ui/dialog.js";
 import { Notice } from "#components/ui/settings.js";
 import type { ProfileIssue } from "#lib/mods/profiles.js";
 import type { LeftFiles } from "#lib/mods/takeOut.js";
-import { ORDER_DIALOG } from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/order.js";
-import { PROFILES_DIALOG } from "#pages/apps/[appId]/instances/[instanceId]/settings/mods/profiles.js";
 
 // Files named in a notice; the rest are counted
 const SHOWN = 8;
 
-interface ModToolsProps {
+interface AllOffNoticeProps {
 	disabled: boolean;
-	// Turns every mod off in the draft; not set when none is on
-	onAllOff?: () => void;
-	// The mods as they were before that; not set when nothing was kept
-	onBack?: () => void;
+	// Puts the mods back as they were
+	onBack: () => void;
 	// Keeps the mods as they are now
 	onForget: () => void;
 }
 
-/** What acts on all of the mods at once. */
-const ModTools = ({ disabled, onAllOff, onBack, onForget }: ModToolsProps) => {
+/** Offers the mods back that were all turned off. */
+const AllOffNotice = ({ disabled, onBack, onForget }: AllOffNoticeProps) => {
 	const t = useTranslations();
 	return (
-		<div className="flex flex-col gap-2">
-			<div className="flex flex-row flex-wrap gap-1.5">
-				<Button size="sm" onClick={() => openDialog(PROFILES_DIALOG)}>
-					<RiStackLine />
-					{t("settings.mods.profiles.title")}
-				</Button>
-				<Button size="sm" onClick={() => openDialog(ORDER_DIALOG)}>
-					<RiSortAsc />
-					{t("settings.mods.order.title")}
-				</Button>
-				<Button
-					size="sm"
-					disabled={disabled || !onAllOff}
-					title={t("settings.mods.all_off.hint")}
-					onClick={onAllOff}
-				>
-					<RiForbidLine />
-					{t("settings.mods.all_off.button")}
-				</Button>
-			</div>
-			{onBack && (
-				<Notice
-					icon={<RiArrowGoBackLine />}
-					action={
-						<div className="flex flex-row gap-1.5">
-							<Button size="sm" disabled={disabled} onClick={onBack}>
-								{t("settings.mods.all_off.back")}
-							</Button>
-							<Button
-								size="sm"
-								variant="ghost"
-								disabled={disabled}
-								onClick={onForget}
-							>
-								{t("settings.mods.all_off.forget")}
-							</Button>
-						</div>
-					}
-				>
-					{t("settings.mods.all_off.done")}
-				</Notice>
-			)}
-		</div>
+		<Notice
+			icon={<RiArrowGoBackLine />}
+			action={
+				<div className="flex flex-row gap-1.5">
+					<Button size="sm" disabled={disabled} onClick={onBack}>
+						{t("settings.mods.all_off.back")}
+					</Button>
+					<Button
+						size="sm"
+						variant="ghost"
+						disabled={disabled}
+						onClick={onForget}
+					>
+						{t("settings.mods.all_off.forget")}
+					</Button>
+				</div>
+			}
+		>
+			{t("settings.mods.all_off.done")}
+		</Notice>
 	);
 };
 
@@ -207,5 +176,4 @@ const IssuesNotice = ({
 	);
 };
 
-export { IssuesNotice, LeftNotice };
-export default ModTools;
+export { AllOffNotice, IssuesNotice, LeftNotice };

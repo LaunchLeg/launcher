@@ -2096,8 +2096,7 @@
         "back": "Przywróć poprzednie",
         "button": "Wyłącz wszystkie mody",
         "done": "Wszystkie mody zostały wyłączone. Ich poprzedni stan jest zapisany i można go przywrócić.",
-        "forget": "Zostaw jak teraz",
-        "hint": "Aby sprawdzić, czy problem powoduje mod. Potem włączysz je z powrotem razem."
+        "forget": "Zostaw jak teraz"
       },
       "apply": "Zastosuj zmiany",
       "applying": "Stosowanie",
@@ -2150,6 +2149,7 @@
         "label": "Pokaż",
         "on": "Włączone",
         "registry": "Z rejestru",
+        "updates": "Do aktualizacji ({count})",
         "yours": "Własne"
       },
       "group": {
@@ -2182,6 +2182,7 @@
       "local": {
         "add": "Dodaj mod",
         "add_description": "Launcher przechowuje kopię i umieszcza ją w folderze gry, dopóki mod jest włączony.",
+        "add_own": "Z pliku lub adresu",
         "add_title": "Dodaj własny mod",
         "cancel": "Anuluj",
         "header": "Własne mody",
@@ -2213,6 +2214,7 @@
         "url_hint": "Adres https://, z którego zostanie pobrany plik.",
         "warning": "Wyłączenie moda usuwa pliki, które dodał. Pliki gry, które zastąpił, zostają; \"Zweryfikuj pliki\" przywraca oryginały."
       },
+      "more": "Więcej opcji modów",
       "no_filter_match": "Brak modów do pokazania z tym filtrem.",
       "no_match": "Żaden mod nie pasuje do „{query}”.",
       "none": "Dla tej instancji nie ma dostępnych modów.",
