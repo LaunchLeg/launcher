@@ -74,6 +74,7 @@
     "filter": {
       "and": "и",
       "any_platform": "Все платформы",
+      "any_registry": "Все реестры",
       "clear": "Сбросить фильтры",
       "fresh": "Новое ({count})",
       "hide_library": "Скрыть игры из библиотеки",
@@ -84,6 +85,7 @@
       "or": "или",
       "platform": "Платформа",
       "playable": "Работает на этом ПК",
+      "registry": "Реестр",
       "remove": "Убрать {name}",
       "tagged": "С тегами",
       "tags": "Теги",

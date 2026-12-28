@@ -16,7 +16,8 @@ can do now, not how it was done.
   newer saves from another computer.
 - **Mods:** search, filter and add them from one row, and see only those with an update.
 - **Browse** marks new games and versions, shows details when you point at a game, and
-  sorts by release date.
+  sorts by release date. Pick a registry over the games instead of in the sidebar, and
+  find the rarer filters under **Filters**.
 - **Registries** can post notices, and games they rename keep your files, saves and
   play time.
 - **Disk space:** see what takes it, and delete what installs left behind.

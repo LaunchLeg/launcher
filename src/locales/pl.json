@@ -74,6 +74,7 @@
     "filter": {
       "and": "i",
       "any_platform": "Wszystkie platformy",
+      "any_registry": "Wszystkie rejestry",
       "clear": "Wyczyść filtry",
       "fresh": "Nowe ({count})",
       "hide_library": "Ukryj gry z Twojej biblioteki",
@@ -84,6 +85,7 @@
       "or": "lub",
       "platform": "Platforma",
       "playable": "Działa na tym komputerze",
+      "registry": "Rejestr",
       "remove": "Usuń {name}",
       "tagged": "Z tagami",
       "tags": "Tagi",

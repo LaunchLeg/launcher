@@ -54,8 +54,6 @@ let listScroll = 0;
 /** Where the user is, for the sidebar to mark. */
 interface SidebarProps {
 	page?: "library" | "browse" | "tools" | "downloads" | "settings";
-	// The registry Browse is narrowed to
-	registryId?: string;
 	// The game and instance whose page is open
 	openAppId?: string;
 	openInstanceId?: string;
@@ -127,18 +125,13 @@ const NavLink = ({
  * The launcher's navigation, the same frame in every layout (BRAND_LAYOUT):
  * the brand at the top, Downloads and Settings at the bottom, and between
  * them what the layout lists:
- * - library: Library and Browse (with its registries while it is open), then
- *   the games in the library; the open game lists its versions under it
+ * - library: Library and Browse, then the games in the library; the open
+ *   game lists its versions under it
  * - versions: the registry's games, each with its versions under it; with
  *   one game, just its versions
  * - game: the registry's games alone, as icons in a narrow sidebar
  */
-const Sidebar = ({
-	page,
-	registryId,
-	openAppId,
-	openInstanceId,
-}: SidebarProps) => {
+const Sidebar = ({ page, openAppId, openInstanceId }: SidebarProps) => {
 	const t = useTranslations();
 	// The games only: the layouts that list the registry's games leave the
 	// tools to the Tools page
@@ -147,7 +140,6 @@ const Sidebar = ({
 		apps: allApps,
 		tools: registryTools,
 		catalog,
-		registries,
 	} = useRegistry();
 	const { entries } = useLibrary();
 	const { downloadState } = useDownload();
@@ -182,8 +174,6 @@ const Sidebar = ({
 	// With one game, its versions are the list, without the game above them
 	const flatApp =
 		layout === "versions" && apps.length === 1 ? apps[0] : undefined;
-	// A registry with no games is not one to pick
-	const listedRegistries = registries.filter((r) => r.apps.length > 0);
 	const listRef = useRef<HTMLDivElement>(null);
 
 	// The library's games and tools: playing first, then downloading, then
@@ -532,32 +522,8 @@ const Sidebar = ({
 						label={t("nav.browse")}
 						icon={RiCompass3Line}
 						activeIcon={RiCompass3Fill}
-						active={page === "browse" && !registryId}
-						meta={catalog.length || undefined}
+						active={page === "browse"}
 					/>
-					{page === "browse" && listedRegistries.length > 1 && (
-						<div className="flex flex-col gap-0.5">
-							{listedRegistries.map((registry) => {
-								const active = registry.id === registryId;
-								return (
-									<Link
-										key={registry.id}
-										to={`~/browse/${registry.id}`}
-										aria-current={active ? "page" : undefined}
-										className={`relative flex h-8 shrink-0 flex-row items-center gap-2 rounded-nav-item pr-2.5 pl-10 text-[13px] transition-colors duration-150 ease-out-quint ${focusRing} ${rowState(
-											active,
-											"before:inset-y-2 before:-left-2 before:rounded-r-nav-marker",
-										)}`}
-									>
-										<span className="grow truncate">{registry.name}</span>
-										<span className="text-xs text-fg-faint tabular-nums">
-											{registry.apps.length}
-										</span>
-									</Link>
-								);
-							})}
-						</div>
-					)}
 					{registryTools.length > 0 && toolsLink}
 				</div>
 			)}
