@@ -9,6 +9,7 @@
 - [Running games](#running-games)
 - [Tools](#tools)
 - [Saves, moving and copying](#saves-moving-and-copying)
+- [Cloud](#cloud)
 - [Security](#security)
 
 ## Two halves
@@ -34,7 +35,7 @@ about progress through channels.
 | --- | --- |
 | `app.tsx`, `pages/` | The routes, and the screens laid out like them |
 | `components/` | `providers/` (shared state), `dialogs/`, `launch/`, `settings/`, `shell/`, `ui/` |
-| `lib/` | Logic without UI, by subject: `core`, `system`, `settings`, `data`, `library`, `instance`, `download`, `tasks`, `mods`, `patches`, `launch`, `tools` |
+| `lib/` | Logic without UI, by subject: `core`, `system`, `settings`, `data`, `library`, `instance`, `download`, `tasks`, `mods`, `patches`, `launch`, `tools`, `cloud` |
 | `schema/` | The formats of registries, the library and the queue, in Zod |
 | `themes/`, `locales/` | Themes and translations |
 | `test/` | Whole pages tested over a fake backend |
@@ -51,6 +52,7 @@ about progress through channels.
 | `mods/` | Custom mods, and removing a mod's files |
 | `launch/` | Starting, watching and uninstalling games. `compat/` has Proton, umu and runtimes. |
 | `registry/` | Images kept for offline use |
+| `cloud/` | The connected cloud: signing in, and its requests |
 | `system/` | Folders, window, tray, Discord, shortcuts, links, error reports |
 
 ### Everything else
@@ -148,6 +150,22 @@ games in one tool are told apart.
 - **Copying from Steam** only reads Steam's folder. The backend finds it by app id,
   so the page never names a source. The version comes from the depots' manifests,
   and files another version leaves over aren't copied.
+
+## Cloud
+
+A [cloud](../guide/cloud.md) is a server of its own repository, `cloud`.
+
+- **The backend** (`src-tauri/src/cloud/`) holds the token and makes every request; the
+  page never gets the token. Connecting opens the server's page in the browser with a
+  PKCE challenge, and ends with `<scheme>://cloud/connect`, taken only while one waits.
+- **Saves:** `files/saves/remote.rs` sends this computer's newest backups the server
+  lacks, and brings newer ones from other computers into the backups folder, where the
+  question before a launch finds them.
+- **Data** is what **Save to a file** writes, without presets and pictures.
+  `src/lib/cloud/merge.ts` merges three versions: the last synced one, this
+  computer's and the server's. New registries wait for the player.
+- **When:** `components/providers/cloud.tsx` syncs at startup, soon after a change,
+  every 15 minutes and on request, one at a time.
 
 ## Security
 

@@ -69,6 +69,7 @@ They are on four tabs.
 | **Download notifications** | On | Tells you when an install, update or verify finishes or fails |
 | **When a game starts** | Do nothing | Minimize the window, or hide it to the tray |
 | **Discord activity** | On | Shows the game you're playing on your Discord profile |
+| **Cloud** | | [Saves and settings on several computers](cloud.md) |
 | **Check for updates automatically** | On | Looks for a new version of the launcher at startup and every 6 hours. One you turn down stays in the sidebar. |
 | **Update channel** | Stable | **Nightly** gets a build of the newest changes every day. See [Nightly versions](#nightly-versions). |
 | **About** | | The version, **What's new** in it, and **Check for updates** |

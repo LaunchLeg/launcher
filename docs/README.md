@@ -12,6 +12,7 @@ Pick the part that fits what you're doing. Each one stands on its own.
 | [Mods](guide/mods.md) | Turning mods on, load order, profiles, adding your own |
 | [Settings](guide/settings.md) | Every setting, by tab |
 | [Linux](guide/linux.md) | Proton, runtimes and Wine prefixes |
+| [Cloud](guide/cloud.md) | The same saves and settings on several computers |
 | [Custom themes](guide/themes.md) | Changing the look with a CSS file |
 | [Files and privacy](guide/files-and-privacy.md) | Where things are stored and who sees what |
 | [Troubleshooting](guide/troubleshooting.md) | Messages and problems, with what to do |

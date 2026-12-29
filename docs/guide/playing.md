@@ -205,6 +205,8 @@ restores a backup by itself.
 turn on **Back up after playing** for the game. When another computer left newer saves
 there, **Launch** asks whether to restore them or play with the ones here. If the
 folder can't be read, or takes over 10 seconds, the game starts without asking.
+A [cloud](cloud.md) does the same without a synced folder.
+
 Each backup keeps the name of the computer it was made on, to tell them apart.
 
 ## Games that open in a tool

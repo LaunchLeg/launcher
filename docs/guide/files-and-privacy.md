@@ -23,6 +23,7 @@ Inside the settings folder:
 | `saves/` | Save backups |
 | `backups/` | Copies of your settings and library, made before a [nightly version](settings.md#nightly-versions) |
 | `download-history.json` | The last downloads, for the **History** tab |
+| `cloud-sync.json` | What was last synced with your [cloud](cloud.md) |
 | `new-games.json` | What the registries listed last, to mark what is new |
 | `logs/` | Game logs, and `launcher.log` |
 | `theme.css` | Your custom theme |
@@ -33,9 +34,11 @@ doesn't remove your sign-in.
 
 ## Who sees what
 
-LaunchLeg has no accounts, and your library and play time never leave your
-computer. Some things do involve others:
+LaunchLeg needs no account, and your library and play time never leave your
+computer unless you connect a cloud. Some things do involve others:
 
+- **A [cloud](cloud.md)** you connect gets your saves, settings, registries, play time
+  and this computer's name. Whoever runs the server can read them.
 - **Registries and download servers** see your IP address and what you download,
   as any website does. Files from GitHub Actions builds come through
   [nightly.link](https://nightly.link).
@@ -52,6 +55,11 @@ They're kept in your system's password store: Credential Manager on Windows, or
 the keyring on Linux. Where neither can be used, they're saved as plain text in
 the Steam accounts folder above. **Saved sign-in** in **Launcher settings →
 Downloads → Steam** says which it is. **Sign out** removes them.
+
+### Cloud connection
+
+It is kept in the same password store, or in a file only you can read where there is
+none. **Disconnect** removes it.
 
 ### Report data
 
