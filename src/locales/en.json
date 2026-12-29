@@ -550,7 +550,8 @@
       "manager_not_found": "Library manager was not found. Restart the launcher and report this error to its developers.",
       "own_exists": "{game} is already in your library.",
       "reserved_instance_id": "This instance uses a reserved name and cannot be added to your library.",
-      "save_failed": "The game could not be added to your library. Restart the launcher and try again."
+      "save_failed": "The game could not be added to your library. Restart the launcher and try again.",
+      "settings_unread": "The game's settings couldn't be read before, so this change was not saved. Try again."
     },
     "list_accounts": {
       "failed": "Failed to load the account list."

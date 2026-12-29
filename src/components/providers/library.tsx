@@ -11,6 +11,7 @@ import { LauncherError } from "#lib/core/errors.js";
 import {
 	deleteCover,
 	deleteEntry,
+	loadAppSettings,
 	loadLibrary,
 	saveAppSettings,
 	saveEntry,
@@ -59,6 +60,12 @@ const EMPTY_SETTINGS: AppSettings = Object.freeze({});
 
 const LibraryContext = createContext<LibraryManager | undefined>(undefined);
 
+const unreadError = (appId: string, cause?: unknown) =>
+	new LauncherError(
+		"errors.library.settings_unread",
+		`The settings of ${appId} were not read, so they are not replaced${cause ? `: ${cause}` : "."}`,
+	);
+
 export const LibraryProvider = ({ children }: { children: ReactNode }) => {
 	const [entries, setEntries] = useState<LibraryEntry[]>([]);
 	const [appSettings, setAppSettings] = useState<Record<string, AppSettings>>(
@@ -70,12 +77,15 @@ export const LibraryProvider = ({ children }: { children: ReactNode }) => {
 	// stale closures (two quick updates must not clobber each other).
 	const entriesRef = useRef<LibraryEntry[]>([]);
 	const settingsRef = useRef<Record<string, AppSettings>>({});
+	// Some of the library could not be read, see LibraryData
+	const partial = useRef(false);
 
 	useEffect(() => {
 		loadLibrary()
 			.then((loaded) => {
 				entriesRef.current = loaded.entries;
 				settingsRef.current = loaded.settings;
+				partial.current = loaded.partial;
 				setEntries(loaded.entries);
 				setAppSettings(loaded.settings);
 			})
@@ -175,7 +185,7 @@ export const LibraryProvider = ({ children }: { children: ReactNode }) => {
 
 	// One write at a time: two at once could leave either in the file
 	const settingsWrites = useRef<Promise<void>>(Promise.resolve());
-	const updateAppSettings = useCallback(
+	const writeAppSettings = useCallback(
 		(appId: string, patch: Partial<AppSettings>) => {
 			const updated: AppSettings = {
 				...(settingsRef.current[appId] ?? {}),
@@ -196,17 +206,49 @@ export const LibraryProvider = ({ children }: { children: ReactNode }) => {
 		[],
 	);
 
+	// Settings that could not be read at the start are read before the first
+	// change to them, which would otherwise write over all they hold
+	const isUnread = useCallback(
+		(appId: string) =>
+			partial.current && !Object.hasOwn(settingsRef.current, appId),
+		[],
+	);
+	const readUnread = useCallback(async (appId: string) => {
+		const settings = await loadAppSettings(appId).catch((err) => {
+			throw unreadError(appId, err);
+		});
+		// Another change may have read them meanwhile
+		if (Object.hasOwn(settingsRef.current, appId)) return;
+		settingsRef.current = { ...settingsRef.current, [appId]: settings };
+		setAppSettings(settingsRef.current);
+	}, []);
+
+	const updateAppSettings = useCallback(
+		async (appId: string, patch: Partial<AppSettings>) => {
+			if (isUnread(appId)) {
+				await readUnread(appId);
+				// Made without knowing what it replaces: the user sees that now
+				const settings = settingsRef.current[appId] ?? {};
+				if (Object.keys(patch).some((key) => Object.hasOwn(settings, key)))
+					throw unreadError(appId);
+			}
+			await writeAppSettings(appId, patch);
+		},
+		[isUnread, readUnread, writeAppSettings],
+	);
+
 	const recordPlayed = useCallback(
-		(appId: string, instanceId: string, played: Played) => {
+		async (appId: string, instanceId: string, played: Played) => {
+			if (isUnread(appId)) await readUnread(appId);
 			const playtime = settingsRef.current[appId]?.playtime;
-			return updateAppSettings(appId, {
+			await writeAppSettings(appId, {
 				playtime: {
 					...playtime,
 					[instanceId]: withPlayed(playtime?.[instanceId], played),
 				},
 			});
 		},
-		[updateAppSettings],
+		[isUnread, readUnread, writeAppSettings],
 	);
 
 	return (

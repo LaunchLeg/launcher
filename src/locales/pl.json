@@ -550,7 +550,8 @@
       "manager_not_found": "Nie znaleziono menedżera biblioteki. Uruchom launcher ponownie i zgłoś ten błąd jego twórcom.",
       "own_exists": "{game} jest już w Twojej bibliotece.",
       "reserved_instance_id": "Ta instancja używa zastrzeżonej nazwy i nie można jej dodać do biblioteki.",
-      "save_failed": "Nie udało się dodać gry do biblioteki. Uruchom launcher ponownie i spróbuj jeszcze raz."
+      "save_failed": "Nie udało się dodać gry do biblioteki. Uruchom launcher ponownie i spróbuj jeszcze raz.",
+      "settings_unread": "Wcześniej nie udało się odczytać ustawień gry, więc ta zmiana nie została zapisana. Spróbuj ponownie."
     },
     "list_accounts": {
       "failed": "Nie udało się wczytać listy kont."

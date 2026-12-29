@@ -241,15 +241,9 @@ const writePicture = async (
 
 /* App settings */
 
-const loadAppSettings = async (appId: string): Promise<AppSettings> => {
-	try {
-		const path = await settingsPath(appId);
-		return (await readLibraryFile(path, appSettingsSchema)) ?? {};
-	} catch (err) {
-		console.error(`Settings of ${appId} could not be read:`, err);
-		return {};
-	}
-};
+/** An app's settings, none when it has no file. Throws when it can't be read. */
+const loadAppSettings = async (appId: string): Promise<AppSettings> =>
+	(await readLibraryFile(await settingsPath(appId), appSettingsSchema)) ?? {};
 
 const saveAppSettings = async (
 	appId: string,
@@ -264,40 +258,54 @@ const saveAppSettings = async (
 interface LibraryData {
 	entries: LibraryEntry[];
 	settings: Record<string, AppSettings>;
+	/**
+	 * Something could not be read. An app without `settings` may have some then:
+	 * they have to be read before anything is written over them.
+	 */
+	partial: boolean;
 }
 
 const loadLibrary = async (): Promise<LibraryData> => {
-	const data: LibraryData = { entries: [], settings: {} };
-	if (!(await exists(LIBRARY_DIR))) return data;
+	const data: LibraryData = { entries: [], settings: {}, partial: false };
+	const failed = (what: string, err: unknown) => {
+		data.partial = true;
+		console.error(`${what} could not be read:`, err);
+	};
+	const loadApp = async (appId: string) => {
+		const files = await readDir(await appDir(appId));
+		const instanceFiles = files.filter(
+			(f) => f.isFile && f.name.endsWith(".json") && f.name !== SETTINGS_FILE,
+		);
+		const [settings, loaded] = await Promise.all([
+			loadAppSettings(appId).catch((err) =>
+				failed(`Settings of ${appId}`, err),
+			),
+			Promise.all(
+				instanceFiles.map((f) => loadEntry(appId, f.name.slice(0, -5))),
+			),
+		]);
+		const entries = loaded.filter((e): e is LibraryEntry => !!e);
+		data.entries.push(...entries);
+		if (!settings) return;
+		// An older release's play record, now that its versions are known
+		const moved = migratePlayed(settings, entries);
+		if (moved)
+			await saveAppSettings(appId, moved).catch((err) =>
+				console.warn(`Settings of ${appId} could not be updated:`, err),
+			);
+		data.settings[appId] = moved ?? settings;
+	};
 	try {
+		if (!(await exists(LIBRARY_DIR))) return data;
 		const appDirs = (await readDir(LIBRARY_DIR)).filter((d) => d.isDirectory);
+		// One that can't be read doesn't keep the others from loading
 		await Promise.all(
-			appDirs.map(async (d) => {
-				const files = await readDir(await appDir(d.name));
-				const instanceFiles = files.filter(
-					(f) =>
-						f.isFile && f.name.endsWith(".json") && f.name !== SETTINGS_FILE,
-				);
-				const [settings, loaded] = await Promise.all([
-					loadAppSettings(d.name),
-					Promise.all(
-						instanceFiles.map((f) => loadEntry(d.name, f.name.slice(0, -5))),
-					),
-				]);
-				const entries = loaded.filter((e): e is LibraryEntry => !!e);
-				// An older release's play record, now that its versions are known
-				const moved = migratePlayed(settings, entries);
-				if (moved)
-					await saveAppSettings(d.name, moved).catch((err) =>
-						console.warn(`Settings of ${d.name} could not be updated:`, err),
-					);
-				data.settings[d.name] = moved ?? settings;
-				data.entries.push(...entries);
-			}),
+			appDirs.map((d) =>
+				loadApp(d.name).catch((err) => failed(`The folder of ${d.name}`, err)),
+			),
 		);
 	} catch (err) {
-		// Go on with whatever was loaded
-		console.error("The library could not be read in full:", err);
+		failed("The library", err);
 	}
 	return data;
 };
@@ -307,6 +315,7 @@ export {
 	coverUrl,
 	deleteCover,
 	deleteEntry,
+	loadAppSettings,
 	loadLibrary,
 	readLibraryFile,
 	readPicture,

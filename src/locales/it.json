@@ -550,7 +550,8 @@
       "manager_not_found": "Il gestore della libreria non è stato trovato. Riavvia il launcher e segnala questo errore agli sviluppatori.",
       "own_exists": "{game} è già nella libreria.",
       "reserved_instance_id": "Questa istanza usa un nome riservato e non può essere aggiunta alla libreria.",
-      "save_failed": "Impossibile aggiungere il gioco alla libreria. Riavvia il launcher e riprova."
+      "save_failed": "Impossibile aggiungere il gioco alla libreria. Riavvia il launcher e riprova.",
+      "settings_unread": "Le impostazioni del gioco non erano state lette, quindi la modifica non è stata salvata. Riprova."
     },
     "list_accounts": {
       "failed": "Impossibile caricare la lista account."
