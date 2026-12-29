@@ -350,6 +350,16 @@ const isTracked = ({ download: dl }: DownloadOptions): boolean =>
 	(dl.source === "request" && tracksAddress(dl) && !!dl.resolved);
 
 /**
+ * Whether what a forge has now is no update (updates: false): the file is
+ * then current once it is installed, whichever one it is. A checksum of the
+ * registry's own still tells a new version.
+ */
+const staysInstalled = (dl: DownloadConfig): boolean =>
+	(dl.source === "release" || dl.source === "actions") &&
+	dl.updates === false &&
+	dl.checksum === undefined;
+
+/**
  * What each download records once installed (see processDownload): its
  * scoped checksum, or for a release download without one the addresses of
  * the file it picked and its parts (releaseRecord). `undefined` for a
@@ -374,7 +384,8 @@ const installedRecords = async (
  * The downloads with a checksum whose recorded one is missing or differs
  * from the registry's: a new version, or an install from before checksums.
  * A release download without a checksum compares the address of its file
- * instead. Downloading them is cheap when the files are right already: the
+ * instead, and one with updates off only needs a record (see
+ * staysInstalled). Downloading them is cheap when the files are right already: the
  * backend hashes them first and only records them. Without `askHosts`, one
  * that would need a file host to be asked first is left out: going through a
  * whole library asks no site.
@@ -395,10 +406,11 @@ const outdatedDownloads = async (
 	const scoped = await installedRecords(checked.map((o) => o.download));
 	return checked.filter((options, index) => {
 		const expected = scoped[index];
-		return (
-			expected !== undefined &&
-			!sameChecksum(entry?.checksums?.[downloadKey(options.download)], expected)
-		);
+		const recorded = entry?.checksums?.[downloadKey(options.download)];
+		if (expected === undefined) return false;
+		return staysInstalled(options.download)
+			? recorded === undefined
+			: !sameChecksum(recorded, expected);
 	});
 };
 
@@ -415,6 +427,8 @@ const launchRefresh = async (
 ): Promise<DownloadOptions[]> => {
 	const archives = downloads.filter((o) => {
 		const dl = o.download;
+		// Checked against the newest file, it would download that one
+		if (staysInstalled(dl)) return true;
 		if (dl.source === "https")
 			return !!dl.extract && typeof dl.resolvedChecksum === "string";
 		// The user would have to open the page before every launch: only a

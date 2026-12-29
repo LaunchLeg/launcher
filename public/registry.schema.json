@@ -1563,6 +1563,10 @@
 						"https://example.com/releases/checksums.json"
 					],
 					"$ref": "#/$defs/FileChecksum"
+				},
+				"updates": {
+					"description": "false when a new release is no update by itself: an installed file stays until its files are verified or checksum, set here, changes. It still downloads when it was never installed. true when not set.",
+					"type": "boolean"
 				}
 			},
 			"required": [
@@ -1645,6 +1649,10 @@
 						"https://example.com/builds/checksums.json"
 					],
 					"$ref": "#/$defs/FileChecksum"
+				},
+				"updates": {
+					"description": "false when a new build is no update by itself: an installed file stays until its files are verified or checksum, set here, changes. It still downloads when it was never installed. true when not set.",
+					"type": "boolean"
 				}
 			},
 			"required": [

@@ -102,6 +102,7 @@ window for the player to pass.
 | `older` | `true` takes the file from the newest of the last 30 releases that has it, when the latest doesn't. For projects whose releases sometimes miss a build. |
 | `provider` | `github` (the default), `gitea` or `forgejo` |
 | `host` | Needed for Gitea and Forgejo, such as `codeberg.org`. For GitHub, an Enterprise server. |
+| `updates` | `false` if a new release shouldn't be an update. See [below](#quiet-updates). |
 | `path`, `extract`, `parts` | As for `https`. Entries of `parts` are picked like `file`. |
 
 Without a `checksum`, the one GitHub publishes for the file is used if there is
@@ -127,6 +128,7 @@ one.
 | **`workflow`** | The workflow's file name in `.github/workflows` |
 | **`branch`** | The branch to take builds of |
 | **`artifact`** | The artifact's name, or `regex:` and a pattern. Taken from the newest of the last 3 successful builds that has it. |
+| `updates` | `false` if a new build shouldn't be an update. See [below](#quiet-updates). |
 | `path`, `extract` | As for `https`. An artifact is always a zip, so you usually want `extract`. |
 
 Every new build is an update. If the project publishes releases, prefer
@@ -139,6 +141,17 @@ Every new build is an update. If the project publishes releases, prefer
   without one.
 - GitHub deletes artifacts after 90 days or sooner. A project without newer
   builds then has nothing to download.
+
+### Quiet updates
+
+`"updates": false` on a `release` or `actions` download keeps a new release or build
+from being an update. Use it for a side file that changes daily, such as a nightly
+build next to the main program.
+
+- The installed file stays until the player verifies the files, which brings the
+  newest one.
+- It still downloads if it was never installed.
+- With a `checksum` in the registry, a new checksum is an update all the same.
 
 ## Request: `request`
 

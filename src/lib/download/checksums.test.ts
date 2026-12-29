@@ -94,6 +94,37 @@ describe("outdatedDownloads", () => {
 		expect(outdated).toEqual([changed, missing]);
 	});
 
+	it("leaves an installed file whose updates are off, whatever is newest", async () => {
+		const nightly = (more: object) =>
+			({
+				instanceId: "1",
+				installDir: "/g",
+				os: "windows",
+				download: {
+					source: "actions",
+					repo: "o/r",
+					workflow: "build.yml",
+					branch: "main",
+					artifact: "app",
+					resolvedChecksum: HASH_B,
+					...more,
+				},
+			}) as unknown as DownloadOptions;
+		const quiet = nightly({ updates: false });
+		const entry = entryWith({ [downloadKey(quiet.download)]: HASH_A });
+		expect(await outdatedDownloads([quiet], entry)).toEqual([]);
+		expect(await launchRefresh([quiet], entry)).toEqual([]);
+		// Never installed: it still has to come
+		expect(await outdatedDownloads([quiet], undefined)).toEqual([quiet]);
+		expect(await launchRefresh([quiet], undefined)).toEqual([quiet]);
+		// The registry's own checksum is a version, as is any without the flag
+		for (const tracked of [
+			nightly({ updates: false, checksum: HASH_B }),
+			nightly({}),
+		])
+			expect(await outdatedDownloads([tracked], entry)).toEqual([tracked]);
+	});
+
 	it("asks the backend nothing when no download has a checksum", async () => {
 		expect(await outdatedDownloads([https("https://x/a")], undefined)).toEqual(
 			[],

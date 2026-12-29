@@ -432,6 +432,10 @@ const releaseDownloadConfigSchema = baseDownloadConfigSchema
 				"SHA-256 checksum, as for an HTTPS download. Without it, the hash GitHub gives for the file is used when there is one. An installed instance has an update when the checksum changes, or, when there is none, when the file's download address does (a new release).",
 			examples: ["https://example.com/releases/checksums.json"],
 		}),
+		updates: z.boolean().optional().meta({
+			description:
+				"false when a new release is no update by itself: an installed file stays until its files are verified or checksum, set here, changes. It still downloads when it was never installed. true when not set.",
+		}),
 		resolved: resolvedReleaseSchema.optional().meta({ internal: true }),
 		resolvedChecksum: checksumValueSchema.optional().meta({ internal: true }),
 		// The entries resolvedChecksum leaves out as files the player keeps
@@ -499,6 +503,10 @@ const actionsDownloadConfigSchema = baseDownloadConfigSchema
 			description:
 				"SHA-256 checksum, as for an HTTPS download. Rarely needed: the hash GitHub gives for the artifact is used without it. An installed instance has an update when it changes, so with every new build.",
 			examples: ["https://example.com/builds/checksums.json"],
+		}),
+		updates: z.boolean().optional().meta({
+			description:
+				"false when a new build is no update by itself: an installed file stays until its files are verified or checksum, set here, changes. It still downloads when it was never installed. true when not set.",
 		}),
 		resolved: resolvedArtifactSchema.optional().meta({ internal: true }),
 		resolvedChecksum: checksumValueSchema.optional().meta({ internal: true }),
