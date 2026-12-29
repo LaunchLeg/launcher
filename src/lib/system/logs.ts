@@ -18,7 +18,7 @@ const LAUNCHER_LOG = "launcher.log";
 
 /** The file an instance's launch log is in, named as launch/start.rs does. */
 const gameLog = (appId: string, instanceId: string) =>
-	`${`${appId}-${instanceId}`.replace(/[^\w.-]/gu, "_")}.log`;
+	`${`${appId}-${instanceId}`.replace(/[^\p{Alphabetic}\p{N}_.-]/gu, "_")}.log`;
 
 /** The logs there are, the newest first. */
 const listLogs = () => invokeCommand<LogFile[]>("list_logs");

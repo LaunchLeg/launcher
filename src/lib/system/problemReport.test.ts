@@ -64,5 +64,6 @@ it("keeps only the newest errors", () => {
 
 it("names a launch log as the backend does", () => {
 	expect(gameLog("my.game", "1.0 beta/2")).toBe("my.game-1.0_beta_2.log");
-	expect(gameLog("gra", "wersja ź")).toBe("gra-wersja__.log");
+	expect(gameLog("gra", "wersja ź")).toBe("gra-wersja_ź.log");
+	expect(gameLog("game", "версия")).toBe("game-версия.log");
 });

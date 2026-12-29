@@ -291,15 +291,23 @@ fn json(value: &impl Serialize) -> String {
     serde_json::to_string(value).unwrap_or_default()
 }
 
-fn log_file(app: &tauri::AppHandle, name: Option<&str>) -> Option<PathBuf> {
-    let name: String = name?
+/// The name of a log's file: letters and digits of any alphabet stay, so two
+/// versions don't share one. The page names it the same way (gameLog in
+/// src/lib/system/logs.ts).
+fn log_file_name(name: &str) -> String {
+    let name: String = name
         .chars()
         .map(|c| match c {
-            'a'..='z' | 'A'..='Z' | '0'..='9' | '_' | '.' | '-' => c,
+            '_' | '.' | '-' => c,
+            c if c.is_alphanumeric() => c,
             _ => '_',
         })
         .collect();
-    Some(logs_dir(app)?.join(format!("{name}.log")))
+    format!("{name}.log")
+}
+
+fn log_file(app: &tauri::AppHandle, name: Option<&str>) -> Option<PathBuf> {
+    Some(logs_dir(app)?.join(log_file_name(name?)))
 }
 
 /// Where launch logs, and Proton's own, go
@@ -820,6 +828,16 @@ mod tests {
 
     fn words(list: &[&str]) -> Vec<String> {
         list.iter().map(|word| word.to_string()).collect()
+    }
+
+    #[test]
+    fn names_logs_apart_in_any_alphabet() {
+        assert_eq!(
+            log_file_name("my.game-1.0 beta/2"),
+            "my.game-1.0_beta_2.log"
+        );
+        assert_eq!(log_file_name("game-версия"), "game-версия.log");
+        assert_ne!(log_file_name("game-альфа"), log_file_name("game-omega"));
     }
 
     #[test]
