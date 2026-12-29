@@ -26,11 +26,20 @@ interface PresetPickerProps {
 	disabled?: boolean;
 }
 
-// What a preset adds, in one quiet line: its arguments, then its variables
-const Adds = ({ args, env }: { args?: string; env?: string[] }) =>
-	args || env?.length ? (
+// What a preset does, in one quiet line: the file it starts, its arguments,
+// then its variables
+const Adds = ({
+	file,
+	args,
+	env,
+}: {
+	file?: string;
+	args?: string;
+	env?: string[];
+}) =>
+	file || args || env?.length ? (
 		<span className="block truncate font-mono text-[11px] leading-4 text-fg-faint">
-			{[args, env?.length ? env.join(" ") : undefined]
+			{[file, args, env?.length ? env.join(" ") : undefined]
 				.filter(Boolean)
 				.join(" · ")}
 		</span>
@@ -64,6 +73,7 @@ const PresetPicker = ({
 				<span className="block">{preset.description}</span>
 			)}
 			<Adds
+				file={os && preset.executable?.[os]}
 				args={
 					os ? joinArgs(registryArgs(preset.args, os, INSTALL_DIR)) : undefined
 				}

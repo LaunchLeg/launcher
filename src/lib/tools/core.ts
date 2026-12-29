@@ -43,6 +43,8 @@ const toolApp = (tool: ToolDetails): AppDetails => {
 		},
 		links: tool.links,
 		launch: tool.launch,
+		presets: tool.presets,
+		presetGroups: tool.presetGroups,
 		keep: tool.keep,
 		instances: [
 			{

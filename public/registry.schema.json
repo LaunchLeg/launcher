@@ -769,6 +769,10 @@
 					],
 					"type": "string"
 				},
+				"executable": {
+					"description": "The file it starts instead of the instance's or the app's, such as another build of the program; a used mod's still replaces it. With several picked, the first in the list that names one counts. The files have to be there whichever preset is picked. Not for a game a tool opens.",
+					"$ref": "#/$defs/Executable"
+				},
 				"args": {
 					"description": "The startup arguments it adds",
 					"$ref": "#/$defs/LaunchArgs"
@@ -801,7 +805,7 @@
 				"name"
 			],
 			"title": "Startup preset",
-			"description": "A named set of startup arguments and environment variables the user can pick for an instance; several can be picked. Its arguments come after the instance's startup arguments (the app's args, or what the user set) and before the mods' own.",
+			"description": "A named set of startup arguments and environment variables, or another file to start, the user can pick for an instance; several can be picked. Its arguments come after the instance's startup arguments (the app's args, or what the user set) and before the mods' own.",
 			"anyOf": [
 				{
 					"required": [
@@ -811,6 +815,11 @@
 				{
 					"required": [
 						"env"
+					]
+				},
+				{
+					"required": [
+						"executable"
 					]
 				}
 			],
@@ -3728,6 +3737,20 @@
 				"launch": {
 					"description": "How the program starts, as an app's launch (without file and tool)",
 					"$ref": "#/$defs/Launch"
+				},
+				"presetGroups": {
+					"description": "Headings its presets are listed under, as an app's",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Group"
+					}
+				},
+				"presets": {
+					"description": "Startup presets the user picks from in the tool's settings, as an app's. They count for every game it opens too, and picking one downloads nothing.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Preset"
+					}
 				},
 				"run": {
 					"description": "How it opens a game's file, after its own launch arguments and the user's. Without it, it opens no games.",

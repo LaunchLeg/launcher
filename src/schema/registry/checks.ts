@@ -40,7 +40,9 @@ const renameProblems = (
 	),
 ];
 
-const presetProblems = (app: App): string[] => {
+const presetProblems = (
+	app: Pick<App, "presets" | "presetGroups">,
+): string[] => {
 	const problems: string[] = [];
 	const groupIds = (app.presetGroups ?? []).map((group) => group.id);
 	for (const id of duplicates(groupIds))
@@ -425,6 +427,12 @@ const launchProblems = (app: App): string[] => {
 	for (const { where, launch } of owners)
 		if (launch?.file && launch.executable)
 			problems.push(`${where} names both a file and an executable`);
+	if (owners.some(({ launch }) => launch?.file))
+		for (const preset of app.presets ?? [])
+			if (preset.executable)
+				problems.push(
+					`preset ${preset.id} names an executable, but a tool opens the game`,
+				);
 	for (const instance of app.instances) {
 		const file = instance.launch?.file ?? app.launch?.file;
 		const tool = instance.launch?.tool ?? app.launch?.tool;
@@ -475,7 +483,7 @@ const keeps = (keep: readonly string[], path: string): boolean => {
  */
 const keptExecutables = (
 	keep: readonly string[],
-	launches: (App["launch"] | undefined)[],
+	launches: (Pick<NonNullable<App["launch"]>, "executable"> | undefined)[],
 ): string[] => [
 	...new Set(
 		launches.flatMap((launch) =>
@@ -492,6 +500,7 @@ const keepProblems = (app: App): string[] =>
 		[
 			app.launch,
 			...app.instances.map((instance) => instance.launch),
+			...(app.presets ?? []),
 			...(app.mods ?? []).flatMap((mod) => [
 				mod.launch,
 				...(mod.versions ?? []).map((version) => version.launch),
@@ -529,6 +538,7 @@ const modSourceProblems = (app: App): string[] =>
 
 /** What is wrong in a tool: how it opens a game, its tasks' choices. */
 const toolProblems = (tool: Tool): string[] => [
+	...presetProblems(tool),
 	...fileTaskProblems(tool),
 	...(tool.launch?.file || tool.launch?.tool
 		? ["a tool's launch has no file or tool"]
@@ -537,9 +547,10 @@ const toolProblems = (tool: Tool): string[] => [
 		? ["run doesn't pass {file}"]
 		: []),
 	...choiceListProblems("tasks", [{ where: "tasks", tasks: tool.tasks }]),
-	...keptExecutables(tool.keep ?? [], [tool.launch]).map(
-		(file) => `keep has the executable ${file}, which then never updates`,
-	),
+	...keptExecutables(tool.keep ?? [], [
+		tool.launch,
+		...(tool.presets ?? []),
+	]).map((file) => `keep has the executable ${file}, which then never updates`),
 ];
 
 /** What is wrong in a parsed registry, one line per problem. */

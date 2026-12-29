@@ -213,7 +213,7 @@ argument.
 
 | | Order |
 | --- | --- |
-| Executable | A mod's, else the instance's, else the app's |
+| Executable | A mod's, else a preset's, else the instance's, else the app's |
 | Arguments | All are used: app, instance, player, presets, mods, link |
 | Variables | The last one wins: `steam`, app, instance, presets, mods, player |
 
@@ -241,11 +241,14 @@ Named launch options that players pick for a version. They can pick several.
 | Field | Type | |
 | --- | --- | --- |
 | **`id`**, **`name`** | string | |
-| `args`, `env` | as in [Launch](#launch) | At least one of them. They're added, and replace no arguments. |
+| `args`, `env` | as in [Launch](#launch) | They're added, and replace no arguments |
+| `executable` | as in [Launch](#launch) | Another file to start, such as a second build. Install it whichever preset is picked. Not for games a [tool](tools.md) opens. |
 | `description` | string | Shown under the name |
 | `group` | string | The id of one of the app's `presetGroups` |
 | `default` | boolean | On until the player changes the presets |
 | `os` | systems | Only offered for these |
+
+A preset needs at least one of `args`, `env` and `executable`.
 
 [Example](examples.md#windowed-and-other-presets)
 

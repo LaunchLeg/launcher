@@ -51,6 +51,14 @@ describe("tools", () => {
 		expect(app.instances[0].tasks).toBe(tool.tasks);
 	});
 
+	it("offer their presets as an app does", () => {
+		const presets = [{ id: "w", name: "Windowed", args: [{ value: "-w" }] }];
+		const presetGroups = [{ id: "g", name: "G", exclusive: true }];
+		const app = toolApp({ ...tool, presets, presetGroups });
+		expect(app.presets).toBe(presets);
+		expect(app.presetGroups).toBe(presetGroups);
+	});
+
 	it("come after a registry's games, and the registry reads back the same", () => {
 		const registry = registrySchema.parse({
 			id: "r",

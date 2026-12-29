@@ -5,8 +5,10 @@ import {
 	downloadsFor,
 	entryVariant,
 	executableFor,
+	launchFile,
 	remembersExecutable,
 } from "#lib/instance/variants.js";
+import { pickedPresetIds, selectedPresets } from "#lib/launch/options.js";
 import type { ModLaunch } from "#lib/launch/resolve.js";
 import { byOrder } from "#lib/mods/order.js";
 import {
@@ -599,9 +601,33 @@ const groupMods = (
 		.filter((mod) => mod.group === groupId);
 
 /**
+ * The executable of the first picked preset that names one. None for a game
+ * a tool opens: it starts no program of its own.
+ */
+const presetExecutable = (
+	app: AppDetails,
+	instance: InstanceDetails,
+	entry: LibraryEntry | undefined,
+	os: Os,
+): string | undefined => {
+	if (launchFile(app, instance)) return undefined;
+	for (const preset of selectedPresets(
+		app,
+		undefined,
+		os,
+		pickedPresetIds(entry),
+	)) {
+		const file =
+			preset.kind === "registry" && executableFor({ launch: preset }, os);
+		if (file) return file;
+	}
+	return undefined;
+};
+
+/**
  * The file the registry says an instance starts: the executable of the first
- * used mod that brings one (its picked version's, else its own), else the
- * instance's, else the app's. `undefined` when none names one, and the file
+ * used mod that brings one (its picked version's, else its own), else a picked
+ * preset's, else the instance's, else the app's. `undefined` when none names one, and the file
  * is looked for (see lib/instance/executable).
  */
 const declaredExecutable = (
@@ -615,7 +641,10 @@ const declaredExecutable = (
 			executableFor(modVersion(mod, entry, os), os) ?? executableFor(mod, os);
 		if (own) return own;
 	}
-	return baseExecutable(app, instance, os);
+	return (
+		presetExecutable(app, instance, entry, os) ??
+		baseExecutable(app, instance, os)
+	);
 };
 
 /** Every executable a mod can bring for a variant: its own and its versions'. */

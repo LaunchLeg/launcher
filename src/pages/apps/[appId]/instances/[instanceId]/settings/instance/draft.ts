@@ -13,6 +13,7 @@ import {
 	pickedPresetIds,
 	selectedPresets,
 } from "#lib/launch/options.js";
+import { instanceExecutable } from "#lib/mods/core.js";
 import type {
 	AppSettings,
 	LibraryEntry,
@@ -33,7 +34,7 @@ interface InstanceDraftOptions {
  * has nothing to weigh up is saved at once, the rest waits to be applied.
  */
 const useInstanceDraft = (
-	{ appId, instanceId, appData }: LaunchTarget,
+	{ appId, instanceId, appData, instanceData }: LaunchTarget,
 	entry: LibraryEntry,
 	{ variant, appSettings, blockedByRunningGame }: InstanceDraftOptions,
 ) => {
@@ -105,6 +106,21 @@ const useInstanceDraft = (
 			// The game runs from the folder in use; switching it underneath a
 			// running game would lose track of it
 			if (changes.installPath !== undefined && (await blockedByRunningGame()))
+				return;
+			// Nor may the presets name another file for it to be found by
+			const starts = (launchPresets?: string[]) =>
+				variant &&
+				instanceExecutable(
+					appData,
+					instanceData,
+					launchPresets ? { ...entry, launchPresets } : entry,
+					variant,
+				);
+			if (
+				changes.launchPresets &&
+				starts(changes.launchPresets) !== starts() &&
+				(await blockedByRunningGame())
+			)
 				return;
 			// Resetting deletes what is in the prefix: it may not be a folder
 			// that holds the game or the home folder

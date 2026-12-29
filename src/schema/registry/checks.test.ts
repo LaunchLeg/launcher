@@ -66,6 +66,32 @@ describe("registryProblems", () => {
 		]);
 	});
 
+	it("checks a tool's presets, and executables presets can't have", () => {
+		const other = { windows: "Other.exe" };
+		expect(
+			registryProblems({
+				...registry({
+					platform: "switch",
+					launch: { file: "game.nsp" },
+					presets: [{ id: "p", name: "P", executable: other }],
+				}),
+				tools: [
+					{
+						id: "t",
+						name: "T",
+						keep: ["other.exe"],
+						presets: [{ id: "q", name: "Q", group: "no", executable: other }],
+						tasks: [],
+					},
+				],
+			} as unknown as RegistryDetails),
+		).toEqual([
+			"a: preset p names an executable, but a tool opens the game",
+			"t: preset q is in group no, which isn't defined",
+			"t: keep has the executable Other.exe, which then never updates",
+		]);
+	});
+
 	it("finds earlier ids that are still in use, or had by two", () => {
 		const renamed = registry({
 			renamedFrom: ["a", "old"],

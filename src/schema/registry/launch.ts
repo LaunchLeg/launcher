@@ -161,6 +161,11 @@ const presetSchema = z
 				description: "Shown under its name, to say what it is for",
 				examples: ["Starts in a 1280×720 window instead of full screen"],
 			}),
+		executable: executableSchema.optional().meta({
+			description:
+				"The file it starts instead of the instance's or the app's, such as another build of the program; a used mod's still replaces it. With several picked, the first in the list that names one counts. The files have to be there whichever preset is picked. Not for a game a tool opens.",
+			examples: ["other-build.exe"],
+		}),
 		args: launchArgsSchema.optional().meta({
 			description: "The startup arguments it adds",
 			examples: ["-window-mode windowed -screen-width 1280 -screen-height 720"],
@@ -185,15 +190,23 @@ const presetSchema = z
 			description: "The variants it is offered for. Every one when not set.",
 		}),
 	})
-	.refine((preset) => preset.args !== undefined || !!preset.env?.length, {
-		message: "A preset needs args or env",
-	})
+	.refine(
+		(preset) =>
+			preset.args !== undefined ||
+			!!preset.env?.length ||
+			!!Object.keys(preset.executable ?? {}).length,
+		{ message: "A preset needs args, env or an executable" },
+	)
 	.meta({
 		id: "Preset",
 		title: "Startup preset",
 		description:
-			"A named set of startup arguments and environment variables the user can pick for an instance; several can be picked. Its arguments come after the instance's startup arguments (the app's args, or what the user set) and before the mods' own.",
-		anyOf: [{ required: ["args"] }, { required: ["env"] }],
+			"A named set of startup arguments and environment variables, or another file to start, the user can pick for an instance; several can be picked. Its arguments come after the instance's startup arguments (the app's args, or what the user set) and before the mods' own.",
+		anyOf: [
+			{ required: ["args"] },
+			{ required: ["env"] },
+			{ required: ["executable"] },
+		],
 	});
 type PresetDetails = z.infer<typeof presetSchema>;
 

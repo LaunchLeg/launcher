@@ -307,6 +307,13 @@ const toolSchema = z
 			description:
 				"How the program starts, as an app's launch (without file and tool)",
 		}),
+		presetGroups: z.array(groupSchema).optional().meta({
+			description: "Headings its presets are listed under, as an app's",
+		}),
+		presets: z.array(presetSchema).optional().meta({
+			description:
+				"Startup presets the user picks from in the tool's settings, as an app's. They count for every game it opens too, and picking one downloads nothing.",
+		}),
 		run: z
 			.object({
 				args: launchArgsSchema.meta({

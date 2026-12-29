@@ -531,6 +531,38 @@ describe("mod groups", () => {
 		expect(b).toBeDefined();
 	});
 
+	it("starts a picked preset's executable over the app's, under a mod's", () => {
+		const withPresets = {
+			...app,
+			presetGroups: [{ id: "build", name: "Build", exclusive: true }],
+			presets: [
+				{ id: "main", name: "Main", group: "build", args: [] },
+				{
+					id: "net",
+					name: "Netplay",
+					group: "build",
+					default: true,
+					executable: { windows: "Net.exe" },
+				},
+			],
+		} as unknown as AppDetails;
+		const starts = (entry: object, from = withPresets) =>
+			instanceExecutable(
+				from,
+				instance,
+				{ mods: { a: false }, ...entry } as unknown as LibraryEntry,
+				"windows",
+			);
+		// The default until the player picks
+		expect(starts({})).toBe("Net.exe");
+		expect(starts({ launchPresets: ["main"] })).toBe("Game.exe");
+		expect(starts({ launchPresets: ["net"] })).toBe("Net.exe");
+		expect(starts({ mods: { b: true } })).toBe("B.exe");
+		// What a tool opens stays the game's file
+		const opened = { ...withPresets, launch: { file: "game.nsp" } };
+		expect(starts({}, opened as AppDetails)).toBe("game.nsp");
+	});
+
 	it("starts the remembered file only when the registry names none", () => {
 		const found = {
 			os: "windows",
