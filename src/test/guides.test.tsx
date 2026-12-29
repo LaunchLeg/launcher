@@ -7,6 +7,8 @@ import { games, torrentGames } from "#/test/games.js";
 
 const TORRENT = "How torrents work";
 const PAGE = "How assisted downloads work";
+const STEAM = "How Steam sign-in works";
+const SIGN_IN = "Sign in to Steam";
 
 const pageGames = {
 	...games,
@@ -23,6 +25,30 @@ const pageGames = {
 							source: "page",
 							url: "https://host.example.com/f/1",
 							path: "Game.exe",
+						},
+					],
+				},
+			],
+		},
+	],
+};
+
+const steamGames = {
+	...games,
+	apps: [
+		{
+			...games.apps[0],
+			instances: [
+				{
+					version: "main",
+					name: "Main",
+					tasks: [
+						{
+							type: "download",
+							source: "steam",
+							appId: 10,
+							depotId: 11,
+							manifestId: "12",
 						},
 					],
 				},
@@ -120,6 +146,50 @@ test("explains a page download before its page opens", async () => {
 	await user.click(guide.getByRole("button", { name: "Got it, download" }));
 	await waitFor(() => expect(backend.callsOf("pick_download")).toHaveLength(1));
 	expect(backend.preferences.get("seenGuides")).toEqual(["page"]);
+});
+
+test("explains Steam before the first sign-in", async () => {
+	const { screen, user, backend } = await renderApp(
+		"/apps/alpha/instances/main",
+		{ registry: steamGames },
+	);
+	// The installation details ask Steam for the size, which needs an account
+	await user.click(await screen.findByRole("button", { name: "Install" }));
+	const guide = within(await screen.findByRole("dialog", { name: STEAM }));
+	expect(screen.queryByRole("dialog", { name: SIGN_IN })).toBeNull();
+	await user.click(guide.getByRole("button", { name: "Got it, sign in" }));
+	await screen.findByRole("dialog", { name: SIGN_IN });
+	expect(screen.queryByRole("dialog", { name: STEAM })).toBeNull();
+	expect(backend.preferences.get("seenGuides")).toEqual(["steam"]);
+});
+
+test("opens no sign-in when the Steam guide is declined, and asks again", async () => {
+	const { screen, user, backend } = await renderApp("/settings/launcher", {
+		registry: steamGames,
+	});
+	await user.click(await screen.findByRole("tab", { name: "Downloads" }));
+	const signIn = await screen.findByRole("button", { name: "Sign in" });
+	await user.click(signIn);
+	const guide = within(await screen.findByRole("dialog", { name: STEAM }));
+	await user.click(guide.getByRole("button", { name: "Cancel" }));
+	await waitFor(() =>
+		expect(screen.queryByRole("dialog", { name: STEAM })).toBeNull(),
+	);
+	expect(screen.queryByRole("dialog", { name: SIGN_IN })).toBeNull();
+	expect(backend.preferences.has("seenGuides")).toBe(false);
+	await user.click(signIn);
+	await screen.findByRole("dialog", { name: STEAM });
+});
+
+test("doesn't explain the Steam sign-in twice", async () => {
+	const { screen, user } = await renderApp("/settings/launcher", {
+		registry: steamGames,
+		preferences: { seenGuides: ["steam"] },
+	});
+	await user.click(await screen.findByRole("tab", { name: "Downloads" }));
+	await user.click(await screen.findByRole("button", { name: "Sign in" }));
+	await screen.findByRole("dialog", { name: SIGN_IN });
+	expect(screen.queryByRole("dialog", { name: STEAM })).toBeNull();
 });
 
 test("opens a guide again from the settings", async () => {

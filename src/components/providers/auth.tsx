@@ -16,7 +16,7 @@ import {
 } from "react";
 import QRCode from "react-qr-code";
 import { useTranslations } from "use-intl";
-import { GuideButton } from "#components/providers/guide.js";
+import { GuideButton, useGuides } from "#components/providers/guide.js";
 import Button from "#components/ui/button.js";
 import Dialog, { closeDialog, openDialog } from "#components/ui/dialog.js";
 import { TextInput } from "#components/ui/field.js";
@@ -41,8 +41,9 @@ import type { AccountData, AuthState } from "#schema/auth.js";
  * Steam sign-in, only when something needs it. Nothing in the launcher asks
  * for an account up front: a Steam download that is not public calls
  * `withAccount` (or `requireAccount`) right before it starts, and that opens
- * the sign-in over whatever is on screen. Closing it rejects with
- * signInCancelledError, which callers treat like a cancel.
+ * the sign-in over whatever is on screen, the first time after a guide to it.
+ * Closing either rejects with signInCancelledError, which callers treat like a
+ * cancel.
  */
 
 interface AuthManager {
@@ -75,6 +76,7 @@ const AuthContext = createContext<AuthManager | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
 	const t = useTranslations();
 	const { showError } = useErrors();
+	const { showGuide } = useGuides();
 
 	const [account, setAccount] = useState<string | undefined>(undefined);
 	const [ready, setReady] = useState(false);
@@ -101,21 +103,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 		loginEvents.current = null;
 	};
 
-	const open = useCallback((why: Reason): Promise<string> => {
-		if (!pending.current) {
-			let resolve: Pending["resolve"] = () => {};
-			let reject: Pending["reject"] = () => {};
-			const promise = new Promise<string>((done, fail) => {
-				resolve = done;
-				reject = fail;
-			});
-			pending.current = { promise, resolve, reject };
-			setReason(why);
-			setView("choose");
-			openDialog(DIALOG_ID);
-		}
-		return pending.current.promise;
-	}, []);
+	const open = useCallback(
+		(why: Reason): Promise<string> => {
+			if (!pending.current) {
+				let resolve: Pending["resolve"] = () => {};
+				let reject: Pending["reject"] = () => {};
+				const promise = new Promise<string>((done, fail) => {
+					resolve = done;
+					reject = fail;
+				});
+				pending.current = { promise, resolve, reject };
+				setReason(why);
+				setView("choose");
+				// Someone whose session expired has signed in before
+				const explained =
+					why === "expired" ? Promise.resolve() : showGuide("steam", () => {});
+				explained.then(
+					() => openDialog(DIALOG_ID),
+					() => {
+						pending.current = null;
+						reject(signInCancelledError());
+					},
+				);
+			}
+			return pending.current.promise;
+		},
+		[showGuide],
+	);
 
 	// The dialog closed: by the user (the wait rejects) or after signing in
 	// (the wait was settled before closing)

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import BRAND from "#lib/core/brand.js";
 import { LauncherError } from "#lib/core/errors.js";
 import { isLanguage } from "#lib/core/i18n.js";
-import type { DownloadGuide } from "#lib/download/guides.js";
+import type { FirstGuide } from "#lib/download/guides.js";
 import { type DownloadHours, isTime } from "#lib/download/schedule.js";
 import type { BrowseSort, LibrarySort } from "#lib/library/catalog.js";
 import { PAD_STYLES, type PadStyle } from "#lib/system/gamepad.js";
@@ -102,7 +102,7 @@ const getSeenGuides = async (): Promise<string[]> => {
 		: [];
 };
 
-const setGuideSeen = async (guide: DownloadGuide) => {
+const setGuideSeen = async (guide: FirstGuide) => {
 	const seen = await getSeenGuides();
 	await preferenceStore.set("seenGuides", [...new Set([...seen, guide])]);
 	await preferenceStore.save();
