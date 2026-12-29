@@ -280,8 +280,12 @@ const transferFields = {
 		}),
 	to: relativePathSchema.meta({
 		description:
-			'Where it goes: a folder when it ends in "/", else the new path of a single file. A folder\'s files keep their places inside it, and those of a pattern their whole path.',
+			'Where it goes: a folder when it ends in "/", else the new path of a single file. A folder\'s files keep their places inside it, and those of a pattern their whole path, unless flatten is set.',
 		examples: ["BepInEx/plugins/", "winhttp.dll"],
+	}),
+	flatten: z.boolean().optional().meta({
+		description:
+			"true puts the files of a folder or a pattern right into to, without the folders they are in. Two files of one name fail the patch.",
 	}),
 	overwrite: z.boolean().optional().meta({
 		description:

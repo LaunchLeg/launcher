@@ -662,6 +662,7 @@
       "files_in_the_way": "La patch non può mettere {path} al suo posto: c'è già un file o una cartella con quel nome.",
       "files_missing": "{path}, che la patch copia o sposta, non è nella cartella di installazione. Segnalalo agli autori del registro.",
       "files_needs_folder": "La patch non indica una cartella per i file di {path}. Segnalalo agli autori del registro.",
+      "files_same_name": "La patch metterebbe due file in {path}: hanno lo stesso nome in cartelle diverse. Segnalalo agli autori del registro.",
       "games_dir": "Questa patch scrive la cartella dei giochi, che ha solo uno strumento.",
       "invalid_regex": "La patch contiene un pattern non valido.",
       "not_text": "{file} non è un file di testo UTF-8, quindi la patch non può modificarlo.",

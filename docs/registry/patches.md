@@ -183,13 +183,22 @@ Only the classic `BSDIFF40` format works, not xdelta.
 
 | `op` | Fields |
 | --- | --- |
-| `copy`, `move` | **`from`**, **`to`**, `overwrite` (`false` leaves files that are there), `optional` |
+| `copy`, `move` | **`from`**, **`to`**, `flatten` (`true` leaves out the folders the files are in), `overwrite` (`false` leaves files that are there), `optional` |
 | `delete` | **`files`** |
 | `folder` | **`path`** |
 
 A path that ends in `/` is a folder. `from` and `files` also take `regex:`
 patterns, as in [file lists](reference.md#paths-and-file-lists). A folder or a
 pattern needs a folder to go to.
+
+With `flatten`, all files land right in `to`, wherever they were. This suits
+programs that don't look into subfolders:
+
+```json
+{ "op": "move", "from": "regex:^_bios/.*[.]bin$", "to": "bios/", "flatten": true }
+```
+
+Two files of the same name fail the patch, so neither is lost.
 
 ## `script`
 

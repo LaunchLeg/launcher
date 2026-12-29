@@ -662,6 +662,7 @@
       "files_in_the_way": "Łatka nie może umieścić {path}: przeszkadza plik lub folder o tej nazwie.",
       "files_missing": "W folderze instalacji nie ma {path}, który łatka kopiuje lub przenosi. Zgłoś to autorom rejestru.",
       "files_needs_folder": "Łatka nie podaje folderu dla plików z {path}. Zgłoś to autorom rejestru.",
+      "files_same_name": "Łatka umieściłaby dwa pliki w {path}: mają tę samą nazwę w różnych folderach. Zgłoś to autorom rejestru.",
       "games_dir": "Ta łatka wpisuje folder gier, który ma tylko narzędzie.",
       "invalid_regex": "Łatka zawiera nieprawidłowy wzorzec.",
       "not_text": "{file} nie jest plikiem tekstowym UTF-8, więc łatka nie może go edytować.",

@@ -662,6 +662,7 @@
       "files_in_the_way": "The patch can't put {path} in place: a file or folder of that name is in the way.",
       "files_missing": "{path}, which the patch copies or moves, isn't in the installation folder. Report this to the registry's authors.",
       "files_needs_folder": "The patch gives no folder for the files of {path}. Report this to the registry's authors.",
+      "files_same_name": "The patch would put two files at {path}: they have the same name in different folders. Report this to the registry's authors.",
       "games_dir": "This patch writes the games folder, which only a tool has.",
       "invalid_regex": "The patch contains an invalid pattern.",
       "not_text": "{file} isn't a UTF-8 text file, so the patch can't edit it.",

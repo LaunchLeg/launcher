@@ -45,6 +45,8 @@ const INVALID_PATTERN: &str = "errors.patch.invalid_regex";
 const NEEDS_FOLDER: &str = "errors.patch.files_needs_folder";
 /// A folder where a file should go, or a file where a folder should
 const IN_THE_WAY: &str = "errors.patch.files_in_the_way";
+/// Two files of one name, taken out of their folders
+const SAME_NAME: &str = "errors.patch.files_same_name";
 
 fn yes() -> bool {
     true
@@ -63,6 +65,9 @@ pub enum Step {
 pub struct Transfer {
     from: String,
     to: String,
+    /// Leaves out the folders the files are in
+    #[serde(default)]
+    flatten: bool,
     #[serde(default = "yes")]
     overwrite: bool,
     #[serde(default)]
@@ -311,9 +316,9 @@ fn plan_transfer(
     let target_of = |file: &str| {
         if !to_folder {
             target.clone()
-        } else if pattern {
+        } else if pattern && !transfer.flatten {
             format!("{target}/{file}")
-        } else if folder {
+        } else if folder && !transfer.flatten {
             // The rules match ASCII letters in any case, so lengths agree
             format!("{target}/{}", &file[named.len() + 1..])
         } else {
@@ -340,6 +345,7 @@ fn plan_transfer(
     }
 
     let mut actions = Vec::new();
+    let mut targets = BTreeSet::new();
     for file in files {
         // What an earlier run put there, when the target is among the source
         if (pattern || folder) && file.to_ascii_lowercase().starts_with(&inside_target) {
@@ -348,6 +354,9 @@ fn plan_transfer(
         let to = target_of(&file);
         if to.eq_ignore_ascii_case(&file) || (moving && keep.matches_file(&file)) {
             continue;
+        }
+        if transfer.flatten && !targets.insert(to.to_ascii_lowercase()) {
+            return Err(PatchError::new(SAME_NAME).with("path", to));
         }
         if view.is_folder(&to) {
             return Err(PatchError::new(IN_THE_WAY).with("path", to));
@@ -610,6 +619,41 @@ mod tests {
         assert!(!root.join("Mods").exists());
         assert_eq!(done(&root, all, &[]), Ok(0));
         assert_eq!(listed(&root), after);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn flattens_folders_and_patterns() {
+        let root = instance(
+            "files-flatten",
+            &["tmp/eu/a.bin", "tmp/us/v2/b.bin", "tmp/us/b.txt"],
+        );
+        let json = r#"[
+            {"op": "copy", "from": "regex:^tmp/.*[.]bin$", "to": "bios/", "flatten": true},
+            {"op": "move", "from": "tmp/", "to": "all/", "flatten": true}
+        ]"#;
+        assert_eq!(done(&root, json, &[]), Ok(5));
+        let after = [
+            "all/a.bin",
+            "all/b.bin",
+            "all/b.txt",
+            "bios/a.bin",
+            "bios/b.bin",
+        ];
+        assert_eq!(listed(&root), after);
+        assert!(!root.join("tmp").exists());
+        assert_eq!(done(&root, json, &[]), Ok(0));
+        assert_eq!(listed(&root), after);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn refuses_to_flatten_two_files_of_one_name() {
+        let files = ["tmp/eu/A.bin", "tmp/us/a.bin"];
+        let root = instance("files-flatten-same", &files);
+        let json = r#"[{"op": "move", "from": "tmp/", "to": "bios/", "flatten": true}]"#;
+        assert_eq!(done(&root, json, &[]).unwrap_err().key, SAME_NAME);
+        assert_eq!(listed(&root), files);
         fs::remove_dir_all(root).unwrap();
     }
 

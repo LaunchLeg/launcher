@@ -2419,12 +2419,16 @@
 							]
 						},
 						"to": {
-							"description": "Where it goes: a folder when it ends in \"/\", else the new path of a single file. A folder's files keep their places inside it, and those of a pattern their whole path.",
+							"description": "Where it goes: a folder when it ends in \"/\", else the new path of a single file. A folder's files keep their places inside it, and those of a pattern their whole path, unless flatten is set.",
 							"examples": [
 								"BepInEx/plugins/",
 								"winhttp.dll"
 							],
 							"$ref": "#/$defs/RelativePath"
+						},
+						"flatten": {
+							"description": "true puts the files of a folder or a pattern right into to, without the folders they are in. Two files of one name fail the patch.",
+							"type": "boolean"
 						},
 						"overwrite": {
 							"description": "false leaves a file that is already there, and the one that would replace it, as they are. A file the player keeps (keep) is never replaced.",
@@ -2461,12 +2465,16 @@
 							]
 						},
 						"to": {
-							"description": "Where it goes: a folder when it ends in \"/\", else the new path of a single file. A folder's files keep their places inside it, and those of a pattern their whole path.",
+							"description": "Where it goes: a folder when it ends in \"/\", else the new path of a single file. A folder's files keep their places inside it, and those of a pattern their whole path, unless flatten is set.",
 							"examples": [
 								"BepInEx/plugins/",
 								"winhttp.dll"
 							],
 							"$ref": "#/$defs/RelativePath"
+						},
+						"flatten": {
+							"description": "true puts the files of a folder or a pattern right into to, without the folders they are in. Two files of one name fail the patch.",
+							"type": "boolean"
 						},
 						"overwrite": {
 							"description": "false leaves a file that is already there, and the one that would replace it, as they are. A file the player keeps (keep) is never replaced.",
