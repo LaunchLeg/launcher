@@ -1451,6 +1451,8 @@ class DownloadQueue {
 		const closed = !!this.hours && !isOpen(this.hours, new Date(now));
 		if (closed !== this.closed) {
 			this.closed = closed;
+			// "Download now" lasts until they open, not through the next time
+			if (!closed) this.passed.delete("hours");
 			this.changed();
 		}
 		this.stopHeld();
@@ -1512,6 +1514,15 @@ class DownloadQueue {
 			this.jobs.clear();
 			return;
 		}
+		// A pause ends with what it paused, not with the whole queue
+		for (const dir of this.pausedDirs)
+			if (
+				!list.some(
+					(item) =>
+						item.installDir === dir && item.status !== DownloadStatus.Done,
+				)
+			)
+				this.pausedDirs.delete(dir);
 		this.look();
 		const counting = new Set<string>();
 		for (const { id } of list) {

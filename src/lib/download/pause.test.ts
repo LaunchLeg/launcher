@@ -210,6 +210,27 @@ describe("pausing", () => {
 		expect(running.has("a")).toBe(true);
 	});
 
+	it("ends with what it paused, while other games go on", async () => {
+		const { queue, patch, started } = setup();
+		let finish = () => {};
+		patch.mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					finish = () => resolve();
+				}),
+		);
+		outcome(queue.enqueue([step("p")]));
+		outcome(queue.enqueue([other]));
+		await flush();
+		queue.pause("/g");
+		finish();
+		await flush();
+		expect(started).toEqual(["other"]);
+		outcome(queue.enqueue([a]));
+		await flush();
+		expect(queue.isPaused("/g")).toBe(false);
+	});
+
 	it("lets an archive unpack to its end", async () => {
 		const { queue, download, item } = setup();
 		download.mockImplementation((options, setDownload) => {
@@ -481,6 +502,21 @@ describe("download hours", () => {
 		outcome(queue.enqueue([a]));
 		await flush();
 		expect(started).toEqual(["a"]);
+	});
+
+	it("are passed over only until they open", async () => {
+		const { queue, started, item } = setup();
+		queue.setHours({ from: "13:00", to: "14:00" });
+		outcome(queue.enqueue([a]));
+		await flush();
+		queue.downloadNow();
+		await flush();
+		expect(started).toEqual(["a"]);
+		await vi.advanceTimersByTimeAsync(61 * 60_000);
+		expect(item(a)?.status).toBe(DownloadStatus.Downloading);
+		await vi.advanceTimersByTimeAsync(60 * 60_000);
+		expect(item(a)?.status).toBe(DownloadStatus.Queued);
+		expect(queue.waitsForHours()).toBeDefined();
 	});
 });
 
