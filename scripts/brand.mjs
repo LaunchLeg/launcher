@@ -214,12 +214,17 @@ const resolveBrand = (env, root) => {
 			"BRAND_NAME",
 			"it names the app's folders: leave out \\ / : * ? \" < > | and don't end it with a dot or a space",
 		);
-	const shortName = value("BRAND_SHORT_NAME", DEFAULT.shortName);
+	const shortName = value("BRAND_SHORT_NAME", name);
 	const publisher = value("BRAND_PUBLISHER", shortName);
-	const description = value("BRAND_DESCRIPTION", DEFAULT.description);
+	// LaunchLeg's own descriptions are only true of LaunchLeg
+	const isDefault = name === DEFAULT.name;
+	const description = value(
+		"BRAND_DESCRIPTION",
+		isDefault ? DEFAULT.description : "Game launcher",
+	);
 	const longDescription = value(
 		"BRAND_LONG_DESCRIPTION",
-		DEFAULT.longDescription,
+		isDefault ? DEFAULT.longDescription : description,
 	);
 
 	const identifier = value("BRAND_IDENTIFIER", DEFAULT_IDENTIFIER);

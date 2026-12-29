@@ -98,6 +98,17 @@ test("a brand folder without files keeps LaunchLeg's", () => {
 	);
 });
 
+test("a brand without a short name or texts doesn't take LaunchLeg's", () => {
+	write("brands/acme/brand.env", IDENTITY);
+	expect(load().brand).toMatchObject({
+		shortName: "Acme Launcher",
+		publisher: "Acme Launcher",
+		folder: "Acme Launcher",
+		description: "Game launcher",
+		longDescription: "Game launcher",
+	});
+});
+
 test("paths in brand.env start at the brand's folder", () => {
 	write(
 		"brands/acme/brand.env",
