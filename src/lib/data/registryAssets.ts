@@ -27,6 +27,9 @@ interface WantedAsset {
 const isRemoteUrl = (url: string): boolean =>
 	url.startsWith("http://") || url.startsWith("https://");
 
+/** Whether an image can be kept: the backend fetches over https only. */
+const isKeepable = (url: string): boolean => url.startsWith("https://");
+
 /**
  * The asset key an instance's image is kept under. Keys take only lowercase
  * letters, digits and underscores (src-tauri/src/registry/assets.rs), so every other
@@ -50,12 +53,12 @@ const wantedAssets = (
 		const wanted: WantedAsset[] = [];
 		for (const key of appAssetKeys(app)) {
 			const url = app.assets[key];
-			if (url && isRemoteUrl(url)) wanted.push({ appId: app.id, key, url });
+			if (url && isKeepable(url)) wanted.push({ appId: app.id, key, url });
 		}
 		// Of an instance's images only the background is shown
 		for (const instance of app.instances) {
 			const url = instance.assets?.background;
-			if (tags.has(instance.version) && url && isRemoteUrl(url))
+			if (tags.has(instance.version) && url && isKeepable(url))
 				wanted.push({
 					appId: app.id,
 					key: instanceAssetKey(instance.version, "background"),

@@ -76,6 +76,13 @@ describe("registry images", () => {
 		);
 	});
 
+	it("are left out when their address isn't https, and the others are kept", () => {
+		const mixed = structuredClone(registry);
+		mixed.apps[1].assets.card = "http://cdn.example/b/card.png";
+		const wanted = wantedAssets(mixed, new Map([["game.b", new Set(["1"])]]));
+		expect(wanted.map(({ key }) => key)).toEqual(["logo", "background"]);
+	});
+
 	it("show from their kept files where there are some", () => {
 		const shown = registryWithKeptAssets(registry, {
 			"game.a": {

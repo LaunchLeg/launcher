@@ -146,6 +146,9 @@ Use `https://` addresses. Any format a browser shows works, and WebP is usually
 the smallest. The limit is 32 MB each, but keep them small: everyone who looks at
 your registry loads them.
 
+An installed game's images are kept on disk, so they show offline. Only `https://`
+ones are, and only when the server answers with an image.
+
 A registry inside a [brand's](../branding/README.md) `public/` folder can also use
 paths such as `/mybrand/assets/icon.webp`. Discord can't load those, so see
 [`branding/discord`](../../branding/discord/README.md).

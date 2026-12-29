@@ -22,18 +22,23 @@
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     fs,
+    io::Read,
     path::{Path, PathBuf},
+    sync::Arc,
     time::Duration,
 };
 
 use reqwest::{
-    header::{CONTENT_TYPE, ETAG, IF_MODIFIED_SINCE, IF_NONE_MATCH, LAST_MODIFIED},
+    header::{ETAG, IF_MODIFIED_SINCE, IF_NONE_MATCH, LAST_MODIFIED},
     StatusCode,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Manager, Runtime};
-use tokio::{sync::Mutex, task::JoinSet};
+use tokio::{
+    sync::{Mutex, Semaphore},
+    task::JoinSet,
+};
 
 use crate::{
     download::checksum::sha256_hex, files::confine::is_plain_name, providers::https::http_client,
@@ -45,6 +50,10 @@ const UNSAFE: &str = "errors.registry.asset_unsafe";
 // An image bigger than this is not one a launcher should keep
 const MAX_SIZE: usize = 32 * 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(60);
+// How many are fetched at once
+const MAX_REQUESTS: usize = 6;
+// How much of a file is read to tell its format
+const HEAD_SIZE: usize = 64 * 1024;
 
 const INDEX_FILE: &str = "assets.json";
 
@@ -79,12 +88,22 @@ pub struct WantedAsset {
     url: String,
 }
 
+impl WantedAsset {
+    /// Whether its names can name files and its address may be fetched
+    fn is_safe(&self) -> bool {
+        is_plain_name(&self.app_id)
+            && is_key(&self.key)
+            && reqwest::Url::parse(&self.url).is_ok_and(|url| url.scheme() == "https")
+    }
+}
+
 /// A fresh copy of the image from the server
 struct Fetched {
     body: Vec<u8>,
     etag: Option<String>,
     last_modified: Option<String>,
-    content_type: Option<String>,
+    /// Its format's (`image_extension`)
+    ext: &'static str,
 }
 
 /// An asset key names files: only lowercase letters, digits and underscores,
@@ -135,31 +154,85 @@ fn kept_any(registry_dir: &Path, index: &Index, app_id: &str, key: &str) -> Opti
         .or_else(|| legacy_kept(&dir, key))
 }
 
-/// The file's extension: the address's when it has a short one, else one for
-/// the content type, else `img`
-fn extension(url: &str, content_type: Option<&str>) -> String {
-    let from_url = reqwest::Url::parse(url).ok().and_then(|url| {
-        let name = url.path_segments()?.next_back()?.to_string();
-        let (_, ext) = name.rsplit_once('.')?;
-        (!ext.is_empty() && ext.len() <= 5 && ext.bytes().all(|b| b.is_ascii_alphanumeric()))
-            .then(|| ext.to_ascii_lowercase())
-    });
-    if let Some(ext) = from_url {
-        return ext;
+/// The extension of the image format `bytes` start as, or None when they are
+/// no image a webview shows. Told from the contents alone: an address may end
+/// in anything, and a server may answer with a page in the image's place. The
+/// asset protocol names an SVG's type by this extension.
+fn image_extension(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some("png")
+    } else if bytes.starts_with(b"\xff\xd8\xff") {
+        Some("jpg")
+    } else if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
+        Some("gif")
+    } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
+        Some("webp")
+    } else if is_avif(bytes) {
+        Some("avif")
+    } else if bytes.starts_with(b"BM") && bytes.get(6..10) == Some(&[0; 4]) {
+        Some("bmp")
+    } else if bytes.starts_with(&[0, 0, 1, 0]) {
+        Some("ico")
+    } else if is_svg(bytes) {
+        Some("svg")
+    } else {
+        None
     }
-    let mime = content_type
-        .and_then(|value| value.split(';').next())
-        .map(|value| value.trim().to_ascii_lowercase());
-    match mime.as_deref() {
-        Some("image/png") => "png",
-        Some("image/jpeg") => "jpg",
-        Some("image/webp") => "webp",
-        Some("image/gif") => "gif",
-        Some("image/avif") => "avif",
-        Some("image/svg+xml") => "svg",
-        _ => "img",
+}
+
+/// Whether `bytes` start with a file type box that names AVIF among its brands
+fn is_avif(bytes: &[u8]) -> bool {
+    let Some((size, rest)) = bytes.split_first_chunk::<4>() else {
+        return false;
+    };
+    let brands = (u32::from_be_bytes(*size) as usize).saturating_sub(4);
+    rest.starts_with(b"ftyp")
+        && rest[4..brands.clamp(4, rest.len())]
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|brand| brand == b"avif" || brand == b"avis")
+}
+
+/// Whether the first element in `bytes` is an `<svg>`, after what XML allows
+/// before it
+fn is_svg(bytes: &[u8]) -> bool {
+    let text = String::from_utf8_lossy(&bytes[..bytes.len().min(HEAD_SIZE)]);
+    let mut text = text.trim_start_matches('\u{feff}');
+    loop {
+        text = text.trim_start();
+        let end = if text.starts_with("<?") {
+            "?>"
+        } else if text.starts_with("<!--") {
+            "-->"
+        } else if text.starts_with("<!DOCTYPE") {
+            // One with entities of its own has them in brackets
+            match (text.find('['), text.find('>')) {
+                (Some(open), Some(close)) if open < close => "]>",
+                _ => ">",
+            }
+        } else {
+            break;
+        };
+        match text.split_once(end) {
+            Some((_, rest)) => text = rest,
+            None => return false,
+        }
     }
-    .to_string()
+    ["<svg", "<svg:svg"].iter().any(|tag| {
+        text.strip_prefix(tag)
+            .is_some_and(|rest| rest.starts_with(|c: char| c.is_whitespace() || c == '>'))
+    })
+}
+
+/// Whether the kept file is an image under its format's name. Older builds
+/// kept whatever the server sent, named after the address.
+fn is_sound(dir: &Path, kept: &Kept) -> bool {
+    let mut head = Vec::new();
+    let read = fs::File::open(dir.join(&kept.file))
+        .and_then(|file| file.take(HEAD_SIZE as u64).read_to_end(&mut head));
+    let named_svg = kept.file.ends_with(".svg");
+    read.is_ok() && image_extension(&head).is_some_and(|ext| (ext == "svg") == named_svg)
 }
 
 /// Writes `bytes` to `path` through a temporary file, so a failed write never
@@ -180,8 +253,7 @@ fn store(dir: &Path, key: &str, url: &str, fetched: Fetched) -> std::io::Result<
     let mut hasher = Sha256::new();
     hasher.update(&fetched.body);
     let hash = sha256_hex(hasher);
-    let ext = extension(url, fetched.content_type.as_deref());
-    let file = format!("{key}-{}.{ext}", &hash[..16]);
+    let file = format!("{key}-{}.{}", &hash[..16], fetched.ext);
     // The same image under the same name is already there when only its
     // headers changed
     let path = dir.join(&file);
@@ -204,13 +276,19 @@ fn header(response: &reqwest::Response, name: reqwest::header::HeaderName) -> Op
         .map(str::to_string)
 }
 
-/// The image, or None when the server says the kept copy is still current
-async fn fetch(url: &str, kept: Option<&Kept>) -> Result<Option<Fetched>, String> {
+/// The image, or None when the server says the kept copy is still current. An
+/// answer that is no image, like a site's page for what it no longer has,
+/// fails.
+async fn fetch(
+    client: &reqwest::Client,
+    url: &str,
+    kept: Option<&Kept>,
+) -> Result<Option<Fetched>, String> {
     let parsed = reqwest::Url::parse(url).map_err(|_| UNSAFE.to_string())?;
     if parsed.scheme() != "https" {
         return Err(UNSAFE.into());
     }
-    let mut request = http_client()?.get(parsed);
+    let mut request = client.get(parsed);
     if let Some(kept) = kept {
         if let Some(etag) = &kept.etag {
             request = request.header(IF_NONE_MATCH, etag);
@@ -234,7 +312,6 @@ async fn fetch(url: &str, kept: Option<&Kept>) -> Result<Option<Fetched>, String
     }
     let etag = header(&response, ETAG);
     let last_modified = header(&response, LAST_MODIFIED);
-    let content_type = header(&response, CONTENT_TYPE);
     let mut body = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(|_| FAILED.to_string())? {
         body.extend_from_slice(&chunk);
@@ -242,11 +319,12 @@ async fn fetch(url: &str, kept: Option<&Kept>) -> Result<Option<Fetched>, String
             return Err(FAILED.into());
         }
     }
+    let ext = image_extension(&body).ok_or(FAILED)?;
     Ok(Some(Fetched {
         body,
         etag,
         last_modified,
-        content_type,
+        ext,
     }))
 }
 
@@ -304,19 +382,12 @@ fn prune(assets_dir: &Path, index: &Index) {
     }
 }
 
-/// What came of asking the server for one image
-enum Outcome {
-    Fresh(Fetched),
-    // The kept copy is current, or the image couldn't be fetched and the
-    // kept copy, if any, stands
-    Kept,
-}
-
 /// Keeps the images in `wanted` for `registry_id` and drops every other one
 /// it kept (an uninstalled game's). Returns the kept files' paths by app id,
 /// then key. With `revalidate` the server is asked whether a kept copy is
 /// still current; without, a kept copy is used as it is, so starting the
-/// launcher never waits on the network. When an image can't be fetched the
+/// launcher never waits on the network. An image whose address isn't
+/// https is not kept, and the others are. When an image can't be fetched the
 /// copy kept for its key is used, even one from an earlier address: a
 /// registry that moved an image to an address that doesn't answer still
 /// shows the last one. That copy's record is left as it is, so the next
@@ -329,15 +400,10 @@ pub async fn sync_assets(
     wanted: Vec<WantedAsset>,
     revalidate: bool,
 ) -> Result<HashMap<String, HashMap<String, String>>, String> {
-    if !is_plain_name(&registry_id)
-        || wanted.iter().any(|asset| {
-            !is_plain_name(&asset.app_id)
-                || !is_key(&asset.key)
-                || reqwest::Url::parse(&asset.url).map_or(true, |url| url.scheme() != "https")
-        })
-    {
+    if !is_plain_name(&registry_id) {
         return Err(UNSAFE.into());
     }
+    let wanted: Vec<_> = wanted.into_iter().filter(WantedAsset::is_safe).collect();
     let registry_dir = registries_dir(&app).ok_or(FAILED)?.join(&registry_id);
     let assets_dir = registry_dir.join("assets");
     let _sync = SYNC.lock().await;
@@ -351,7 +417,10 @@ pub async fn sync_assets(
 
     // Any copy kept for each key, and which ones to ask the server about.
     // Only a copy from the same address sends its ETag and date: another
-    // address's could be answered with 304 and keep the old image.
+    // address's could be answered with 304 and keep the old image, as could
+    // one that is no image.
+    let client = http_client()?;
+    let slots = Arc::new(Semaphore::new(MAX_REQUESTS));
     let mut next = Index::default();
     let mut requests = JoinSet::new();
     for (position, asset) in wanted.iter().enumerate() {
@@ -361,42 +430,48 @@ pub async fn sync_assets(
                 .entry(asset.app_id.clone())
                 .or_default()
                 .insert(asset.key.clone(), kept.clone());
-            if !revalidate {
-                continue;
-            }
         }
-        let current = local.filter(|kept| kept.url == asset.url);
+        if local.is_some() && !revalidate {
+            continue;
+        }
+        let dir = assets_dir.join(&asset.app_id);
+        let current = local.filter(|kept| kept.url == asset.url && is_sound(&dir, kept));
+        let client = client.clone();
+        let slots = slots.clone();
         let url = asset.url.clone();
         requests.spawn(async move {
-            // A 304 comes only for a request that named the kept copy
-            let outcome = match tokio::time::timeout(TIMEOUT, fetch(&url, current.as_ref())).await {
-                Ok(Ok(Some(fetched))) => Outcome::Fresh(fetched),
-                _ => Outcome::Kept,
-            };
-            (position, outcome)
+            // Its time starts with its turn
+            let _slot = slots.acquire().await;
+            let fetched =
+                tokio::time::timeout(TIMEOUT, fetch(&client, &url, current.as_ref())).await;
+            // None when the kept copy is current (a 304 comes only for a
+            // request that named it), or when the image couldn't be fetched
+            // and the kept copy, if any, stands
+            (position, fetched.ok().and_then(Result::ok).flatten())
         });
     }
 
-    let mut fresh = Vec::new();
+    // Each is written as it comes, not held until the last one is there
     while let Some(result) = requests.join_next().await {
-        if let Ok((position, Outcome::Fresh(fetched))) = result {
-            fresh.push((wanted[position].clone(), fetched));
+        let Ok((position, Some(fetched))) = result else {
+            continue;
+        };
+        let WantedAsset { app_id, key, url } = wanted[position].clone();
+        let dir = assets_dir.join(&app_id);
+        let stored = {
+            let key = key.clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                fs::create_dir_all(&dir).and_then(|()| store(&dir, &key, &url, fetched))
+            })
+            .await
+        };
+        // A copy that can't be written leaves the one before
+        if let Ok(Ok(kept)) = stored {
+            next.apps.entry(app_id).or_default().insert(key, kept);
         }
     }
 
     let paths = tauri::async_runtime::spawn_blocking(move || {
-        for (asset, fetched) in fresh {
-            let dir = assets_dir.join(&asset.app_id);
-            let stored = fs::create_dir_all(&dir)
-                .and_then(|()| store(&dir, &asset.key, &asset.url, fetched));
-            // A copy that can't be written leaves the one before
-            if let Ok(kept) = stored {
-                next.apps
-                    .entry(asset.app_id)
-                    .or_default()
-                    .insert(asset.key, kept);
-            }
-        }
         next.apps.retain(|_, keys| !keys.is_empty());
         // The index first: a file it names is never one that is gone
         let written = write_index(&registry_dir, &next);
@@ -442,7 +517,7 @@ mod tests {
             body: body.to_vec(),
             etag: Some(etag.into()),
             last_modified: None,
-            content_type: Some("image/png".into()),
+            ext: "png",
         }
     }
 
@@ -467,17 +542,79 @@ mod tests {
     }
 
     #[test]
-    fn extension_from_the_address_or_the_type() {
-        assert_eq!(extension("https://cdn.example/a/logo.PNG?v=2", None), "png");
-        assert_eq!(
-            extension("https://cdn.example/image", Some("image/webp; q=1")),
-            "webp"
-        );
-        assert_eq!(
-            extension("https://cdn.example/x.verylongext", Some("image/jpeg")),
-            "jpg"
-        );
-        assert_eq!(extension("https://cdn.example/image", None), "img");
+    fn a_format_is_told_from_the_contents() {
+        for (bytes, ext) in [
+            (&b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR"[..], "png"),
+            (b"\xff\xd8\xff\xe0", "jpg"),
+            (b"GIF89a", "gif"),
+            (b"RIFF\x04\0\0\0WEBPVP8 ", "webp"),
+            (b"\0\0\0\x18ftypavif\0\0\0\0mif1avif", "avif"),
+            (b"\0\0\0\x18ftypmif1\0\0\0\0mif1avif", "avif"),
+            (b"BM\x46\0\0\0\0\0\0\0\x36\0\0\0", "bmp"),
+            (b"\0\0\x01\0\x01\0", "ico"),
+            (b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>", "svg"),
+            (
+                b"\xef\xbb\xbf<?xml version=\"1.0\"?>\n<!-- a > b -->\n<!DOCTYPE svg [\n<!ENTITY a \"b\">\n]>\n<svg>",
+                "svg",
+            ),
+        ] {
+            assert_eq!(image_extension(bytes), Some(ext));
+        }
+    }
+
+    #[test]
+    fn a_page_is_no_image() {
+        for bytes in [
+            &b""[..],
+            b"\0\0",
+            b"<!DOCTYPE html><html><body><svg></svg></body></html>",
+            b"<html>",
+            b"<?xml version=\"1.0\"",
+            b"<svgs>",
+            b"{\"error\":\"gone\"}",
+            b"RIFF\x04\0\0\0WAVE",
+            b"\0\0\0\x18ftypmp42\0\0\0\0isommp42",
+            b"\xff\xff\xff\xffftyp",
+        ] {
+            assert_eq!(image_extension(bytes), None);
+        }
+    }
+
+    #[test]
+    fn a_kept_file_that_is_no_image_or_misnamed_is_not_sound() {
+        let dir = scratch("sound");
+        let sound = |file: &str, bytes: &[u8]| {
+            fs::write(dir.join(file), bytes).unwrap();
+            let kept = Kept {
+                url: "https://cdn.example/logo".into(),
+                file: file.into(),
+                etag: None,
+                last_modified: None,
+            };
+            is_sound(&dir, &kept)
+        };
+        assert!(sound("logo-1.svg", b"<svg>"));
+        assert!(sound("logo-1.jpeg", b"\xff\xd8\xff\xe0"));
+        assert!(!sound("logo-1.php", b"<svg>"));
+        assert!(!sound("logo-1.png", b"<!DOCTYPE html><html>"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn only_an_https_address_and_plain_names_are_safe() {
+        let safe = |app_id: &str, key: &str, url: &str| {
+            WantedAsset {
+                app_id: app_id.into(),
+                key: key.into(),
+                url: url.into(),
+            }
+            .is_safe()
+        };
+        assert!(safe("game.a", "logo", "https://cdn.example/logo.png"));
+        assert!(!safe("game.a", "logo", "http://cdn.example/logo.png"));
+        assert!(!safe("game.a", "logo", "https://"));
+        assert!(!safe("../a", "logo", "https://cdn.example/logo.png"));
+        assert!(!safe("game.a", "../x", "https://cdn.example/logo.png"));
     }
 
     #[test]
@@ -590,13 +727,17 @@ mod tests {
     fn a_kept_image_is_revalidated_with_the_server() {
         let url = "https://www.rust-lang.org/static/images/rust-logo-blk.svg";
         tauri::async_runtime::block_on(async {
-            let first = fetch(url, None).await.unwrap().expect("a fresh copy");
+            let client = http_client().unwrap();
+            let first = fetch(&client, url, None)
+                .await
+                .unwrap()
+                .expect("a fresh copy");
             assert!(!first.body.is_empty());
             assert!(first.etag.is_some() || first.last_modified.is_some());
             let dir = scratch("live");
             let kept = store(&dir, "logo", url, first).unwrap();
             assert!(kept.file.ends_with(".svg"));
-            assert!(fetch(url, Some(&kept)).await.unwrap().is_none());
+            assert!(fetch(&client, url, Some(&kept)).await.unwrap().is_none());
             let _ = fs::remove_dir_all(&dir);
         });
     }
