@@ -177,13 +177,15 @@ pub fn carry(from: &Path, to: &Path, patterns: &[String]) -> Result<Vec<String>,
             .parent()
             .map_or(Ok(()), fs::create_dir_all)
             .and_then(|()| fs::copy(root.join(file), &target));
+        // One that failed halfway may have left a part, which would come back
+        // as the player's file
+        copied.push(target);
         if done.is_err() {
             for target in &copied {
                 let _ = fs::remove_file(target);
             }
             return Err(CARRY_FAILED.into());
         }
-        copied.push(target);
     }
     Ok(files)
 }
@@ -348,6 +350,22 @@ mod tests {
         assert!(carry(&dir.join("missing"), &new, &lines(&["a"]))
             .unwrap()
             .is_empty());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn leaves_no_part_of_a_file_it_could_not_copy() {
+        let dir = scratch("keep-carry-part");
+        let old = dir.join("1.0");
+        let new = dir.join("2.0");
+        write(&old, "a.sav", "whole");
+        write(&old, "b.sav", "whole");
+        // Stands for a full disk: a copy to it always fails
+        fs::create_dir_all(new.join(STASH)).unwrap();
+        std::os::unix::fs::symlink("/dev/full", new.join(STASH).join("b.sav")).unwrap();
+        assert!(carry(&old, &new, &lines(&["*.sav"])).is_err());
+        assert_eq!(fs::read_dir(new.join(STASH)).unwrap().count(), 0);
         fs::remove_dir_all(dir).unwrap();
     }
 
