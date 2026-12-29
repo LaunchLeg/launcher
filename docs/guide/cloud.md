@@ -6,15 +6,21 @@ one for an invitation. Setting it up is described in the server's own README.
 
 ## Connecting
 
-1. Open the invitation link you got and choose a username. There is no password.
+1. Open the invitation link you got and choose a username.
 2. In **Launcher settings → General → Cloud**, enter the server's address and choose
    **Connect**. It has to start with `https://`.
 3. Your browser opens. Check the name of your computer and choose **Connect** there. It
    brings you back to the launcher. If it doesn't, copy the code from the page into
    **Code from the browser**.
 
-Do the same on your other computers, with the same account. To use an account in
-another browser, choose **Open panel** in the launcher: it signs you in.
+On another computer, enter the same address and choose **Connect**. Its browser asks
+you to sign in, in one of these ways:
+
+- **A password or another account**, such as Discord, if the server has them. Add one
+  first in the panel, under **Account**.
+- **A code:** on a computer where you are signed in, choose **Open panel** in the launcher,
+  then **Get a code** under **Devices**. It works once, for 5 minutes.
+- **A sign-in link** from the server's owner, if you can't sign in any other way.
 
 ## Saves
 
