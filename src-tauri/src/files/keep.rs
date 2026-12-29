@@ -150,6 +150,16 @@ pub fn stash(dir: &Path, patterns: &[String]) -> Result<Vec<String>, String> {
 /// paths from the folder with "/" slashes. Links are left out. Nothing changes in `from` but the files put
 /// aside there coming back; on a failure, nothing is left in `to` either.
 pub fn carry(from: &Path, to: &Path, patterns: &[String]) -> Result<Vec<String>, String> {
+    carry_with(from, to, patterns, |file, target| fs::copy(file, target))
+}
+
+/// `carry` with what copies one file, which a test makes fail
+fn carry_with(
+    from: &Path,
+    to: &Path,
+    patterns: &[String],
+    copy: impl Fn(&Path, &Path) -> std::io::Result<u64>,
+) -> Result<Vec<String>, String> {
     let rules = Rules::parse(patterns).map_err(|_| INVALID_PATTERN.to_string())?;
     restore(from)?;
     let fail = |_| CARRY_FAILED.to_string();
@@ -176,7 +186,7 @@ pub fn carry(from: &Path, to: &Path, patterns: &[String]) -> Result<Vec<String>,
         let done = target
             .parent()
             .map_or(Ok(()), fs::create_dir_all)
-            .and_then(|()| fs::copy(root.join(file), &target));
+            .and_then(|()| copy(&root.join(file), &target));
         // One that failed halfway may have left a part, which would come back
         // as the player's file
         copied.push(target);
@@ -353,7 +363,6 @@ mod tests {
         fs::remove_dir_all(dir).unwrap();
     }
 
-    #[cfg(unix)]
     #[test]
     fn leaves_no_part_of_a_file_it_could_not_copy() {
         let dir = scratch("keep-carry-part");
@@ -361,10 +370,15 @@ mod tests {
         let new = dir.join("2.0");
         write(&old, "a.sav", "whole");
         write(&old, "b.sav", "whole");
-        // Stands for a full disk: a copy to it always fails
-        fs::create_dir_all(new.join(STASH)).unwrap();
-        std::os::unix::fs::symlink("/dev/full", new.join(STASH).join("b.sav")).unwrap();
-        assert!(carry(&old, &new, &lines(&["*.sav"])).is_err());
+        // As on a disk that fills up during the second file
+        let copy = |file: &Path, target: &Path| {
+            if file.ends_with("b.sav") {
+                fs::write(target, "wh")?;
+                return Err(std::io::ErrorKind::StorageFull.into());
+            }
+            fs::copy(file, target)
+        };
+        assert!(carry_with(&old, &new, &lines(&["a.sav", "b.sav"]), copy).is_err());
         assert_eq!(fs::read_dir(new.join(STASH)).unwrap().count(), 0);
         fs::remove_dir_all(dir).unwrap();
     }
