@@ -418,7 +418,9 @@ export const ScriptProvider = ({ children }: { children: ReactNode }) => {
 					<>
 						<div className="flex flex-row gap-2.5 rounded-field border border-warning/40 bg-warning/10 px-3 py-2.5 text-[13px] leading-5 text-fg">
 							<RiErrorWarningLine className="mt-0.5 size-4 shrink-0 text-warning" />
-							<span>{t("scripts.review.warning")}</span>
+							<span>
+								{t("scripts.review.warning")} {t("scripts.review.other_files")}
+							</span>
 						</div>
 						<ScriptText
 							script={run.script}

@@ -1527,6 +1527,7 @@
       "decline": "Don't run",
       "description": "{app} wants to run this script on your computer.",
       "inline": "Written in the registry",
+      "other_files": "The launcher shows only this script, not the other files it opens or runs.",
       "registry": "Registry",
       "remember": "You won't be asked again unless the script changes.",
       "run": "Run script",

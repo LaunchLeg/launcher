@@ -1527,6 +1527,7 @@
       "decline": "Nie uruchamiaj",
       "description": "{app} chce uruchomić ten skrypt na Twoim komputerze.",
       "inline": "Zapisany w rejestrze",
+      "other_files": "Launcher pokazuje tylko ten skrypt, bez innych plików, które on otwiera lub uruchamia.",
       "registry": "Rejestr",
       "remember": "Nie zapytamy ponownie, chyba że skrypt się zmieni.",
       "run": "Uruchom skrypt",

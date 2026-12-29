@@ -122,7 +122,8 @@ Some games run a script or an installer as part of their setup. These can do
 anything your account can, so nothing runs without your yes:
 
 - A **script** is shown in full before it first runs, and again whenever it
-  changes. **Don't run** stops the install.
+  changes. **Don't run** stops the install. The launcher can't show what other
+  files the script opens or runs.
 - A **program** (Windows only) is asked about every time, since the launcher
   can't show what it does. It opens in its own window. Finish there and the
   launcher goes on.

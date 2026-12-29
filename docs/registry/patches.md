@@ -208,7 +208,8 @@ pattern needs a folder to go to.
 
 - It runs in the version's folder, which is also in `LAUNCHER_INSTANCE_DIR`.
 - **The player sees the whole script and has to agree** before it first runs, and
-  again when it changes. Keep it short and readable.
+  again when it changes. They aren't shown other files it runs. Keep it short and
+  readable.
 - **Give one for each system.** What counts is the player's system, so Linux runs
   `sh` and `bash` even for the Windows files.
 - Any exit code but 0 is a failure.

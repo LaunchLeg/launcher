@@ -1527,6 +1527,7 @@
       "decline": "Non eseguire",
       "description": "{app} vuole eseguire questo script sul tuo computer.",
       "inline": "Scritto nel registro",
+      "other_files": "Il launcher mostra solo questo script, non gli altri file che apre o esegue.",
       "registry": "Registro",
       "remember": "Non te lo chiederemo più, a meno che lo script cambi.",
       "run": "Esegui script",
