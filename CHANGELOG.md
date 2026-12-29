@@ -4,7 +4,7 @@ What changed for players, the newest version first. The release notes and the
 launcher's **What's new** show a version's section, so write it for them: what they
 can do now, not how it was done.
 
-## Unreleased
+## 1.1.0
 
 - **Full screen:** a view with large covers for a controller, a keyboard or a mouse.
 - **Library:** select several games to update, move or uninstall them together. Give a
