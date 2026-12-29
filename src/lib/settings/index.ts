@@ -93,6 +93,11 @@ const SETTINGS: Setting[] = [
 		page: "launcher",
 	},
 	{
+		label: "cloud.server.label",
+		group: "cloud.title",
+		page: "launcher",
+	},
+	{
 		label: "settings.global.install_path.label",
 		group: "settings.sections.install",
 		page: "launcher",

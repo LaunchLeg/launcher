@@ -13,6 +13,7 @@ import { TabList, tabPanel } from "#components/ui/tabs.js";
 import { useCompatStatus } from "#lib/launch/compat.js";
 import AboutSection from "#pages/settings/sections/about.js";
 import BackgroundSection from "#pages/settings/sections/background.js";
+import CloudSection from "#pages/settings/sections/cloud.js";
 import CompatSections from "#pages/settings/sections/compat.js";
 import DataSection from "#pages/settings/sections/data.js";
 import DisplaySection from "#pages/settings/sections/display.js";
@@ -92,6 +93,7 @@ const LauncherSettings = ({ onStorage }: { onStorage: () => void }) => {
 					</SettingsSection>
 				)}
 				<BackgroundSection draft={draft} />
+				<CloudSection />
 				<AboutSection draft={draft} />
 			</>
 		),

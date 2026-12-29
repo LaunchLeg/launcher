@@ -15,6 +15,8 @@
  *   <scheme>://apps/{app}/instances/{instance}/launch?args={parameters}
  *       starts it, with extra startup parameters when given
  *   <scheme>://registries/add?url={https address}           adds a registry
+ *   <scheme>://cloud/connect?code={code}&state={state}      ends connecting to a
+ *       cloud, only while the launcher waits for it (src-tauri/src/cloud)
  */
 
 const SETTINGS_SECTIONS = [
@@ -40,7 +42,8 @@ type DeepLink =
 			modId?: string;
 	  }
 	| { kind: "launch"; appId: string; instanceId: string; args: string[] }
-	| { kind: "addRegistry"; url: string };
+	| { kind: "addRegistry"; url: string }
+	| { kind: "connectCloud"; code: string; state: string };
 
 // Why a link was refused; also the end of its error's translation key
 type DeepLinkProblem = "invalid" | "unsafe_args" | "unsafe_url";
@@ -58,6 +61,8 @@ const SAFE_ARGS = /^[A-Za-z0-9 +\-_.,:/=@]*$/;
 const WEB_ADDRESS = /(?:^|[=,@])(?!file:)[a-z][a-z0-9+.]*:$/i;
 const MAX_ARGS_LENGTH = 512;
 const MAX_URL_LENGTH = 2048;
+// What a cloud server gives, and what the launcher gave it
+const CLOUD_TOKEN = /^[A-Za-z0-9_-]{16,200}$/;
 
 // Control characters never belong in an id or a parameter
 // biome-ignore lint/suspicious/noControlCharactersInRegex: that is the point
@@ -147,6 +152,17 @@ const parseDeepLink = (raw: string): ParsedLink => {
 			: { ok: false, problem: "unsafe_url" };
 	}
 
+	if (first === "cloud") {
+		const code = query.get("code") ?? "";
+		const state = query.get("state") ?? "";
+		return more.length === 1 &&
+			more[0] === "connect" &&
+			CLOUD_TOKEN.test(code) &&
+			CLOUD_TOKEN.test(state)
+			? ok({ kind: "connectCloud", code, state })
+			: invalid;
+	}
+
 	if (first !== "apps") return invalid;
 	const [appId, instances, instanceId, action, target, ...extra] = more;
 	if (appId === undefined) return ok({ kind: "apps" });
@@ -201,6 +217,8 @@ const routeFor = (link: DeepLink): string | undefined => {
 			return `/apps/${enc(link.appId)}/instances/${enc(link.instanceId)}/settings/${link.section}${
 				link.modId ? `?mod=${enc(link.modId)}` : ""
 			}`;
+		case "connectCloud":
+			return "/settings/launcher";
 		case "addRegistry":
 			return undefined;
 	}

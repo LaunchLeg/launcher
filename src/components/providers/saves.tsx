@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
+import { useCloud } from "#components/providers/cloud.js";
 import { useLibrary } from "#components/providers/library.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { useRunning } from "#components/providers/running.js";
@@ -7,6 +8,7 @@ import { useErrors } from "#lib/core/hooks.js";
 import {
 	type BackupReason,
 	backsUpOnChange,
+	backsUpOnExit,
 	backupSaves,
 	savesRequest,
 } from "#lib/instance/saves.js";
@@ -64,9 +66,10 @@ export const SessionBackups = () => {
 	const { isRunning } = useRunning();
 	const { requestFor } = useSaves();
 	const { showError } = useErrors();
+	const { savesOn } = useCloud();
 	const playing = useRef(new Map<string, LibraryEntry>());
-	const latest = useRef({ requestFor, getAppSettings, showError });
-	latest.current = { requestFor, getAppSettings, showError };
+	const latest = useRef({ requestFor, getAppSettings, showError, savesOn });
+	latest.current = { requestFor, getAppSettings, showError, savesOn };
 
 	useEffect(() => {
 		const now = new Map(
@@ -78,9 +81,10 @@ export const SessionBackups = () => {
 			if (now.has(key)) continue;
 			// Not cleared: a second game that ends doesn't stop the first's
 			window.setTimeout(() => {
-				const { requestFor, getAppSettings, showError } = latest.current;
+				const { requestFor, getAppSettings, showError, savesOn } =
+					latest.current;
 				const settings = getAppSettings(entry.appId);
-				const request = settings.backupOnExit && requestFor(entry);
+				const request = backsUpOnExit(settings, savesOn) && requestFor(entry);
 				if (!request) return;
 				backupSaves(request, "session", settings).catch((err) => {
 					// Started again meanwhile: the next end counts

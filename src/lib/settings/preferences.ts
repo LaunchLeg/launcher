@@ -184,6 +184,15 @@ const setRunInBackground = (on: boolean) =>
 const getSaveBackupsFolder = async () =>
 	(await preferenceStore.get<string>("saveBackupsFolder")) || undefined;
 
+/** What a connected cloud keeps: save backups and the launcher's data, both unless turned off. */
+const getCloudChoices = async () => ({
+	saves: (await preferenceStore.get<boolean>("cloudSaves")) !== false,
+	data: (await preferenceStore.get<boolean>("cloudData")) !== false,
+});
+
+const setCloudChoice = (what: "saves" | "data", on: boolean) =>
+	savePreference(what === "saves" ? "cloudSaves" : "cloudData", on);
+
 /** Whether a finished download shows a system notification; on unless turned off. */
 const getNotifications = async () =>
 	(await preferenceStore.get<boolean>("notifications")) !== false;
@@ -732,8 +741,19 @@ const readTransferred = async (): Promise<TransferredSettings> => {
 	return settings;
 };
 
-/** Saves those it knows; a value that doesn't fit reads as the default. */
-const saveTransferred = async (settings: TransferredSettings) => {
+/** Calls `listener` whenever one of them is saved; resolves to the unsubscribe. */
+const onTransferredChange = (listener: () => void) =>
+	preferenceStore.onChange((key) => {
+		if (TRANSFERRED.some((known) => known === key)) listener();
+	});
+
+/**
+ * Saves those it knows; a value that doesn't fit reads as the default, and
+ * undefined goes back to it.
+ */
+const saveTransferred = async (
+	settings: Record<string, TransferredSettings[string] | undefined>,
+) => {
 	const limits = (["steam", "torrent", "http"] as const).map(
 		(name) => LIMIT_KEYS[name],
 	);
@@ -861,6 +881,7 @@ export {
 	getBrowsePlatform,
 	getBrowseSort,
 	getCheckUpdates,
+	getCloudChoices,
 	getContinueDownloads,
 	getControllerNavigation,
 	getDiscordActivity,
@@ -896,6 +917,7 @@ export {
 	onControllerNavigationChange,
 	onGameUpdatesChange,
 	onRegistryRefreshChange,
+	onTransferredChange,
 	onUnattendedChange,
 	readTransferred,
 	SEED_MINUTES,
@@ -907,6 +929,7 @@ export {
 	setBrowsePlatform,
 	setBrowseSort,
 	setCheckUpdates,
+	setCloudChoice,
 	setContinueDownloads,
 	setControllerNavigation,
 	setDiscordActivity,

@@ -127,6 +127,13 @@ const savesRequest = (
 const backsUpOnChange = (settings: AppSettings) =>
 	settings.backupOnChange ?? true;
 
+/**
+ * Whether one is made each time the game was played: unless the player says
+ * otherwise, only when a cloud keeps them for another computer.
+ */
+const backsUpOnExit = (settings: AppSettings, inCloud: boolean) =>
+	settings.backupOnExit ?? inCloud;
+
 const findSaves = (request: SavesRequest) =>
 	invokeCommand<FoundSaves>("find_saves", { request });
 
@@ -150,7 +157,7 @@ const guessSaves = (entry: LibraryEntry, names: string[]) =>
 
 /**
  * Another computer's backup with newer saves than there are here, in a
- * backups folder they share. A folder that can't be read has none: the game
+ * backups folder they share or brought from the cloud. A folder that can't be read has none: the game
  * starts all the same.
  */
 const newerBackup = async (
@@ -173,17 +180,31 @@ const newerBackup = async (
 	}
 };
 
+const backupListeners = new Set<(appId: string) => void>();
+
+/** Calls `listener` with a game's id after each new backup; returns the unsubscribe. */
+const onBackup = (listener: (appId: string) => void) => {
+	backupListeners.add(listener);
+	return () => {
+		backupListeners.delete(listener);
+	};
+};
+
 /** Resolves with nothing when the game has no saves yet. */
 const backupSaves = async (
 	request: SavesRequest,
 	reason: BackupReason,
 	settings: AppSettings,
-): Promise<SaveBackup | undefined> =>
-	(await invokeCommand<SaveBackup | null>("backup_saves", {
+): Promise<SaveBackup | undefined> => {
+	const made = await invokeCommand<SaveBackup | null>("backup_saves", {
 		request,
 		reason,
 		keep: settings.backupKeep ?? DEFAULT_KEEP,
-	})) ?? undefined;
+	});
+	if (made && !made.unchanged)
+		for (const listener of backupListeners) listener(request.appId);
+	return made ?? undefined;
+};
 
 const listBackups = (appId: string) =>
 	invokeCommand<SaveBackup[]>("list_save_backups", { appId });
@@ -222,6 +243,7 @@ const setBackupsFolder = (folder: string | undefined, installed: string[]) =>
 export type { BackupReason, FoundSaves, SaveBackup, SavesGuess, SavesRequest };
 export {
 	backsUpOnChange,
+	backsUpOnExit,
 	backupSaves,
 	backupsDir,
 	DEFAULT_KEEP,
@@ -232,6 +254,7 @@ export {
 	labelBackup,
 	listBackups,
 	newerBackup,
+	onBackup,
 	registrySaves,
 	restoreBackup,
 	savesRequest,

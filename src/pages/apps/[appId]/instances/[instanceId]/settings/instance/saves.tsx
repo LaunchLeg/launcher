@@ -2,6 +2,7 @@ import {
 	RiCheckLine,
 	RiCloseLine,
 	RiDeleteBinLine,
+	RiDownloadCloud2Line,
 	RiFolderOpenLine,
 	RiHistoryLine,
 	RiLockLine,
@@ -13,6 +14,7 @@ import {
 import { open } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "use-intl";
+import { useCloud } from "#components/providers/cloud.js";
 import { useDownload } from "#components/providers/download.js";
 import { useAppSettings } from "#components/providers/library.js";
 import Button from "#components/ui/button.js";
@@ -24,10 +26,16 @@ import {
 	SettingsSection,
 } from "#components/ui/settings.js";
 import Switch from "#components/ui/switch.js";
+import {
+	type CloudBackup,
+	fetchCloudBackup,
+	listCloudBackups,
+} from "#lib/cloud/client.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { bytesToSize } from "#lib/core/utils.js";
 import {
 	backsUpOnChange,
+	backsUpOnExit,
 	backupSaves,
 	backupsDir,
 	DEFAULT_KEEP,
@@ -83,7 +91,10 @@ const SavesSection = ({
 	const { settings, update } = useAppSettings(entry.appId);
 	const { downloadState, isHeld } = useDownload();
 	const [found, setFound] = useState<FoundSaves>();
+	const { savesOn } = useCloud();
 	const [backups, setBackups] = useState<SaveBackup[]>([]);
+	// Those only the cloud has
+	const [remote, setRemote] = useState<CloudBackup[]>([]);
 	const [busy, setBusy] = useState(false);
 	// The folders found for a game without one; undefined until looked for
 	const [guesses, setGuesses] = useState<SavesGuess[]>();
@@ -117,6 +128,22 @@ const SavesSection = ({
 	useEffect(() => {
 		refresh();
 	}, [refresh, gameRunning]);
+
+	// Apart from those here, which don't wait for a server
+	// biome-ignore lint/correctness/useExhaustiveDependencies: again when those here change
+	useEffect(() => {
+		let live = true;
+		if (!savesOn) setRemote([]);
+		else
+			listCloudBackups(appId)
+				.then((list) => live && setRemote(list))
+				.catch((err) =>
+					console.warn("Listing the cloud's backups failed:", err),
+				);
+		return () => {
+			live = false;
+		};
+	}, [savesOn, appId, backups]);
 
 	const own = !!request?.folder || !request;
 	const writing =
@@ -185,7 +212,7 @@ const SavesSection = ({
 			timeStyle: "short",
 		});
 	const dateOf = (backup: SaveBackup) => momentOf(backup.created);
-	const reasonOf = (backup: SaveBackup) => {
+	const reasonOf = (backup: { reason: string }) => {
 		const known = REASONS.find((reason) => reason === backup.reason);
 		return known && t(`saves.reason.${known}`);
 	};
@@ -351,7 +378,7 @@ const SavesSection = ({
 					>
 						<Switch
 							id="saves-on-exit"
-							checked={settings.backupOnExit ?? false}
+							checked={backsUpOnExit(settings, savesOn)}
 							onCheckedChange={(on) => save({ backupOnExit: on })}
 						/>
 					</SettingRow>
@@ -600,6 +627,59 @@ const SavesSection = ({
 						);
 					})}
 				</ul>
+			)}
+			{remote.length > 0 && (
+				<div className="flex flex-col gap-1 px-3 py-2">
+					<span className="text-xs text-fg-subtle">
+						{t("cloud.saves.only_there")}
+					</span>
+					<ul
+						aria-label={t("cloud.saves.only_there")}
+						className="flex max-h-48 flex-col overflow-y-auto"
+					>
+						{remote.map((backup) => {
+							const date = momentOf(backup.created);
+							return (
+								<li
+									key={backup.id}
+									className="flex flex-row flex-wrap items-center justify-between gap-x-6 gap-y-1.5 py-1"
+								>
+									<div className="flex min-w-0 flex-col gap-0.5">
+										<span className="text-[13px] wrap-anywhere text-fg tabular-nums">
+											{backup.name || date}
+										</span>
+										<span className="text-xs text-fg-subtle tabular-nums">
+											{[
+												backup.name && date,
+												reasonOf(backup),
+												t("saves.computer", { name: backup.computer }),
+												backup.instanceId !== entry.instanceId &&
+													t("version.label", { version: backup.instanceId }),
+												bytesToSize(backup.size),
+											]
+												.filter(Boolean)
+												.join(" · ")}
+										</span>
+									</div>
+									<Button
+										size="sm"
+										disabled={busy}
+										aria-label={t("cloud.saves.download_from", { date })}
+										onClick={() =>
+											act(async () => {
+												await fetchCloudBackup(appId, backup.id);
+												return undefined;
+											})
+										}
+									>
+										<RiDownloadCloud2Line />
+										{t("cloud.saves.download")}
+									</Button>
+								</li>
+							);
+						})}
+					</ul>
+				</div>
 			)}
 		</SettingsSection>
 	);

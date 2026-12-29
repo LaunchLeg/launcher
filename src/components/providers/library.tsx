@@ -44,6 +44,8 @@ interface LibraryManager {
 	removeEntry: (appId: string, instanceId: string) => Promise<void>;
 	appSettings: Record<string, AppSettings>;
 	getAppSettings: (appId: string) => AppSettings;
+	/** Every game's settings as they are now, before the next render has them. */
+	readAppSettings: () => Record<string, AppSettings>;
 	updateAppSettings: (
 		appId: string,
 		patch: Partial<AppSettings>,
@@ -183,6 +185,8 @@ export const LibraryProvider = ({ children }: { children: ReactNode }) => {
 		[],
 	);
 
+	const readAppSettings = useCallback(() => settingsRef.current, []);
+
 	// One write at a time: two at once could leave either in the file
 	const settingsWrites = useRef<Promise<void>>(Promise.resolve());
 	const writeAppSettings = useCallback(
@@ -262,6 +266,7 @@ export const LibraryProvider = ({ children }: { children: ReactNode }) => {
 				removeEntry,
 				appSettings,
 				getAppSettings,
+				readAppSettings,
 				updateAppSettings,
 				recordPlayed,
 			}}

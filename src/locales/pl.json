@@ -144,6 +144,49 @@
     "show": "Pokaż: {card}",
     "title": "O grze"
   },
+  "cloud": {
+    "code": {
+      "finish": "Zakończ",
+      "hint": "Tylko jeśli przeglądarka sama nie wróciła do launchera: skopiuj kod z jej strony.",
+      "label": "Kod z przeglądarki"
+    },
+    "connect": "Połącz",
+    "data": {
+      "hint": "Ustawienia, rejestry, ulubione, kolekcje, czas gry, profile modów, nazwy i notatki. Bez presetów, obrazów i folderów.",
+      "label": "Ustawienia i biblioteka"
+    },
+    "disconnect": "Rozłącz",
+    "disconnected": "Rozłączono. Zapisy i dane zostają tutaj i na serwerze.",
+    "disconnected_here": "Rozłączono tutaj, ale nie udało się powiadomić serwera. Usuń ten komputer także w jego panelu.",
+    "open_panel": "Otwórz panel",
+    "reconnect": "Połącz ponownie",
+    "registries": {
+      "add": "Dodaj {name}",
+      "hint": "Rejestry decydują, co launcher pobiera i uruchamia. Dodaj tylko te, które znasz i którym ufasz.",
+      "ignore": "Nie tutaj",
+      "label": "Rejestry z innych komputerów"
+    },
+    "saves": {
+      "download": "Pobierz",
+      "download_from": "Pobierz kopię z {date}",
+      "hint": "Wysyła nowe kopie, a przed startem gry proponuje nowsze zapisy z innego komputera. Kopia powstaje po każdej grze.",
+      "label": "Kopie zapisów",
+      "only_there": "Tylko w chmurze",
+      "too_large": "{count, plural, one {# kopia jest za duża dla tego serwera i nie została wysłana} few {# kopie są za duże dla tego serwera i nie zostały wysłane} many {# kopii jest za dużych dla tego serwera i nie zostało wysłanych} other {# kopii jest za duże dla tego serwera i nie zostało wysłane}}."
+    },
+    "server": {
+      "hint": "Adres serwera {launcher} Cloud, własnego lub znajomego. Przechowuje zapisy i ustawienia dla Twoich innych komputerów. Połączenie zatwierdzisz w przeglądarce.",
+      "label": "Serwer chmury"
+    },
+    "sync": {
+      "button": "Synchronizuj",
+      "label": "Synchronizacja",
+      "last": "Ostatnio: {time}",
+      "now": "Synchronizowanie..."
+    },
+    "title": "Chmura",
+    "used": "zajęte {used} z {quota}"
+  },
   "collections": {
     "all": "Wszystkie",
     "create": "Utwórz",
@@ -1626,7 +1669,7 @@
     "name": "Nazwij kopię",
     "name_of": "Nazwa kopii z {date}",
     "newer": {
-      "description": "W folderze kopii są zapisy z {date}, z komputera: {computer}. Tutejsze są starsze. Przed przywróceniem powstanie ich kopia.",
+      "description": "Są zapisy z {date}, z komputera: {computer}. Tutejsze są starsze. Przed przywróceniem powstanie ich kopia.",
       "keep": "Graj na tutejszych",
       "restore": "Przywróć i graj",
       "title": "Nowsze zapisy z innego komputera",

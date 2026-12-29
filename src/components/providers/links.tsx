@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useTranslations } from "use-intl";
 import { navigate } from "wouter/use-browser-location";
+import { useCloud } from "#components/providers/cloud.js";
 import { useRegistry } from "#components/providers/registry.js";
 import RegistryCount from "#components/settings/registryCount.js";
 import Button from "#components/ui/button.js";
@@ -86,6 +87,7 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 	const t = useTranslations();
 	const { errorText, showError } = useErrors();
 	const { apps, registries, loading, add } = useRegistry();
+	const cloud = useCloud();
 
 	// Links that arrived before the registries were ready
 	const [incoming, setIncoming] = useState<string[]>([]);
@@ -222,7 +224,7 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 
 	// Whether what a link points at is offered by a registry
 	const check = (link: DeepLink): boolean => {
-		if (link.kind === "apps" || link.kind === "addRegistry") return true;
+		if (!("appId" in link)) return true;
 		const app = apps.find((a) => a.id === link.appId);
 		if (!app) {
 			notFound(link.appId);
@@ -262,6 +264,8 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 			promptRegistry(link.url);
 			return;
 		}
+		if (link.kind === "connectCloud")
+			cloud.finish(link.code, link.state).catch((err) => showError(err));
 		if (link.kind === "launch") {
 			const request = { ...link, at: Date.now() };
 			launchRef.current = request;

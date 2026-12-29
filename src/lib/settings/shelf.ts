@@ -30,6 +30,8 @@ const subscribe = (listener: () => void) => {
 /** The favourites and collections, updated as they change. */
 const useShelfState = () => useSyncExternalStore(subscribe, () => shelf);
 
+const getShelf = () => shelf;
+
 /** Shows a change at once and saves it. */
 const updateShelf = (change: (shelf: Shelf) => Shelf): Promise<void> => {
 	publish(change(shelf));
@@ -48,4 +50,4 @@ const updateShelf = (change: (shelf: Shelf) => Shelf): Promise<void> => {
 	return saved;
 };
 
-export { updateShelf, useShelfState };
+export { getShelf, updateShelf, useShelfState };

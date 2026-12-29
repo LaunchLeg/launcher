@@ -26,6 +26,22 @@ describe("parseDeepLink", () => {
 		});
 	});
 
+	it("takes a cloud's code only with its state", () => {
+		const code = "c".repeat(43);
+		const state = "s".repeat(43);
+		expect(
+			link(`launchleg://cloud/connect?code=${code}&state=${state}`),
+		).toEqual({ kind: "connectCloud", code, state });
+		for (const bad of [
+			`cloud/connect?code=${code}`,
+			`cloud/connect?state=${state}`,
+			`cloud/connect?code=${code}%2F&state=${state}`,
+			`cloud/other?code=${code}&state=${state}`,
+			"cloud",
+		])
+			expect(parseDeepLink(`launchleg://${bad}`).ok, bad).toBe(false);
+	});
+
 	it("ignores the scheme's case, surrounding space and a fragment", () => {
 		expect(link("  LaunchLeg://apps/game#top ")).toEqual({
 			kind: "app",

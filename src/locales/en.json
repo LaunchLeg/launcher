@@ -144,6 +144,49 @@
     "show": "Show {card}",
     "title": "About the game"
   },
+  "cloud": {
+    "code": {
+      "finish": "Finish",
+      "hint": "Only if the browser didn't bring you back by itself: copy the code from its page.",
+      "label": "Code from the browser"
+    },
+    "connect": "Connect",
+    "data": {
+      "hint": "Settings, registries, favourites, collections, play time, mod profiles, names and notes. Not presets, pictures or folders.",
+      "label": "Settings and library"
+    },
+    "disconnect": "Disconnect",
+    "disconnected": "Disconnected. Your saves and data stay here and on the server.",
+    "disconnected_here": "Disconnected here, but the server couldn't be told. Remove this computer in its panel too.",
+    "open_panel": "Open panel",
+    "reconnect": "Connect again",
+    "registries": {
+      "add": "Add {name}",
+      "hint": "Registries decide what the launcher downloads and runs. Only add one you know and trust.",
+      "ignore": "Not here",
+      "label": "Registries from your other computers"
+    },
+    "saves": {
+      "download": "Download",
+      "download_from": "Download the backup from {date}",
+      "hint": "Sends new backups, and offers newer saves from another computer before a game starts. Games are backed up after playing.",
+      "label": "Save backups",
+      "only_there": "Only in the cloud",
+      "too_large": "{count, plural, one {# backup is} other {# backups are}} too large for this server and {count, plural, one {wasn't} other {weren't}} sent."
+    },
+    "server": {
+      "hint": "The address of a {launcher} Cloud server, yours or a friend's. It keeps your saves and settings for your other computers. Your browser opens to approve it.",
+      "label": "Cloud server"
+    },
+    "sync": {
+      "button": "Sync now",
+      "label": "Sync",
+      "last": "Last synced: {time}",
+      "now": "Syncing..."
+    },
+    "title": "Cloud",
+    "used": "{used} of {quota} used"
+  },
   "collections": {
     "all": "All",
     "create": "Create",
@@ -1626,7 +1669,7 @@
     "name": "Name this backup",
     "name_of": "Name of the backup from {date}",
     "newer": {
-      "description": "The backups folder has saves from {date}, made on {computer}. The ones here are older. Restoring backs these up first.",
+      "description": "There are saves from {date}, made on {computer}. The ones here are older. Restoring backs these up first.",
       "keep": "Play with the saves here",
       "restore": "Restore and play",
       "title": "Newer saves on another computer",

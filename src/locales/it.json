@@ -144,6 +144,49 @@
     "show": "Mostra: {card}",
     "title": "Informazioni sul gioco"
   },
+  "cloud": {
+    "code": {
+      "finish": "Completa",
+      "hint": "Solo se il browser non ti ha riportato qui da solo: copia il codice dalla sua pagina.",
+      "label": "Codice dal browser"
+    },
+    "connect": "Connetti",
+    "data": {
+      "hint": "Impostazioni, registri, preferiti, raccolte, tempo di gioco, profili mod, nomi e note. Non preset, immagini o cartelle.",
+      "label": "Impostazioni e libreria"
+    },
+    "disconnect": "Disconnetti",
+    "disconnected": "Disconnesso. Salvataggi e dati restano qui e sul server.",
+    "disconnected_here": "Disconnesso qui, ma non è stato possibile avvisare il server. Rimuovi questo computer anche dal suo pannello.",
+    "open_panel": "Apri pannello",
+    "reconnect": "Riconnetti",
+    "registries": {
+      "add": "Aggiungi {name}",
+      "hint": "I registri decidono cosa il launcher scarica ed esegue. Aggiungi solo quelli che conosci e di cui ti fidi.",
+      "ignore": "Non qui",
+      "label": "Registri dagli altri tuoi computer"
+    },
+    "saves": {
+      "download": "Scarica",
+      "download_from": "Scarica il backup del {date}",
+      "hint": "Invia i nuovi backup e, prima di avviare un gioco, propone i salvataggi più recenti di un altro computer. I giochi vengono salvati dopo ogni partita.",
+      "label": "Backup dei salvataggi",
+      "only_there": "Solo nel cloud",
+      "too_large": "{count, plural, one {# backup è troppo grande per questo server e non è stato inviato} other {# backup sono troppo grandi per questo server e non sono stati inviati}}."
+    },
+    "server": {
+      "hint": "L'indirizzo di un server {launcher} Cloud, tuo o di un amico. Conserva salvataggi e impostazioni per gli altri tuoi computer. Si apre il browser per l'approvazione.",
+      "label": "Server cloud"
+    },
+    "sync": {
+      "button": "Sincronizza ora",
+      "label": "Sincronizzazione",
+      "last": "Ultima sincronizzazione: {time}",
+      "now": "Sincronizzazione in corso..."
+    },
+    "title": "Cloud",
+    "used": "{used} di {quota} usati"
+  },
   "collections": {
     "all": "Tutti",
     "create": "Crea",
@@ -1626,7 +1669,7 @@
     "name": "Dai un nome al backup",
     "name_of": "Nome del backup del {date}",
     "newer": {
-      "description": "Nella cartella dei backup ci sono salvataggi del {date}, fatti su {computer}. Quelli qui sono più vecchi. Prima del ripristino ne viene fatto un backup.",
+      "description": "Ci sono salvataggi del {date}, fatti su {computer}. Quelli qui sono più vecchi. Prima del ripristino ne viene fatto un backup.",
       "keep": "Gioca con quelli qui",
       "restore": "Ripristina e gioca",
       "title": "Salvataggi più recenti su un altro computer",

@@ -1,10 +1,12 @@
 import { RiHistoryLine } from "@remixicon/react";
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl";
+import { useCloud } from "#components/providers/cloud.js";
 import { useAppSettings } from "#components/providers/library.js";
 import { useSaves } from "#components/providers/saves.js";
 import Button from "#components/ui/button.js";
 import Dialog, { closeDialog, openDialog } from "#components/ui/dialog.js";
+import { fetchNewerSaves } from "#lib/cloud/client.js";
 import { useErrors } from "#lib/core/hooks.js";
 import {
 	newerBackup,
@@ -18,7 +20,7 @@ const DIALOG = "newer-saves-dialog";
 
 /**
  * Before a launch, asks which saves to play with when another computer left
- * newer ones in a shared backups folder. `offerSaves` resolves false when the
+ * newer ones in a shared backups folder or the cloud. `offerSaves` resolves false when the
  * question is closed or the saves could not be restored: nothing launches.
  * `savesDialog` is the question, to render with the page. With `onAsk` it is
  * called in place of the question, and nothing launches.
@@ -28,6 +30,7 @@ const useNewerSaves = (appId: string, onAsk?: () => void) => {
 	const language = useLocale();
 	const { showError } = useErrors();
 	const { requestFor } = useSaves();
+	const { savesOn } = useCloud();
 	const { settings } = useAppSettings(appId);
 	const [offer, setOffer] = useState<{
 		backup: SaveBackup;
@@ -45,6 +48,9 @@ const useNewerSaves = (appId: string, onAsk?: () => void) => {
 	};
 	const offerSaves = async (entry: LibraryEntry) => {
 		const request = requestFor(entry);
+		// Newer ones it has but can't give: the player learns, and still plays
+		if (request && savesOn)
+			await fetchNewerSaves(request).catch((err) => showError(err));
 		const backup = request && (await newerBackup(request));
 		if (!request || !backup) return true;
 		if (onAsk) {
