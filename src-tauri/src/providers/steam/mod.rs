@@ -1,7 +1,6 @@
 pub mod depot;
 pub mod download;
 pub mod fetcher;
-mod keychain;
 pub mod library;
 pub mod manifest;
 mod parts;

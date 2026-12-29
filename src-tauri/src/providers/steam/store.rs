@@ -8,13 +8,8 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 
-use super::keychain::{delete_secret, read_secret, write_secret, Keychain, SystemKeychain};
-
-/// The launcher's folder in the user's home, set when it is built
-/// (scripts/tauri.mjs). Each brand and each dev build has its own.
-const DATA_DIR: &str = match option_env!("BRAND_DATA_DIR") {
-    Some(dir) => dir,
-    None => ".launchleg",
+use crate::system::keychain::{
+    delete_secret, read_secret, write_secret, Keychain, SystemKeychain, DATA_DIR,
 };
 
 /// The file: `<home>/<BRAND_DATA_DIR>/tokens.json`
@@ -358,7 +353,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    use crate::providers::steam::keychain::fake::FakeKeychain;
+    use crate::system::keychain::fake::FakeKeychain;
     use std::sync::atomic::Ordering;
     use std::sync::Arc;
 

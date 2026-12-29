@@ -82,7 +82,7 @@ dirs = "7"
 tauri-plugin-sentry = "0.5.0"
 # The default set with rustls in place of native-tls, so no OpenSSL on Linux
 sentry = { version = "0.42.0", default-features = false, features = ["backtrace", "contexts", "debug-images", "panic", "release-health", "reqwest", "rustls"] }
-# What the two stores of Steam sign-ins below share (providers/steam/keychain.rs)
+# What the two stores of Steam sign-ins below share (system/keychain.rs)
 keyring-core = "1"
 fs4 = "1"
 tauri-plugin-store = "2"
@@ -101,7 +101,7 @@ dunce = "1"
 [target.'cfg(target_os = "linux")'.dependencies]
 libloading = "0.7"
 # The Secret Service (GNOME Keyring, KWallet) for Steam sign-ins
-# (providers/steam/keychain.rs), over D-Bus in Rust: no libdbus or OpenSSL.
+# (system/keychain.rs), over D-Bus in Rust: no libdbus or OpenSSL.
 # It runs on the zbus the desktop plugins bring.
 zbus-secret-service-keyring-store = { version = "1", features = ["crypto-rust"] }
 # Asking the desktop not to suspend (system/power.rs); the version the plugins
@@ -123,7 +123,7 @@ windows = { version = "0.62", features = [
 ] }
 # WebView2's crashes, for the log (system/crash_log.rs); the version Tauri uses
 webview2-com = "0.39"
-# Windows' Credential Manager for Steam sign-ins (providers/steam/keychain.rs)
+# Windows' Credential Manager for Steam sign-ins (system/keychain.rs)
 windows-native-keyring-store = { version = "1", default-features = false }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]

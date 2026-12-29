@@ -1,5 +1,5 @@
-//! The system's own store for secrets, where Steam sign-ins are kept: the
-//! Credential Manager on Windows, the Secret Service (GNOME Keyring, KWallet)
+//! The system's own store for secrets, where Steam sign-ins and the cloud's
+//! token are kept: the Credential Manager on Windows, the Secret Service (GNOME Keyring, KWallet)
 //! on Linux. Its calls block, and on Linux may wait for the user to unlock
 //! it: never make them on the async runtime.
 
@@ -7,6 +7,14 @@ use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 use keyring_core::{CredentialStore, Entry, Error};
+
+/// The launcher's folder in the user's home, set when it is built
+/// (scripts/tauri.mjs). Each brand and each dev build has its own. Sign-ins
+/// that can't be in the keychain are in files there.
+pub const DATA_DIR: &str = match option_env!("BRAND_DATA_DIR") {
+    Some(dir) => dir,
+    None => ".launchleg",
+};
 
 /// Named secrets. The errors are for the log.
 pub trait Keychain: Send + Sync {
