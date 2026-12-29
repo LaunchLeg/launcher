@@ -22,10 +22,10 @@ const changelogSection = (changelog, version) => {
 		.split(/^## /m)
 		.slice(1)
 		.find((part) => part.split("\n", 1)[0].trim() === version);
-	// GitHub would break a list item where the file wraps it
+	// GitHub would break a paragraph or a list item where the file wraps it
 	const text = section
 		?.slice(section.indexOf("\n") + 1)
-		.replace(/\n {2,}(?=[^\s*-])/g, " ")
+		.replace(/(?<!\n)\n *(?=[^\s*#-])/g, " ")
 		.trim();
 	if (!section?.includes("\n") || !text)
 		throw new Error(
