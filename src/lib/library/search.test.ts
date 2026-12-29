@@ -99,3 +99,10 @@ it("finds a tag by its start, from three letters on", () => {
 	expect(matchesTag(["Łamigłówki"], "la")).toBe(false);
 	expect(matchesTag(["Łamigłówki"], "główki")).toBe(false);
 });
+
+it("finds no tag by signs alone, nor by what is short without them", () => {
+	expect(matchesTag(["Co-op", "Puzzle"], "???")).toBe(false);
+	expect(matchesTag(["Co-op"], "C++")).toBe(false);
+	expect(matchesTag(["Co-op"], "co-o")).toBe(true);
+	expect(startsWithQuery("Puzzle", "???")).toBe(false);
+});

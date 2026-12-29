@@ -231,6 +231,8 @@ const matchRanges = (name: string, query: string): Range[] => {
 const startsWithQuery = (name: string, query: string) => {
 	const { apart, joined } = searchedName(name);
 	const typed = typedQuery(query);
+	// Only signs: as they are
+	if (!typed.apart || !typed.joined) return name.startsWith(query.trim());
 	return apart.startsWith(typed.apart) || joined.startsWith(typed.joined);
 };
 
@@ -238,8 +240,12 @@ const startsWithQuery = (name: string, query: string) => {
 const TAG_QUERY_LENGTH = 3;
 
 /** Whether a search is the start of one of a game's tags, by the names shown. */
-const matchesTag = (tags: readonly string[], query: string) =>
-	query.trim().length >= TAG_QUERY_LENGTH &&
-	tags.some((tag) => startsWithQuery(tag, query));
+const matchesTag = (tags: readonly string[], query: string) => {
+	if (query.trim().length < TAG_QUERY_LENGTH) return false;
+	// Without its signs, "C++" is a single letter
+	const { apart } = typedQuery(query);
+	if (apart && apart.length < TAG_QUERY_LENGTH) return false;
+	return tags.some((tag) => startsWithQuery(tag, query));
+};
 
 export { foldName, matchesQuery, matchesTag, matchRanges, startsWithQuery };
