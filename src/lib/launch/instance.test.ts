@@ -46,8 +46,12 @@ vi.mock("#lib/launch/compat.js", () => ({
 const { mkdir } = await import("@tauri-apps/plugin-fs");
 const { platform } = await import("@tauri-apps/plugin-os");
 const { launchGame } = await import("#lib/launch/game.js");
-const { hideWhilePlaying } = await import("#lib/launch/window.js");
-const { showGamePresence } = await import("#lib/system/presence.js");
+const { hideWhilePlaying, restoreAfterGame } = await import(
+	"#lib/launch/window.js"
+);
+const { endGamePresence, showGamePresence } = await import(
+	"#lib/system/presence.js"
+);
 const { stopSeeding } = await import("#lib/download/seeding.js");
 const { forgetChecksums, launchRefresh, outdatedDownloads } = await import(
 	"#lib/download/checksums.js"
@@ -194,6 +198,30 @@ describe("launchInstance", () => {
 		});
 		// Nothing to bring first
 		expect(ctx.enqueue).not.toHaveBeenCalled();
+	});
+
+	it("does not mark a game starting that failed while the window was hidden", async () => {
+		const ctx = context();
+		vi.mocked(hideWhilePlaying).mockImplementationOnce(async () => {
+			launchedWith()?.onFailure?.({} as never);
+			vi.mocked(restoreAfterGame).mockClear();
+		});
+		await launchInstance(ctx);
+		expect(ctx.running.markStarting).not.toHaveBeenCalled();
+		expect(showGamePresence).not.toHaveBeenCalled();
+		// Hidden only after the failure asked for it back
+		expect(restoreAfterGame).toHaveBeenCalled();
+	});
+
+	it("ends the Discord activity of a game that failed while it was shown", async () => {
+		const ctx = context();
+		vi.mocked(showGamePresence).mockImplementationOnce(async () => {
+			launchedWith()?.onFailure?.({} as never);
+			return 7;
+		});
+		await launchInstance(ctx);
+		expect(ctx.running.markStarting).not.toHaveBeenCalled();
+		expect(endGamePresence).toHaveBeenLastCalledWith(7);
 	});
 
 	it("lets stored arguments replace the defaults, as they did before", async () => {

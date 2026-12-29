@@ -660,10 +660,17 @@ const startInstance = async (
 			console.warn("Hiding the window failed:", err),
 		);
 		// The Discord activity shows the game until the backend sees it end
-		presence = await showGamePresence(appData, process).catch((err) => {
-			console.warn("Showing the Discord activity failed:", err);
-			return undefined;
-		});
+		if (!ended)
+			presence = await showGamePresence(appData, process).catch((err) => {
+				console.warn("Showing the Discord activity failed:", err);
+				return undefined;
+			});
+		// It ended meanwhile, before there was a window or an activity to put back
+		if (ended) {
+			restoreAfterGame().catch(() => {});
+			endGamePresence(presence).catch(() => {});
+			return;
+		}
 		running.markStarting(appId, instanceId);
 		// umu-run counts as the game at once, then may prepare the
 		// Steam Linux Runtime for minutes before Wine starts
