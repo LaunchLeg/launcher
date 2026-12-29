@@ -49,6 +49,10 @@ Some settings count once the launcher restarted: it shows a button then.
 other computers** until you add it, since registries decide what the launcher downloads
 and runs. Only add one you trust.
 
+**Library** in the panel shows all of this and its earlier versions. Go back to one there
+if a collection or a setting got lost: play time stays, and your computers take the rest
+in the next time they sync.
+
 Left out: installed games, folders, start presets, launch arguments and environment
 variables, your own covers, Steam accounts, and registries added from a file.
 
