@@ -7,6 +7,8 @@ import type {
 } from "#schema/registry.js";
 
 const invoke = vi.fn();
+const brand = { ...__BRAND__, customRegistries: true };
+vi.mock("#lib/core/brand.js", () => ({ default: brand }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke, Channel: vi.fn() }));
 vi.mock("@tauri-apps/plugin-os", () => ({ platform: vi.fn(() => "windows") }));
 vi.mock("@tauri-apps/plugin-http", () => ({ fetch: vi.fn() }));
@@ -65,10 +67,30 @@ const agreedEntry = async (app: AppDetails, fields = {}) => {
 
 beforeEach(() => {
 	invoke.mockReset();
+	brand.customRegistries = true;
 	serve('"1"');
 });
 
 describe("agreeToLaunchMods", () => {
+	it("asks nothing in a brand that takes no other registries", async () => {
+		brand.customRegistries = false;
+		const added = await agree(appWith(mod()), entryOf());
+		expect(added.asked).toEqual([]);
+		expect(added.consent?.off).toEqual({});
+		expect(added.consent?.agreedMods.ac).toBeDefined();
+
+		const entry = await agreedEntry(appWith(mod()));
+		const changed = appWith(mod({}, { url: "https://x.com/new" }));
+		const { consent, asked } = await agree(changed, entry);
+		expect(asked).toEqual([]);
+		expect(consent?.held.size).toBe(0);
+		expect(invoke).not.toHaveBeenCalled();
+
+		// Without updates they stay as they are, like anywhere
+		const offline = await agree(changed, entry, { offline: true });
+		expect(offline.consent?.held).toEqual(new Set(["ac"]));
+	});
+
 	it("asks about a mod the registry added, whatever the updates are", async () => {
 		for (const byHand of [true, false]) {
 			const { asked } = await agree(appWith(mod()), entryOf(), { byHand });

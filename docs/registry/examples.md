@@ -392,7 +392,8 @@ you replace it.
 later is asked about before the next launch. Players who don't let the launcher
 download updates by itself are also asked when the mod or its file changes. If your
 server gives no checksum, `ETag` or `Last-Modified`, the launcher can't tell, so it
-asks them every time.
+asks them every time. A launcher of your own that
+[takes no other registries](../branding/reference.md#what-players-may-add) never asks.
 
 ## A game with several clients
 

@@ -107,7 +107,7 @@ names it.
 
 | | `true` | `false` |
 | --- | --- | --- |
-| `BRAND_CUSTOM_REGISTRIES` | Players add any registry | Only yours. **Add registry** is gone, and links to add one are refused. |
+| `BRAND_CUSTOM_REGISTRIES` | Players add any registry | Only yours. **Add registry** is gone, and links to add one are refused. Mods that [bring files before every launch](../registry/examples.md) come without asking the player. |
 | `BRAND_CUSTOM_MODS` | Players add files as mods | Only the registry's mods. **Custom mods** is gone, and so is **Mods** for a game that has none. |
 
 If you switch to `false` in an update, what players added is hidden and not

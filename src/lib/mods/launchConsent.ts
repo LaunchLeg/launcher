@@ -1,3 +1,4 @@
+import BRAND from "#lib/core/brand.js";
 import { invokeCommand } from "#lib/core/errors.js";
 import { tracksAddress } from "#lib/download/request.js";
 import { enabledMods } from "#lib/mods/core.js";
@@ -19,7 +20,8 @@ import {
  * turning one on agrees to it, and one the registry adds later is asked
  * about. Where the player updates by hand, so is one whose tasks or files
  * changed since. What was agreed to is kept in the library entry
- * (`agreedMods`).
+ * (`agreedMods`). A brand that takes no other registries asks nothing: its
+ * mods come from whoever made the launcher.
  */
 
 /** A launch mod the player is asked about. */
@@ -161,10 +163,11 @@ const agreeToLaunchMods = async ({
 	instance,
 	entry,
 	os,
-	byHand,
+	byHand: updatesByHand,
 	offline,
 	ask,
 }: ConsentOptions): Promise<Consent | undefined> => {
+	const byHand = updatesByHand && BRAND.customRegistries;
 	const kept = entry?.agreedMods;
 	// Agreed to before that was kept: turned on by the player, or it ran with
 	// the game already. Later on, a mod that ran may be one a registry added
@@ -216,7 +219,8 @@ const agreeToLaunchMods = async ({
 			? [{ id: mod.id, name: mod.name, reason, hosts }]
 			: [],
 	);
-	const answer = asked.length ? await ask(asked) : "allow";
+	const answer =
+		asked.length && BRAND.customRegistries ? await ask(asked) : "allow";
 	if (!answer) return undefined;
 
 	const held = new Set<string>();
