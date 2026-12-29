@@ -280,9 +280,11 @@ There are three ways to write it:
 | A map | `{ "bin/game.dll": "sha256:ab12..." }` | The files on disk, so they can be repaired one by one |
 | An address | `"https://example.com/checksums.json"` | Either of those, in a file you can update apart from the registry. `sha256sum` output works too. |
 
-**Which one for an archive?** A hash checks only the archive, so the launcher can't
-tell whether the unpacked files are still right. A map can, which makes repairs
-and updates much smaller. Prefer a map for big games.
+**Which one for an archive?** With a hash, the launcher remembers what the archive
+unpacked. Verifying downloads nothing while all of it is as it came, but if one file
+is missing or was changed, by a patch too, the whole archive comes again. Archives
+in parts always do. A map also tells the files of an install made elsewhere, and
+which ones an update leaves as they are. Prefer a map for big games.
 
 ### Making them
 

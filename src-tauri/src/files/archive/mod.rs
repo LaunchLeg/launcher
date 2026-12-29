@@ -9,6 +9,7 @@
 pub(crate) mod rar;
 mod sevenz;
 mod tar;
+mod unpacked;
 mod volumes;
 mod zip;
 
@@ -19,7 +20,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub use self::zip::extract_zip_into;
+pub use self::{unpacked::Unpacked, zip::extract_zip_into};
 
 pub const EXTRACT_FAILED: &str = "errors.download.extract_failed";
 pub const PASSWORD_REQUIRED: &str = "errors.download.password_required";
@@ -43,13 +44,14 @@ const XZ_MAGIC: &[u8] = b"\xfd7zXZ\x00";
 /// Unpacks the archive `input` (see the top of this file) into `dest`, a folder inside the
 /// instance folder `root` (both canonical). With `strip_root`, the archive's
 /// single top-level folder is left out. `password` opens encrypted entries.
+/// Resolves with what it wrote.
 pub fn extract_archive_into(
     input: &Path,
     root: &Path,
     dest: &Path,
     strip_root: bool,
     password: Option<&str>,
-) -> Result<(), String> {
+) -> Result<Unpacked, String> {
     extract_split_archive_into(input, &[], root, dest, strip_root, password)
 }
 
@@ -63,7 +65,7 @@ pub fn extract_split_archive_into(
     dest: &Path,
     strip_root: bool,
     password: Option<&str>,
-) -> Result<(), String> {
+) -> Result<Unpacked, String> {
     let mut start = [0u8; 8];
     let read = File::open(input)
         .and_then(|mut file| file.read(&mut start))

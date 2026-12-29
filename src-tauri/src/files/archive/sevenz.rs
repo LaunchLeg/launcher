@@ -19,8 +19,8 @@ use std::{
 use sevenz_rust2::{ArchiveEntry, ArchiveReader, Error, Password};
 
 use super::{
-    single_root_folder, volumes::Volumes, EXTRACT_FAILED, MISSING_PART, PASSWORD_REQUIRED,
-    WRONG_PASSWORD,
+    single_root_folder, unpacked::Hashed, volumes::Volumes, Unpacked, EXTRACT_FAILED, MISSING_PART,
+    PASSWORD_REQUIRED, WRONG_PASSWORD,
 };
 use crate::files::disk::{write_error, WRITE_FAILED};
 use crate::{
@@ -49,7 +49,7 @@ pub fn extract_7z_into(
     dest: &Path,
     strip_root: bool,
     password: Option<&str>,
-) -> Result<(), String> {
+) -> Result<Unpacked, String> {
     let password = password.filter(|password| !password.is_empty());
     let mut paths = Vec::with_capacity(volumes.len() + 1);
     paths.push(input.to_path_buf());
@@ -88,9 +88,19 @@ pub fn extract_7z_into(
     // or damaged data can show only once that file is checked, after it
     let mut failure = None;
     let mut written: Option<PathBuf> = None;
+    let mut unpacked = Unpacked::default();
     let result = reader.for_each_entries(|entry, data| {
         written = None;
-        match unpack_entry(entry, data, root, dest, top.as_deref(), encrypted) {
+        let entry = unpack_entry(
+            entry,
+            data,
+            root,
+            dest,
+            top.as_deref(),
+            encrypted,
+            &mut unpacked,
+        );
+        match entry {
             Ok(path) => {
                 written = path;
                 Ok(true)
@@ -110,7 +120,7 @@ pub fn extract_7z_into(
             _ => error_key(&error),
         }));
     }
-    Ok(())
+    Ok(unpacked)
 }
 
 /// The size the archive's start header gives it: the volumes have to add up
@@ -128,7 +138,7 @@ fn archive_size(source: &mut Volumes) -> Result<u64, String> {
     Ok(32u64.saturating_add(field(12)).saturating_add(field(20)))
 }
 
-/// Unpacks one entry. The file it wrote, if any.
+/// Unpacks one entry, noting it in `unpacked`. The file it wrote, if any.
 fn unpack_entry(
     entry: &ArchiveEntry,
     data: &mut dyn Read,
@@ -136,6 +146,7 @@ fn unpack_entry(
     dest: &Path,
     top: Option<&str>,
     encrypted: bool,
+    unpacked: &mut Unpacked,
 ) -> Result<Option<PathBuf>, String> {
     // Left over from updating an archive: marks a deleted file
     if entry.is_anti_item {
@@ -157,7 +168,7 @@ fn unpack_entry(
     };
     if entry.is_directory {
         segments.push(name);
-        confined_dir(root, dest, &segments)?;
+        unpacked.folder(root, &confined_dir(root, dest, &segments)?);
         return Ok(None);
     }
 
@@ -166,7 +177,9 @@ fn unpack_entry(
     let destination = prepare_file(&folder, &name)?;
     let mut target =
         File::create(&destination).map_err(|error| write_error(&error, WRITE_FAILED))?;
-    let copied = std::io::copy(&mut Counted(data), &mut target);
+    let mut data = Hashed::new(Counted(data));
+    let copied = std::io::copy(&mut data, &mut target);
+    let hash = data.hash();
     drop(target);
     if let Err(error) = copied {
         let _ = std::fs::remove_file(&destination);
@@ -184,6 +197,7 @@ fn unpack_entry(
     if mode.is_some_and(|mode| mode & 0o111 != 0) {
         let _ = crate::launch::utils::make_executable(&destination);
     }
+    unpacked.file(root, &destination, hash);
     Ok(Some(destination))
 }
 
@@ -205,6 +219,7 @@ fn error_key(error: &Error) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::files::archive::unpacked::tests::assert_tells_all;
     use crate::files::confine::{instance_root, tests::scratch};
     use sevenz_rust2::{encoder_options::AesEncoderOptions, ArchiveWriter, EncoderMethod};
     use std::fs;
@@ -290,7 +305,9 @@ mod tests {
             let (result, sent) = crate::download::work::tests::reports(|| {
                 super::super::extract_archive_into(&input, &root, &root, false, None)
             });
-            result.unwrap();
+            let unpacked = result.unwrap();
+            assert_tells_all(&root, &unpacked);
+            assert!(unpacked.folders.contains("Game/saves"));
             let (phase, _, done, total) = sent.last().unwrap();
             let size = SECRET.len() as u64 + 1;
             assert_eq!((phase.as_str(), *done, *total), ("unpacking", size, size));
@@ -311,7 +328,8 @@ mod tests {
         ];
         archive(&input, &entries, None, true);
         let dest = confined_dir(&root, &root, &["BepInEx".to_string()]).unwrap();
-        extract_7z_into(&input, &[], &root, &dest, true, None).unwrap();
+        let unpacked = extract_7z_into(&input, &[], &root, &dest, true, None).unwrap();
+        assert_tells_all(&root, &unpacked);
         assert!(root.join("BepInEx/plugins/a.dll").is_file());
         assert!(root.join("BepInEx/readme.txt").is_file());
         fs::remove_dir_all(dir).unwrap();

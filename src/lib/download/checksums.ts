@@ -417,8 +417,8 @@ const outdatedDownloads = async (
 /**
  * Downloads to run before a launch. Launch mods are refreshed every time, but
  * with a checksum the backend only transfers what differs on disk. An
- * extracted archive with a single hash cannot be checked on disk, so it is
- * left out while its record is current; so is a release file without a
+ * extracted archive with a single hash comes again whole when any of its
+ * files changed, so it is left out while its record is current; so is a release file without a
  * checksum, while it is the one recorded.
  */
 const launchRefresh = async (

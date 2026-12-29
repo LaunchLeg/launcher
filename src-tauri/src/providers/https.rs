@@ -9,7 +9,8 @@
 //! outside the instance folder.
 //!
 //! A plain file without a checksum that is still the server's current one is
-//! not fetched again, see providers::unchanged.
+//! not fetched again, see providers::unchanged. Nor is an archive while all it
+//! unpacked is there as it came, see providers::unpacked.
 //!
 //! A RAR archive split into parts (a registry's `parts`) comes as one
 //! download per part, each into a folder of its own beside where the archive
@@ -54,6 +55,7 @@ use crate::{
         partial,
         ranges::Ranged,
         unchanged::{self, Known},
+        unpacked,
     },
 };
 
@@ -369,6 +371,8 @@ async fn run_file_download(
     records: Option<&Path>,
     // Where what is there of an unfinished file is kept, see providers::partial
     unfinished: Option<&Path>,
+    // Where what the archive unpacked is kept, see providers::unpacked
+    unpacked: Option<&Path>,
     channel: &Channel<DownloadState>,
     cancel: &mut watch::Receiver<bool>,
 ) -> Result<Option<Checksum>, String> {
@@ -419,7 +423,7 @@ async fn run_file_download(
     let part = prepare_file(&folder, &format!("{name}.part"))?;
 
     // Already there with the right hash: nothing to fetch. An archive with a
-    // single hash cannot be checked this way, it is gone once unpacked.
+    // single hash is gone once unpacked: what it brought tells, below.
     let on_disk = match (&expected, &target) {
         (Some(Checksum::Single(hash)), Some(target)) => {
             let (target, hash, report) = (target.clone(), hash.clone(), channel.clone());
@@ -452,7 +456,39 @@ async fn run_file_download(
         (None, Some(_), None) => records.map(|folder| unchanged::record_path(folder, &url)),
         _ => None,
     };
+    // Without a checksum the server is asked, which a link good only once
+    // can't be
+    let unpacked = match (&expected, unpacked) {
+        (Some(Checksum::Map(_)), _) | (_, None) => None,
+        (None, _) if clearance.is_some() => None,
+        (_, Some(record)) if extract => Some((
+            record.to_path_buf(),
+            unpacked::Source::new(&url, strip_root, keep),
+        )),
+        _ => None,
+    };
     let known = match (&record, &target) {
+        _ if unpacked.is_some() => {
+            let (unpacked, root, report) = (unpacked.clone(), root.clone(), channel.clone());
+            let hash = match &expected {
+                Some(Checksum::Single(hash)) => Some(hash.clone()),
+                _ => None,
+            };
+            let known = tokio::task::spawn_blocking(move || {
+                let (record, source) = unpacked?;
+                work::reported(report, || {
+                    unpacked::known(&record, &root, &source, hash.as_deref())
+                })
+            })
+            .await
+            .ok()
+            .flatten();
+            if let (Some(known), Some(_)) = (&known, &expected) {
+                send_skipped(name, known.bytes, channel);
+                return Ok(expected);
+            }
+            known
+        }
         (Some(record), Some(target)) => {
             let (record, target, report) = (record.clone(), target.clone(), channel.clone());
             tokio::task::spawn_blocking(move || {
@@ -481,6 +517,7 @@ async fn run_file_download(
         password,
         record,
         unfinished: unfinished.map(Path::to_path_buf),
+        unpacked,
     };
     receive(offer, placement, expected, channel, cancel).await
 }
@@ -904,6 +941,9 @@ struct Placement {
     record: Option<PathBuf>,
     // Where what is there of it is kept while it arrives, see providers::partial
     unfinished: Option<PathBuf>,
+    // Where what an archive unpacked is kept, and what it is kept of, see
+    // providers::unpacked
+    unpacked: Option<(PathBuf, unpacked::Source)>,
 }
 
 /// Takes the response into place and checks it against `expected`: the file,
@@ -921,6 +961,7 @@ async fn receive(
         password,
         record,
         unfinished,
+        unpacked,
     }: Placement,
     expected: Option<Checksum>,
     channel: &Channel<DownloadState>,
@@ -963,7 +1004,8 @@ async fn receive(
             if let Some(name) = &keep {
                 forget_kept(&folder, name);
             }
-            extract_archive_into(&archive, &root, &folder, strip_root, password.as_deref())?;
+            let mut brought =
+                extract_archive_into(&archive, &root, &folder, strip_root, password.as_deref())?;
             // Every file the checksum lists has to have come out right
             match files {
                 Some(files) if files_match(&root, &files).is_none() => {
@@ -972,7 +1014,12 @@ async fn receive(
                 _ => {}
             }
             if let Some(name) = &keep {
-                keep_archive(&archive, &folder, name);
+                if keep_archive(&archive, &folder, name) {
+                    brought.file(&root, &folder.join(name), hash.clone());
+                }
+            }
+            if let Some((record, source)) = unpacked {
+                unpacked::remember(&record, source, hash, etag, brought);
             }
             Ok(())
         };
@@ -1049,6 +1096,9 @@ pub async fn download_file(
     let unfinished = records
         .as_ref()
         .map(|folder| partial::record_path(folder, &download_id));
+    let unpacked = records
+        .as_ref()
+        .map(|folder| unpacked::record_path(folder, &download_id));
     let (run, mut cancel) = state.register(&download_id);
     let result = run_file_download(
         url,
@@ -1064,6 +1114,7 @@ pub async fn download_file(
         part,
         records.as_deref(),
         unfinished.as_deref(),
+        unpacked.as_deref(),
         &channel,
         &mut cancel,
     )
@@ -1325,6 +1376,7 @@ Content-Length: {length}
             None,
             None,
             None,
+            None,
             &channel(),
             &mut cancel,
         )
@@ -1369,6 +1421,7 @@ Content-Length: {length}
                 None,
                 Some(&records),
                 None,
+                None,
                 &channel,
                 &mut cancel,
             )
@@ -1387,6 +1440,69 @@ Content-Length: {length}
         std::fs::remove_dir_all(dir).unwrap();
     }
 
+    #[tokio::test]
+    async fn an_archive_is_not_fetched_while_its_files_are_right() {
+        use std::io::Write;
+        let dir = scratch("http-unpacked");
+        let root = instance_root(dir.join("instance").to_str().unwrap()).unwrap();
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        zip.start_file("Mod/a.dll", options).unwrap();
+        zip.write_all(b"a").unwrap();
+        let body: &'static [u8] = zip.finish().unwrap().into_inner().leak();
+        let mut hasher = Sha256::new();
+        hasher.update(body);
+        let hash = Checksum::Single(sha256_hex(hasher));
+        // Nothing listens there: a request fails the download
+        let url = "https://127.0.0.1:9/mod.zip";
+        let record = unpacked::record_path(&dir.join("cache"), "id");
+        let source = unpacked::Source::new(&reqwest::Url::parse(url).unwrap(), true, true);
+        let placement = Placement {
+            strip_root: true,
+            keep: Some("mod.zip".into()),
+            unpacked: Some((record.clone(), source)),
+            ..placement(&root, "mod.zip", true)
+        };
+        receive_from(body, placement, hash.clone()).await.unwrap();
+        assert!(root.join("mod.zip").is_file());
+
+        let again = |expected: Checksum| {
+            let (root, record) = (root.clone(), record.clone());
+            async move {
+                let (_cancel_tx, mut cancel) = watch::channel(false);
+                run_file_download(
+                    url.into(),
+                    None,
+                    root.to_str().unwrap().into(),
+                    None,
+                    true,
+                    true,
+                    true,
+                    None,
+                    Some(expected),
+                    None,
+                    None,
+                    None,
+                    None,
+                    Some(&record),
+                    &channel(),
+                    &mut cancel,
+                )
+                .await
+            }
+        };
+        assert_eq!(again(hash.clone()).await, Ok(Some(hash.clone())));
+        // Another version, a damaged file, and the archive it keeps gone
+        assert!(again(Checksum::Single(A.into())).await.is_err());
+        std::fs::write(root.join("a.dll"), "b").unwrap();
+        assert!(again(hash.clone()).await.is_err());
+        std::fs::write(root.join("a.dll"), "a").unwrap();
+        assert!(again(hash.clone()).await.is_ok());
+        std::fs::remove_file(root.join("mod.zip")).unwrap();
+        assert!(again(hash).await.is_err());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
     // SHA-256 of "0123456789", what spawn_server sends in these tests
     const TEN: &str = "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882";
 
@@ -1401,6 +1517,7 @@ Content-Length: {length}
             password: None,
             record: None,
             unfinished: None,
+            unpacked: None,
         }
     }
 
@@ -1656,6 +1773,7 @@ Content-Length: {length}
             false,
             None,
             Some(Checksum::Single(digest.clone())),
+            None,
             None,
             None,
             None,

@@ -5,7 +5,10 @@ use std::path::Path;
 
 use zip::{read::ZipFile, result::ZipError, ZipArchive};
 
-use super::{single_root_folder, EXTRACT_FAILED, PASSWORD_REQUIRED, WRONG_PASSWORD};
+use super::{
+    single_root_folder, unpacked::Hashed, Unpacked, EXTRACT_FAILED, PASSWORD_REQUIRED,
+    WRONG_PASSWORD,
+};
 use crate::files::disk::{write_error, WRITE_FAILED};
 use crate::{
     download::work::{self, Counted, Phase},
@@ -30,7 +33,7 @@ pub fn extract_zip_into(
     dest: &Path,
     strip_root: bool,
     password: Option<&str>,
-) -> Result<(), String> {
+) -> Result<Unpacked, String> {
     let file = File::open(input).map_err(|_| EXTRACT_FAILED.to_string())?;
     let mut archive = ZipArchive::new(file).map_err(|_| EXTRACT_FAILED.to_string())?;
     let password = password.filter(|password| !password.is_empty());
@@ -40,6 +43,7 @@ pub fn extract_zip_into(
         None
     };
 
+    let mut unpacked = Unpacked::default();
     work::begin(Phase::Unpacking, unpacked_size(&mut archive)?);
     for index in 0..archive.len() {
         // Names and kinds come from the raw entry: an encrypted one cannot be
@@ -63,7 +67,7 @@ pub fn extract_zip_into(
 
         if is_dir {
             segments.push(name);
-            confined_dir(root, dest, &segments)?;
+            unpacked.folder(root, &confined_dir(root, dest, &segments)?);
             continue;
         }
         work::file(&name);
@@ -76,7 +80,9 @@ pub fn extract_zip_into(
         let destination = prepare_file(&folder, &name)?;
         let mut target =
             File::create(&destination).map_err(|error| write_error(&error, WRITE_FAILED))?;
-        let copied = std::io::copy(&mut Counted(&mut entry), &mut target);
+        let mut data = Hashed::new(Counted(&mut entry));
+        let copied = std::io::copy(&mut data, &mut target);
+        let hash = data.hash();
         drop(target);
         if let Err(error) = copied {
             // Half a file, or garbage from a wrong ZipCrypto password: that
@@ -98,9 +104,10 @@ pub fn extract_zip_into(
         if entry.unix_mode().is_some_and(|mode| mode & 0o111 != 0) {
             let _ = crate::launch::utils::make_executable(&destination);
         }
+        unpacked.file(root, &destination, hash);
     }
 
-    Ok(())
+    Ok(unpacked)
 }
 
 /// The path the archive gives an entry
@@ -155,6 +162,7 @@ mod tests {
     use super::*;
     use crate::{
         download::work::tests::reports,
+        files::archive::unpacked::tests::assert_tells_all,
         files::confine::{instance_root, tests::scratch},
     };
     use std::{fs, io::Write, path::PathBuf};
@@ -177,7 +185,7 @@ mod tests {
         archive(&input, &["Mod/plugins/a.dll", "Mod/readme.txt"]);
         let dest = confined_dir(&root, &root, &["BepInEx".to_string()]).unwrap();
         let (result, sent) = reports(|| extract_zip_into(&input, &root, &dest, true, None));
-        result.unwrap();
+        assert_tells_all(&root, &result.unwrap());
         // One byte in each of the two files
         let end = ("unpacking".into(), "readme.txt".into(), 2, 2);
         assert_eq!(sent.last(), Some(&end));
@@ -250,7 +258,7 @@ mod tests {
         let input = dir.join("locked.zip");
         encrypted_archive(&input, &[("Game/bin/game.dll", SECRET)], "hunter2", aes);
         let result = extract_zip_into(&input, &root, &root, true, password);
-        (result, dir)
+        (result.map(|_| ()), dir)
     }
 
     #[test]

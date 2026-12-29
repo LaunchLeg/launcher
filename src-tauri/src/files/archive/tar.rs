@@ -14,7 +14,11 @@ use std::{
 
 use tar::{Archive, Entry, EntryType};
 
-use super::{single_root_folder, EXTRACT_FAILED};
+use super::{
+    single_root_folder,
+    unpacked::{relative, Hashed},
+    Unpacked, EXTRACT_FAILED,
+};
 use crate::files::disk::{write_error, WRITE_FAILED};
 use crate::{
     download::work::{self, Counted, Phase},
@@ -57,7 +61,7 @@ pub fn extract_tar_into(
     root: &Path,
     dest: &Path,
     strip_root: bool,
-) -> Result<(), String> {
+) -> Result<Unpacked, String> {
     let open_file = || File::open(input).map_err(failed);
     let top = if strip_root {
         tar_root_folder(open(open_file()?, compression))?
@@ -70,21 +74,29 @@ pub fn extract_tar_into(
     work::begin(Phase::Unpacking, file.metadata().map_err(failed)?.len());
     let mut archive = open(Counted(file), compression);
     let mut links = Vec::new();
+    let mut unpacked = Unpacked::default();
     for entry in archive.entries().map_err(failed)? {
         let mut entry = entry.map_err(failed)?;
-        links.extend(unpack_entry(&mut entry, root, dest, top.as_deref())?);
+        links.extend(unpack_entry(
+            &mut entry,
+            root,
+            dest,
+            top.as_deref(),
+            &mut unpacked,
+        )?);
     }
     // What follows the last entry holds the checksum of the whole
     std::io::copy(&mut archive.into_inner(), &mut std::io::sink()).map_err(failed)?;
 
     for link in links {
+        unpacked.more = true;
         if !stays_inside(root, &link.folder, &link.target) {
             return Err(UNSAFE_PATH.into());
         }
         let path = prepare_file(&link.folder, &link.name)?;
         make_link(&link.target, &path)?;
     }
-    Ok(())
+    Ok(unpacked)
 }
 
 /// The path of an entry, or of the entry a hard link names, without `top`
@@ -101,12 +113,13 @@ fn entry_segments(path: &[u8], top: Option<&str>) -> Result<Vec<String>, String>
     Ok(segments)
 }
 
-/// Unpacks one entry. A symbolic link is returned instead, for later.
+/// Unpacks one entry, noting it in `unpacked`. A symbolic link is returned instead, for later.
 fn unpack_entry(
     entry: &mut Entry<impl Read>,
     root: &Path,
     dest: &Path,
     top: Option<&str>,
+    unpacked: &mut Unpacked,
 ) -> Result<Option<Link>, String> {
     let kind = entry.header().entry_type();
     // Notes on the archive, such as the commit git made it from
@@ -119,7 +132,7 @@ fn unpack_entry(
     };
     if kind.is_dir() {
         segments.push(name);
-        confined_dir(root, dest, &segments)?;
+        unpacked.folder(root, &confined_dir(root, dest, &segments)?);
         return Ok(None);
     }
 
@@ -143,6 +156,10 @@ fn unpack_entry(
             std::fs::copy(&source, &destination)
                 .map_err(|error| write_error(&error, WRITE_FAILED))?;
         }
+        match relative(root, &source).and_then(|path| unpacked.files.get(&path).cloned()) {
+            Some(hash) => unpacked.file(root, &destination, hash),
+            None => unpacked.more = true,
+        }
         return Ok(None);
     }
     // Devices and pipes have no place in a game
@@ -153,7 +170,9 @@ fn unpack_entry(
     let destination = prepare_file(&folder, &name)?;
     let mut target =
         File::create(&destination).map_err(|error| write_error(&error, WRITE_FAILED))?;
-    let copied = std::io::copy(entry, &mut target);
+    let mut data = Hashed::new(&mut *entry);
+    let copied = std::io::copy(&mut data, &mut target);
+    let hash = data.hash();
     drop(target);
     if copied.is_err() {
         let _ = std::fs::remove_file(&destination);
@@ -164,6 +183,7 @@ fn unpack_entry(
     if entry.header().mode().is_ok_and(|mode| mode & 0o111 != 0) {
         let _ = crate::launch::utils::make_executable(&destination);
     }
+    unpacked.file(root, &destination, hash);
     Ok(None)
 }
 
@@ -219,7 +239,7 @@ fn tar_root_folder(mut archive: Archive<impl Read>) -> Result<Option<String>, St
 mod tests {
     use super::*;
     use crate::files::{
-        archive::extract_archive_into,
+        archive::{extract_archive_into, unpacked::tests::assert_tells_all},
         confine::{instance_root, tests::scratch},
     };
     use std::{fs, io::Write};
@@ -294,7 +314,9 @@ mod tests {
             let (result, sent) = crate::download::work::tests::reports(|| {
                 extract_archive_into(&input, &root, &root, false, None)
             });
-            result.unwrap();
+            let unpacked = result.unwrap();
+            assert_tells_all(&root, &unpacked);
+            assert!(unpacked.folders.contains("saves"));
             let (phase, _, done, total) = sent.last().unwrap();
             let size = bytes.len() as u64;
             assert_eq!((phase.as_str(), *done, *total), ("unpacking", size, size));

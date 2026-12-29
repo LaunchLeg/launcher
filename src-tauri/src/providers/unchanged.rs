@@ -82,6 +82,15 @@ pub(crate) fn etag(headers: &HeaderMap) -> Option<String> {
     Some(headers.get(ETAG)?.to_str().ok()?.to_string())
 }
 
+/// Writes a record whole, with the folder it is in
+pub(crate) fn write_record(path: &Path, record: &impl Serialize) -> std::io::Result<()> {
+    let json = serde_json::to_vec(record).map_err(std::io::Error::other)?;
+    if let Some(folder) = path.parent() {
+        std::fs::create_dir_all(folder)?;
+    }
+    write_whole(path, &json)
+}
+
 /// Keeps what the address of `record` gave; without an ETag there is nothing
 /// to ask about next time. Failing only means that the file is fetched again.
 pub(crate) fn remember(record: &Path, etag: Option<String>, sha256: String) {
@@ -89,15 +98,7 @@ pub(crate) fn remember(record: &Path, etag: Option<String>, sha256: String) {
         let _ = std::fs::remove_file(record);
         return;
     };
-    let written = serde_json::to_vec(&Record { etag, sha256 })
-        .map_err(std::io::Error::other)
-        .and_then(|json| {
-            if let Some(folder) = record.parent() {
-                std::fs::create_dir_all(folder)?;
-            }
-            write_whole(record, &json)
-        });
-    if let Err(error) = written {
+    if let Err(error) = write_record(record, &Record { etag, sha256 }) {
         eprintln!("Not remembering a download's ETag: {error}");
     }
 }

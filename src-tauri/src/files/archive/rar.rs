@@ -31,17 +31,20 @@
 //! in source code comments of resulting package.
 
 use std::{
-    cell::Cell,
+    cell::{Cell, RefCell},
     ffi::{c_int, c_uint},
     path::{Path, PathBuf},
     ptr,
 };
 
+use sha2::{Digest, Sha256};
 use unrar_ng_sys as native;
 
 use super::{
-    single_root_folder, EXTRACT_FAILED, MISSING_PART, NOT_SPLIT, PASSWORD_REQUIRED, WRONG_PASSWORD,
+    single_root_folder, Unpacked, EXTRACT_FAILED, MISSING_PART, NOT_SPLIT, PASSWORD_REQUIRED,
+    WRONG_PASSWORD,
 };
+use crate::download::checksum::sha256_hex;
 use crate::files::disk::WRITE_FAILED;
 use crate::{
     download::work::{self, Phase},
@@ -141,6 +144,8 @@ struct Session {
     volume_given: Cell<Option<usize>>,
     // A volume was missing, or UnRAR opened another file than the next one
     volume_failed: Cell<bool>,
+    // Of what came out of the entry extracted now
+    hasher: RefCell<Sha256>,
 }
 
 impl Session {
@@ -155,6 +160,7 @@ impl Session {
             next_volume: Cell::new(0),
             volume_given: Cell::new(None),
             volume_failed: Cell::new(false),
+            hasher: RefCell::default(),
         })
     }
 
@@ -249,8 +255,17 @@ extern "C" fn callback(
             session.give_volume(p1 as *mut native::WCHAR)
         }
         native::UCM_CHANGEVOLUMEW => session.opened_volume(p1 as *const native::WCHAR),
-        // `p2` bytes more came out of the archive
+        // `p2` bytes more came out of the archive, at `p1`
         native::UCM_PROCESSDATA => {
+            if let (Ok(mut hasher), Ok(length)) =
+                (session.hasher.try_borrow_mut(), usize::try_from(p2))
+            {
+                if p1 != 0 && length > 0 {
+                    // SAFETY: UnRAR gives the address of `p2` bytes it just
+                    // unpacked, which stay as they are through the call
+                    hasher.update(unsafe { std::slice::from_raw_parts(p1 as *const u8, length) });
+                }
+            }
             work::add(u64::try_from(p2).unwrap_or(0));
             1
         }
@@ -398,10 +413,13 @@ impl<'a> Archive<'a> {
         self.process(native::RAR_SKIP, ptr::null())
     }
 
-    /// Extracts the entry whose header was just read into exactly `file`
-    fn extract_to(&self, file: &Path) -> Result<(), String> {
+    /// Extracts the entry whose header was just read into exactly `file`.
+    /// The file's hash.
+    fn extract_to(&self, file: &Path) -> Result<String, String> {
         let name = wide_path(file)?;
-        self.process(native::RAR_EXTRACT, name.as_ptr())
+        self.session.hasher.take();
+        self.process(native::RAR_EXTRACT, name.as_ptr())?;
+        Ok(sha256_hex(self.session.hasher.take()))
     }
 
     fn process(&self, operation: c_int, dest_name: *const native::WCHAR) -> Result<(), String> {
@@ -426,7 +444,7 @@ pub(super) fn extract_rar_into(
     dest: &Path,
     strip_root: bool,
     password: Option<&str>,
-) -> Result<(), String> {
+) -> Result<Unpacked, String> {
     let session = Session::new(password, volumes)?;
     let mut header = Box::<native::HeaderDataEx>::default();
     let (entries, size) = list_rar(input, &session, &mut header)?;
@@ -435,6 +453,7 @@ pub(super) fn extract_rar_into(
     } else {
         None
     };
+    let mut unpacked = Unpacked::default();
     work::begin(Phase::Unpacking, size);
 
     let archive = Archive::open(input, native::RAR_OM_EXTRACT, &session)?;
@@ -455,21 +474,21 @@ pub(super) fn extract_rar_into(
         };
         if entry.is_dir {
             segments.push(name);
-            confined_dir(root, dest, &segments)?;
+            unpacked.folder(root, &confined_dir(root, dest, &segments)?);
             archive.skip()?;
             continue;
         }
         work::file(&name);
         let folder = confined_dir(root, dest, &segments)?;
         let destination = prepare_file(&folder, &name)?;
-        if let Err(error) = archive.extract_to(&destination) {
+        let hash = archive.extract_to(&destination).inspect_err(|_| {
             // Half a file, or garbage from a wrong RAR 4 password
             let _ = std::fs::remove_file(&destination);
-            return Err(error);
-        }
+        })?;
         settle_file(&destination, entry.unix_mode);
+        unpacked.file(root, &destination, hash);
     }
-    Ok(())
+    Ok(unpacked)
 }
 
 /// The path of every entry and whether it is a folder
@@ -523,7 +542,9 @@ fn settle_file(path: &Path, unix_mode: Option<u32>) {
 pub(crate) mod tests {
     use super::*;
     use crate::files::{
-        archive::{extract_archive_into, extract_split_archive_into},
+        archive::{
+            extract_archive_into, extract_split_archive_into, unpacked::tests::assert_tells_all,
+        },
         confine::{instance_root, tests::scratch},
     };
     use std::{fs, path::PathBuf};
@@ -725,7 +746,9 @@ pub(crate) mod tests {
             ("Game\\Empty", Kind::Dir),
         ]);
         let (dir, root, input) = setup("rar-plain", &archive);
-        extract_archive_into(&input, &root, &root, false, None).unwrap();
+        let unpacked = extract_archive_into(&input, &root, &root, false, None).unwrap();
+        assert_tells_all(&root, &unpacked);
+        assert!(unpacked.folders.contains("Game/Empty"));
         assert_eq!(
             fs::read(root.join("Game/Data/level.dat")).unwrap(),
             b"level"
@@ -896,7 +919,11 @@ pub(crate) mod tests {
                 path
             })
             .collect();
-        extract_split_archive_into(&paths[0], &paths[1..], &root, &root, true, None).unwrap();
+        let unpacked =
+            extract_split_archive_into(&paths[0], &paths[1..], &root, &root, true, None).unwrap();
+        // The parts are in the folder too, and none of the archive's files
+        let hash = crate::download::checksum::sha256_file(&root.join("data.bin")).unwrap();
+        assert_eq!(unpacked.files, [("data.bin".to_string(), hash)].into());
         // With strip_root, read through every volume twice
         assert_eq!(fs::read(root.join("data.bin")).unwrap(), content());
         fs::remove_dir_all(dir).unwrap();

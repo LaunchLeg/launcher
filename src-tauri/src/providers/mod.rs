@@ -12,6 +12,8 @@
 //! - `partial`: what is there of such a file when its download was stopped.
 //! - `unchanged`: tells `https` that a plain file it brought before is still
 //!   the server's current one.
+//! - `unpacked`: tells `https` that what an archive brought before is all
+//!   still there.
 //! - `page`: a file host's own page, where the user passes its check or
 //!   clicks its download button, and what known hosts say about the file.
 
@@ -25,3 +27,4 @@ pub mod request;
 pub mod steam;
 pub mod torrent;
 pub mod unchanged;
+mod unpacked;

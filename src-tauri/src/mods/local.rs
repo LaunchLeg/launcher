@@ -156,7 +156,7 @@ pub fn keep(
         SourceKind::Folder => copy_folder(source, kept),
         SourceKind::Zip => {
             let root = fs::canonicalize(kept).map_err(|_| COPY_FAILED.to_string())?;
-            extract_archive_into(source, &root, &root, strip_root, None)
+            extract_archive_into(source, &root, &root, strip_root, None).map(|_| ())
         }
     })();
     match done.and_then(|()| list_files(kept)) {
