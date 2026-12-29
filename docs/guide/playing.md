@@ -113,7 +113,8 @@ launchleg://apps/example.mygame/instances/1.0/launch?args=-connect%20play.exampl
 ```
 
 Links with arguments, and links that add a registry, always ask first. Arguments
-may hold only letters, digits, spaces and `+ - _ . , : / = @`.
+may hold only letters, digits, spaces and `+ - _ . , : / = @`, and no addresses of
+folders on other computers (`//server/folder`).
 
 ## Favourites and collections
 

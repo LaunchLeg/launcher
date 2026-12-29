@@ -53,6 +53,9 @@ type ParsedLink =
 // through `cmd`, so anything it treats specially (& | < > ^ % ! and quotes)
 // is refused, not stripped: the user sees exactly what will run.
 const SAFE_ARGS = /^[A-Za-z0-9 +\-_.,:/=@]*$/;
+// `//server/share` is a folder on another computer, which a game told to open
+// it would sign in to. Two slashes are only for a web address.
+const WEB_ADDRESS = /(?:^|[=,@])(?!file:)[a-z][a-z0-9+.]*:$/i;
 const MAX_ARGS_LENGTH = 512;
 const MAX_URL_LENGTH = 2048;
 
@@ -86,10 +89,16 @@ const parseQuery = (query: string): Map<string, string> | undefined => {
 	return params;
 };
 
-const parseArgs = (args: string): string[] | undefined =>
-	args.length <= MAX_ARGS_LENGTH && SAFE_ARGS.test(args)
-		? args.split(" ").filter(Boolean)
-		: undefined;
+const namesServer = (arg: string): boolean =>
+	[...arg.matchAll(/\/\/+/g)].some(
+		({ index }) => !WEB_ADDRESS.test(arg.slice(0, index)),
+	);
+
+const parseArgs = (text: string): string[] | undefined => {
+	if (text.length > MAX_ARGS_LENGTH || !SAFE_ARGS.test(text)) return undefined;
+	const args = text.split(" ").filter(Boolean);
+	return args.some(namesServer) ? undefined : args;
+};
 
 const isHttpsUrl = (url: string): boolean => {
 	if (url.length > MAX_URL_LENGTH) return false;

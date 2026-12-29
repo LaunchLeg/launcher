@@ -83,6 +83,21 @@ describe("parseDeepLink", () => {
 			).toEqual({ ok: false, problem: "unsafe_args" });
 	});
 
+	it("refuses folders on another computer, and keeps web addresses", () => {
+		const parse = (args: string) =>
+			parseDeepLink(`launchleg://apps/game/instances/1/launch?args=${args}`);
+		for (const args of [
+			"//server/share",
+			"-mod=//server/share",
+			"-mod://server/share",
+			"-a%20b,//server/x",
+			"file://server/x",
+		])
+			expect(parse(args), args).toEqual({ ok: false, problem: "unsafe_args" });
+		for (const args of ["https://example.com/a", "-url=steam://x/1", "a/b"])
+			expect(parse(args).ok, args).toBe(true);
+	});
+
 	it("adds only https registries", () => {
 		expect(
 			link("launchleg://registries/add?url=https%3A%2F%2Fexample.com%2Fr.json"),

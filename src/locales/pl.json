@@ -365,7 +365,7 @@
       "not_found": "Ten link prowadzi do {target}, czego nie oferuje żaden z Twoich rejestrów.",
       "not_installed": "Gra {game} nie jest jeszcze zainstalowana. Pobierz ją, a potem otwórz link ponownie.",
       "registries_disabled": "Ten link prosi o dodanie rejestru, ale ten launcher pokazuje tylko własny rejestr, więc nie został dodany.",
-      "unsafe_args": "Ten link prosi o uruchomienie gry z argumentami, na które launcher nie pozwala. Linki mogą zawierać tylko litery, cyfry, spacje oraz + - _ . , : / = @.",
+      "unsafe_args": "Ten link prosi o uruchomienie gry z argumentami, na które launcher nie pozwala. Linki mogą zawierać tylko litery, cyfry, spacje oraz + - _ . , : / = @. Adresy folderów na innych komputerach są niedozwolone.",
       "unsafe_url": "Ten link prosi o dodanie rejestru z adresu, który nie jest bezpiecznym adresem https://, więc nie został dodany."
     },
     "delete_local_mod": {

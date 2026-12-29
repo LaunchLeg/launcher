@@ -365,7 +365,7 @@
       "not_found": "This link points to {target}, which none of your registries offer.",
       "not_installed": "{game} isn't installed yet. Download it, then open the link again.",
       "registries_disabled": "This link asks to add a registry, but this launcher only shows its own registry, so it wasn't added.",
-      "unsafe_args": "This link asks to launch the game with arguments the launcher doesn't allow. Links can only use letters, digits, spaces and + - _ . , : / = @.",
+      "unsafe_args": "This link asks to launch the game with arguments the launcher doesn't allow. Links can only use letters, digits, spaces and + - _ . , : / = @. Addresses of folders on other computers aren't allowed.",
       "unsafe_url": "This link asks to add a registry from an address that isn't a secure https:// address, so it wasn't added."
     },
     "delete_local_mod": {

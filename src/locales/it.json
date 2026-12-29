@@ -365,7 +365,7 @@
       "not_found": "Questo link punta a {target}, che nessuno dei tuoi registri offre.",
       "not_installed": "{game} non è ancora installato. Scaricalo, poi apri di nuovo il link.",
       "registries_disabled": "Questo link chiede di aggiungere un registro, ma questo launcher mostra solo il proprio registro, quindi non è stato aggiunto.",
-      "unsafe_args": "Questo link chiede di avviare il gioco con argomenti che il launcher non consente. I link possono usare solo lettere, cifre, spazi e + - _ . , : / = @.",
+      "unsafe_args": "Questo link chiede di avviare il gioco con argomenti che il launcher non consente. I link possono usare solo lettere, cifre, spazi e + - _ . , : / = @. Gli indirizzi di cartelle su altri computer non sono consentiti.",
       "unsafe_url": "Questo link chiede di aggiungere un registro da un indirizzo che non è un indirizzo https:// sicuro, quindi non è stato aggiunto."
     },
     "delete_local_mod": {
