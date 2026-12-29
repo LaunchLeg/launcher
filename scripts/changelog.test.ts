@@ -9,6 +9,9 @@ Intro.
 
 ## 1.10.0
 
+An intro that goes
+on.
+
 - New
 
 ### Fixes
@@ -23,7 +26,7 @@ Intro.
 
 it("takes one version's section, with its smaller headings", () => {
 	expect(changelogSection(changelog, "1.10.0")).toBe(
-		"- New\n\n### Fixes\n\n- One that goes on",
+		"An intro that goes on.\n\n- New\n\n### Fixes\n\n- One that goes on",
 	);
 	expect(changelogSection(changelog.replace(/\n/g, "\r\n"), "1.1.0")).toBe(
 		"- Old",

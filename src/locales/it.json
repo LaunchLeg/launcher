@@ -1147,6 +1147,7 @@
   "guides": {
     "close": "Chiudi",
     "go_on": "Ho capito, scarica",
+    "go_on_sign_in": "Ho capito, accedi",
     "once": "Lo vedrai solo una volta. Resta nelle impostazioni del launcher.",
     "open": "Come funziona",
     "page": {

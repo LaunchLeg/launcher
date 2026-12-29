@@ -1147,6 +1147,7 @@
   "guides": {
     "close": "Zamknij",
     "go_on": "Rozumiem, pobierz",
+    "go_on_sign_in": "Rozumiem, zaloguj się",
     "once": "Zobaczysz to tylko raz. Potem znajdziesz to w ustawieniach launchera.",
     "open": "Jak to działa",
     "page": {

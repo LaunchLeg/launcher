@@ -38,6 +38,11 @@ section becomes the release's notes and the launcher's **What's new**, and **Rel
 stops at once without it. Add what players will notice to **Unreleased** along with
 the change itself.
 
+Start the section with a sentence or two on what the version is about. The release's
+notes add the rest by themselves (`scripts/release-notes.mjs`): which file to download,
+and a link to all commits since the last release. The link works once the release is
+published.
+
 ## Licences
 
 Installers put `THIRD-PARTY-LICENSES.txt` beside the launcher's files (on Linux in

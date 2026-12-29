@@ -3,6 +3,7 @@ import {
 	RiErrorWarningLine,
 	RiInformationLine,
 	RiListCheck2,
+	RiLoginBoxLine,
 	RiQuestionLine,
 } from "@remixicon/react";
 import {
@@ -20,7 +21,7 @@ import { SettingRow, settingsCard } from "#components/ui/settings.js";
 import Switch from "#components/ui/switch.js";
 import { LauncherError } from "#lib/core/errors.js";
 import { useErrors } from "#lib/core/hooks.js";
-import type { DownloadGuide, Guide } from "#lib/download/guides.js";
+import type { FirstGuide, Guide } from "#lib/download/guides.js";
 import { cancelledError } from "#lib/download/index.js";
 import { syncTransferSettings } from "#lib/download/transfer.js";
 import {
@@ -34,18 +35,19 @@ import {
 
 /*
  * Guides: what a way of getting games does, and what it risks. The first
- * torrent and the first download from a site's page wait until the user went
- * through theirs, as a torrent shows their address to others as soon as it
- * starts. Any guide can be opened again from a GuideButton.
+ * torrent, the first download from a site's page and the first Steam sign-in
+ * wait until the user went through theirs, as a torrent shows their address to
+ * others as soon as it starts. Any guide can be opened again from a GuideButton.
  */
 
 interface GuideManager {
 	/**
-	 * Shows a guide before the first download of its kind: see ShowGuide.
-	 * `stop` cancels the downloads into the same folder when it is declined.
+	 * Shows a guide before the first download of its kind, or the first Steam
+	 * sign-in: see ShowGuide. `stop` runs when it is declined, as to cancel the
+	 * downloads into the same folder.
 	 */
 	showGuide: (
-		guide: DownloadGuide,
+		guide: FirstGuide,
 		stop: () => void,
 		signal?: AbortSignal,
 	) => Promise<void>;
@@ -65,7 +67,7 @@ const POINTS = [
 
 interface Shown {
 	guide: Guide;
-	// A download waits for the answer
+	// A download or a sign-in waits for the answer
 	asking: boolean;
 }
 
@@ -80,7 +82,7 @@ export const GuideProvider = ({ children }: { children: ReactNode }) => {
 	const [seed, setSeed] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [saves, setSaves] = useState(0);
-	// The user's answer to the guide a download waits for
+	// The user's answer to the guide something waits for
 	const decision = useRef<((goOn: boolean) => void) | null>(null);
 	// Gone through since the start, even if that could not be saved
 	const seen = useRef(new Set<Guide>());
@@ -88,7 +90,7 @@ export const GuideProvider = ({ children }: { children: ReactNode }) => {
 	const chain = useRef<Promise<unknown>>(Promise.resolve());
 
 	const askOne = useCallback(
-		async (guide: DownloadGuide, stop: () => void, signal?: AbortSignal) => {
+		async (guide: FirstGuide, stop: () => void, signal?: AbortSignal) => {
 			if (signal?.aborted) throw cancelledError();
 			if (seen.current.has(guide)) return;
 			if ((await getSeenGuides().catch((): string[] => [])).includes(guide))
@@ -159,7 +161,7 @@ export const GuideProvider = ({ children }: { children: ReactNode }) => {
 		decision.current?.(true);
 	};
 
-	// Closed while a download waits: the same as declining. A guide may have
+	// Closed while something waits: the same as declining. A guide may have
 	// opened again before the last one's close is told.
 	const onClose = () => {
 		const dialog = document.getElementById(DIALOG_ID);
@@ -239,11 +241,22 @@ export const GuideProvider = ({ children }: { children: ReactNode }) => {
 								{shown.asking ? (
 									<>
 										<Button onClick={() => decision.current?.(false)}>
-											{t("version.download.cancel")}
+											{shown.guide === "steam"
+												? t("common.cancel")
+												: t("version.download.cancel")}
 										</Button>
 										<Button variant="primary" disabled={saving} onClick={goOn}>
-											<RiDownloadLine />
-											{t("guides.go_on")}
+											{shown.guide === "steam" ? (
+												<>
+													<RiLoginBoxLine />
+													{t("guides.go_on_sign_in")}
+												</>
+											) : (
+												<>
+													<RiDownloadLine />
+													{t("guides.go_on")}
+												</>
+											)}
 										</Button>
 									</>
 								) : (

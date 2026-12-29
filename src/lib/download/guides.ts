@@ -6,8 +6,11 @@
 /** A guide a download shows by itself, before the first of its kind starts. */
 type DownloadGuide = "torrent" | "page";
 
+/** A guide shown by itself once: a download's, or the first Steam sign-in's. */
+type FirstGuide = DownloadGuide | "steam";
+
 /** Every guide; the others open only from a button. */
-type Guide = DownloadGuide | "steam" | "registry";
+type Guide = FirstGuide | "registry";
 
 /**
  * Shows a guide the user has not been through yet and waits for them to go
@@ -16,4 +19,4 @@ type Guide = DownloadGuide | "steam" | "registry";
  */
 type ShowGuide = (guide: DownloadGuide, signal?: AbortSignal) => Promise<void>;
 
-export type { DownloadGuide, Guide, ShowGuide };
+export type { DownloadGuide, FirstGuide, Guide, ShowGuide };

@@ -30,10 +30,10 @@ const readReleases = (markdown: string, running = ""): Release[] =>
 				heading.trim() === "Unreleased" && isNightly(running)
 					? running
 					: heading.trim();
-			// A list item's further lines belong to it
+			// The further lines of a paragraph or a list item belong to it
 			const text = lines
 				.join("\n")
-				.replace(/\n {2,}(?=[^\s*-])/g, " ")
+				.replace(/(?<!\n)\n *(?=[^\s*#-])/g, " ")
 				.trim();
 			return /^\d/.test(version) && text ? [{ version, text }] : [];
 		});
