@@ -246,13 +246,14 @@ const resolveMods = (
 			on = met;
 			continue;
 		}
-		// One conflict at a time: dropping its loser can drop the mods that
-		// needed it, which may settle other conflicts
+		// One conflict at a time, the first loser first: a mod that is dropped
+		// no longer wins over the ones after it, and neither do those that
+		// needed it
 		const loser = on
 			.flatMap((a) =>
 				on.filter((b) => conflictsWith(rules, a, b) && rank(b) > rank(a)),
 			)
-			.sort((a, b) => rank(b) - rank(a))[0];
+			.sort((a, b) => rank(a) - rank(b))[0];
 		if (!loser) return sortByRequirements(on);
 		on = on.filter((mod) => mod !== loser);
 	}

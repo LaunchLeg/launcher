@@ -130,6 +130,15 @@ describe("resolveMods", () => {
 			"plugin",
 		]);
 	});
+
+	it("keeps a mod whose only rival lost to another", () => {
+		const a = mod("a", { conflicts: ["b"] });
+		const b = mod("b", { conflicts: ["c"] });
+		expect(ids(resolveMods(rulesOf([a, b, mod("c")]), () => true))).toEqual([
+			"a",
+			"c",
+		]);
+	});
 });
 
 describe("versions in requires and conflicts", () => {
