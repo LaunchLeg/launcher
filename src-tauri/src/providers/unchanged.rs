@@ -14,10 +14,13 @@
 //! Only the ETag is asked about: a date (`If-Modified-Since`) would miss a
 //! file put back to an older one.
 
-use std::path::{Path, PathBuf};
+use std::{
+    path::{Path, PathBuf},
+    time::Duration,
+};
 
 use reqwest::{
-    header::{HeaderMap, ETAG},
+    header::{HeaderMap, CONTENT_LENGTH, ETAG, LAST_MODIFIED},
     StatusCode,
 };
 use serde::{Deserialize, Serialize};
@@ -25,6 +28,8 @@ use sha2::{Digest, Sha256};
 
 use crate::{
     download::checksum::{file_matches, sha256_hex},
+    error::CommandError,
+    providers::https::http_client,
     registry::assets::write_whole,
 };
 
@@ -97,6 +102,56 @@ pub(crate) fn remember(record: &Path, etag: Option<String>, sha256: String) {
     }
 }
 
+// How long a server has to say which file it has
+const ASK_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// What tells the file of a response from another one at the same address:
+/// its ETag, or when it changed and its size
+fn version(headers: &HeaderMap) -> Option<String> {
+    etag(headers).or_else(|| {
+        let text = |name| headers.get(name)?.to_str().ok();
+        Some(format!(
+            "{} {}",
+            text(LAST_MODIFIED)?,
+            text(CONTENT_LENGTH).unwrap_or_default()
+        ))
+    })
+}
+
+async fn ask_version(client: &reqwest::Client, url: &str) -> Option<String> {
+    let url = reqwest::Url::parse(url).ok()?;
+    if url.scheme() != "https" {
+        return None;
+    }
+    // Dropped right after the headers arrive, which ends the transfer
+    let answer = tokio::time::timeout(ASK_TIMEOUT, client.get(url).send()).await;
+    let response = answer.ok()?.ok()?;
+    if !response.status().is_success() {
+        return None;
+    }
+    version(response.headers())
+}
+
+/// Which file each of `urls` gives now, for telling later whether it is
+/// another one; `None` where the server doesn't say. Only the headers are
+/// read.
+#[tauri::command]
+pub async fn file_versions(urls: Vec<String>) -> Result<Vec<Option<String>>, CommandError> {
+    let client = http_client()?;
+    let mut asked = tokio::task::JoinSet::new();
+    let mut versions = vec![None; urls.len()];
+    for (index, url) in urls.into_iter().enumerate() {
+        let client = client.clone();
+        asked.spawn(async move { (index, ask_version(&client, &url).await) });
+    }
+    while let Some(answer) = asked.join_next().await {
+        if let Ok((index, version)) = answer {
+            versions[index] = version;
+        }
+    }
+    Ok(versions)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -119,6 +174,33 @@ mod tests {
         assert!(!known.matches(StatusCode::OK, &HeaderMap::new()));
         // An error is never the file
         assert!(!known.matches(StatusCode::NOT_FOUND, &tagged("\"1\"")));
+    }
+
+    #[test]
+    fn a_file_has_the_version_its_server_gives() {
+        let headers = |list: &[(&'static str, &'static str)]| {
+            let mut headers = HeaderMap::new();
+            for (name, value) in list {
+                headers.insert(*name, value.parse().unwrap());
+            }
+            headers
+        };
+        let date = ("last-modified", "Mon, 01 Jan 2024 00:00:00 GMT");
+        assert_eq!(
+            version(&headers(&[("etag", "\"1\""), date])).as_deref(),
+            Some("\"1\"")
+        );
+        let sized = |size| version(&headers(&[date, ("content-length", size)]));
+        assert!(sized("5").is_some());
+        assert_ne!(sized("5"), sized("6"));
+        // A size alone tells nothing
+        assert_eq!(version(&headers(&[("content-length", "5")])), None);
+    }
+
+    #[tokio::test]
+    async fn only_https_addresses_are_asked() {
+        let urls = vec!["http://127.0.0.1/a".into(), "nothing".into()];
+        assert_eq!(file_versions(urls).await.unwrap(), [None, None]);
     }
 
     #[test]

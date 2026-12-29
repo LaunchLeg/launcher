@@ -34,6 +34,11 @@ import {
 	modSteps,
 	unmetGroups,
 } from "#lib/mods/core.js";
+import {
+	type AskedMod,
+	agreeToLaunchMods,
+	type ModsAnswer,
+} from "#lib/mods/launchConsent.js";
 import { reinstallLocalMods } from "#lib/mods/local.js";
 import { settleModOrder } from "#lib/mods/settle.js";
 import { patchesFor } from "#lib/patches/run.js";
@@ -148,6 +153,8 @@ interface LaunchContext extends LaunchTarget {
 	) => Promise<void>;
 	// Resolves false when the umu-launcher question was closed
 	offerUmu: () => Promise<boolean>;
+	// Asks about launch mods that are new or changed, of the game or its tool
+	askMods: (app: string, mods: AskedMod[]) => Promise<ModsAnswer>;
 	running: {
 		markStarting: (appId: string, instanceId: string) => void;
 		clearStarting: (appId: string, instanceId: string) => void;
@@ -316,6 +323,7 @@ const prepareInstance = async (
 		showError,
 		withoutUpdates,
 		leftUpdates,
+		askMods,
 	} = ctx;
 	const target = { appId, instanceId, appData, instanceData };
 	// Some error messages name the game they are about
@@ -348,6 +356,29 @@ const prepareInstance = async (
 		await showError("errors.launcher.launch_failed", { params: errorParams });
 		return;
 	}
+	const left = leftUpdates?.(appId, instanceId);
+	// First of all: a mod the player says no to has no say in what starts
+	const known = library.getEntry(appId, instanceId);
+	const consent = await agreeToLaunchMods({
+		app: appData,
+		instance: instanceData,
+		entry: known,
+		os: launchVariant,
+		byHand: left === "all",
+		offline: !!withoutUpdates,
+		ask: (mods) => askMods(appData.name, mods),
+	});
+	if (!consent) return;
+	const { held, agreedMods, off } = consent;
+	if (
+		known &&
+		(Object.keys(off).length > 0 ||
+			JSON.stringify(known.agreedMods) !== JSON.stringify(agreedMods))
+	)
+		await library.updateEntry(appId, instanceId, (current) => ({
+			agreedMods,
+			mods: { ...(current.mods ?? {}), ...off },
+		}));
 	let launchExecutable = await findExecutable(dir, launchVariant);
 	if (!launchExecutable) {
 		await noFile();
@@ -414,7 +445,6 @@ const prepareInstance = async (
 		await library
 			.updateEntry(appId, instanceId, { patchesPending: undefined })
 			.catch(() => {});
-	const left = leftUpdates?.(appId, instanceId);
 	const updates = entry
 		? await updateDownloads(target, library, entry, launchVariant, dir, [
 				...(pendingPatches
@@ -440,10 +470,12 @@ const prepareInstance = async (
 			])
 		: { downloads: [], steps: [], patches: [], mods: [] };
 	// The launch mods' steps, without the archives that are still current;
-	// their tasks run every time
+	// their tasks run every time. One the player didn't agree to stays as it is.
 	const launchSteps = modSteps(
 		inLoadOrder(
-			enabledMods(appData, instanceData, entry, launchVariant, "launch"),
+			enabledMods(appData, instanceData, entry, launchVariant, "launch").filter(
+				(mod) => !held.has(mod.id),
+			),
 			entry?.modOrder,
 		),
 		entry,

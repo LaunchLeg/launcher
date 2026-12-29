@@ -460,6 +460,9 @@
       "status": "Il server ha risposto con l'errore {status}. Controlla che l'indirizzo sia corretto.",
       "too_large": "Il file a questo indirizzo è troppo grande per essere un registro."
     },
+    "file_versions": {
+      "failed": "Impossibile controllare se i file di una mod sono cambiati."
+    },
     "find_executables": {
       "failed": "Impossibile cercare il gioco nella cartella di installazione."
     },
@@ -1159,6 +1162,16 @@
       "remove_line": "Rimuovi riga",
       "value": "valore",
       "value_of": "Valore di {name}"
+    },
+    "mods": {
+      "allow": "Consenti e avvia",
+      "changed": "Modificata",
+      "description": "Queste mod di {app} aggiungono file prima di ogni avvio. Possono eseguire qualsiasi cosa sul computer, quindi consentile solo se ti fidi del registro.",
+      "from": "Da {hosts}",
+      "hint": "Senza di esse, le mod nuove vengono disattivate e quelle modificate mantengono i file che hai.",
+      "new": "Nuova",
+      "title": "Consentire queste mod?",
+      "without": "Avvia senza"
     },
     "presets": {
       "default": "Predefinito",

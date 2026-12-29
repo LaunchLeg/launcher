@@ -19,6 +19,7 @@ import { scanRunning } from "#lib/launch/running.js";
 import { instanceExecutable } from "#lib/mods/core.js";
 import type { InstallFolder } from "#pages/apps/[appId]/instances/[instanceId]/hooks/folder.js";
 import type { InstallCheck } from "#pages/apps/[appId]/instances/[instanceId]/hooks/installCheck.js";
+import useModsOffer from "#pages/apps/[appId]/instances/[instanceId]/hooks/modsOffer.js";
 import useNewerSaves from "#pages/apps/[appId]/instances/[instanceId]/hooks/newerSaves.js";
 import useToolOffer from "#pages/apps/[appId]/instances/[instanceId]/hooks/toolOffer.js";
 import useUmuOffer from "#pages/apps/[appId]/instances/[instanceId]/hooks/umuOffer.js";
@@ -58,6 +59,7 @@ const usePlay = ({
 	const { offerUmu, umuDialog } = useUmuOffer(onAsk);
 	const { offerTool, toolDialog } = useToolOffer(onAsk);
 	const { offerSaves, savesDialog } = useNewerSaves(appId, onAsk);
+	const { askMods, modsDialog } = useModsOffer(onAsk);
 
 	const { policyOf } = useUpdates();
 	// A launch brings the game's newer files first
@@ -181,6 +183,7 @@ const usePlay = ({
 				restoreKept,
 				enqueue,
 				offerUmu,
+				askMods,
 				running: {
 					...running,
 					markStarting: (...target) => {
@@ -276,6 +279,7 @@ const usePlay = ({
 		umuDialog,
 		toolDialog,
 		savesDialog,
+		modsDialog,
 	};
 };
 

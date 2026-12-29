@@ -24,4 +24,4 @@ pub mod release;
 pub mod request;
 pub mod steam;
 pub mod torrent;
-mod unchanged;
+pub mod unchanged;

@@ -27,6 +27,7 @@ import {
 	requirementsOf,
 	sortByRequirements,
 } from "#lib/mods/core.js";
+import { agreedAtInstall } from "#lib/mods/launchConsent.js";
 import {
 	getInstallShortcuts,
 	setInstallShortcuts,
@@ -240,6 +241,14 @@ const useStartInstall = ({
 					...(pickedTool && { tool: pickedTool }),
 				});
 			await recordPicks(addonPicks, modOptions);
+			// The launch mods it has now come with it: not asked about again
+			const agreedMods = await agreedAtInstall(
+				appData,
+				instanceData,
+				library.getEntry(appId, instanceId),
+				variant,
+			);
+			await library.updateEntry(appId, instanceId, { agreedMods });
 		} catch (err) {
 			await showError(err, { params: errorParams });
 			return;

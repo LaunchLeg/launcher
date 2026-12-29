@@ -460,6 +460,9 @@
       "status": "Serwer odpowiedział błędem {status}. Sprawdź, czy adres jest poprawny.",
       "too_large": "Plik pod tym adresem jest za duży jak na rejestr."
     },
+    "file_versions": {
+      "failed": "Nie udało się sprawdzić, czy pliki moda się zmieniły."
+    },
     "find_executables": {
       "failed": "Nie udało się przeszukać folderu instalacji w poszukiwaniu gry."
     },
@@ -1159,6 +1162,16 @@
       "remove_line": "Usuń wiersz",
       "value": "wartość",
       "value_of": "Wartość {name}"
+    },
+    "mods": {
+      "allow": "Zezwól i uruchom",
+      "changed": "Zmieniony",
+      "description": "Te mody do {app} dodają pliki przed każdym uruchomieniem. Mogą uruchomić na komputerze dowolny kod, więc zezwól na nie tylko, jeśli ufasz rejestrowi.",
+      "from": "Źródło: {hosts}",
+      "hint": "Bez nich nowe mody zostaną wyłączone, a zmienione zachowają obecne pliki.",
+      "new": "Nowy",
+      "title": "Zezwolić na te mody?",
+      "without": "Uruchom bez nich"
     },
     "presets": {
       "default": "Domyślny",

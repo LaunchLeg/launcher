@@ -94,6 +94,16 @@ const localModSchema = z.object({
 });
 type LocalMod = z.infer<typeof localModSchema>;
 
+// What a mod was when the user agreed to it, as hashes: the version and
+// options picked, what its tasks were, and which files its addresses gave
+// ("" when a server didn't say; not set when that was not asked)
+const agreedModSchema = z.object({
+	picks: z.string(),
+	tasks: z.string(),
+	files: z.string().optional(),
+});
+type AgreedMod = z.infer<typeof agreedModSchema>;
+
 // A mod as it was when the game last worked (see lib/mods/worked)
 const workedModSchema = z.object({
 	name: z.string(),
@@ -282,6 +292,12 @@ const libraryEntrySchema = z.object({
 	// shown and asked about before it runs.
 	approvedScripts: z.array(z.string()).optional().catch(undefined),
 
+	// The mods the user agreed to, by id: a launch mod that is not here, or
+	// that changed since, may be asked about before the game starts (see
+	// lib/mods/launchConsent). Not set: it was not launched since releases
+	// that keep it.
+	agreedMods: z.record(z.string(), agreedModSchema).optional().catch(undefined),
+
 	// Where the instance's own files stand. "incomplete" from when a download
 	// that brings them begins (or a folder without the game was listed) until
 	// they and the install patches all came; "installed" from then on. Only
@@ -415,6 +431,7 @@ type PlayRecord = z.infer<typeof playRecordSchema>;
 type AppSettings = z.infer<typeof appSettingsSchema>;
 
 export type {
+	AgreedMod,
 	AppSettings,
 	ArgsMode,
 	InstallStatus,

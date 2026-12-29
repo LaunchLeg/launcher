@@ -100,6 +100,12 @@ own **Settings → Instance → Updates** can say otherwise.
 
 Mods always wait for you, and so do files from download pages that need a click.
 
+The exception is a mod that checks its files **before every launch**, such as an
+anti-cheat. The launcher asks before it first runs one the registry added to a
+game you already have. Unless you picked **Download them**, it asks again when the
+mod or its files change. **Launch without them** turns new ones off and leaves
+changed ones as they are.
+
 Many games don't update in place. A new version appears next to your old one in
 the sidebar instead, and yours stays as it is.
 

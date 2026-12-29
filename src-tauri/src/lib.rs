@@ -89,6 +89,7 @@ pub fn run() {
             providers::https::staged_parts,
             providers::partial::discard_partial,
             providers::page::challenge::asks_check,
+            providers::unchanged::file_versions,
             providers::page::challenge::solve_challenge,
             providers::page::challenge::pick_download,
             providers::page::hosts::page_files,

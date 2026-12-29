@@ -388,6 +388,12 @@ It's downloaded again only after it changed, as long as your server sends an
 `ETag` (most do). Behind a CDN, keep the cache time short, or purge the file when
 you replace it.
 
+**The player agrees to it first.** Installing the game counts as a yes. One you add
+later is asked about before the next launch. Players who don't let the launcher
+download updates by itself are also asked when the mod or its file changes. If your
+server gives no checksum, `ETag` or `Last-Modified`, the launcher can't tell, so it
+asks them every time.
+
 ## A game with several clients
 
 The download has the game's data, and each client brings its own program. A

@@ -133,6 +133,7 @@ const context = (
 		restoreKept: vi.fn(async () => 0),
 		enqueue: vi.fn(async () => {}),
 		offerUmu: vi.fn(async () => true),
+		askMods: vi.fn(async () => "allow" as const),
 		tools: {
 			list: [],
 			findProgram: vi.fn(async () => "eden.exe"),
@@ -172,6 +173,45 @@ beforeEach(() => {
 });
 
 describe("launchInstance", () => {
+	it("starts without a new launch mod the player says no to", async () => {
+		const app = withLaunchMod(appData);
+		let entry = entryOf();
+		vi.mocked(launchRefresh).mockImplementation(async (d) => d);
+		const ctx = context(undefined, {
+			appData: app,
+			askMods: vi.fn(async () => "without" as const),
+			library: {
+				getEntry: vi.fn(() => entry),
+				updateEntry: vi.fn(async (_app, _instance, patch) => {
+					entry = {
+						...entry,
+						...(typeof patch === "function" ? patch(entry) : patch),
+					};
+				}),
+				getAppSettings: vi.fn(() => ({})),
+			},
+		});
+		await launchInstance(ctx);
+		expect(ctx.askMods).toHaveBeenCalledWith("Game", [
+			expect.objectContaining({ id: "fresh", reason: "new" }),
+		]);
+		expect(entry.mods).toEqual({ fresh: false });
+		expect(ctx.enqueue).not.toHaveBeenCalled();
+		expect(launchGame).toHaveBeenCalled();
+		vi.mocked(launchRefresh).mockImplementation(async () => []);
+	});
+
+	it("starts nothing when the question about mods is closed", async () => {
+		const ctx = context(entryOf(), {
+			appData: withLaunchMod(appData),
+			askMods: vi.fn(async () => undefined),
+		});
+		await launchInstance(ctx);
+		expect(ctx.library.updateEntry).not.toHaveBeenCalled();
+		expect(ctx.enqueue).not.toHaveBeenCalled();
+		expect(launchGame).not.toHaveBeenCalled();
+	});
+
 	it("starts the game and marks it starting", async () => {
 		const ctx = context();
 		await launchInstance(ctx);

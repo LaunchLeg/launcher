@@ -460,6 +460,9 @@
       "status": "The server answered with error {status}. Check that the address is right.",
       "too_large": "The file at this address is too large to be a registry."
     },
+    "file_versions": {
+      "failed": "Couldn't check whether a mod's files changed."
+    },
     "find_executables": {
       "failed": "Couldn't search the install folder for the game."
     },
@@ -1159,6 +1162,16 @@
       "remove_line": "Remove line",
       "value": "value",
       "value_of": "Value of {name}"
+    },
+    "mods": {
+      "allow": "Allow and launch",
+      "changed": "Changed",
+      "description": "These mods of {app} bring files before every launch. They can run anything on your computer, so only allow them if you trust the registry.",
+      "from": "From {hosts}",
+      "hint": "Without them, new mods are turned off and changed ones keep the files you have.",
+      "new": "New",
+      "title": "Allow these mods?",
+      "without": "Launch without them"
     },
     "presets": {
       "default": "Default",

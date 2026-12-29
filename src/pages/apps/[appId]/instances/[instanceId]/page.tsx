@@ -111,6 +111,7 @@ const InstanceView = ({
 		umuDialog,
 		toolDialog,
 		savesDialog,
+		modsDialog,
 	} = play;
 	const { linkArgs, setLinkArgs } = useLinkLaunch(appId, instanceId, startGame);
 
@@ -192,6 +193,7 @@ const InstanceView = ({
 			{umuDialog}
 			{toolDialog}
 			{savesDialog}
+			{modsDialog}
 			<CancelDownloadDialog
 				id={CANCEL_DOWNLOAD_DIALOG}
 				game={instanceData.name ?? appData.name}

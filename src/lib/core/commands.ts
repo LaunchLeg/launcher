@@ -23,6 +23,7 @@ const COMMANDS = [
 	"staged_parts",
 	"discard_partial",
 	"asks_check",
+	"file_versions",
 	"solve_challenge",
 	"pick_download",
 	"page_files",

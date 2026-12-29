@@ -34,7 +34,7 @@ removes it.
 | `description` | string | |
 | `tasks` | [Task](reference.md#tasks)[] | What turning it on does |
 | `default` | boolean | On until the player turns it off |
-| `when` | string | `install` (the default) downloads it once. `launch` checks it before every launch. |
+| `when` | string | `install` (the default) downloads it once. `launch` checks it [before every launch](examples.md#a-file-that-must-be-fresh-on-every-launch). |
 | `instances` | string[] | Only for these versions of the game. All when not set. |
 | `type` | string | `mod`, `update` or `dlc`. See [Updates and DLC](#updates-and-dlc). |
 | `group` | string | The id of one of the app's `modGroups`. See [Groups](reference.md#groups). |
