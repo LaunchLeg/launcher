@@ -73,6 +73,15 @@ const isSafeRelativePath = (path: string): boolean =>
 	!/^([\\/]|\w:)/.test(path) &&
 	!path.split(/[\\/]/).some((segment) => segment.trim() === "..");
 
+// Ids that name a folder the launcher keeps a game or its data in: never a
+// path, nor the folder itself or the one above it
+const FOLDER_ID =
+	// biome-ignore lint/suspicious/noControlCharactersInRegex: no name has them
+	/^(?![\s.]*$)(?![A-Za-z]:)[^\\/\u0000-\u001f]+$/;
+const folderIdSchema = z.string().regex(FOLDER_ID, {
+	message: "Must name a folder: no slashes, and not only dots",
+});
+
 const relativePathSchema = z
 	.string()
 	.refine(isSafeRelativePath, {
@@ -312,6 +321,7 @@ export type { Group, Os, SteamRuntime };
 export {
 	APP_TAGS,
 	executableSchema,
+	folderIdSchema,
 	forInstance,
 	groupSchema,
 	instanceListSchema,

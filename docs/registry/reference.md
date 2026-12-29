@@ -41,7 +41,7 @@ A game.
 
 | Field | Type | |
 | --- | --- | --- |
-| **`id`** | string | Unique everywhere, so start it with your registry's id: `example.mygame`. Used in folder names and links. |
+| **`id`** | string | Unique everywhere, so start it with your registry's id: `example.mygame`. Used in folder names and links, so no slashes. |
 | **`name`** | string | Games with the same name and platform in several registries show as one |
 | `steamAppId` | number | The game's app id on Steam. Games with the same one show as one whatever their names, and games with different ones never do. `launch.steam.appId` counts when this is not set, unless it is 480. It must be right: a wrong one shows two games as one. |
 | **`assets`** | object | See [Images](#images) |
@@ -71,7 +71,7 @@ A version of a game.
 
 | Field | Type | |
 | --- | --- | --- |
-| **`version`** | string | Such as `1.0`, a build number or `beta`. Unique in the app, and used in the folder's name. |
+| **`version`** | string | Such as `1.0`, a build number or `beta`. Unique in the app, and used in the folder's name, so no slashes. |
 | **`tasks`** | [Task](#tasks)[] | What installing it does |
 | `name` | string | The title. The app's name when not set. |
 | `description` | string | Replaces the app's |

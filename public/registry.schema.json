@@ -111,6 +111,7 @@
 			"properties": {
 				"id": {
 					"type": "string",
+					"pattern": "^(?![\\s.]*$)(?![A-Za-z]:)[^\\\\/\\u0000-\\u001f]+$",
 					"description": "Unique across every registry the user has; prefix it with the registry's id. Used in addresses and folder names, so keep it once released.",
 					"examples": [
 						"example.game"
@@ -3522,6 +3523,7 @@
 			"properties": {
 				"version": {
 					"type": "string",
+					"pattern": "^(?![\\s.]*$)(?![A-Za-z]:)[^\\\\/\\u0000-\\u001f]+$",
 					"description": "Identifies the instance within the app, in its address and on disk, and is shown as its version: a version number, a build id or a channel like beta. Keep it once released.",
 					"examples": [
 						"13.5.1",
@@ -3605,6 +3607,7 @@
 			"properties": {
 				"id": {
 					"type": "string",
+					"pattern": "^(?![\\s.]*$)(?![A-Za-z]:)[^\\\\/\\u0000-\\u001f]+$",
 					"description": "Unique across every registry the user has, apps included; prefix it with the registry's id. Used in addresses and folder names, so keep it once released.",
 					"examples": [
 						"example.eden"

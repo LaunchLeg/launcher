@@ -42,6 +42,28 @@ describe("a registry with a mistake", () => {
 		expect(registry.skipped).toMatchObject([{ tool: true, id: "t" }]);
 	});
 
+	it("in an id or a version that would lead out of its folder", () => {
+		const version = (version: string) => ({
+			instances: [{ version, tasks: [] }],
+		});
+		const bad = ["..\\..\\x", "../x", "a/b", "..", ". ", "", "C:x", "a\n"];
+		for (const id of bad) {
+			const text = JSON.stringify(id);
+			const registry = read(
+				body([app("a"), app(id), app("b", version(id))], {
+					tools: [{ ...app(id), launch: undefined }],
+				}),
+			);
+			expect(
+				registry.apps.map((entry) => entry.id),
+				text,
+			).toEqual(["a"]);
+			expect(registry.skipped, text).toHaveLength(3);
+		}
+		for (const id of ["example.game", "1.0..2", "v1 (beta)", "1:2", ".x"])
+			expect(read(body([app(id, version(id))])).apps, id).toHaveLength(1);
+	});
+
 	it("outside its games, or in all of them, is refused", () => {
 		expect(readRegistry(body([app("a")], { name: 1 })).error).toMatch(/^name:/);
 		expect(readRegistry(body([{ id: "a" }])).error).toMatch(/^apps\.0\./);

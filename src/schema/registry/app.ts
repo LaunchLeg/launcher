@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { groupSchema, platformSchema, tagsSchema } from "./common.ts";
+import {
+	folderIdSchema,
+	groupSchema,
+	platformSchema,
+	tagsSchema,
+} from "./common.ts";
 import { launchArgsSchema, launchSchema, presetSchema } from "./launch.ts";
 import { modSourcesSchema } from "./modSources.ts";
 import { keepSchema, modSchema } from "./mods.ts";
@@ -23,7 +28,7 @@ const renamedFromSchema = (what: string, kept: string) =>
 
 const instanceSchema = z
 	.object({
-		version: z.string().meta({
+		version: folderIdSchema.meta({
 			description:
 				"Identifies the instance within the app, in its address and on disk, and is shown as its version: a version number, a build id or a channel like beta. Keep it once released.",
 			examples: ["13.5.1", "beta"],
@@ -129,7 +134,7 @@ type NewsItem = z.infer<typeof newsSchema>;
 
 const appSchema = z
 	.object({
-		id: z.string().meta({
+		id: folderIdSchema.meta({
 			description:
 				"Unique across every registry the user has; prefix it with the registry's id. Used in addresses and folder names, so keep it once released.",
 			examples: ["example.game"],
@@ -257,7 +262,7 @@ type AppDetails = z.infer<typeof appSchema>;
 
 const toolSchema = z
 	.object({
-		id: z.string().meta({
+		id: folderIdSchema.meta({
 			description:
 				"Unique across every registry the user has, apps included; prefix it with the registry's id. Used in addresses and folder names, so keep it once released.",
 			examples: ["example.eden"],
