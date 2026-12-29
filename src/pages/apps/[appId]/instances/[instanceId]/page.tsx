@@ -33,6 +33,7 @@ import useModPicks from "#pages/apps/[appId]/instances/[instanceId]/hooks/modPic
 import useOutdated from "#pages/apps/[appId]/instances/[instanceId]/hooks/outdated.js";
 import usePickState from "#pages/apps/[appId]/instances/[instanceId]/hooks/pickState.js";
 import usePlay from "#pages/apps/[appId]/instances/[instanceId]/hooks/play.js";
+import useGamePresets from "#pages/apps/[appId]/instances/[instanceId]/hooks/presets.js";
 import knownSize from "#pages/apps/[appId]/instances/[instanceId]/hooks/size.js";
 import useInstallSpace from "#pages/apps/[appId]/instances/[instanceId]/hooks/space.js";
 import useStartInstall from "#pages/apps/[appId]/instances/[instanceId]/hooks/startInstall.js";
@@ -96,6 +97,7 @@ const InstanceView = ({
 		noTool: tools.noTool,
 	});
 	const { variant } = variants;
+	const presets = useGamePresets({ ...target, variant });
 	const play = usePlay({
 		...target,
 		folder,
@@ -158,6 +160,7 @@ const InstanceView = ({
 			variants={variants}
 			mods={mods}
 			play={play}
+			presets={presets}
 			start={start}
 			upgrade={upgrade}
 			instanceDir={instanceDir}

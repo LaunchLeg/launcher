@@ -2722,6 +2722,10 @@
     "no_tool": "Żadne narzędzie, które ją otwiera, nie działa w systemie {os}",
     "open_with": "Otwiera się w: {tool}. Wybierz inne narzędzie",
     "preparing_runtime": "Przygotowywanie Steam Linux Runtime...",
+    "presets": {
+      "pick": "Wybierz profile uruchamiania",
+      "picked": "Uruchamia się z: {names}. Wybierz inne profile"
+    },
     "registry": {
       "choose": "Dostępna w {count} rejestrach. Wybierz jeden:",
       "current": "Z rejestru {name}",

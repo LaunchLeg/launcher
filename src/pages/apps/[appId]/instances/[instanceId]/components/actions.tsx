@@ -2,6 +2,7 @@ import {
 	RiArrowDownSLine,
 	RiCloseLine,
 	RiDownloadLine,
+	RiEqualizerLine,
 	RiFolderOpenLine,
 	RiPlayFill,
 	RiPlayLine,
@@ -27,6 +28,7 @@ import type { InstanceDownloads } from "#pages/apps/[appId]/instances/[instanceI
 import type { InstallCheck } from "#pages/apps/[appId]/instances/[instanceId]/hooks/installCheck.js";
 import type { ModPicks } from "#pages/apps/[appId]/instances/[instanceId]/hooks/modPicks.js";
 import type { Play } from "#pages/apps/[appId]/instances/[instanceId]/hooks/play.js";
+import type { GamePresets } from "#pages/apps/[appId]/instances/[instanceId]/hooks/presets.js";
 import type { KnownSize } from "#pages/apps/[appId]/instances/[instanceId]/hooks/size.js";
 import type { StartInstall } from "#pages/apps/[appId]/instances/[instanceId]/hooks/startInstall.js";
 import type { GameTools } from "#pages/apps/[appId]/instances/[instanceId]/hooks/tools.js";
@@ -46,6 +48,7 @@ interface InstanceActionsProps {
 	variants: Variants;
 	mods: ModPicks;
 	play: Play;
+	presets: GamePresets;
 	start: StartInstall;
 	upgrade: Upgrade;
 	instanceDir: string | undefined;
@@ -77,6 +80,7 @@ const InstanceActions = ({
 		stopGame,
 		startUpdate,
 	},
+	presets,
 	start: { openDownload },
 	upgrade,
 	instanceDir,
@@ -107,6 +111,10 @@ const InstanceActions = ({
 					},
 				},
 	]);
+
+	const presetTitle = presets.names.length
+		? t("version.presets.picked", { names: presets.names.join(", ") })
+		: t("version.presets.pick");
 
 	// An installed game whose downloads all stand still can be played: a
 	// launch brings what it needs itself
@@ -249,6 +257,28 @@ const InstanceActions = ({
 								name={neededTool.name}
 								className="size-6"
 							/>
+							<RiArrowDownSLine className="size-4!" />
+						</Button>
+					)}
+					{!mainOnly && presets.offered && (
+						<Button
+							size="lg"
+							className={`${heroAction} gap-1.5 px-2.5!`}
+							disabled={library.loading || busy || gameStarting}
+							title={presetTitle}
+							aria-label={presetTitle}
+							aria-haspopup="menu"
+							onClick={presets.presetMenu}
+						>
+							<RiEqualizerLine />
+							{presets.names.length > 0 && (
+								<span className="max-w-40 truncate">{presets.names[0]}</span>
+							)}
+							{presets.names.length > 1 && (
+								<span className="text-fg-subtle tabular-nums">
+									+{presets.names.length - 1}
+								</span>
+							)}
 							<RiArrowDownSLine className="size-4!" />
 						</Button>
 					)}

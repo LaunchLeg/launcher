@@ -78,6 +78,31 @@ const presetGroupsFor = (app: Pick<AppDetails, "presetGroups">): Group[] => {
 	});
 };
 
+/**
+ * The presets offered for a variant as they are listed: under each group's
+ * heading, then the ones without a group the app defines. No empty ones.
+ */
+const presetSections = (
+	app: Pick<AppDetails, "presets" | "presetGroups">,
+	os: Os | undefined,
+): { group?: Group; presets: PresetDetails[] }[] => {
+	const offered = presetsFor(app, os);
+	const groups = presetGroupsFor(app);
+	const known = new Set(groups.map((group) => group.id));
+	return [
+		...groups.map((group) => ({
+			group,
+			presets: offered.filter((preset) => preset.group === group.id),
+		})),
+		{
+			group: undefined,
+			presets: offered.filter(
+				(preset) => !preset.group || !known.has(preset.group),
+			),
+		},
+	].filter(({ presets }) => presets.length);
+};
+
 /** The group a preset is listed under, when the app defines it. */
 const presetGroup = (
 	app: Pick<AppDetails, "presetGroups">,
@@ -183,6 +208,7 @@ export {
 	pickedPresetIds,
 	presetGroup,
 	presetGroupsFor,
+	presetSections,
 	presetsFor,
 	quoteArg,
 	registryArgs,

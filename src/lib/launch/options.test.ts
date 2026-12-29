@@ -3,6 +3,7 @@ import {
 	effectiveArgsMode,
 	joinArgs,
 	pickedPresetIds,
+	presetSections,
 	presetsFor,
 	registryArgs,
 	selectedPresets,
@@ -137,6 +138,20 @@ describe("selectedPresets", () => {
 				]),
 			),
 		).toEqual(["Windowed", "FPS", "Log", "Mine"]);
+	});
+
+	it("lists them under their groups, then the rest, without empty ones", () => {
+		const plain = { id: "x", name: "X", group: "gone" } as PresetDetails;
+		const sections = (presets: PresetDetails[]) =>
+			presetSections({ ...app, presets }, "windows").map(
+				({ group, presets }) => [group?.id, presets.map(({ id }) => id)],
+			);
+		expect(sections([plain, ...app.presets])).toEqual([
+			["display", ["win", "full"]],
+			["extras", ["fps", "log"]],
+			[undefined, ["x"]],
+		]);
+		expect(sections([app.presets[2]])).toEqual([["extras", ["fps"]]]);
 	});
 
 	it("unpicks the others in an exclusive group", () => {

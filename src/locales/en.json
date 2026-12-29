@@ -2722,6 +2722,10 @@
     "no_tool": "No tool that opens it runs on {os}",
     "open_with": "Opens in {tool}: pick another tool",
     "preparing_runtime": "Preparing the Steam Linux Runtime...",
+    "presets": {
+      "pick": "Pick startup presets",
+      "picked": "Starts with {names}: pick other presets"
+    },
     "registry": {
       "choose": "Available in {count} registries. Choose one:",
       "current": "From {name}",

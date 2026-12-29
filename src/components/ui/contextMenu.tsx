@@ -16,6 +16,8 @@ import { useErrors } from "#lib/core/hooks.js";
 
 interface MenuItem {
 	label: string;
+	// Tells it from others with the same label
+	key?: string;
 	icon?: ComponentType<{ className?: string }>;
 	onSelect: () => void | Promise<void>;
 	// The action a click on the element itself would take, in bold
@@ -30,7 +32,12 @@ interface MenuItem {
 	hint?: string;
 }
 
-type MenuEntry = MenuItem | "separator";
+// Names the items after it
+interface MenuHeading {
+	heading: string;
+}
+
+type MenuEntry = MenuItem | MenuHeading | "separator";
 
 // What a menu was opened for, and where
 interface OpenMenu {
@@ -197,9 +204,16 @@ const ContextMenuProvider = ({ children }: { children: ReactNode }) => {
 								key={`separator-${index}`}
 								className="mx-1 my-1 h-px border-0 bg-line-field"
 							/>
+						) : "heading" in entry ? (
+							<span
+								key={`heading-${entry.heading}`}
+								className="truncate px-2 pt-1.5 pb-1 text-xs text-fg-subtle"
+							>
+								{entry.heading}
+							</span>
 						) : (
 							<button
-								key={entry.label}
+								key={entry.key ?? entry.label}
 								type="button"
 								role="menuitem"
 								disabled={entry.disabled}

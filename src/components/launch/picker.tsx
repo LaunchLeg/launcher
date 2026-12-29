@@ -6,8 +6,7 @@ import { settingsCard } from "#components/ui/settings.js";
 import { INSTALL_DIR, parseEnv } from "#lib/launch/env.js";
 import {
 	joinArgs,
-	presetGroupsFor,
-	presetsFor,
+	presetSections,
 	registryArgs,
 	togglePreset,
 } from "#lib/launch/options.js";
@@ -60,9 +59,6 @@ const PresetPicker = ({
 	disabled,
 }: PresetPickerProps) => {
 	const t = useTranslations();
-	const offered = presetsFor(app, os);
-	const groups = presetGroupsFor(app);
-	const known = new Set(groups.map((group) => group.id));
 	const isOn = (id: string) => picked.includes(id);
 	const set = (id: string, on: boolean) =>
 		onChange(togglePreset(app, os, picked, id, on));
@@ -106,22 +102,15 @@ const PresetPicker = ({
 		);
 	};
 
-	const sections = [
-		...groups.map((group) => ({
-			key: group.id,
-			title: group.name,
-			description: group.description,
-			group,
-			presets: offered.filter((p) => p.group === group.id),
-		})),
-		{
-			key: "",
-			title: groups.length ? t("launch.presets.other") : undefined,
-			description: undefined,
-			group: undefined,
-			presets: offered.filter((p) => !p.group || !known.has(p.group)),
-		},
-	].filter((section) => section.presets.length);
+	const sections = presetSections(app, os).map(({ group, presets }) => ({
+		key: group?.id ?? "",
+		title:
+			group?.name ??
+			(app.presetGroups?.length ? t("launch.presets.other") : undefined),
+		description: group?.description,
+		group,
+		presets,
+	}));
 	// Nothing to pick: no empty box adding a gap above the buttons
 	if (!sections.length && !userPresets.length) return null;
 

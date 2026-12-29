@@ -736,3 +736,41 @@ test("a missing required mod installs at the version picked for it", async () =>
 	});
 	expect(app.errors()).toEqual([]);
 });
+
+test("picks startup presets by the Launch button", async () => {
+	const [game] = registry.apps;
+	const app = await show("test.game/one", {
+		registry: {
+			...registry,
+			apps: [
+				{
+					...game,
+					presetGroups: [{ id: "display", name: "Display", exclusive: true }],
+					presets: [
+						{ id: "full", name: "Full", args: "-full", group: "display" },
+						{ id: "win", name: "Windowed", args: "-win", group: "display" },
+						{ id: "log", name: "Logging", args: "-log", default: true },
+					],
+				},
+			],
+		},
+		files: saved("test.game", "one", "Game.exe"),
+	});
+	const { user, screen } = app;
+	const pick = async (button: RegExp, item: string | RegExp) => {
+		await app.press(button);
+		const menu = within(await screen.findByRole("menu"));
+		expect(menu.getByText("Display")).toBeTruthy();
+		await user.click(menu.getByRole("menuitem", { name: item }));
+	};
+	// The default is in use until another pick
+	await pick(/^Starts with Logging:/, "Full");
+	await pick(/^Starts with Full, Logging:/, "Windowed");
+	await app.button(/^Starts with Windowed, Logging:/);
+	expect(app.entry()).toMatchObject({ launchPresets: ["log", "win"] });
+	await pick(/^Starts with Windowed, Logging:/, /^Logging/);
+	await pick(/^Starts with Windowed:/, "None");
+	await app.button("Pick startup presets");
+	expect(app.entry()).toMatchObject({ launchPresets: [] });
+	expect(app.errors()).toEqual([]);
+});
