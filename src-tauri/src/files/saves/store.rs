@@ -156,7 +156,7 @@ pub struct Backup {
     /// When its newest file was changed, in milliseconds since 1970
     pub saved: Option<u64>,
     #[serde(skip)]
-    digest: String,
+    pub(super) digest: String,
 }
 
 fn millis(time: SystemTime) -> Option<u64> {
@@ -165,7 +165,7 @@ fn millis(time: SystemTime) -> Option<u64> {
 }
 
 /// "2026-12-21 10-15-30" (UTC), for a backup's file name
-fn date_name(millis: u64) -> String {
+pub(super) fn date_name(millis: u64) -> String {
     let seconds = millis / 1000;
     let (days, rest) = ((seconds / 86_400) as i64, seconds % 86_400);
     // Days to a date, by Howard Hinnant's civil_from_days
@@ -228,6 +228,27 @@ fn hex(hash: Sha256) -> String {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect()
+}
+
+/// Whether saves last changed at `saved`, with that digest, are newer than
+/// `files` and not the same
+pub(super) fn is_newer(
+    files: &[SaveFile],
+    saved: Option<u64>,
+    digest: &str,
+) -> Result<bool, CommandError> {
+    let here = files
+        .iter()
+        .filter_map(|file| file.modified.and_then(millis))
+        .max();
+    if saved.unwrap_or_default() <= here.map_or(0, |at| at + NEWER) {
+        return Ok(false);
+    }
+    let mut hash = Sha256::new();
+    for file in files {
+        digest_file(file, &mut hash, &mut io::sink())?;
+    }
+    Ok(hex(hash) != digest)
 }
 
 /// Writes `files` to a zip at `path`, and what it holds
@@ -315,8 +336,8 @@ impl Drop for StagingDir {
 
 /// A game's backups
 pub struct Store {
-    dir: PathBuf,
-    computer: Option<Computer>,
+    pub(super) dir: PathBuf,
+    pub(super) computer: Option<Computer>,
 }
 
 impl Store {
@@ -447,10 +468,6 @@ impl Store {
         if self.computer.is_none() {
             return Ok(None);
         }
-        let here = files
-            .iter()
-            .filter_map(|file| file.modified.and_then(millis))
-            .max();
         let Some(newest) = self
             .list()
             .into_iter()
@@ -459,14 +476,27 @@ impl Store {
         else {
             return Ok(None);
         };
-        if newest.saved.unwrap_or_default() <= here.map_or(0, |at| at + NEWER) {
-            return Ok(None);
+        Ok(is_newer(files, newest.saved, &newest.digest)?.then_some(newest))
+    }
+
+    /// Takes in a backup that came as the file `temp`, in this folder. What
+    /// is in it was made elsewhere, as in a synced folder: restoring checks it.
+    pub fn receive(&self, temp: &Path, name: &str, locked: bool) -> Result<Backup, CommandError> {
+        let file = {
+            let _turn = TURN.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+            let damaged = || CommandError::new(DAMAGED).with("file", name);
+            let (_, details) = open_zip(temp).ok_or_else(damaged)?;
+            let (file, path) = free_name(&self.dir, &date_name(details.created));
+            fs::rename(temp, &path).map_err(|err| failed(&path, &err))?;
+            file
+        };
+        if locked || !name.trim().is_empty() {
+            self.label(&file, name, locked)?;
         }
-        let mut hash = Sha256::new();
-        for file in files {
-            digest_file(file, &mut hash, &mut io::sink())?;
-        }
-        Ok((hex(hash) != newest.digest).then_some(newest))
+        self.list()
+            .into_iter()
+            .find(|backup| backup.file == file)
+            .ok_or_else(|| CommandError::new(DAMAGED).with("file", file))
     }
 
     fn path_of(&self, file: &str) -> Result<PathBuf, CommandError> {

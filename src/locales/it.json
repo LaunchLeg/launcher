@@ -333,6 +333,64 @@
     "check_launcher_update": {
       "failed": "Impossibile verificare la presenza di aggiornamenti del launcher."
     },
+    "cloud": {
+      "backup_gone": "Questo backup non è più sul server.",
+      "backup_too_large": "Il backup è troppo grande per questo server.",
+      "bad_address": "Questo non è l'indirizzo di un server. Ha la forma https://cloud.example.com.",
+      "code_invalid": "Il codice è errato, già usato o vecchio di oltre 5 minuti. Scegli Connetti per averne un altro.",
+      "damaged": "Non è stato possibile trasferire il backup per intero. Riprova.",
+      "data_changed": "Gli altri tuoi computer stanno modificando i dati. Verranno sincronizzati più tardi.",
+      "failed": "Qualcosa è andato storto con il cloud.",
+      "insecure_address": "Il server deve usare https://, così nessuno può leggere i tuoi dati lungo il percorso. http:// funziona solo per un server su questo computer.",
+      "keychain_locked": "La connessione al cloud è nel portachiavi di sistema, che non è stato possibile aprire. Sbloccalo e riprova.",
+      "newer_not_fetched": "Un altro computer ha lasciato salvataggi più recenti nel cloud, ma non è stato possibile scaricarli. Il gioco si avvia con quelli presenti qui.",
+      "no_browser": "Non è stato possibile aprire il browser.",
+      "not_cloud": "A quell'indirizzo non c'è un server cloud per questo launcher.",
+      "not_connected": "Nessun server cloud connesso.",
+      "not_saved": "Non è stato possibile salvare o rimuovere la connessione al cloud su questo computer.",
+      "not_waiting": "Il launcher non è in attesa di questa connessione. Scegli Connetti nelle impostazioni e ricomincia.",
+      "other_address": "Il server indica un indirizzo diverso da quello a cui sei connesso. Chi lo gestisce deve impostare PUBLIC_URL.",
+      "other_version": "Le versioni del server e di questo launcher non sono compatibili. Aggiorna entrambi.",
+      "quota_full": "Sul server non c'è più spazio per i tuoi salvataggi. Elimina i vecchi backup dal suo pannello.",
+      "refused": "Il server cloud ha rifiutato: {code}",
+      "registry_known": "Un registro con lo stesso id è già presente.",
+      "scope_missing": "Questo launcher non è autorizzato a farlo sul server. Disconnettiti e connettiti di nuovo.",
+      "signed_out": "Il server non riconosce più questo launcher. Connettiti di nuovo.",
+      "unreachable": "Il server cloud non è raggiungibile. Controlla l'indirizzo e la connessione."
+    },
+    "cloud_backups": {
+      "failed": "Non è stato possibile elencare i backup nel cloud."
+    },
+    "cloud_connect": {
+      "failed": "Non è stato possibile avviare la connessione al cloud."
+    },
+    "cloud_data": {
+      "failed": "Non è stato possibile leggere i tuoi dati dal cloud."
+    },
+    "cloud_disconnect": {
+      "failed": "Non è stato possibile disconnettere il cloud."
+    },
+    "cloud_fetch_backup": {
+      "failed": "Non è stato possibile scaricare il backup dal cloud."
+    },
+    "cloud_fetch_newer": {
+      "failed": "Il launcher non ha potuto cercare salvataggi più recenti nel cloud."
+    },
+    "cloud_finish": {
+      "failed": "Non è stato possibile completare la connessione al cloud."
+    },
+    "cloud_panel": {
+      "failed": "Non è stato possibile aprire il pannello del server."
+    },
+    "cloud_save_data": {
+      "failed": "Non è stato possibile salvare i tuoi dati nel cloud."
+    },
+    "cloud_status": {
+      "failed": "Non è stato possibile controllare il cloud."
+    },
+    "cloud_upload_backups": {
+      "failed": "Non è stato possibile inviare i backup al cloud."
+    },
     "compat_check_prefix": {
       "failed": "Impossibile controllare la cartella del prefisso."
     },

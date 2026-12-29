@@ -1,3 +1,4 @@
+mod cloud;
 mod download;
 mod error;
 mod files;
@@ -126,6 +127,18 @@ pub fn run() {
             registry::assets::sync_assets,
             registry::fetch::fetch_registry,
             registry::local::allow_registry_file,
+            // Cloud
+            cloud::cloud_connect,
+            cloud::cloud_finish,
+            cloud::cloud_status,
+            cloud::cloud_disconnect,
+            cloud::cloud_panel,
+            cloud::cloud_data,
+            cloud::cloud_save_data,
+            cloud::cloud_upload_backups,
+            cloud::cloud_fetch_newer,
+            cloud::cloud_backups,
+            cloud::cloud_fetch_backup,
             // Patches
             patches::patch_file,
             patches::config::patch_config,

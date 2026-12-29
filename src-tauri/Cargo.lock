@@ -3371,6 +3371,7 @@ dependencies = [
  "fix-path-env",
  "flate2",
  "fs4",
+ "getrandom 0.4.4",
  "keyring-core",
  "libloading 0.7.4",
  "librqbit",

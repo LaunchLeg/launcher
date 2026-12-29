@@ -333,6 +333,64 @@
     "check_launcher_update": {
       "failed": "Failed to check for launcher updates."
     },
+    "cloud": {
+      "backup_gone": "This backup is no longer on the server.",
+      "backup_too_large": "The backup is too large for this server.",
+      "bad_address": "This isn't a server's address. It looks like https://cloud.example.com.",
+      "code_invalid": "The code is wrong, was used already or is over 5 minutes old. Choose Connect to get another.",
+      "damaged": "The backup couldn't be moved whole. Try again.",
+      "data_changed": "Your other computers keep changing the data. It will sync later.",
+      "failed": "Something went wrong with the cloud.",
+      "insecure_address": "The server has to use https://, so nobody on the way can read your data. http:// only works for a server on this computer.",
+      "keychain_locked": "The connection to the cloud is in your system's keychain, which couldn't be opened. Unlock it and try again.",
+      "newer_not_fetched": "Another computer left newer saves in the cloud, but they couldn't be downloaded. The game starts with the saves here.",
+      "no_browser": "Your browser couldn't be opened.",
+      "not_cloud": "There is no cloud server for this launcher at that address.",
+      "not_connected": "No cloud server is connected.",
+      "not_saved": "The connection to the cloud couldn't be saved or removed on this computer.",
+      "not_waiting": "The launcher isn't waiting for this connection. Choose Connect in its settings and start over.",
+      "other_address": "The server says its address is another one than you connected to. Whoever runs it has to set its PUBLIC_URL.",
+      "other_version": "The server and this launcher are of versions that don't work together. Update both.",
+      "quota_full": "There is no room left for your saves on the server. Delete old backups in its panel.",
+      "refused": "The cloud server refused: {code}",
+      "registry_known": "A registry with the same id is already here.",
+      "scope_missing": "This launcher isn't allowed to do that on the server. Disconnect and connect again.",
+      "signed_out": "The server no longer knows this launcher. Connect again.",
+      "unreachable": "The cloud server can't be reached. Check the address and your connection."
+    },
+    "cloud_backups": {
+      "failed": "The backups in the cloud couldn't be listed."
+    },
+    "cloud_connect": {
+      "failed": "The connection to the cloud couldn't be started."
+    },
+    "cloud_data": {
+      "failed": "Your data couldn't be read from the cloud."
+    },
+    "cloud_disconnect": {
+      "failed": "The cloud couldn't be disconnected."
+    },
+    "cloud_fetch_backup": {
+      "failed": "The backup couldn't be downloaded from the cloud."
+    },
+    "cloud_fetch_newer": {
+      "failed": "The launcher couldn't check the cloud for newer saves."
+    },
+    "cloud_finish": {
+      "failed": "The connection to the cloud couldn't be finished."
+    },
+    "cloud_panel": {
+      "failed": "The server's panel couldn't be opened."
+    },
+    "cloud_save_data": {
+      "failed": "Your data couldn't be saved in the cloud."
+    },
+    "cloud_status": {
+      "failed": "The cloud couldn't be checked."
+    },
+    "cloud_upload_backups": {
+      "failed": "The backups couldn't be sent to the cloud."
+    },
     "compat_check_prefix": {
       "failed": "Couldn't check the prefix folder."
     },

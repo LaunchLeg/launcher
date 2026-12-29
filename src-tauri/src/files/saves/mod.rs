@@ -9,6 +9,7 @@
 mod computer;
 mod guess;
 mod places;
+pub(crate) mod remote;
 mod store;
 
 use std::path::{Path, PathBuf};
@@ -233,16 +234,17 @@ pub async fn guess_saves(
 }
 
 /// The newest backup another computer made, when it has newer saves than
-/// there are here. Only a folder the player picked can be shared.
+/// there are here. Only a folder the player picked can be shared, and only a
+/// connected cloud brings another's to the launcher's own.
 #[tauri::command]
 pub async fn newer_save_backup(
     app: tauri::AppHandle,
     request: SavesRequest,
 ) -> Result<Option<Backup>, CommandError> {
-    if picked_folder(&app).is_none() {
-        return Ok(None);
-    }
     blocking(move || {
+        if picked_folder(&app).is_none() && !crate::cloud::is_connected() {
+            return Ok(None);
+        }
         let files = request.places(&app)?.scan(&request.rules())?;
         store(&app, &request.app_id)?.newer_elsewhere(&files, &request.instance_id)
     })

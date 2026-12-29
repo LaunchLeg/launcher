@@ -60,6 +60,18 @@ const COMMANDS = [
 	"sync_assets",
 	"fetch_registry",
 	"allow_registry_file",
+	// Cloud
+	"cloud_connect",
+	"cloud_finish",
+	"cloud_status",
+	"cloud_disconnect",
+	"cloud_panel",
+	"cloud_data",
+	"cloud_save_data",
+	"cloud_upload_backups",
+	"cloud_fetch_newer",
+	"cloud_backups",
+	"cloud_fetch_backup",
 	// Patches
 	"patch_file",
 	"patch_config",

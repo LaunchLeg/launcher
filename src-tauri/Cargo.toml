@@ -29,8 +29,8 @@ steamroom = { version = "0.4.0", features = ["serde"], git = "https://github.com
 steamroom-client = { version = "0.4.0", features = ["serde"], git = "https://github.com/landaire/steamroom.git", rev = "21ba4f8b2117bd72f85b0f3ecde8825a8ca8f128" }
 # The versions steamroom uses, for a chunk fetcher with timeouts (providers/steam/fetcher.rs)
 # cookies: the session a download site grants once its check is passed
-# (providers/page/challenge.rs)
-reqwest = { version = "0.13", default-features = false, features = ["cookies", "http2", "system-proxy", "rustls-no-provider"] }
+# (providers/page/challenge.rs). stream: sending save backups (cloud/)
+reqwest = { version = "0.13", default-features = false, features = ["cookies", "http2", "system-proxy", "rustls-no-provider", "stream"] }
 bytes = "1"
 # Encodes the Steam service request for CDN servers (providers/steam/servers.rs); the
 # version steamroom uses
@@ -76,6 +76,8 @@ fix-path-env = { git = "https://github.com/tauri-apps/fix-path-env-rs", version 
 dotscope = { git = "https://github.com/BinFlip/dotscope", rev = "3028b1ab92ec1b0ad15f046b3b70d5ee82336a00", default-features = false }
 tauri-plugin-process = "2"
 base64 = "0.22.1"
+# Secrets nobody can guess, for connecting to a cloud (cloud/connect.rs)
+getrandom = "0.4"
 # Base folders for moving the app's old folders (system/app_dirs.rs), before Tauri
 # can resolve paths
 dirs = "7"

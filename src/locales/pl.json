@@ -333,6 +333,64 @@
     "check_launcher_update": {
       "failed": "Nie udało się sprawdzić aktualizacji launchera."
     },
+    "cloud": {
+      "backup_gone": "Tej kopii nie ma już na serwerze.",
+      "backup_too_large": "Kopia jest za duża dla tego serwera.",
+      "bad_address": "To nie jest adres serwera. Wygląda on tak: https://cloud.example.com.",
+      "code_invalid": "Kod jest błędny, zużyty albo ma ponad 5 minut. Wybierz Połącz, aby dostać nowy.",
+      "damaged": "Nie udało się przenieść całej kopii. Spróbuj ponownie.",
+      "data_changed": "Inne komputery właśnie zmieniają dane. Zsynchronizują się później.",
+      "failed": "Coś poszło nie tak z chmurą.",
+      "insecure_address": "Serwer musi używać https://, żeby nikt po drodze nie odczytał Twoich danych. http:// działa tylko dla serwera na tym komputerze.",
+      "keychain_locked": "Połączenie z chmurą jest w pęku kluczy systemu, którego nie udało się otworzyć. Odblokuj go i spróbuj ponownie.",
+      "newer_not_fetched": "W chmurze są nowsze zapisy z innego komputera, ale nie udało się ich pobrać. Gra ruszy z zapisami stąd.",
+      "no_browser": "Nie udało się otworzyć przeglądarki.",
+      "not_cloud": "Pod tym adresem nie ma serwera chmury dla tego launchera.",
+      "not_connected": "Żaden serwer chmury nie jest połączony.",
+      "not_saved": "Nie udało się zapisać lub usunąć połączenia z chmurą na tym komputerze.",
+      "not_waiting": "Launcher nie czeka na to połączenie. Wybierz Połącz w ustawieniach i zacznij od nowa.",
+      "other_address": "Serwer podaje inny adres niż ten, z którym się łączysz. Osoba, która go prowadzi, musi ustawić PUBLIC_URL.",
+      "other_version": "Wersje serwera i launchera nie pasują do siebie. Zaktualizuj oba.",
+      "quota_full": "Na serwerze skończyło się miejsce na Twoje zapisy. Usuń stare kopie w jego panelu.",
+      "refused": "Serwer chmury odmówił: {code}",
+      "registry_known": "Rejestr z tym samym identyfikatorem już tu jest.",
+      "scope_missing": "Ten launcher nie ma na to zgody na serwerze. Rozłącz się i połącz ponownie.",
+      "signed_out": "Serwer nie rozpoznaje już tego launchera. Połącz się ponownie.",
+      "unreachable": "Nie można połączyć się z serwerem chmury. Sprawdź adres i połączenie."
+    },
+    "cloud_backups": {
+      "failed": "Nie udało się wyświetlić kopii z chmury."
+    },
+    "cloud_connect": {
+      "failed": "Nie udało się rozpocząć łączenia z chmurą."
+    },
+    "cloud_data": {
+      "failed": "Nie udało się odczytać danych z chmury."
+    },
+    "cloud_disconnect": {
+      "failed": "Nie udało się rozłączyć chmury."
+    },
+    "cloud_fetch_backup": {
+      "failed": "Nie udało się pobrać kopii z chmury."
+    },
+    "cloud_fetch_newer": {
+      "failed": "Nie udało się sprawdzić, czy w chmurze są nowsze zapisy."
+    },
+    "cloud_finish": {
+      "failed": "Nie udało się dokończyć łączenia z chmurą."
+    },
+    "cloud_panel": {
+      "failed": "Nie udało się otworzyć panelu serwera."
+    },
+    "cloud_save_data": {
+      "failed": "Nie udało się zapisać danych w chmurze."
+    },
+    "cloud_status": {
+      "failed": "Nie udało się sprawdzić chmury."
+    },
+    "cloud_upload_backups": {
+      "failed": "Nie udało się wysłać kopii do chmury."
+    },
     "compat_check_prefix": {
       "failed": "Nie udało się sprawdzić folderu prefiksu."
     },
