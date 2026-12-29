@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { useDownload } from "#components/providers/download.js";
 import { TextInput } from "#components/ui/field.js";
@@ -42,12 +42,19 @@ const DownloadHoursSection = () => {
 		limit: string;
 	}>();
 
+	// What is saved, for a field that is empty while it is being typed
+	const savedHours = useRef<DownloadHoursPreferences>(undefined);
+	const savedLimit = useRef<number>(undefined);
+
 	useEffect(() => {
 		getContinueDownloads()
 			.then(setResume)
 			.catch(() => {});
 		getDownloadHours()
-			.then(setShown)
+			.then((saved) => {
+				savedHours.current = saved;
+				setShown(saved);
+			})
 			.catch(() => {});
 		getGameUpdates()
 			.then(setUpdates)
@@ -56,7 +63,10 @@ const DownloadHoursSection = () => {
 			.then(setAwake)
 			.catch(() => {});
 		getWhilePlaying()
-			.then(({ action, limit }) => setPlaying({ action, limit: `${limit}` }))
+			.then(({ action, limit }) => {
+				savedLimit.current = limit;
+				setPlaying({ action, limit: `${limit}` });
+			})
 			.catch(() => {});
 	}, []);
 
@@ -70,9 +80,14 @@ const DownloadHoursSection = () => {
 	const changeHours = (change: Partial<DownloadHoursPreferences>) => {
 		if (!hours) return;
 		const next = { ...hours, ...change };
+		// The switch hides the fields: one left empty gets its saved time back
+		if (change.enabled !== undefined && savedHours.current)
+			for (const end of ["from", "to"] as const)
+				if (!isTime(next[end])) next[end] = savedHours.current[end];
 		setShown(next);
 		// A time field is empty while it is being typed
 		if (!isTime(next.from) || !isTime(next.to)) return;
+		savedHours.current = next;
 		setHours(next.enabled ? next : undefined);
 		setDownloadHours(next).catch((err) => showError(err));
 	};
@@ -94,10 +109,18 @@ const DownloadHoursSection = () => {
 	const changePlaying = (change: Partial<NonNullable<typeof playing>>) => {
 		if (!playing) return;
 		const next = { ...playing, ...change };
+		// The limit's field may go away: one left unfinished gets its saved one back
+		if (
+			change.action &&
+			!isSpeedLimit(Number(next.limit)) &&
+			savedLimit.current !== undefined
+		)
+			next.limit = `${savedLimit.current}`;
 		setPlaying(next);
 		const limit = Number(next.limit);
 		// Not while it is being typed
 		if (!isSpeedLimit(limit)) return;
+		savedLimit.current = limit;
 		setWhilePlaying({ action: next.action, limit }).catch((err) =>
 			showError(err),
 		);
