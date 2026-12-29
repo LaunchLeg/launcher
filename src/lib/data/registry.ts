@@ -224,19 +224,20 @@ const rereadRegistry = async (
  * rest (an uninstalled game's), see registryAssets.ts and
  * src-tauri/src/registry/assets.rs. Returns the kept files' addresses; an
  * image that couldn't be fetched, with no copy kept before, has none and
- * loads from its server. With `revalidate` the servers are asked whether the
- * images changed; a changed one gets a new file name, so the webview doesn't
- * show its cached copy.
+ * loads from its server. `ask` says which images the servers are asked for:
+ * none, so it never waits on the network, those with no copy, or all, whether
+ * they changed. A changed one gets a new file name, so the webview doesn't show
+ * its cached copy.
  */
 const keepInstalledAssets = async (
 	registry: RegistryDetails,
 	installed: Installed,
-	revalidate: boolean,
+	ask: "nothing" | "missing" | "all",
 ): Promise<KeptAssets> => {
 	const paths = await invoke<KeptAssets>("sync_assets", {
 		registryId: registry.id,
 		wanted: wantedAssets(registry, installed),
-		revalidate,
+		ask,
 	});
 	return Object.fromEntries(
 		Object.entries(paths).map(([appId, files]) => [

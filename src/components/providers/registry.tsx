@@ -31,6 +31,7 @@ import BRAND from "#lib/core/brand.js";
 import { LauncherError, toLauncherError } from "#lib/core/errors.js";
 import { coverUrl } from "#lib/data/library.js";
 import {
+	allKept,
 	type KeptAssets,
 	registryWithKeptAssets,
 	wantedAssets,
@@ -213,34 +214,7 @@ export const RegistryProvider = ({ children }: { children: ReactNode }) => {
 	const assetsSync = useRef<Promise<void>>(Promise.resolve());
 
 	const syncAssets = useCallback(() => {
-		const sync = async () => {
-			const next: Record<string, KeptAssets> = {};
-			for (const registry of currentRegistries()) {
-				const plan = JSON.stringify(
-					wantedAssets(registry, installedRef.current),
-				);
-				const previous = keptRef.current[registry.id];
-				if (
-					previous &&
-					keptFor.current.get(registry.id) === plan &&
-					!revalidate.current.has(registry.id)
-				) {
-					next[registry.id] = previous;
-					continue;
-				}
-				const fresh = revalidate.current.delete(registry.id);
-				try {
-					next[registry.id] = await keepInstalledAssets(
-						registry,
-						installedRef.current,
-						fresh,
-					);
-					keptFor.current.set(registry.id, plan);
-				} catch (err) {
-					console.error(`Images of "${registry.id}" could not be kept:`, err);
-					if (previous) next[registry.id] = previous;
-				}
-			}
+		const show = (next: Record<string, KeptAssets>) => {
 			const before = keptRef.current;
 			const ids = Object.keys(next);
 			if (
@@ -250,6 +224,67 @@ export const RegistryProvider = ({ children }: { children: ReactNode }) => {
 				return;
 			keptRef.current = next;
 			setKept(next);
+		};
+		const keep = async (
+			registry: RegistryDetails,
+			...how: [typeof installed, "nothing" | "missing" | "all"]
+		) => {
+			const files = await keepInstalledAssets(registry, ...how);
+			// The same files as before are the same object: nothing to show again
+			const previous = keptRef.current[registry.id];
+			return JSON.stringify(files) === JSON.stringify(previous)
+				? previous
+				: files;
+		};
+		const failed = (id: string, err: unknown) =>
+			console.error(`Images of "${id}" could not be kept:`, err);
+		const sync = async () => {
+			const installed = installedRef.current;
+			const next: Record<string, KeptAssets> = {};
+			const toFetch: (() => Promise<void>)[] = [];
+			for (const registry of currentRegistries()) {
+				const { id } = registry;
+				const wanted = wantedAssets(registry, installed);
+				const plan = JSON.stringify(wanted);
+				const previous = keptRef.current[id];
+				if (previous) next[id] = previous;
+				if (
+					previous &&
+					keptFor.current.get(id) === plan &&
+					!revalidate.current.has(id)
+				)
+					continue;
+				const fresh = revalidate.current.delete(id);
+				try {
+					next[id] = await keep(registry, installed, "nothing");
+				} catch (err) {
+					failed(id, err);
+					continue;
+				}
+				if (!fresh && allKept(wanted, next[id])) {
+					keptFor.current.set(id, plan);
+					continue;
+				}
+				toFetch.push(async () => {
+					// Removed while another's images were fetched
+					if (!registriesRef.current.some((r) => r.id === id)) return;
+					try {
+						const files = await keep(
+							registry,
+							installed,
+							fresh ? "all" : "missing",
+						);
+						keptFor.current.set(id, plan);
+						show({ ...keptRef.current, [id]: files });
+					} catch (err) {
+						failed(id, err);
+					}
+				});
+			}
+			// What is there already first: a slow server holds up only the images
+			// that come from it and after it
+			show(next);
+			for (const fetchImages of toFetch) await fetchImages();
 		};
 		// One after another, each with the registries and library as they are
 		// when its turn comes

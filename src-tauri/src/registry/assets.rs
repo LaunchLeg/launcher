@@ -97,6 +97,18 @@ impl WantedAsset {
     }
 }
 
+/// Which images `sync_assets` asks the servers for
+#[derive(Deserialize, Debug, Clone, Copy, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum Ask {
+    /// None: only what is kept already
+    Nothing,
+    /// Those without a kept copy
+    Missing,
+    /// Those too whose kept copy may have changed
+    All,
+}
+
 /// A fresh copy of the image from the server
 struct Fetched {
     body: Vec<u8>,
@@ -384,9 +396,8 @@ fn prune(assets_dir: &Path, index: &Index) {
 
 /// Keeps the images in `wanted` for `registry_id` and drops every other one
 /// it kept (an uninstalled game's). Returns the kept files' paths by app id,
-/// then key. With `revalidate` the server is asked whether a kept copy is
-/// still current; without, a kept copy is used as it is, so starting the
-/// launcher never waits on the network. An image whose address isn't
+/// then key. `ask` says which images the servers are asked for; with
+/// `Ask::Nothing` it never waits on the network. An image whose address isn't
 /// https is not kept, and the others are. When an image can't be fetched the
 /// copy kept for its key is used, even one from an earlier address: a
 /// registry that moved an image to an address that doesn't answer still
@@ -398,7 +409,7 @@ pub async fn sync_assets(
     app: AppHandle,
     registry_id: String,
     wanted: Vec<WantedAsset>,
-    revalidate: bool,
+    ask: Ask,
 ) -> Result<HashMap<String, HashMap<String, String>>, String> {
     if !is_plain_name(&registry_id) {
         return Err(UNSAFE.into());
@@ -431,7 +442,7 @@ pub async fn sync_assets(
                 .or_default()
                 .insert(asset.key.clone(), kept.clone());
         }
-        if local.is_some() && !revalidate {
+        if ask == Ask::Nothing || (ask == Ask::Missing && local.is_some()) {
             continue;
         }
         let dir = assets_dir.join(&asset.app_id);

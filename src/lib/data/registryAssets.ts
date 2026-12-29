@@ -68,6 +68,10 @@ const wantedAssets = (
 		return wanted;
 	});
 
+/** Whether every image in `wanted` has a kept file. */
+const allKept = (wanted: WantedAsset[], kept: KeptAssets): boolean =>
+	wanted.every(({ appId, key }) => kept[appId]?.[key]);
+
 /** The app with the addresses of its kept images in place of theirs. */
 const withKeptAssets = (
 	app: AppDetails,
@@ -121,6 +125,7 @@ const registryWithKeptAssets = (
 		: registry;
 
 export {
+	allKept,
 	type Installed,
 	instanceAssetKey,
 	isRemoteUrl,

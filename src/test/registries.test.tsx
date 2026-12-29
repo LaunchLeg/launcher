@@ -225,3 +225,41 @@ test("author mode checks a registry file each time it is saved", async () => {
 	expect(await screen.findByText("Only the first 200 are listed")).toBeTruthy();
 	expect(screen.queryByText("Line 1 · apps[200].name")).toBeNull();
 });
+
+test("a server that hangs doesn't hold up the images kept already", async () => {
+	const pictured = (id: string, app: string) => {
+		const registry = hosted(id, app, app);
+		const logo = `https://${id}.example/logo.png`;
+		return {
+			...registry,
+			apps: [
+				{ ...registry.apps[0], assets: { logo, card: logo, background: logo } },
+			],
+		};
+	};
+	await renderApp("/library", {
+		registry: own,
+		files: {
+			[file("hangs")]: pictured("hangs", "alpha"),
+			[file("kept")]: pictured("kept", "beta"),
+			...installed("alpha", { registryId: "hangs" }),
+			...installed("beta", { registryId: "kept" }),
+		},
+		commands: {
+			fetch_registry: offline,
+			sync_assets: ({ registryId, ask }) => {
+				if (registryId === "kept")
+					return {
+						beta: { logo: "C:\\l.png", card: "C:\\c.png", background: "C:\\b" },
+					};
+				return ask === "nothing" ? {} : new Promise(() => {});
+			},
+		},
+	});
+	const shown = () =>
+		[...document.querySelectorAll("img")].map((image) => image.src);
+	await waitFor(() =>
+		expect(shown().some((src) => src.includes("asset.localhost"))).toBe(true),
+	);
+	expect(shown()).toContain("https://hangs.example/logo.png");
+});

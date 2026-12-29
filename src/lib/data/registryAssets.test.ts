@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	allKept,
 	instanceAssetKey,
 	registryWithKeptAssets,
 	wantedAssets,
@@ -81,6 +82,12 @@ describe("registry images", () => {
 		mixed.apps[1].assets.card = "http://cdn.example/b/card.png";
 		const wanted = wantedAssets(mixed, new Map([["game.b", new Set(["1"])]]));
 		expect(wanted.map(({ key }) => key)).toEqual(["logo", "background"]);
+		expect(allKept(wanted, { "game.b": { logo: "asset://logo" } })).toBe(false);
+		expect(
+			allKept(wanted, {
+				"game.b": { logo: "asset://logo", background: "asset://bg" },
+			}),
+		).toBe(true);
 	});
 
 	it("show from their kept files where there are some", () => {
