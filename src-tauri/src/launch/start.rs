@@ -164,6 +164,18 @@ fn program_in(dir: &str, executable: &str) -> Result<PathBuf, CommandError> {
 
 /// The variables a command line for cmd hands its arguments over in
 const CMD_ARG_VAR: &str = "__LAUNCHER_ARG_";
+/// The one with the whole line that starts a batch file
+const CMD_LINE_VAR: &str = "__LAUNCHER_LINE";
+
+fn cmd_exe() -> PathBuf {
+    windows_dir().join("System32").join("cmd.exe")
+}
+
+fn is_batch(program: &str) -> bool {
+    Path::new(program).extension().is_some_and(|extension| {
+        extension.eq_ignore_ascii_case("cmd") || extension.eq_ignore_ascii_case("bat")
+    })
+}
 
 /// One argument as a program's C runtime reads it back, in quotes
 pub(crate) fn quote_for_runtime(token: &str) -> String {
@@ -195,14 +207,22 @@ pub(crate) fn quote_for_runtime(token: &str) -> String {
 /// %variable%. cmd puts variables in once, so what is in one stays as it is
 /// (a file in "100% (a)\%TEMP%"). The variables are left in the game's
 /// environment.
+///
+/// `start` runs a batch file through a cmd of its own, which reads the
+/// file's path again without its quotes and may run another one (`a` for
+/// `a,b.cmd`). So it starts that cmd itself, with a line in a variable that
+/// this cmd puts in and only that one reads: `@%variable% <args>`. The `@`
+/// keeps it from taking off the quotes.
 fn cmd_start(program: &str, args: &[String]) -> (Vec<String>, BTreeMap<String, String>) {
     let mut env = BTreeMap::new();
-    let mut words: Vec<String> = ["/c", "start", ""].map(String::from).into();
+    let mut words = Vec::new();
     for (index, token) in std::iter::once(program)
         .chain(args.iter().map(String::as_str))
         .enumerate()
     {
-        let changed = |c: char| c.is_whitespace() || "\"&|<>^%()!".contains(c);
+        // A name ends at these, an argument doesn't
+        let ends = |c: char| index == 0 && ",;=".contains(c);
+        let changed = |c: char| c.is_whitespace() || "\"&|<>^%()!".contains(c) || ends(c);
         if !token.is_empty() && !token.contains(changed) {
             words.push(token.to_string());
             continue;
@@ -211,7 +231,19 @@ fn cmd_start(program: &str, args: &[String]) -> (Vec<String>, BTreeMap<String, S
         words.push(format!("%{name}%"));
         env.insert(name, quote_for_runtime(token));
     }
-    (words, env)
+    let mut start: Vec<String> = ["/c", "start", ""].map(String::from).into();
+    if is_batch(program) {
+        env.insert(CMD_LINE_VAR.into(), format!("@{}", words.join(" ")));
+        start.extend([
+            cmd_exe().to_string_lossy().into_owned(),
+            "/d".into(),
+            "/c".into(),
+            format!("%{CMD_LINE_VAR}%"),
+        ]);
+    } else {
+        start.extend(words);
+    }
+    (start, env)
 }
 
 /// Arguments for `sh` that run a command from `compat`: `exec "$0" "$@"`
@@ -364,7 +396,7 @@ fn prepare_game(app: &tauri::AppHandle, request: StartRequest) -> Result<Launch,
         }
         let program = program.to_string_lossy().into_owned();
         let (words, arg_env) = cmd_start(&program, &args);
-        let mut command = Command::new(windows_dir().join("System32").join("cmd.exe"));
+        let mut command = Command::new(cmd_exe());
         command
             .args(words)
             .envs(&env)
@@ -879,6 +911,71 @@ mod tests {
         assert_eq!(value(5), "\"C:\\dir with space\\\\\"");
         assert_eq!(value(6), "\"a\\\\\"\"b\"");
         assert_eq!(value(7), "\"x|y>z^\"");
+    }
+
+    #[test]
+    fn hands_cmd_a_name_that_would_end_early_in_a_variable() {
+        let (args, env) = cmd_start("C:\\a,b;c=d\\game.exe", &words(&["-x=1,2"]));
+        assert_eq!(args[3..], words(&["%__LAUNCHER_ARG_0%", "-x=1,2"]));
+        assert_eq!(env["__LAUNCHER_ARG_0"], "\"C:\\a,b;c=d\\game.exe\"");
+    }
+
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn starts_the_batch_file_named_and_no_other() {
+        let base = scratch("start-batch");
+        // What cmd would run in place of the ones below
+        for decoy in ["in", "in a"] {
+            fs::write(
+                base.join(format!("{decoy}.cmd")),
+                "@echo wrong> ran.txt\r\n@exit",
+            )
+            .unwrap();
+        }
+        for name in [
+            "a,b",
+            "a;b",
+            "a=b",
+            "a&b",
+            "a b",
+            "a (b)",
+            "100% %TEMP%",
+            "a^b!",
+            "plain",
+        ] {
+            let dir = base.join(format!("in {name}"));
+            fs::create_dir(&dir).unwrap();
+            let program = dir.join(format!("{name}.CMD"));
+            // Written whole before it has its name
+            let script = "@echo [%1] [%2] [%3]> part.txt\r\n@ren part.txt ran.txt\r\n";
+            fs::write(&program, script).unwrap();
+            let (args, env) = cmd_start(
+                program.to_str().unwrap(),
+                &words(&["-novid", "x & y %TEMP%", "last"]),
+            );
+            let status = Command::new(cmd_exe())
+                .args(args)
+                .envs(env)
+                .current_dir(&dir)
+                .creation_flags(0x0800_0000)
+                .status()
+                .await
+                .unwrap();
+            assert!(status.success(), "{name}");
+            let ran = dir.join("ran.txt");
+            for _ in 0..100 {
+                if ran.exists() {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+            assert_eq!(
+                fs::read_to_string(&ran).unwrap_or_default().trim(),
+                "[-novid] [\"x & y %TEMP%\"] [last]",
+                "{name}"
+            );
+        }
+        let _ = fs::remove_dir_all(base);
     }
 
     #[test]
