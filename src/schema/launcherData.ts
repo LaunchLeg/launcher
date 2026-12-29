@@ -6,7 +6,8 @@ import { hasControls, modProfileSchema } from "#schema/modProfile.js";
 /*
  * What the launcher knows of the player, in a file to take to another
  * computer: see lib/data/transfer. A file is untrusted, so it holds nothing
- * that acts by itself: no launch arguments, variables, scripts or paths.
+ * that acts by itself: no scripts or paths. The player's presets do carry
+ * launch arguments and variables, which count only once one is picked.
  */
 
 const DATA_FORMAT = "launcher-data";
