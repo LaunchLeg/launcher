@@ -6,6 +6,9 @@ can do now, not how it was done.
 
 ## 1.1.0
 
+A bigger library, a full screen view for the couch, and downloads that say what went
+wrong.
+
 - **Full screen:** a view with large covers for a controller, a keyboard or a mouse.
 - **Library:** select several games to update, move or uninstall them together. Give a
   game your own name, cover and note, and read the news of all your games in one list. Many
