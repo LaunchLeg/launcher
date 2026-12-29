@@ -1219,6 +1219,7 @@
       "save": "Zapisz",
       "title": "Dodaj grę z komputera"
     },
+    "platform_empty": "Nie ma tu gier na tę platformę",
     "play_time": "Czas gry: {time}",
     "played": "Grano {when}",
     "playing_now": "W grze",

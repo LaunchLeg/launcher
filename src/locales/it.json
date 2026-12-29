@@ -1219,6 +1219,7 @@
       "save": "Salva",
       "title": "Aggiungi un gioco dal computer"
     },
+    "platform_empty": "Qui non ci sono giochi per questa piattaforma",
     "play_time": "{time} di gioco",
     "played": "Avviato {when}",
     "playing_now": "In gioco",

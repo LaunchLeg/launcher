@@ -487,6 +487,18 @@ const Library = () => {
 						</Button>
 					)}
 				</EmptyState>
+			) : nothing &&
+				!searching &&
+				listedPlatform &&
+				inLibrary.some(inFilter) ? (
+				<EmptyState
+					icon={<RiGamepadLine />}
+					header={t("library.platform_empty")}
+				>
+					<Button onClick={() => narrow({ platform: "" })}>
+						{t("library.show_all")}
+					</Button>
+				</EmptyState>
 			) : nothing && !searching && shelf === UPDATES ? (
 				<EmptyState icon={<RiCheckLine />} header={t("library.updates_empty")}>
 					<Button onClick={() => narrow({ filter: "" })}>

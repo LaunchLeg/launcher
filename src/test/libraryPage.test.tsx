@@ -181,3 +181,31 @@ test("a few collections are buttons, more are a list to pick from", async () => 
 	expect(await screen.findByRole("dialog", { name: "Rename" })).toBeTruthy();
 	expect(screen.getByDisplayValue("Two")).toBeTruthy();
 });
+
+test("says a filter hides the games of another platform", async () => {
+	const { screen, user } = await renderApp("/library", {
+		registry: {
+			...games,
+			apps: games.apps.map((app) =>
+				app.id === "beta" ? { ...app, platform: "switch" } : app,
+			),
+		},
+		preferences: {
+			libraryFilter: "favourites",
+			libraryPlatform: "switch",
+			shelf: {
+				favourites: [{ key: "alpha", ids: ["alpha"] }],
+				collections: [],
+			},
+		},
+		files: {
+			...installed("alpha"),
+			...installed("beta"),
+		},
+	});
+	expect(
+		await screen.findByText("No games for this platform here"),
+	).toBeTruthy();
+	await user.click(screen.getByRole("button", { name: "Show all games" }));
+	expect((await screen.findAllByText("Alpha")).length).toBeGreaterThan(0);
+});

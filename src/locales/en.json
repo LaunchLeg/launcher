@@ -1219,6 +1219,7 @@
       "save": "Save",
       "title": "Add a game from this computer"
     },
+    "platform_empty": "No games for this platform here",
     "play_time": "{time} played",
     "played": "Played {when}",
     "playing_now": "Playing now",
