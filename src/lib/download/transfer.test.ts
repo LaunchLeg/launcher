@@ -26,6 +26,7 @@ const {
 	getSeedPreferences,
 	getSpeedLimits,
 	getTorrentPreferences,
+	saveTransferred,
 	setSeedPreferences,
 	setSpeedLimits,
 	setSteamSpeed,
@@ -149,6 +150,13 @@ describe("speed limits", () => {
 		await setSpeedLimits({ ...(await getSpeedLimits()), http: undefined });
 		expect(saved.has("downloadLimit")).toBe(false);
 		expect(await getSpeedLimits()).toEqual({ steam: 3, torrent: 3 });
+	});
+
+	it("that are imported win over the one earlier releases had", async () => {
+		saved.set("downloadLimit", 3);
+		await saveTransferred({ steamDownloadLimit: 8 });
+		expect(await getSpeedLimits()).toEqual({ steam: 8, torrent: 3, http: 3 });
+		expect(saved.has("downloadLimit")).toBe(false);
 	});
 
 	it("refuse a limit out of range, saving none", async () => {

@@ -734,6 +734,19 @@ const readTransferred = async (): Promise<TransferredSettings> => {
 
 /** Saves those it knows; a value that doesn't fit reads as the default. */
 const saveTransferred = async (settings: TransferredSettings) => {
+	const limits = (["steam", "torrent", "http"] as const).map(
+		(name) => LIMIT_KEYS[name],
+	);
+	// The one limit of earlier releases would win over those that come: it
+	// goes to the providers they leave out
+	if (limits.some((key) => Object.hasOwn(settings, key))) {
+		const shared = await preferenceStore.get<unknown>(SHARED_LIMIT_KEY);
+		if (isSpeedLimit(shared)) {
+			for (const key of limits)
+				if (!Object.hasOwn(settings, key)) await savePreference(key, shared);
+			await savePreference(SHARED_LIMIT_KEY, undefined);
+		}
+	}
 	for (const key of TRANSFERRED)
 		if (Object.hasOwn(settings, key)) await savePreference(key, settings[key]);
 };
