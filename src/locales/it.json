@@ -391,47 +391,47 @@
     },
     "download": {
       "actions_failed": "Non è stato possibile cercare le build di {repo}. Riprova più tardi: GitHub consente solo poche ricerche all'ora.",
-      "actions_no_file": "Le build più recenti di {repo} sul ramo {branch} non hanno nessun file corrispondente a {file}. Segnalalo agli autori del registro.",
-      "actions_not_found": "Non è stata trovata nessuna build riuscita di {repo} con {workflow} sul ramo {branch}. Segnalalo agli autori del registro se continua a succedere.",
+      "actions_no_file": "Le build più recenti di {repo} sul ramo {branch} non hanno nessun file corrispondente a {file}. Segnalalo {authors}.",
+      "actions_not_found": "Non è stata trovata nessuna build riuscita di {repo} con {workflow} sul ramo {branch}. Segnalalo {authors} se continua a succedere.",
       "actions_unavailable": "Non è stato possibile scaricare la build di {repo}: nightly.link, il servizio da cui proviene, non risponde. Controlla la connessione a Internet o riprova più tardi.",
       "build_job_failed": "Impossibile preparare il download.",
       "cancelled": "Il download è stato annullato.",
       "challenge": "Il sito del download ha chiesto di confermare che sei una persona e non ha accettato la verifica. Riprova più tardi.",
       "challenge_failed": "Non è stato possibile aprire la finestra di verifica.",
       "checksum_fetch_failed": "Non è stato possibile recuperare i checksum del registro. Riprova più tardi.",
-      "checksum_mismatch": "Il file scaricato non corrisponde al suo checksum. Riprova più tardi o segnalalo agli autori del registro se continua a succedere.",
+      "checksum_mismatch": "Il file scaricato non corrisponde al suo checksum. Riprova più tardi o segnalalo {authors} se continua a succedere.",
       "connection_lost": "La connessione si è interrotta durante il download. Controlla la connessione a Internet, poi riprova.",
       "create_install_dir_failed": "Impossibile creare la cartella di installazione.",
       "extract_failed": "Non è stato possibile estrarre l'archivio scaricato. Potrebbe essere danneggiato; prova a scaricarlo di nuovo.",
       "failed": "Il download non è riuscito.",
       "folder_busy": "La cartella di {game} è usata da un'altra operazione. Riprova quando sarà finita.",
-      "http_failed": "Il server non ha inviato il file. Riprova più tardi o segnalalo agli autori del registro se continua a succedere.",
-      "invalid_file_filter": "L'elenco dei file da scaricare contiene un'espressione regolare non valida. Segnalalo agli autori del registro.",
+      "http_failed": "Il server non ha inviato il file. Riprova più tardi o segnalalo {authors} se continua a succedere.",
+      "invalid_file_filter": "L'elenco dei file da scaricare contiene un'espressione regolare non valida. Segnalalo {authors}.",
       "manager_not_found": "Gestore dei download non trovato. Riavvia il launcher e segnala questo errore agli sviluppatori.",
-      "missing_part": "Manca una parte dell'archivio diviso, oppure non è al suo posto, quindi non è stato possibile estrarlo. Segnalalo agli autori del registro.",
-      "no_files_matched": "Nessuno dei file indicati per il download esiste nel depot di Steam o nel torrent. Segnalalo agli autori del registro.",
+      "missing_part": "Manca una parte dell'archivio diviso, oppure non è al suo posto, quindi non è stato possibile estrarlo. Segnalalo {authors}.",
+      "no_files_matched": "Nessuno dei file indicati per il download esiste nel depot di Steam o nel torrent. Segnalalo {authors}.",
       "no_space": "Non c'è abbastanza spazio libero sul disco. Liberane un po' e riprova.",
-      "not_a_file": "Il sito ha inviato una pagina web invece del file. Riprova o segnalalo agli autori del registro se continua a succedere.",
-      "not_split": "Il registro fornisce questo download in più parti, ma il file non è un archivio RAR o 7z diviso in parti. Segnalalo agli autori del registro.",
-      "password_required": "L'archivio scaricato è protetto da password, ma il registro non ne fornisce una. Segnalalo agli autori del registro.",
+      "not_a_file": "Il sito ha inviato una pagina web invece del file. Riprova o segnalalo {authors} se continua a succedere.",
+      "not_split": "Il registro fornisce questo download in più parti, ma il file non è un archivio RAR o 7z diviso in parti. Segnalalo {authors}.",
+      "password_required": "L'archivio scaricato è protetto da password, ma il registro non ne fornisce una. Segnalalo {authors}.",
       "queue_failed": "Impossibile aggiungere il download alla coda.",
-      "release_bad_source": "Il registro indica la release di {repo} in un modo che il launcher non sa leggere. Segnalalo agli autori del registro.",
+      "release_bad_source": "Il registro indica la release di {repo} in un modo che il launcher non sa leggere. Segnalalo {authors}.",
       "release_failed": "Non è stato possibile cercare la release di {repo}. Riprova più tardi: GitHub consente solo poche ricerche all'ora.",
-      "release_no_file": "La release {release} di {repo} non ha nessun file corrispondente a {file}. Segnalalo agli autori del registro.",
-      "release_not_found": "La release {release} di {repo} non è stata trovata. Segnalalo agli autori del registro se continua a succedere.",
+      "release_no_file": "La release {release} di {repo} non ha nessun file corrispondente a {file}. Segnalalo {authors}.",
+      "release_not_found": "La release {release} di {repo} non è stata trovata. Segnalalo {authors} se continua a succedere.",
       "request_failed": "Non è stato possibile leggere l'indirizzo del file da {url}. Riprova più tardi.",
-      "request_no_url": "La risposta di {url} non contiene l'indirizzo di un file in {key}. Segnalalo agli autori del registro.",
+      "request_no_url": "La risposta di {url} non contiene l'indirizzo di un file in {key}. Segnalalo {authors}.",
       "server_busy": "Il server non può inviare il file in questo momento. Riprova più tardi.",
       "torrent_busy": "Questo torrent è già in download per un'altra installazione. Attendi che quel download finisca, poi riprova.",
       "torrent_client_failed": "Non è stato possibile avviare il client torrent del launcher. Verifica che nessun firewall o antivirus blocchi il launcher, poi riprova.",
       "torrent_failed": "Il download del torrent non è riuscito. Verifica che ci sia spazio libero e che nulla stia usando i file del gioco, poi riprova.",
-      "torrent_invalid": "Questo download torrent non ha un link magnet valido né un indirizzo https:// di un file .torrent. Segnalalo agli autori del registro.",
+      "torrent_invalid": "Questo download torrent non ha un link magnet valido né un indirizzo https:// di un file .torrent. Segnalalo {authors}.",
       "torrent_metadata_failed": "Non è stato possibile ottenere l'elenco dei file del torrent. Forse al momento nessuno lo condivide; riprova più tardi.",
-      "unknown_archive": "Il file scaricato non è un archivio zip, RAR, 7z, .tar.gz o .tar.xz, quindi non è stato possibile estrarlo. Segnalalo agli autori del registro.",
+      "unknown_archive": "Il file scaricato non è un archivio zip, RAR, 7z, .tar.gz o .tar.xz, quindi non è stato possibile estrarlo. Segnalalo {authors}.",
       "unsafe_path": "Questo download ha provato a salvare un file fuori dalla cartella di installazione ed è stato bloccato.",
       "verify_failed": "Impossibile verificare i file del gioco.",
       "write_failed": "Impossibile salvare il file scaricato nella cartella di installazione. Controlla che ci sia spazio libero e che nessun programma stia usando il file.",
-      "wrong_password": "Non è stato possibile aprire l'archivio scaricato con la password fornita dal registro. Segnalalo agli autori del registro."
+      "wrong_password": "Non è stato possibile aprire l'archivio scaricato con la password fornita dal registro. Segnalalo {authors}."
     },
     "download_file": {
       "failed": "Non è stato possibile scaricare il file."
@@ -507,7 +507,7 @@
       "failed": "Impossibile tenere acceso il computer."
     },
     "keep_files": {
-      "invalid_pattern": "L'elenco dei file conservati dal giocatore contiene un'espressione regolare non valida. Segnalalo agli autori del registro."
+      "invalid_pattern": "L'elenco dei file conservati dal giocatore contiene un'espressione regolare non valida. Segnalalo {authors}."
     },
     "keep_local_mod": {
       "failed": "Impossibile aggiungere la tua mod. Controlla che i suoi file siano leggibili e riprova."
@@ -619,7 +619,7 @@
       "need_missing": "{name} richiede {needed}, che non si trova per questo gioco.",
       "no_files": "{name} non ha file da aggiungere.",
       "too_many": "Questa mod richiede troppe altre mod per aggiungerle insieme.",
-      "unsupported": "Né {site} né il registro indicano dove vanno le mod di questo gioco. Avvisa l'autore del registro."
+      "unsupported": "Né {site} né il registro indicano dove vanno le mod di questo gioco. Segnalalo {authors}."
     },
     "move": {
       "failed": "Impossibile spostare {game}: resta dov'era. Problema con {path}: {reason}",
@@ -650,35 +650,35 @@
       "corrupt_metadata_file": "Il file dei metadati del gioco è corrotto.",
       "create_failed": "Impossibile creare {file} nella cartella del gioco.",
       "diff_invalid": "Il file di patch per {file} è danneggiato. La verifica dei file del gioco può scaricarlo di nuovo.",
-      "diff_missing": "Il file di patch {diff} non è nella cartella di installazione. Segnalalo agli autori del registro.",
-      "diff_result": "La patch di {file} ha dato un risultato sbagliato, quindi il file è rimasto com'era. Segnalalo agli autori del registro.",
+      "diff_missing": "Il file di patch {diff} non è nella cartella di installazione. Segnalalo {authors}.",
+      "diff_result": "La patch di {file} ha dato un risultato sbagliato, quindi il file è rimasto com'era. Segnalalo {authors}.",
       "diff_source": "{file} non è la versione per cui è fatta la patch, quindi è rimasto com'era. Verifica i file del gioco e riprova.",
       "diff_too_large": "La patch renderebbe {file} troppo grande.",
-      "diff_unsupported": "Il file di patch per {file} non è in un formato che questo launcher legge (bsdiff). Segnalalo agli autori del registro.",
-      "edit_failed": "La patch non è riuscita a modificare {file} in modo sicuro, quindi il file è rimasto com'era. Segnalalo agli autori del registro.",
+      "diff_unsupported": "Il file di patch per {file} non è in un formato che questo launcher legge (bsdiff). Segnalalo {authors}.",
+      "edit_failed": "La patch non è riuscita a modificare {file} in modo sicuro, quindi il file è rimasto com'era. Segnalalo {authors}.",
       "failed": "Modifica dei file del gioco non riuscita.",
-      "file_missing": "Un file che il registro modifica non è nella cartella di installazione. Segnalalo agli autori del registro.",
+      "file_missing": "Un file che il registro modifica non è nella cartella di installazione. Segnalalo {authors}.",
       "files_failed": "La patch non è riuscita a copiare, spostare o eliminare {path}. Chiudi i programmi che lo usano, poi riprova.",
       "files_in_the_way": "La patch non può mettere {path} al suo posto: c'è già un file o una cartella con quel nome.",
-      "files_missing": "{path}, che la patch copia o sposta, non è nella cartella di installazione. Segnalalo agli autori del registro.",
-      "files_needs_folder": "La patch non indica una cartella per i file di {path}. Segnalalo agli autori del registro.",
-      "files_same_name": "La patch metterebbe due file in {path}: hanno lo stesso nome in cartelle diverse. Segnalalo agli autori del registro.",
+      "files_missing": "{path}, che la patch copia o sposta, non è nella cartella di installazione. Segnalalo {authors}.",
+      "files_needs_folder": "La patch non indica una cartella per i file di {path}. Segnalalo {authors}.",
+      "files_same_name": "La patch metterebbe due file in {path}: hanno lo stesso nome in cartelle diverse. Segnalalo {authors}.",
       "games_dir": "Questa patch scrive la cartella dei giochi, che ha solo uno strumento.",
       "invalid_regex": "La patch contiene un pattern non valido.",
       "not_text": "{file} non è un file di testo UTF-8, quindi la patch non può modificarlo.",
       "parse_assembly_failed": "Impossibile leggere l'assembly del gioco per applicare la patch.",
       "parse_failed": "La patch non riesce a leggere {file}: la riga {line} non è valida. Il file potrebbe essere danneggiato; la verifica dei file del gioco può ripristinarlo.",
       "patch_metadata_failed": "Impossibile applicare la patch ai metadati del gioco.",
-      "path_blocked": "La patch non riesce a raggiungere {path} in {file}: un elemento lungo il percorso non è un oggetto né un elenco. Segnalalo agli autori del registro.",
+      "path_blocked": "La patch non riesce a raggiungere {path} in {file}: un elemento lungo il percorso non è un oggetto né un elenco. Segnalalo {authors}.",
       "regex_build_failed": "Impossibile creare un'espressione regolare per l'applicazione della patch.",
       "replace_file_failed": "Impossibile sostituire il file del gioco.",
-      "reserved_path": "La patch indica {file}, che non può modificare. Segnalalo agli autori del registro.",
+      "reserved_path": "La patch indica {file}, che non può modificare. Segnalalo {authors}.",
       "save_assembly_failed": "Impossibile salvare l'assembly del gioco modificato.",
       "too_large": "{file} è troppo grande perché la patch possa modificarlo.",
       "undo_failed": "Impossibile riportare {file} com'era prima della patch. Chiudi il gioco e gli altri programmi che lo usano, poi riprova.",
       "unsupported": "Questo registro usa un'operazione di patch di tipo “{type}” che questo launcher non sa eseguire. Aggiorna il launcher per usarla.",
-      "unsupported_value": "La patch non può scrivere {path} in {file}: questo tipo di file non può contenere quel valore. Segnalalo agli autori del registro.",
-      "unsupported_yaml": "La patch non può modificare {file} sul posto: usa ancore, alias, tag, chiavi di unione o più documenti (riga {line}). Segnalalo agli autori del registro."
+      "unsupported_value": "La patch non può scrivere {path} in {file}: questo tipo di file non può contenere quel valore. Segnalalo {authors}.",
+      "unsupported_yaml": "La patch non può modificare {file} sul posto: usa ancore, alias, tag, chiavi di unione o più documenti (riga {line}). Segnalalo {authors}."
     },
     "patch_assembly": {
       "failed": "Impossibile applicare la patch all'assembly del gioco."
@@ -730,12 +730,12 @@
       "failed": "Impossibile controllare la dimensione del download."
     },
     "program": {
-      "bad_file": "{file} non è un file .exe, .bat o .cmd, quindi non può essere eseguito. Segnalalo agli autori del registro.",
+      "bad_file": "{file} non è un file .exe, .bat o .cmd, quindi non può essere eseguito. Segnalalo {authors}.",
       "changed": "{file} è cambiato dopo il tuo consenso, quindi non è stato eseguito. Riprova.",
-      "failed": "{file} è terminato con un errore o è stato chiuso prima della fine (codice di uscita {code}). Riprova e, se continua a succedere, segnalalo agli autori del registro.",
-      "missing": "{file}, che il registro esegue, non è nella cartella di installazione. Segnalalo agli autori del registro.",
+      "failed": "{file} è terminato con un errore o è stato chiuso prima della fine (codice di uscita {code}). Riprova e, se continua a succedere, segnalalo {authors}.",
+      "missing": "{file}, che il registro esegue, non è nella cartella di installazione. Segnalalo {authors}.",
       "not_allowed": "Il programma richiede i permessi di amministratore, che non sono stati concessi, quindi non è stato eseguito. Riprova e concedili.",
-      "not_found": "Il registro esegue un programma, ma nella cartella di installazione non ce n'è nessuno. Segnalalo agli autori del registro.",
+      "not_found": "Il registro esegue un programma, ma nella cartella di installazione non ce n'è nessuno. Segnalalo {authors}.",
       "start_failed": "Impossibile avviare il programma. Controlla che l'antivirus non lo abbia bloccato.",
       "unsupported": "Questo sistema non può eseguire il programma."
     },
@@ -770,7 +770,7 @@
     },
     "registry": {
       "asset_failed": "Non è stato possibile scaricare un'immagine del registro.",
-      "asset_unsafe": "Il registro indica un'immagine che il launcher non può conservare. Segnalalo agli autori del registro.",
+      "asset_unsafe": "Il registro indica un'immagine che il launcher non può conservare. Segnalalo {authors}.",
       "custom_disabled": "Questo launcher mostra solo il proprio registro, quindi non è possibile aggiungerne altri.",
       "file_id_changed": "{path} ora contiene il registro con id “{id}”. Rimuovi questo registro e aggiungi di nuovo il file.",
       "file_invalid": "{path} non è un registro valido: {detail}",
@@ -786,9 +786,10 @@
       "url_invalid": "Il registro a questo indirizzo non è valido: {detail}",
       "url_not_json": "A questo indirizzo non c'è un registro: non è un JSON valido."
     },
+    "registry_authors": "agli autori del registro",
     "remove_files": {
       "failed": "Impossibile rimuovere alcuni file della mod, quindi resta attiva. Chiudi tutto ciò che li usa e applica di nuovo.",
-      "invalid_pattern": "L'elenco dei file da rimuovere contiene un'espressione regolare non valida. Segnalalo agli autori del registro."
+      "invalid_pattern": "L'elenco dei file da rimuovere contiene un'espressione regolare non valida. Segnalalo {authors}."
     },
     "remove_mod_files": {
       "failed": "Impossibile rimuovere alcuni file della mod, quindi resta attiva. Chiudi tutto ciò che li usa e applica di nuovo."
@@ -855,14 +856,14 @@
       "failed": "Impossibile rimuovere lo Steam Linux Runtime."
     },
     "script": {
-      "bad_file": "Il file di script ha un'estensione sbagliata per la sua shell (.bat o .cmd per cmd, .ps1 per PowerShell). Segnalalo agli autori del registro.",
+      "bad_file": "Il file di script ha un'estensione sbagliata per la sua shell (.bat o .cmd per cmd, .ps1 per PowerShell). Segnalalo {authors}.",
       "changed": "Lo script è cambiato dopo che hai accettato di eseguirlo, quindi non è stato eseguito. Riprova per vedere il nuovo script.",
-      "failed": "Uno script eseguito dal registro non è riuscito (codice di uscita {code}). Se succede ancora, segnalalo agli autori del registro.",
-      "invalid": "Uno script del registro non indica né il testo né un file, oppure entrambi. Segnalalo agli autori del registro.",
+      "failed": "Uno script eseguito dal registro non è riuscito (codice di uscita {code}). Se succede ancora, segnalalo {authors}.",
+      "invalid": "Uno script del registro non indica né il testo né un file, oppure entrambi. Segnalalo {authors}.",
       "manager_not_found": "Gestore degli script non trovato. Riavvia il launcher e segnala questo errore ai suoi sviluppatori.",
-      "missing": "Il file di script indicato dal registro non è nella cartella di installazione. Segnalalo agli autori del registro.",
+      "missing": "Il file di script indicato dal registro non è nella cartella di installazione. Segnalalo {authors}.",
       "start_failed": "Impossibile avviare lo script. Controlla che la sua shell sia installata.",
-      "too_large": "Lo script eseguito dal registro è troppo grande per essere mostrato. Segnalalo agli autori del registro.",
+      "too_large": "Lo script eseguito dal registro è troppo grande per essere mostrato. Segnalalo {authors}.",
       "unsupported": "Questo sistema non può eseguire lo script."
     },
     "session_place": {
@@ -917,7 +918,7 @@
     },
     "steam": {
       "connect_failed": "Impossibile connettersi a Steam. Controlla la connessione a Internet e riprova.",
-      "public_denied": "Steam non ha consentito di scaricare {game} senza un account, anche se il registro lo indica come pubblico. Segnalalo agli autori del registro."
+      "public_denied": "Steam non ha consentito di scaricare {game} senza un account, anche se il registro lo indica come pubblico. Segnalalo {authors}."
     },
     "steam_copy": {
       "failed": "Impossibile copiare il gioco da Steam in {path}: {reason}",
@@ -1365,6 +1366,102 @@
       "done": {
         "body": "È pronto per giocare dalla nuova cartella.",
         "title": "{game} è stato spostato"
+      }
+    }
+  },
+  "own_registry": {
+    "errors": {
+      "deeplink": {
+        "not_found": "Questo link punta a {target}, che questo launcher non offre."
+      },
+      "download": {
+        "checksum_fetch_failed": "Non è stato possibile recuperare i checksum dei file. Riprova più tardi."
+      },
+      "fetch_checksums": {
+        "failed": "Impossibile recuperare i checksum dei file. Riprova più tardi."
+      },
+      "fetch_registry": {
+        "failed": "Impossibile raggiungere il server dell'elenco dei giochi. Controlla la connessione, poi riprova."
+      },
+      "launcher": {
+        "no_tool": "Questo launcher non ha uno strumento che apre {game}."
+      },
+      "prepare_script": {
+        "failed": "Impossibile preparare lo script del gioco."
+      },
+      "registry": {
+        "asset_failed": "Non è stato possibile scaricare l'immagine di un gioco.",
+        "url_id_changed": "Il server ora fornisce un altro elenco di giochi, con id {id}, quindi l'elenco non viene aggiornato. Segnalalo {authors}.",
+        "url_invalid": "L'elenco dei giochi sul server non è valido: {detail}",
+        "url_not_json": "Il server non fornisce un elenco di giochi: non è un JSON valido."
+      },
+      "registry_authors": "al team di {brand}",
+      "run_program": {
+        "failed": "Impossibile eseguire il programma del gioco."
+      },
+      "run_script": {
+        "failed": "Impossibile eseguire lo script del gioco."
+      }
+    },
+    "guides": {
+      "torrent": {
+        "risks": {
+          "text": "Il tuo indirizzo IP è visibile ai tracker e a chiunque condivida lo stesso torrent, anche con la condivisione disattivata. Condividere file di cui non hai i diritti può essere illegale nel tuo paese. Alcune reti bloccano i torrent e, con una connessione a consumo, conta anche l'upload."
+        }
+      }
+    },
+    "launch": {
+      "effective": {
+        "source": {
+          "app": "Predefinito del gioco",
+          "instance": "Predefinito della versione"
+        }
+      }
+    },
+    "library": {
+      "unlisted": {
+        "description": "Questo launcher non li elenca più: puoi giocarci, ma non aggiornarli né scaricarli di nuovo.",
+        "title": "Non più in elenco",
+        "uninstall_hint": "Elimina {path} con tutto il contenuto, salvataggi compresi. Non potrai riscaricare questo gioco da questo launcher."
+      }
+    },
+    "look": {
+      "hint": "Restano quando l'elenco dei giochi cambia."
+    },
+    "programs": {
+      "review": {
+        "found": "Il gioco non indica il file, quindi il launcher lo ha cercato. Controlla che sia quello giusto.",
+        "warning": "I programmi vengono eseguiti con i permessi del tuo account, o di amministratore se lo consenti, e possono modificare o eliminare qualsiasi tuo file."
+      }
+    },
+    "scripts": {
+      "review": {
+        "inline": "Nell'elenco dei giochi",
+        "warning": "Gli script vengono eseguiti con i permessi del tuo account e possono modificare o eliminare qualsiasi tuo file."
+      }
+    },
+    "settings": {
+      "instance": {
+        "runtime": {
+          "registry": "Predefinito del gioco ({name})"
+        },
+        "tool": {
+          "none": "Questo launcher non ha uno strumento che apre questo gioco."
+        }
+      },
+      "launcher": {
+        "data": {
+          "hint": "Impostazioni, raccolte, tempo di gioco, preset e profili mod. Non giochi o salvataggi."
+        },
+        "registry": {
+          "empty": "L'elenco dei giochi non è ancora stato caricato.",
+          "header": "Elenco dei giochi",
+          "skipped": "Esclusi per un errore nell'elenco dei giochi: {games}",
+          "skipped_kept": "Mostrati come prima, per un errore nell'elenco dei giochi: {games}"
+        },
+        "registry_refresh": {
+          "label": "Aggiorna l'elenco dei giochi"
+        }
       }
     }
   },

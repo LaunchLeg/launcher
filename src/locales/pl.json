@@ -391,47 +391,47 @@
     },
     "download": {
       "actions_failed": "Nie udało się sprawdzić buildów repozytorium {repo}. Spróbuj ponownie później: GitHub pozwala tylko na kilka sprawdzeń na godzinę.",
-      "actions_no_file": "Najnowsze buildy repozytorium {repo} z gałęzi {branch} nie mają pliku pasującego do {file}. Zgłoś to autorom rejestru.",
-      "actions_not_found": "Nie znaleziono udanego buildu repozytorium {repo} z {workflow} na gałęzi {branch}. Zgłoś to autorom rejestru, jeśli problem się powtarza.",
+      "actions_no_file": "Najnowsze buildy repozytorium {repo} z gałęzi {branch} nie mają pliku pasującego do {file}. Zgłoś to {authors}.",
+      "actions_not_found": "Nie znaleziono udanego buildu repozytorium {repo} z {workflow} na gałęzi {branch}. Zgłoś to {authors}, jeśli problem się powtarza.",
       "actions_unavailable": "Nie udało się pobrać buildu repozytorium {repo}: serwis nightly.link, przez który jest pobierany, nie odpowiada. Sprawdź połączenie z internetem lub spróbuj ponownie później.",
       "build_job_failed": "Nie udało się przygotować pobierania.",
       "cancelled": "Pobieranie zostało anulowane.",
       "challenge": "Strona z plikiem poprosiła o potwierdzenie, że nie jesteś robotem, i nie przyjęła weryfikacji. Spróbuj ponownie później.",
       "challenge_failed": "Nie udało się otworzyć okna weryfikacji.",
       "checksum_fetch_failed": "Nie udało się pobrać sum kontrolnych rejestru. Spróbuj ponownie później.",
-      "checksum_mismatch": "Pobrany plik nie zgadza się ze swoją sumą kontrolną. Spróbuj ponownie później albo zgłoś to autorom rejestru, jeśli problem się powtarza.",
+      "checksum_mismatch": "Pobrany plik nie zgadza się ze swoją sumą kontrolną. Spróbuj ponownie później albo zgłoś to {authors}, jeśli problem się powtarza.",
       "connection_lost": "Połączenie zostało przerwane podczas pobierania. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "create_install_dir_failed": "Nie udało się utworzyć folderu instalacji.",
       "extract_failed": "Nie udało się rozpakować pobranego archiwum. Może być uszkodzone; spróbuj pobrać je ponownie.",
       "failed": "Pobieranie nie powiodło się.",
       "folder_busy": "Folder {game} jest używany przez inne zadanie. Spróbuj ponownie, gdy się skończy.",
-      "http_failed": "Serwer nie wysłał pliku. Spróbuj ponownie później albo zgłoś to autorom rejestru, jeśli problem się powtarza.",
-      "invalid_file_filter": "Lista plików do pobrania zawiera nieprawidłowe wyrażenie regularne. Zgłoś to autorom rejestru.",
+      "http_failed": "Serwer nie wysłał pliku. Spróbuj ponownie później albo zgłoś to {authors}, jeśli problem się powtarza.",
+      "invalid_file_filter": "Lista plików do pobrania zawiera nieprawidłowe wyrażenie regularne. Zgłoś to {authors}.",
       "manager_not_found": "Nie znaleziono menedżera pobierania. Uruchom launcher ponownie i zgłoś ten błąd jego twórcom.",
-      "missing_part": "Brakuje części podzielonego archiwum albo jest nie na swoim miejscu, więc nie da się go rozpakować. Zgłoś to autorom rejestru.",
-      "no_files_matched": "Żaden z plików wskazanych do pobrania nie istnieje w depocie Steam ani w torrencie. Zgłoś to autorom rejestru.",
+      "missing_part": "Brakuje części podzielonego archiwum albo jest nie na swoim miejscu, więc nie da się go rozpakować. Zgłoś to {authors}.",
+      "no_files_matched": "Żaden z plików wskazanych do pobrania nie istnieje w depocie Steam ani w torrencie. Zgłoś to {authors}.",
       "no_space": "Na dysku zabrakło wolnego miejsca. Zwolnij trochę miejsca i spróbuj ponownie.",
-      "not_a_file": "Strona z plikiem wysłała stronę internetową zamiast pliku. Spróbuj ponownie albo zgłoś to autorom rejestru, jeśli problem się powtarza.",
-      "not_split": "Rejestr podaje to pobranie w częściach, ale plik nie jest archiwum RAR ani 7z podzielonym na części. Zgłoś to autorom rejestru.",
-      "password_required": "Pobrane archiwum jest chronione hasłem, ale rejestr nie podaje do niego hasła. Zgłoś to autorom rejestru.",
+      "not_a_file": "Strona z plikiem wysłała stronę internetową zamiast pliku. Spróbuj ponownie albo zgłoś to {authors}, jeśli problem się powtarza.",
+      "not_split": "Rejestr podaje to pobranie w częściach, ale plik nie jest archiwum RAR ani 7z podzielonym na części. Zgłoś to {authors}.",
+      "password_required": "Pobrane archiwum jest chronione hasłem, ale rejestr nie podaje do niego hasła. Zgłoś to {authors}.",
       "queue_failed": "Nie udało się dodać pobierania do kolejki.",
-      "release_bad_source": "Rejestr podaje wydanie repozytorium {repo} w sposób, którego launcher nie potrafi odczytać. Zgłoś to autorom rejestru.",
+      "release_bad_source": "Rejestr podaje wydanie repozytorium {repo} w sposób, którego launcher nie potrafi odczytać. Zgłoś to {authors}.",
       "release_failed": "Nie udało się sprawdzić wydania repozytorium {repo}. Spróbuj ponownie później: GitHub pozwala tylko na kilka sprawdzeń na godzinę.",
-      "release_no_file": "Wydanie {release} repozytorium {repo} nie ma pliku pasującego do {file}. Zgłoś to autorom rejestru.",
-      "release_not_found": "Nie znaleziono wydania {release} repozytorium {repo}. Zgłoś to autorom rejestru, jeśli problem się powtarza.",
+      "release_no_file": "Wydanie {release} repozytorium {repo} nie ma pliku pasującego do {file}. Zgłoś to {authors}.",
+      "release_not_found": "Nie znaleziono wydania {release} repozytorium {repo}. Zgłoś to {authors}, jeśli problem się powtarza.",
       "request_failed": "Nie udało się odczytać adresu pliku z {url}. Spróbuj ponownie później.",
-      "request_no_url": "Odpowiedź z {url} nie podaje adresu pliku w {key}. Zgłoś to autorom rejestru.",
+      "request_no_url": "Odpowiedź z {url} nie podaje adresu pliku w {key}. Zgłoś to {authors}.",
       "server_busy": "Serwer nie może teraz wysłać pliku. Spróbuj ponownie później.",
       "torrent_busy": "Ten torrent jest już pobierany dla innej instalacji. Poczekaj, aż to pobieranie się zakończy, i spróbuj ponownie.",
       "torrent_client_failed": "Nie udało się uruchomić klienta torrent launchera. Sprawdź, czy zapora lub antywirus nie blokuje launchera, i spróbuj ponownie.",
       "torrent_failed": "Pobieranie torrenta nie powiodło się. Sprawdź, czy jest wolne miejsce i czy nic nie używa plików gry, i spróbuj ponownie.",
-      "torrent_invalid": "To pobieranie torrenta nie ma prawidłowego linku magnet ani adresu https:// pliku .torrent. Zgłoś to autorom rejestru.",
+      "torrent_invalid": "To pobieranie torrenta nie ma prawidłowego linku magnet ani adresu https:// pliku .torrent. Zgłoś to {authors}.",
       "torrent_metadata_failed": "Nie udało się pobrać listy plików torrenta. Być może nikt go teraz nie udostępnia; spróbuj ponownie później.",
-      "unknown_archive": "Pobrany plik nie jest archiwum zip, RAR, 7z, .tar.gz ani .tar.xz, więc nie da się go rozpakować. Zgłoś to autorom rejestru.",
+      "unknown_archive": "Pobrany plik nie jest archiwum zip, RAR, 7z, .tar.gz ani .tar.xz, więc nie da się go rozpakować. Zgłoś to {authors}.",
       "unsafe_path": "To pobieranie próbowało zapisać plik poza folderem instalacji i zostało zablokowane.",
       "verify_failed": "Nie udało się zweryfikować plików gry.",
       "write_failed": "Nie udało się zapisać pobranego pliku w folderze instalacji. Sprawdź, czy jest wolne miejsce i czy nic nie używa tego pliku.",
-      "wrong_password": "Nie udało się otworzyć pobranego archiwum hasłem podanym przez rejestr. Zgłoś to autorom rejestru."
+      "wrong_password": "Nie udało się otworzyć pobranego archiwum hasłem podanym przez rejestr. Zgłoś to {authors}."
     },
     "download_file": {
       "failed": "Nie udało się pobrać pliku."
@@ -507,7 +507,7 @@
       "failed": "Nie udało się zablokować usypiania komputera."
     },
     "keep_files": {
-      "invalid_pattern": "Lista plików zachowywanych przez gracza zawiera nieprawidłowe wyrażenie regularne. Zgłoś to autorom rejestru."
+      "invalid_pattern": "Lista plików zachowywanych przez gracza zawiera nieprawidłowe wyrażenie regularne. Zgłoś to {authors}."
     },
     "keep_local_mod": {
       "failed": "Nie udało się dodać Twojego moda. Sprawdź, czy da się odczytać jego pliki, i spróbuj ponownie."
@@ -619,7 +619,7 @@
       "need_missing": "{name} wymaga {needed}, ale nie ma go dla tej gry.",
       "no_files": "{name} nie ma plików, które można dodać.",
       "too_many": "Ten mod wymaga zbyt wielu innych, aby dodać je naraz.",
-      "unsupported": "Ani {site}, ani rejestr nie podaje, gdzie trafiają mody do tej gry. Daj znać autorowi rejestru."
+      "unsupported": "Ani {site}, ani rejestr nie podaje, gdzie trafiają mody do tej gry. Zgłoś to {authors}."
     },
     "move": {
       "failed": "Nie udało się przenieść {game}, gra zostaje tam, gdzie była. Problem z {path}: {reason}",
@@ -650,35 +650,35 @@
       "corrupt_metadata_file": "Plik metadanych gry jest uszkodzony.",
       "create_failed": "Nie udało się utworzyć pliku {file} w folderze gry.",
       "diff_invalid": "Plik łatki dla {file} jest uszkodzony. Weryfikacja plików gry może go pobrać ponownie.",
-      "diff_missing": "Pliku łatki {diff} nie ma w folderze instalacji. Zgłoś to autorom rejestru.",
-      "diff_result": "Łatanie pliku {file} dało zły wynik, więc pozostał bez zmian. Zgłoś to autorom rejestru.",
+      "diff_missing": "Pliku łatki {diff} nie ma w folderze instalacji. Zgłoś to {authors}.",
+      "diff_result": "Łatanie pliku {file} dało zły wynik, więc pozostał bez zmian. Zgłoś to {authors}.",
       "diff_source": "Plik {file} jest w innej wersji niż ta, dla której zrobiono łatkę, więc pozostał bez zmian. Zweryfikuj pliki gry i spróbuj ponownie.",
       "diff_too_large": "Po łatce plik {file} byłby za duży.",
-      "diff_unsupported": "Plik łatki dla {file} nie jest w formacie, który ten launcher odczytuje (bsdiff). Zgłoś to autorom rejestru.",
-      "edit_failed": "Łatka nie mogła bezpiecznie zmienić pliku {file}, więc pozostawiono go bez zmian. Zgłoś to autorom rejestru.",
+      "diff_unsupported": "Plik łatki dla {file} nie jest w formacie, który ten launcher odczytuje (bsdiff). Zgłoś to {authors}.",
+      "edit_failed": "Łatka nie mogła bezpiecznie zmienić pliku {file}, więc pozostawiono go bez zmian. Zgłoś to {authors}.",
       "failed": "Nie udało się załatać plików gry.",
-      "file_missing": "Pliku, który rejestr łata, nie ma w folderze instalacji. Zgłoś to autorom rejestru.",
+      "file_missing": "Pliku, który rejestr łata, nie ma w folderze instalacji. Zgłoś to {authors}.",
       "files_failed": "Łatka nie mogła skopiować, przenieść lub usunąć {path}. Zamknij programy, które go używają, i spróbuj ponownie.",
       "files_in_the_way": "Łatka nie może umieścić {path}: przeszkadza plik lub folder o tej nazwie.",
-      "files_missing": "W folderze instalacji nie ma {path}, który łatka kopiuje lub przenosi. Zgłoś to autorom rejestru.",
-      "files_needs_folder": "Łatka nie podaje folderu dla plików z {path}. Zgłoś to autorom rejestru.",
-      "files_same_name": "Łatka umieściłaby dwa pliki w {path}: mają tę samą nazwę w różnych folderach. Zgłoś to autorom rejestru.",
+      "files_missing": "W folderze instalacji nie ma {path}, który łatka kopiuje lub przenosi. Zgłoś to {authors}.",
+      "files_needs_folder": "Łatka nie podaje folderu dla plików z {path}. Zgłoś to {authors}.",
+      "files_same_name": "Łatka umieściłaby dwa pliki w {path}: mają tę samą nazwę w różnych folderach. Zgłoś to {authors}.",
       "games_dir": "Ta łatka wpisuje folder gier, który ma tylko narzędzie.",
       "invalid_regex": "Łatka zawiera nieprawidłowy wzorzec.",
       "not_text": "{file} nie jest plikiem tekstowym UTF-8, więc łatka nie może go edytować.",
       "parse_assembly_failed": "Nie udało się odczytać biblioteki gry do załatania.",
       "parse_failed": "Łatka nie może odczytać pliku {file}: wiersz {line} jest nieprawidłowy. Plik może być uszkodzony; weryfikacja plików gry może go przywrócić.",
       "patch_metadata_failed": "Nie udało się załatać metadanych gry.",
-      "path_blocked": "Łatka nie może dotrzeć do {path} w pliku {file}: coś po drodze nie jest obiektem ani listą. Zgłoś to autorom rejestru.",
+      "path_blocked": "Łatka nie może dotrzeć do {path} w pliku {file}: coś po drodze nie jest obiektem ani listą. Zgłoś to {authors}.",
       "regex_build_failed": "Nie udało się utworzyć wyrażenia regularnego dla łatki.",
       "replace_file_failed": "Nie udało się podmienić pliku gry.",
-      "reserved_path": "Łatka wskazuje {file}, czego nie może zmieniać. Zgłoś to autorom rejestru.",
+      "reserved_path": "Łatka wskazuje {file}, czego nie może zmieniać. Zgłoś to {authors}.",
       "save_assembly_failed": "Nie udało się zapisać załatanej biblioteki gry.",
       "too_large": "Plik {file} jest za duży, by łatka mogła go edytować.",
       "undo_failed": "Nie udało się przywrócić pliku {file} sprzed łatki. Zamknij grę i inne programy, które go używają, i spróbuj ponownie.",
       "unsupported": "Ten rejestr używa zadania łatki typu „{type}”, którego ten launcher nie obsługuje. Zaktualizuj launcher, aby z niego skorzystać.",
-      "unsupported_value": "Łatka nie może zapisać {path} w pliku {file}: ten rodzaj pliku nie może przechowywać takiej wartości. Zgłoś to autorom rejestru.",
-      "unsupported_yaml": "Łatka nie może edytować pliku {file} w miejscu: używa on kotwic, aliasów, tagów, kluczy scalania lub kilku dokumentów (wiersz {line}). Zgłoś to autorom rejestru."
+      "unsupported_value": "Łatka nie może zapisać {path} w pliku {file}: ten rodzaj pliku nie może przechowywać takiej wartości. Zgłoś to {authors}.",
+      "unsupported_yaml": "Łatka nie może edytować pliku {file} w miejscu: używa on kotwic, aliasów, tagów, kluczy scalania lub kilku dokumentów (wiersz {line}). Zgłoś to {authors}."
     },
     "patch_assembly": {
       "failed": "Nie udało się załatać biblioteki gry."
@@ -730,12 +730,12 @@
       "failed": "Nie udało się sprawdzić rozmiaru pobierania."
     },
     "program": {
-      "bad_file": "{file} nie jest plikiem .exe, .bat ani .cmd, więc nie można go uruchomić. Zgłoś to autorom rejestru.",
+      "bad_file": "{file} nie jest plikiem .exe, .bat ani .cmd, więc nie można go uruchomić. Zgłoś to {authors}.",
       "changed": "Plik {file} zmienił się po Twojej zgodzie, więc nie został uruchomiony. Spróbuj ponownie.",
-      "failed": "{file} zakończył się błędem lub został zamknięty przed końcem (kod wyjścia {code}). Spróbuj ponownie, a jeśli to się powtarza, zgłoś to autorom rejestru.",
-      "missing": "W folderze instalacji nie ma pliku {file}, który uruchamia rejestr. Zgłoś to autorom rejestru.",
+      "failed": "{file} zakończył się błędem lub został zamknięty przed końcem (kod wyjścia {code}). Spróbuj ponownie, a jeśli to się powtarza, zgłoś to {authors}.",
+      "missing": "W folderze instalacji nie ma pliku {file}, który uruchamia rejestr. Zgłoś to {authors}.",
       "not_allowed": "Program wymaga uprawnień administratora, ale ich nie otrzymał, więc nie został uruchomiony. Spróbuj ponownie i zezwól na nie.",
-      "not_found": "Rejestr uruchamia tu program, ale w folderze instalacji żadnego nie ma. Zgłoś to autorom rejestru.",
+      "not_found": "Rejestr uruchamia tu program, ale w folderze instalacji żadnego nie ma. Zgłoś to {authors}.",
       "start_failed": "Nie udało się uruchomić programu. Sprawdź, czy nie zablokował go antywirus.",
       "unsupported": "Ten system nie może uruchomić programu."
     },
@@ -770,7 +770,7 @@
     },
     "registry": {
       "asset_failed": "Nie udało się pobrać obrazu rejestru.",
-      "asset_unsafe": "Rejestr wskazuje obraz, którego launcher nie może zachować. Zgłoś to autorom rejestru.",
+      "asset_unsafe": "Rejestr wskazuje obraz, którego launcher nie może zachować. Zgłoś to {authors}.",
       "custom_disabled": "Ten launcher pokazuje tylko własny rejestr, więc nie można dodać innych.",
       "file_id_changed": "{path} zawiera teraz rejestr o id „{id}”. Usuń ten rejestr i dodaj plik ponownie.",
       "file_invalid": "{path} nie jest poprawnym rejestrem: {detail}",
@@ -786,9 +786,10 @@
       "url_invalid": "Rejestr pod tym adresem jest niepoprawny: {detail}",
       "url_not_json": "Pod tym adresem nie ma rejestru: to nie jest poprawny JSON."
     },
+    "registry_authors": "autorom rejestru",
     "remove_files": {
       "failed": "Nie udało się usunąć niektórych plików moda, więc pozostaje włączony. Zamknij wszystko, co ich używa, i zastosuj ponownie.",
-      "invalid_pattern": "Lista plików do usunięcia zawiera nieprawidłowe wyrażenie regularne. Zgłoś to autorom rejestru."
+      "invalid_pattern": "Lista plików do usunięcia zawiera nieprawidłowe wyrażenie regularne. Zgłoś to {authors}."
     },
     "remove_mod_files": {
       "failed": "Nie udało się usunąć niektórych plików moda, więc pozostaje włączony. Zamknij wszystko, co ich używa, i zastosuj ponownie."
@@ -855,14 +856,14 @@
       "failed": "Nie udało się usunąć Steam Linux Runtime."
     },
     "script": {
-      "bad_file": "Plik skryptu ma złe rozszerzenie dla swojej powłoki (.bat lub .cmd dla cmd, .ps1 dla PowerShell). Zgłoś to autorom rejestru.",
+      "bad_file": "Plik skryptu ma złe rozszerzenie dla swojej powłoki (.bat lub .cmd dla cmd, .ps1 dla PowerShell). Zgłoś to {authors}.",
       "changed": "Skrypt zmienił się po Twojej zgodzie, więc nie został uruchomiony. Spróbuj ponownie, aby zobaczyć nowy skrypt.",
-      "failed": "Skrypt uruchamiany przez rejestr zakończył się błędem (kod wyjścia {code}). Jeśli to się powtarza, zgłoś to autorom rejestru.",
-      "invalid": "Skrypt w rejestrze nie podaje ani treści, ani pliku, albo podaje oba. Zgłoś to autorom rejestru.",
+      "failed": "Skrypt uruchamiany przez rejestr zakończył się błędem (kod wyjścia {code}). Jeśli to się powtarza, zgłoś to {authors}.",
+      "invalid": "Skrypt w rejestrze nie podaje ani treści, ani pliku, albo podaje oba. Zgłoś to {authors}.",
       "manager_not_found": "Nie znaleziono menedżera skryptów. Uruchom ponownie launcher i zgłoś ten błąd jego twórcom.",
-      "missing": "Pliku skryptu wskazanego przez rejestr nie ma w folderze instalacji. Zgłoś to autorom rejestru.",
+      "missing": "Pliku skryptu wskazanego przez rejestr nie ma w folderze instalacji. Zgłoś to {authors}.",
       "start_failed": "Nie udało się uruchomić skryptu. Sprawdź, czy jego powłoka jest zainstalowana.",
-      "too_large": "Skrypt uruchamiany przez rejestr jest za duży, by go pokazać. Zgłoś to autorom rejestru.",
+      "too_large": "Skrypt uruchamiany przez rejestr jest za duży, by go pokazać. Zgłoś to {authors}.",
       "unsupported": "Ten system nie może uruchomić skryptu."
     },
     "session_place": {
@@ -917,7 +918,7 @@
     },
     "steam": {
       "connect_failed": "Nie udało się połączyć ze Steam. Sprawdź połączenie z internetem i spróbuj ponownie.",
-      "public_denied": "Steam nie pozwolił pobrać gry {game} bez konta, choć rejestr oznacza ją jako publiczną. Zgłoś to autorom rejestru."
+      "public_denied": "Steam nie pozwolił pobrać gry {game} bez konta, choć rejestr oznacza ją jako publiczną. Zgłoś to {authors}."
     },
     "steam_copy": {
       "failed": "Nie udało się skopiować gry ze Steam, {path}: {reason}",
@@ -1365,6 +1366,102 @@
       "done": {
         "body": "Można grać z nowego folderu.",
         "title": "Przeniesiono {game}"
+      }
+    }
+  },
+  "own_registry": {
+    "errors": {
+      "deeplink": {
+        "not_found": "Ten link prowadzi do {target}, czego ten launcher nie oferuje."
+      },
+      "download": {
+        "checksum_fetch_failed": "Nie udało się pobrać sum kontrolnych plików. Spróbuj ponownie później."
+      },
+      "fetch_checksums": {
+        "failed": "Nie udało się pobrać sum kontrolnych plików. Spróbuj ponownie później."
+      },
+      "fetch_registry": {
+        "failed": "Nie udało się połączyć z serwerem listy gier. Sprawdź połączenie i spróbuj ponownie."
+      },
+      "launcher": {
+        "no_tool": "Ten launcher nie ma narzędzia, które otwiera {game}."
+      },
+      "prepare_script": {
+        "failed": "Nie udało się przygotować skryptu gry."
+      },
+      "registry": {
+        "asset_failed": "Nie udało się pobrać obrazu gry.",
+        "url_id_changed": "Serwer podaje teraz inną listę gier, o id {id}, więc lista nie jest odświeżana. Zgłoś to {authors}.",
+        "url_invalid": "Lista gier na serwerze jest niepoprawna: {detail}",
+        "url_not_json": "Serwer nie podaje listy gier: to nie jest poprawny JSON."
+      },
+      "registry_authors": "zespołowi {brand}",
+      "run_program": {
+        "failed": "Nie udało się uruchomić programu gry."
+      },
+      "run_script": {
+        "failed": "Nie udało się uruchomić skryptu gry."
+      }
+    },
+    "guides": {
+      "torrent": {
+        "risks": {
+          "text": "Twój adres IP widzą trackery i wszyscy, którzy udostępniają ten sam torrent, nawet gdy udostępnianie jest wyłączone. Udostępnianie plików, do których nie masz praw, może być nielegalne w Twoim kraju. Niektóre sieci blokują torrenty, a przy limicie danych liczy się też wysyłanie."
+        }
+      }
+    },
+    "launch": {
+      "effective": {
+        "source": {
+          "app": "Domyślne gry",
+          "instance": "Domyślne wersji"
+        }
+      }
+    },
+    "library": {
+      "unlisted": {
+        "description": "Nie ma ich już w tym launcherze: można w nie grać, ale nie zaktualizować ani pobrać ponownie.",
+        "title": "Usunięte z listy",
+        "uninstall_hint": "Usuwa {path} z całą zawartością, także zapisami. Tej gry nie pobierzesz ponownie z tego launchera."
+      }
+    },
+    "look": {
+      "hint": "Zostają, gdy lista gier się zmieni."
+    },
+    "programs": {
+      "review": {
+        "found": "Gra nie podaje pliku, więc launcher go wyszukał. Sprawdź, czy to właściwy.",
+        "warning": "Programy działają z uprawnieniami Twojego konta lub administratora, jeśli na to pozwolisz, i mogą zmienić lub usunąć dowolne Twoje pliki."
+      }
+    },
+    "scripts": {
+      "review": {
+        "inline": "Z listy gier",
+        "warning": "Skrypty działają z uprawnieniami Twojego konta i mogą zmienić lub usunąć dowolne Twoje pliki."
+      }
+    },
+    "settings": {
+      "instance": {
+        "runtime": {
+          "registry": "Domyślne gry ({name})"
+        },
+        "tool": {
+          "none": "Ten launcher nie ma narzędzia, które otwiera tę grę."
+        }
+      },
+      "launcher": {
+        "data": {
+          "hint": "Ustawienia, kolekcje, czas gry, profile i zestawy modów. Bez gier i zapisów."
+        },
+        "registry": {
+          "empty": "Lista gier jeszcze się nie wczytała.",
+          "header": "Lista gier",
+          "skipped": "Pominięte przez błąd na liście gier: {games}",
+          "skipped_kept": "Pokazane po staremu przez błąd na liście gier: {games}"
+        },
+        "registry_refresh": {
+          "label": "Odświeżanie listy gier"
+        }
       }
     }
   },

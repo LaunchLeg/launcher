@@ -391,47 +391,47 @@
     },
     "download": {
       "actions_failed": "The builds of {repo} could not be looked up. Try again later: GitHub allows only a few lookups an hour.",
-      "actions_no_file": "The newest builds of {repo} on branch {branch} have no file that matches {file}. Report this to the registry's authors.",
-      "actions_not_found": "No successful build of {repo} by {workflow} on branch {branch} was found. Report this to the registry's authors if it keeps happening.",
+      "actions_no_file": "The newest builds of {repo} on branch {branch} have no file that matches {file}. Report this to {authors}.",
+      "actions_not_found": "No successful build of {repo} by {workflow} on branch {branch} was found. Report this to {authors} if it keeps happening.",
       "actions_unavailable": "The build of {repo} could not be downloaded: nightly.link, the service it comes through, is not responding. Check your internet connection or try again later.",
       "build_job_failed": "Failed to prepare the download.",
       "cancelled": "The download was cancelled.",
       "challenge": "The download site asked to confirm you're human, and didn't accept the check. Try again later.",
       "challenge_failed": "The verification window could not be opened.",
       "checksum_fetch_failed": "The registry's checksums could not be fetched. Try again later.",
-      "checksum_mismatch": "The downloaded file does not match its checksum. Try again later, or report this to the registry's authors if it keeps happening.",
+      "checksum_mismatch": "The downloaded file does not match its checksum. Try again later, or report this to {authors} if it keeps happening.",
       "connection_lost": "The connection was lost during the download. Check your internet connection, then try again.",
       "create_install_dir_failed": "Failed to create the install folder.",
       "extract_failed": "The downloaded archive could not be unpacked. It may be damaged; try downloading again.",
       "failed": "The download failed.",
       "folder_busy": "{game}'s folder is being used by another task. Try again once it finishes.",
-      "http_failed": "The server did not send the file. Try again later, or report this to the registry's authors if it keeps happening.",
-      "invalid_file_filter": "The list of files to download contains an invalid regular expression. Report this to the registry's authors.",
+      "http_failed": "The server did not send the file. Try again later, or report this to {authors} if it keeps happening.",
+      "invalid_file_filter": "The list of files to download contains an invalid regular expression. Report this to {authors}.",
       "manager_not_found": "Download manager was not found. Restart the launcher and report this error to its developers.",
-      "missing_part": "A part of the split archive is missing or in the wrong place, so it could not be unpacked. Report this to the registry's authors.",
-      "no_files_matched": "None of the files listed for download exist in the Steam depot or torrent. Report this to the registry's authors.",
+      "missing_part": "A part of the split archive is missing or in the wrong place, so it could not be unpacked. Report this to {authors}.",
+      "no_files_matched": "None of the files listed for download exist in the Steam depot or torrent. Report this to {authors}.",
       "no_space": "There isn't enough free space on the drive. Free some up, then try again.",
-      "not_a_file": "The download site sent a web page instead of the file. Try again, or report this to the registry's authors if it keeps happening.",
-      "not_split": "The registry gives this download in parts, but the file is not a RAR or 7z archive split into parts. Report this to the registry's authors.",
-      "password_required": "The downloaded archive is password-protected, but the registry gives no password for it. Report this to the registry's authors.",
+      "not_a_file": "The download site sent a web page instead of the file. Try again, or report this to {authors} if it keeps happening.",
+      "not_split": "The registry gives this download in parts, but the file is not a RAR or 7z archive split into parts. Report this to {authors}.",
+      "password_required": "The downloaded archive is password-protected, but the registry gives no password for it. Report this to {authors}.",
       "queue_failed": "Failed to add the download to the queue.",
-      "release_bad_source": "The registry names the release of {repo} in a way the launcher can't read. Report this to the registry's authors.",
+      "release_bad_source": "The registry names the release of {repo} in a way the launcher can't read. Report this to {authors}.",
       "release_failed": "The release of {repo} could not be looked up. Try again later: GitHub allows only a few lookups an hour.",
-      "release_no_file": "Release {release} of {repo} has no file that matches {file}. Report this to the registry's authors.",
-      "release_not_found": "Release {release} of {repo} was not found. Report this to the registry's authors if it keeps happening.",
+      "release_no_file": "Release {release} of {repo} has no file that matches {file}. Report this to {authors}.",
+      "release_not_found": "Release {release} of {repo} was not found. Report this to {authors} if it keeps happening.",
       "request_failed": "The address of the file could not be read from {url}. Try again later.",
-      "request_no_url": "The answer of {url} gives no file address at {key}. Report this to the registry's authors.",
+      "request_no_url": "The answer of {url} gives no file address at {key}. Report this to {authors}.",
       "server_busy": "The server can't send the file right now. Try again later.",
       "torrent_busy": "This torrent is already being downloaded for another installation. Wait for that download to finish, then try again.",
       "torrent_client_failed": "The launcher's torrent client could not be started. Check that no firewall or antivirus blocks the launcher, then try again.",
       "torrent_failed": "The torrent download failed. Check that there is free space and that nothing is using the game files, then try again.",
-      "torrent_invalid": "This torrent download has no valid magnet link or https:// address of a .torrent file. Report this to the registry's authors.",
+      "torrent_invalid": "This torrent download has no valid magnet link or https:// address of a .torrent file. Report this to {authors}.",
       "torrent_metadata_failed": "The torrent's file list could not be fetched. Nobody may be sharing it right now; try again later.",
-      "unknown_archive": "The downloaded file is not a zip, RAR, 7z, .tar.gz or .tar.xz archive, so it could not be unpacked. Report this to the registry's authors.",
+      "unknown_archive": "The downloaded file is not a zip, RAR, 7z, .tar.gz or .tar.xz archive, so it could not be unpacked. Report this to {authors}.",
       "unsafe_path": "This download tried to save a file outside the install folder and was blocked.",
       "verify_failed": "Failed to verify the game files.",
       "write_failed": "The downloaded file couldn't be saved in the install folder. Check that there's free space and that nothing is using the file.",
-      "wrong_password": "The downloaded archive could not be opened with the password the registry gives. Report this to the registry's authors."
+      "wrong_password": "The downloaded archive could not be opened with the password the registry gives. Report this to {authors}."
     },
     "download_file": {
       "failed": "The file could not be downloaded."
@@ -507,7 +507,7 @@
       "failed": "The computer could not be kept awake."
     },
     "keep_files": {
-      "invalid_pattern": "The list of files the player keeps contains an invalid regular expression. Report this to the registry's authors."
+      "invalid_pattern": "The list of files the player keeps contains an invalid regular expression. Report this to {authors}."
     },
     "keep_local_mod": {
       "failed": "Couldn't add your mod. Check that its files can be read and try again."
@@ -619,7 +619,7 @@
       "need_missing": "{name} needs {needed}, which can't be found for this game.",
       "no_files": "{name} has no files that can be added.",
       "too_many": "This mod needs too many others to add them at once.",
-      "unsupported": "{site} doesn't say where this game's mods go, and neither does its registry. Let the registry's author know."
+      "unsupported": "{site} doesn't say where this game's mods go, and neither does its registry. Report this to {authors}."
     },
     "move": {
       "failed": "{game} couldn't be moved and stays where it was. Problem with {path}: {reason}",
@@ -650,35 +650,35 @@
       "corrupt_metadata_file": "The game metadata file is corrupted.",
       "create_failed": "{file} could not be created in the game folder.",
       "diff_invalid": "The patch file for {file} is damaged. Verifying the game files can bring it again.",
-      "diff_missing": "The patch file {diff} isn't in the installation folder. Report this to the registry's authors.",
-      "diff_result": "Patching {file} gave the wrong result, so it was left as it was. Report this to the registry's authors.",
+      "diff_missing": "The patch file {diff} isn't in the installation folder. Report this to {authors}.",
+      "diff_result": "Patching {file} gave the wrong result, so it was left as it was. Report this to {authors}.",
       "diff_source": "{file} isn't the version the patch is made for, so it was left as it was. Verify the game files and try again.",
       "diff_too_large": "The patch would make {file} too large.",
-      "diff_unsupported": "The patch file for {file} isn't in a format this launcher reads (bsdiff). Report this to the registry's authors.",
-      "edit_failed": "The patch couldn't change {file} safely, so the file was left as it was. Report this to the registry's authors.",
+      "diff_unsupported": "The patch file for {file} isn't in a format this launcher reads (bsdiff). Report this to {authors}.",
+      "edit_failed": "The patch couldn't change {file} safely, so the file was left as it was. Report this to {authors}.",
       "failed": "Patching the game files failed.",
-      "file_missing": "A file the registry patches isn't in the installation folder. Report this to the registry's authors.",
+      "file_missing": "A file the registry patches isn't in the installation folder. Report this to {authors}.",
       "files_failed": "The patch couldn't copy, move or delete {path}. Close programs that use it, then try again.",
       "files_in_the_way": "The patch can't put {path} in place: a file or folder of that name is in the way.",
-      "files_missing": "{path}, which the patch copies or moves, isn't in the installation folder. Report this to the registry's authors.",
-      "files_needs_folder": "The patch gives no folder for the files of {path}. Report this to the registry's authors.",
-      "files_same_name": "The patch would put two files at {path}: they have the same name in different folders. Report this to the registry's authors.",
+      "files_missing": "{path}, which the patch copies or moves, isn't in the installation folder. Report this to {authors}.",
+      "files_needs_folder": "The patch gives no folder for the files of {path}. Report this to {authors}.",
+      "files_same_name": "The patch would put two files at {path}: they have the same name in different folders. Report this to {authors}.",
       "games_dir": "This patch writes the games folder, which only a tool has.",
       "invalid_regex": "The patch contains an invalid pattern.",
       "not_text": "{file} isn't a UTF-8 text file, so the patch can't edit it.",
       "parse_assembly_failed": "Failed to read the game assembly for patching.",
       "parse_failed": "The patch can't read {file}: line {line} isn't valid. The file may be damaged; verifying the game files can restore it.",
       "patch_metadata_failed": "Failed to patch the game metadata.",
-      "path_blocked": "The patch can't reach {path} in {file}: something on the way isn't an object or a list. Report this to the registry's authors.",
+      "path_blocked": "The patch can't reach {path} in {file}: something on the way isn't an object or a list. Report this to {authors}.",
       "regex_build_failed": "Failed to build a regex for patching.",
       "replace_file_failed": "Failed to replace the game file.",
-      "reserved_path": "The patch names {file}, which it can't change. Report this to the registry's authors.",
+      "reserved_path": "The patch names {file}, which it can't change. Report this to {authors}.",
       "save_assembly_failed": "Failed to save the patched game assembly.",
       "too_large": "{file} is too large for the patch to edit.",
       "undo_failed": "{file} could not be put back as it was before the patch. Close the game and other programs that use it, then try again.",
       "unsupported": "This registry uses a “{type}” patch task, which this launcher can't run. Update the launcher to use it.",
-      "unsupported_value": "The patch can't write {path} in {file}: this kind of file can't hold that value. Report this to the registry's authors.",
-      "unsupported_yaml": "The patch can't edit {file} in place: it uses anchors, aliases, tags, merge keys or several documents (line {line}). Report this to the registry's authors."
+      "unsupported_value": "The patch can't write {path} in {file}: this kind of file can't hold that value. Report this to {authors}.",
+      "unsupported_yaml": "The patch can't edit {file} in place: it uses anchors, aliases, tags, merge keys or several documents (line {line}). Report this to {authors}."
     },
     "patch_assembly": {
       "failed": "Failed to patch the game assembly."
@@ -730,12 +730,12 @@
       "failed": "Couldn't check the download size."
     },
     "program": {
-      "bad_file": "{file} isn't an .exe, .bat or .cmd file, so it can't be run. Report this to the registry's authors.",
+      "bad_file": "{file} isn't an .exe, .bat or .cmd file, so it can't be run. Report this to {authors}.",
       "changed": "{file} changed after you agreed to run it, so it wasn't run. Try again.",
-      "failed": "{file} ended with an error or was closed early (exit code {code}). Try again, and report this to the registry's authors if it keeps happening.",
-      "missing": "{file}, which the registry runs, isn't in the installation folder. Report this to the registry's authors.",
+      "failed": "{file} ended with an error or was closed early (exit code {code}). Try again, and report this to {authors} if it keeps happening.",
+      "missing": "{file}, which the registry runs, isn't in the installation folder. Report this to {authors}.",
       "not_allowed": "The program needs administrator rights, which weren't given, so it wasn't run. Try again and allow them.",
-      "not_found": "The registry runs a program here, but the installation folder has none. Report this to the registry's authors.",
+      "not_found": "The registry runs a program here, but the installation folder has none. Report this to {authors}.",
       "start_failed": "The program could not be started. Check that your antivirus didn't block it.",
       "unsupported": "This system can't run the program."
     },
@@ -770,7 +770,7 @@
     },
     "registry": {
       "asset_failed": "An image of the registry could not be downloaded.",
-      "asset_unsafe": "The registry lists an image the launcher can't keep. Report this to the registry's authors.",
+      "asset_unsafe": "The registry lists an image the launcher can't keep. Report this to {authors}.",
       "custom_disabled": "This launcher only shows its own registry, so others can't be added.",
       "file_id_changed": "{path} now holds the registry with id “{id}”. Remove this registry and add the file again.",
       "file_invalid": "{path} isn't a valid registry: {detail}",
@@ -786,9 +786,10 @@
       "url_invalid": "The registry at this address isn't valid: {detail}",
       "url_not_json": "What this address serves isn't a registry: it isn't valid JSON."
     },
+    "registry_authors": "the registry's authors",
     "remove_files": {
       "failed": "Some of the mod's files couldn't be removed, so it stays on. Close anything that uses them and apply again.",
-      "invalid_pattern": "The list of files to remove contains an invalid regular expression. Report this to the registry's authors."
+      "invalid_pattern": "The list of files to remove contains an invalid regular expression. Report this to {authors}."
     },
     "remove_mod_files": {
       "failed": "Some of the mod's files couldn't be removed, so it stays on. Close anything that uses them and apply again."
@@ -855,14 +856,14 @@
       "failed": "Couldn't remove the Steam Linux Runtime."
     },
     "script": {
-      "bad_file": "The script file has the wrong extension for its shell (.bat or .cmd for cmd, .ps1 for PowerShell). Report this to the registry's authors.",
+      "bad_file": "The script file has the wrong extension for its shell (.bat or .cmd for cmd, .ps1 for PowerShell). Report this to {authors}.",
       "changed": "The script changed after you agreed to run it, so it wasn't run. Try again to see the new script.",
-      "failed": "A script the registry runs failed (exit code {code}). Report this to the registry's authors if it keeps happening.",
-      "invalid": "A script in the registry gives neither its text nor a file, or both. Report this to the registry's authors.",
+      "failed": "A script the registry runs failed (exit code {code}). Report this to {authors} if it keeps happening.",
+      "invalid": "A script in the registry gives neither its text nor a file, or both. Report this to {authors}.",
       "manager_not_found": "Script manager was not found. Restart the launcher and report this error to its developers.",
-      "missing": "The script file the registry names isn't in the installation folder. Report this to the registry's authors.",
+      "missing": "The script file the registry names isn't in the installation folder. Report this to {authors}.",
       "start_failed": "The script could not be started. Check that its shell is installed.",
-      "too_large": "The script the registry runs is too large to show. Report this to the registry's authors.",
+      "too_large": "The script the registry runs is too large to show. Report this to {authors}.",
       "unsupported": "This system can't run the script."
     },
     "session_place": {
@@ -917,7 +918,7 @@
     },
     "steam": {
       "connect_failed": "Could not connect to Steam. Check your internet connection and try again.",
-      "public_denied": "Steam did not allow downloading {game} without an account, although the registry marks it as public. Report this to the registry's authors."
+      "public_denied": "Steam did not allow downloading {game} without an account, although the registry marks it as public. Report this to {authors}."
     },
     "steam_copy": {
       "failed": "The game could not be copied from Steam at {path}: {reason}",
@@ -1365,6 +1366,102 @@
       "done": {
         "body": "It's ready to play from its new folder.",
         "title": "{game} was moved"
+      }
+    }
+  },
+  "own_registry": {
+    "errors": {
+      "deeplink": {
+        "not_found": "This link points to {target}, which this launcher doesn't offer."
+      },
+      "download": {
+        "checksum_fetch_failed": "The file's checksums could not be fetched. Try again later."
+      },
+      "fetch_checksums": {
+        "failed": "Couldn't get the files' checksums. Try again later."
+      },
+      "fetch_registry": {
+        "failed": "Couldn't reach the server with the game list. Check your connection, then try again."
+      },
+      "launcher": {
+        "no_tool": "This launcher has no tool that opens {game}."
+      },
+      "prepare_script": {
+        "failed": "Couldn't prepare the game's script."
+      },
+      "registry": {
+        "asset_failed": "An image of a game could not be downloaded.",
+        "url_id_changed": "The server now gives another game list, with the id {id}, so the list isn't refreshed. Report this to {authors}.",
+        "url_invalid": "The game list on the server isn't valid: {detail}",
+        "url_not_json": "What the server gives isn't a game list: it isn't valid JSON."
+      },
+      "registry_authors": "the {brand} team",
+      "run_program": {
+        "failed": "Couldn't run the game's program."
+      },
+      "run_script": {
+        "failed": "Couldn't run the game's script."
+      }
+    },
+    "guides": {
+      "torrent": {
+        "risks": {
+          "text": "Your IP address is visible to the trackers and to everyone sharing the same torrent, even with sharing off. Sharing files you have no rights to may be illegal where you live. Some networks block torrents, and on a metered connection uploads count too."
+        }
+      }
+    },
+    "launch": {
+      "effective": {
+        "source": {
+          "app": "Game default",
+          "instance": "Version default"
+        }
+      }
+    },
+    "library": {
+      "unlisted": {
+        "description": "This launcher doesn't list them any more: they can be played, but not updated or downloaded again.",
+        "title": "No longer listed",
+        "uninstall_hint": "Deletes {path} with everything in it, saves too. You can't download this game again from this launcher."
+      }
+    },
+    "look": {
+      "hint": "Kept when the game list changes."
+    },
+    "programs": {
+      "review": {
+        "found": "The game doesn't name the file, so the launcher looked for it. Check that it's the right one.",
+        "warning": "Programs run with your account's rights, or an administrator's if you allow it, and can change or delete any of your files."
+      }
+    },
+    "scripts": {
+      "review": {
+        "inline": "Comes with the game list",
+        "warning": "Scripts run with your account's rights and can change or delete any of your files."
+      }
+    },
+    "settings": {
+      "instance": {
+        "runtime": {
+          "registry": "Game default ({name})"
+        },
+        "tool": {
+          "none": "This launcher has no tool that opens this game."
+        }
+      },
+      "launcher": {
+        "data": {
+          "hint": "Settings, collections, play time, presets and mod profiles. Not games or saves."
+        },
+        "registry": {
+          "empty": "The game list hasn't loaded yet.",
+          "header": "Game list",
+          "skipped": "Left out for a mistake in the game list: {games}",
+          "skipped_kept": "Shown as before, for a mistake in the game list: {games}"
+        },
+        "registry_refresh": {
+          "label": "Refresh the game list"
+        }
       }
     }
   },

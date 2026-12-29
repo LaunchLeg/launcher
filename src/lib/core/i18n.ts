@@ -5,12 +5,16 @@ import type {
 	TranslationValues,
 } from "use-intl";
 import { createTranslator } from "use-intl/core";
+import BRAND from "#lib/core/brand.js";
 import en from "../../locales/en.json";
 
 /*
  * The app's texts (src/locales) and the language they are shown in. Components
  * translate with use-intl's `useTranslations`; code outside React with
  * `translate`.
+ *
+ * A launcher that takes no other registries doesn't speak of them: the texts
+ * under `own_registry` take the place of those with the same keys.
  */
 
 type Messages = typeof en;
@@ -74,14 +78,16 @@ interface Translations {
 	t: Translate;
 }
 
-const translationsOf = (
-	language: string,
-	messages: Messages,
-): Translations => ({
-	language,
-	messages,
-	t: createTranslator({ locale: language, messages }),
-});
+const translationsOf = (language: string, texts: Messages): Translations => {
+	const messages = BRAND.customRegistries
+		? texts
+		: withFallback(texts.own_registry, texts);
+	return {
+		language,
+		messages,
+		t: createTranslator({ locale: language, messages }),
+	};
+};
 
 let current = translationsOf(DEFAULT_LANGUAGE, withFallback(en, en));
 const listeners = new Set<() => void>();
@@ -135,13 +141,20 @@ const toTranslationValues = (
 /**
  * The text of an error's key. The key may come from the backend, so nothing
  * checked that it has a text: without one, the key itself is shown, as for any
- * other text that is missing in English too.
+ * other text that is missing in English too. `{authors}` is who to report it to.
  */
 const errorMessage = (
 	t: Translate,
 	key: string,
 	params: Record<string, unknown> = {},
-): string => t(key as MessageKey, toTranslationValues(params));
+): string =>
+	t(
+		key as MessageKey,
+		toTranslationValues({
+			authors: t("errors.registry_authors", { brand: BRAND.name }),
+			...params,
+		}),
+	);
 
 export type { MessageKey, Translate };
 export {

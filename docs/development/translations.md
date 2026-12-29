@@ -19,6 +19,10 @@ open a pull request.
    Outside React, use `translate` from `src/lib/core/i18n.ts`.
 3. Run `yarn test`, which finds broken texts and keys English doesn't have.
 
+**Texts that mention registries** also need a version under `own_registry`, with the
+same key: brands with `BRAND_CUSTOM_REGISTRIES=false` show that one. In an error, write
+`{authors}` for who to report it to.
+
 Errors are keys too, under `errors.`
 
 ## Write texts

@@ -23,6 +23,7 @@ import { useRegistry } from "#components/providers/registry.js";
 import Button from "#components/ui/button.js";
 import Dialog, { closeDialog, openDialog } from "#components/ui/dialog.js";
 import Spinner from "#components/ui/spinner.js";
+import BRAND from "#lib/core/brand.js";
 import { invokeCommand, LauncherError } from "#lib/core/errors.js";
 import {
 	cancelledError,
@@ -164,7 +165,9 @@ export const ScriptProvider = ({ children }: { children: ReactNode }) => {
 			setLines([]);
 			setShown({
 				appName: entry?.appName ?? request.instanceId,
-				registryName: entry && registryOfRef.current(entry.appId)?.name,
+				registryName: BRAND.customRegistries
+					? entry && registryOfRef.current(entry.appId)?.name
+					: undefined,
 				run,
 				phase,
 			});

@@ -163,6 +163,18 @@ const RegistriesSection = ({ draft }: { draft: LauncherDraft }) => {
 		),
 	];
 
+	// The player of a launcher with only its own can do nothing with it: it
+	// shows when something is up
+	const shown = BRAND.customRegistries
+		? registries
+		: registries.filter(
+				({ id, notices, skipped }) =>
+					failures[id] ||
+					unreachable.has(id) ||
+					skipped?.length ||
+					currentNotices(notices).length,
+			);
+
 	return (
 		<>
 			{/* A brand may allow only its own registry (BRAND_CUSTOM_REGISTRIES) */}
@@ -219,7 +231,7 @@ const RegistriesSection = ({ draft }: { draft: LauncherDraft }) => {
 						{t("settings.launcher.registry.empty")}
 					</div>
 				)}
-				{registries.map((registry) => {
+				{shown.map((registry) => {
 					const lost = lostGames(registry);
 					const source = registry.path ?? registry.url;
 					const failure = failures[registry.id];
