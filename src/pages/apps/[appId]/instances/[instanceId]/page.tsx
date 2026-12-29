@@ -97,7 +97,11 @@ const InstanceView = ({
 		noTool: tools.noTool,
 	});
 	const { variant } = variants;
-	const presets = useGamePresets({ ...target, variant });
+	const presets = useGamePresets({
+		...target,
+		variant,
+		tool: tools.neededTool,
+	});
 	const play = usePlay({
 		...target,
 		folder,

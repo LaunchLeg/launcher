@@ -39,7 +39,7 @@ A tool goes in the registry's `tools`.
 | **`tasks`** | [Task](reference.md#tasks)[] | What installing it does |
 | `platforms` | string[] | The [platforms](reference.md#tags-and-platforms) it opens |
 | `launch` | [Launch](reference.md#launch) | How it starts by itself |
-| `presets`, `presetGroups` | | [Presets](reference.md#presets) to pick from in its settings. See [below](#presets). |
+| `presets`, `presetGroups` | | [Presets](reference.md#presets) to pick from. See [below](#presets). |
 | `run` | object | `args`: how it opens a game. Without it, it opens none. |
 | `gamesFolder` | string | `required` (the default) or `any`. See [below](#where-games-go). |
 | `keep` | string[] | Its settings and saves, so updates leave them alone |
@@ -61,7 +61,8 @@ A tool goes in the registry's `tools`.
 
 ### Presets
 
-A tool's presets work as an app's, and count for every game it opens. Switching
+A tool's presets work as an app's, and count for every game it opens. Players pick
+them in the tool's settings, or next to **Launch** on the page of such a game. Switching
 one downloads nothing, unlike a [choice](reference.md#choice), so use them for
 builds that are all installed:
 

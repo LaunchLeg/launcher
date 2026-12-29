@@ -206,7 +206,8 @@ const ContextMenuProvider = ({ children }: { children: ReactNode }) => {
 							/>
 						) : "heading" in entry ? (
 							<span
-								key={`heading-${entry.heading}`}
+								// biome-ignore lint/suspicious/noArrayIndexKey: headings can repeat, and a menu keeps its entries
+								key={`heading-${index}`}
 								className="truncate px-2 pt-1.5 pb-1 text-xs text-fg-subtle"
 							>
 								{entry.heading}

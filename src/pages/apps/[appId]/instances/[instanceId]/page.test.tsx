@@ -774,3 +774,65 @@ test("picks startup presets by the Launch button", async () => {
 	expect(app.entry()).toMatchObject({ launchPresets: [] });
 	expect(app.errors()).toEqual([]);
 });
+
+test("picks the presets of the tool a game opens in", async () => {
+	const [first, second] = registry.tools;
+	const options = {
+		registry: {
+			...registry,
+			tools: [
+				{
+					...first,
+					presetGroups: [{ id: "build", name: "Build", exclusive: true }],
+					presets: [
+						{ id: "log", name: "Logging", args: "-log" },
+						{
+							id: "netplay",
+							name: "Netplay",
+							group: "build",
+							executable: "netplay.exe",
+						},
+					],
+				},
+				second,
+			],
+		},
+		files: {
+			...saved("test.rom", "main", "game.nro"),
+			...saved("test.first", "app", "tool.exe"),
+			[`${GAMES}\\test.first\\app\\netplay.exe`]: "program",
+		},
+	};
+	const app = await show("test.rom/main", options);
+	const { user, screen, backend } = app;
+	const toolEntry = () =>
+		backend.files.json("C:\\Config\\library\\test.first\\app.json");
+	// The tool runs with another game: its program stays the one to find
+	backend.on("running_games", ({ targets }) =>
+		(targets as { key: string }[]).map(({ key }) => key),
+	);
+	await app.press("Pick startup presets");
+	await user.click(await screen.findByRole("menuitem", { name: "Netplay" }));
+	await waitFor(() =>
+		expect(app.errors()).toEqual([expect.stringMatching(/already running/)]),
+	);
+	expect(toolEntry()).not.toHaveProperty("launchPresets");
+
+	backend.on("running_games", () => []);
+	await app.press("Pick startup presets");
+	const menu = within(await screen.findByRole("menu"));
+	expect(
+		menu.getByText("The first tool - for every game it opens"),
+	).toBeTruthy();
+	await user.click(menu.getByRole("menuitem", { name: "Netplay" }));
+	await app.button(/^Starts with Netplay:/);
+	expect(toolEntry()).toMatchObject({ launchPresets: ["netplay"] });
+	expect(app.entry()).not.toHaveProperty("launchPresets");
+	await app.press("Launch");
+	await waitFor(() =>
+		expect(backend.callsOf("start_game")).toMatchObject([
+			{ request: { executable: "netplay.exe" } },
+		]),
+	);
+	expect(app.errors()).toHaveLength(1);
+});

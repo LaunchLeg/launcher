@@ -2724,7 +2724,8 @@
     "preparing_runtime": "Przygotowywanie Steam Linux Runtime...",
     "presets": {
       "pick": "Wybierz profile uruchamiania",
-      "picked": "Uruchamia się z: {names}. Wybierz inne profile"
+      "picked": "Uruchamia się z: {names}. Wybierz inne profile",
+      "tool": "{tool} - dla wszystkich gier, które otwiera"
     },
     "registry": {
       "choose": "Dostępna w {count} rejestrach. Wybierz jeden:",

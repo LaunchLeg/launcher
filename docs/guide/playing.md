@@ -77,7 +77,8 @@ Set these in a game's **Settings**: under **Instance** for one version, or under
 | **Presets** | "Windowed", "Safe mode" | Ready-made sets of both. Save your own with **Save these as a preset**. |
 
 A game with presets also has a button for them next to **Launch**. It shows the ones
-in use, and a pick there counts from the next launch.
+in use, and a pick there counts from the next launch. For a game an emulator opens, it
+also has the emulator's presets. Those count for every game the emulator opens.
 
 **What the game starts with** shows the final list, and where each part comes
 from.

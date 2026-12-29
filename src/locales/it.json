@@ -2724,7 +2724,8 @@
     "preparing_runtime": "Preparazione dello Steam Linux Runtime...",
     "presets": {
       "pick": "Scegli i preset di avvio",
-      "picked": "Si avvia con {names}: scegli altri preset"
+      "picked": "Si avvia con {names}: scegli altri preset",
+      "tool": "{tool} - per tutti i giochi che apre"
     },
     "registry": {
       "choose": "Disponibile in {count} registri. Scegline uno:",
