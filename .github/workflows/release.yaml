@@ -166,7 +166,9 @@ jobs:
           DRAFT: ${{ inputs.draft }}
           PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          node scripts/changelog.mjs > "$RUNNER_TEMP/notes.md"
+          # The last full release, not a nightly; none before the first
+          previous=$(gh release view --json tagName --jq .tagName) || previous=
+          node scripts/release-notes.mjs "$previous" > "$RUNNER_TEMP/notes.md"
           # A draft until every file is up, so no launcher finds half a release
           gh release create "$TAG" out/* --draft --prerelease="$PRERELEASE" \
             --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
