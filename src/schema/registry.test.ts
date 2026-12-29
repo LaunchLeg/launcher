@@ -116,6 +116,35 @@ describe("patch tasks", () => {
 		expect(parse(task)).toEqual(task);
 	});
 
+	it("reads an XML patch, and refuses paths it can't follow", () => {
+		const xml = (edits: object) =>
+			parse({ type: "patch", kind: "xml", file: "a.xml", ...edits });
+		const set = (...path: (string | number)[]) =>
+			xml({ set: [{ path, value: true }] });
+		const add = (path: (string | number)[], value: unknown = "x") =>
+			xml({ add: [{ path, value }] });
+		for (const task of [
+			set("a", "b", 1, "@c"),
+			set("a", "@c"),
+			add(["a", "b"], { "@id": 1, "#text": "x", c: { d: false } }),
+			xml({ remove: [["a", "b", 0]] }),
+		])
+			expect(isKnownTask(task)).toBe(true);
+		for (const wrong of [
+			() => xml({}),
+			() => set(0, "a"),
+			() => set("a", 0, 1),
+			() => set("@a"),
+			() => set("a", "@b", "c"),
+			() => add(["a"]),
+			() => add(["a", "b", 0]),
+			() => add(["a", "@b"]),
+			() => add(["a", "b"], ["x"]),
+			() => xml({ set: [{ path: ["a"], value: { b: 1 } }] }),
+		])
+			expect(wrong).toThrow();
+	});
+
 	it("keeps a kind or type it doesn't know, to ask for an update", () => {
 		expect(isKnownTask(parse({ type: "patch", kind: "xdelta" }))).toBe(false);
 		expect(isKnownTask(parse({ type: "download", source: "https" }))).toBe(

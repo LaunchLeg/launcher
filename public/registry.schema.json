@@ -1045,6 +1045,9 @@
 							"$ref": "#/$defs/ConfigPatch"
 						},
 						{
+							"$ref": "#/$defs/XmlPatch"
+						},
+						{
 							"$ref": "#/$defs/DeltaPatch"
 						},
 						{
@@ -2014,6 +2017,9 @@
 							"$ref": "#/$defs/ConfigPatch"
 						},
 						{
+							"$ref": "#/$defs/XmlPatch"
+						},
+						{
 							"$ref": "#/$defs/DeltaPatch"
 						},
 						{
@@ -2317,6 +2323,229 @@
 				}
 			],
 			"title": "JSON value"
+		},
+		"XmlPatch": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "patch"
+				},
+				"os": {
+					"description": "The variants it runs for, like a download's os. Every one when not set.",
+					"$ref": "#/$defs/OsList"
+				},
+				"kind": {
+					"type": "string",
+					"const": "xml"
+				},
+				"file": {
+					"description": "The file to patch, by its path from the instance directory",
+					"$ref": "#/$defs/RelativePath"
+				},
+				"set": {
+					"description": "Texts to put in place, in order",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/XmlSetEdit"
+					}
+				},
+				"add": {
+					"description": "Elements to add to a list, in order, each only once: for lists the player's own entries are in",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/XmlAddEdit"
+					}
+				},
+				"remove": {
+					"description": "Elements or attributes to remove, in order. One that isn't there is skipped.",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/XmlPath"
+					}
+				},
+				"replace": {
+					"description": "Applied in order to every text and attribute value in the file, each to the result of the one before",
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Replacement"
+					}
+				},
+				"optional": {
+					"description": "Skip the task when the file isn't there. Without it, a missing file fails the patch.",
+					"type": "boolean"
+				},
+				"create": {
+					"description": "Create the file, and the folders on the way, when it isn't there, then make the changes in it",
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"type",
+				"kind",
+				"file"
+			],
+			"title": "XML file patch",
+			"description": "Edits an XML file. Only what changes is rewritten: comments, order and formatting stay. Runs in this order: replace, set, add, then remove. The file is read again after each change and has to hold what was asked; otherwise it is left as it was and the patch fails.",
+			"anyOf": [
+				{
+					"required": [
+						"set"
+					]
+				},
+				{
+					"required": [
+						"add"
+					]
+				},
+				{
+					"required": [
+						"remove"
+					]
+				},
+				{
+					"required": [
+						"replace"
+					]
+				}
+			],
+			"additionalProperties": false
+		},
+		"XmlSetEdit": {
+			"type": "object",
+			"properties": {
+				"path": {
+					"$ref": "#/$defs/XmlPath"
+				},
+				"value": {
+					"description": "The text to put there. Numbers, true and false are written as text.",
+					"type": [
+						"string",
+						"number",
+						"boolean"
+					]
+				}
+			},
+			"required": [
+				"path",
+				"value"
+			],
+			"title": "Set in XML",
+			"description": "Puts a text in an element or attribute. Elements missing on the way are added. An element with others in it can't be set.",
+			"additionalProperties": false
+		},
+		"XmlPath": {
+			"minItems": 1,
+			"type": "array",
+			"items": {
+				"anyOf": [
+					{
+						"type": "string",
+						"minLength": 1
+					},
+					{
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
+					}
+				]
+			},
+			"title": "XML path",
+			"description": "Where an element or attribute is: the names of the elements from the root one on. A number after a name picks one of several with that name (0 is the first, which also counts without a number). @name at the end is an attribute.",
+			"examples": [
+				[
+					"content",
+					"fullscreen"
+				],
+				[
+					"content",
+					"Graphic",
+					"@api"
+				],
+				[
+					"content",
+					"GamePaths",
+					"Entry",
+					1
+				]
+			]
+		},
+		"XmlAddEdit": {
+			"type": "object",
+			"properties": {
+				"path": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"anyOf": [
+							{
+								"type": "string",
+								"minLength": 1
+							},
+							{
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						]
+					},
+					"title": "XML path",
+					"description": "The new element's path, its own name last. No number or attribute at the end.",
+					"examples": [
+						[
+							"content",
+							"fullscreen"
+						],
+						[
+							"content",
+							"Graphic",
+							"@api"
+						],
+						[
+							"content",
+							"GamePaths",
+							"Entry",
+							1
+						]
+					],
+					"$ref": "#/$defs/XmlPath"
+				},
+				"value": {
+					"$ref": "#/$defs/__schema0"
+				}
+			},
+			"required": [
+				"path",
+				"value"
+			],
+			"title": "Add to XML",
+			"description": "Adds an element after the others of its name, unless one of them has all of value already",
+			"additionalProperties": false
+		},
+		"__schema0": {
+			"$ref": "#/$defs/XmlValue"
+		},
+		"XmlValue": {
+			"anyOf": [
+				{
+					"type": [
+						"string",
+						"number",
+						"boolean"
+					]
+				},
+				{
+					"type": "object",
+					"propertyNames": {
+						"type": "string"
+					},
+					"additionalProperties": {
+						"$ref": "#/$defs/__schema0"
+					}
+				}
+			],
+			"title": "XML element",
+			"description": "What an element holds: its text, or an object with \"@name\" for an attribute, \"#text\" for its text and any other key for an element in it"
 		},
 		"DeltaPatch": {
 			"type": "object",
@@ -2765,7 +2994,7 @@
 		},
 		"PatchTask": {
 			"title": "Patch task",
-			"description": "One step of a patch, marked \"type\": \"patch\", with its kind: replacing text in game files (\"kind\": \"metadata\" or \"assembly\"), editing a text, JSON, YAML, KeyValues or INI file (\"kind\": \"text\", \"json\", \"yaml\", \"keyvalues\" or \"ini\"), applying a binary difference (\"kind\": \"delta\"), copying, moving and deleting files (\"kind\": \"files\"), running a script (\"kind\": \"script\") or running a program such as an installer (\"kind\": \"program\")",
+			"description": "One step of a patch, marked \"type\": \"patch\", with its kind: replacing text in game files (\"kind\": \"metadata\" or \"assembly\"), editing a text, JSON, YAML, KeyValues, INI or XML file (\"kind\": \"text\", \"json\", \"yaml\", \"keyvalues\", \"ini\" or \"xml\"), applying a binary difference (\"kind\": \"delta\"), copying, moving and deleting files (\"kind\": \"files\"), running a script (\"kind\": \"script\") or running a program such as an installer (\"kind\": \"program\")",
 			"oneOf": [
 				{
 					"$ref": "#/$defs/BinaryPatch"
@@ -2775,6 +3004,9 @@
 				},
 				{
 					"$ref": "#/$defs/ConfigPatch"
+				},
+				{
+					"$ref": "#/$defs/XmlPatch"
 				},
 				{
 					"$ref": "#/$defs/DeltaPatch"

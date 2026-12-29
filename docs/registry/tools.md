@@ -109,7 +109,7 @@ tool's config patches. This one has Eden look there for updates and DLC:
 ```
 
 If the player moves the games folder, the launcher writes the new one before the
-tool starts.
+tool starts. In a list that [`xml`](patches.md#xml) adds to, the old one stays.
 
 ## Good to know
 

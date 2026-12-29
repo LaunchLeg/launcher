@@ -114,6 +114,24 @@ describe("tools", () => {
 				{ value: ["D:/Eden/Games/a"] },
 			],
 		});
+		const xml = {
+			...patch,
+			tasks: [
+				{
+					type: "patch",
+					kind: "xml",
+					file: "settings.xml",
+					add: [
+						{ path: ["c", "Paths", "Entry"], value: "{gamesDir}" },
+						{ path: ["c", "Paths", "Entry"], value: { "@at": "{gamesDir}" } },
+					],
+				},
+			],
+		} as unknown as PatchDetails;
+		expect(withGamesDir(xml, "D:\\Games").tasks[0]).toMatchObject({
+			add: [{ value: "D:/Games" }, { value: { "@at": "D:/Games" } }],
+		});
+		expect(gamesDirFiles({ tasks: xml.tasks })).toEqual(["settings.xml"]);
 		// A script is approved by its content: left as it is
 		expect(done.tasks[1]).toBe(patch.tasks[1]);
 		expect(withGamesDir({ ...patch, tasks: [] }, "x").tasks).toEqual([]);

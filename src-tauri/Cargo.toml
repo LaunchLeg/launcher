@@ -56,6 +56,8 @@ librqbit = { version = "9.1.0", default-features = false, features = ["rust-tls"
 regex = "1.12.4"
 # Positions of YAML values, for editing config files in place (patches/config)
 saphyr-parser = "0.4.1"
+# The same for XML
+roxmltree = "0.21.3"
 tauri-plugin-http = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-deep-link = "2"

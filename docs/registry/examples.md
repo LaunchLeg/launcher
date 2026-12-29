@@ -104,7 +104,7 @@ replaces an address inside a Unity game's code, and writes a config file:
 
 | The address is in... | Use |
 | --- | --- |
-| A config file | `ini`, `json`, `yaml`, `keyvalues` or `text` |
+| A config file | `ini`, `json`, `yaml`, `keyvalues`, `xml` or `text` |
 | A Unity game with `Managed/Assembly-CSharp.dll` | `assembly` |
 | A Unity game with `il2cpp_data/Metadata/global-metadata.dat` | `metadata` |
 | Any other program file | `delta`, with a file you patched yourself |

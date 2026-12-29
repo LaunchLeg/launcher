@@ -9,6 +9,7 @@ import {
 	type PatchDetails,
 	type RegistryDetails,
 	type ToolDetails,
+	type XmlTask,
 } from "#schema/registry.js";
 
 /*
@@ -127,9 +128,16 @@ const gamesDirValue = (gamesDir: string) => gamesDir.replaceAll("\\", "/");
 const isConfigTask = (task: {
 	type: string;
 	kind?: unknown;
-}): task is ConfigTask =>
+}): task is ConfigTask | XmlTask =>
 	task.type === "patch" &&
-	(CONFIG_KINDS as readonly unknown[]).includes(task.kind);
+	(task.kind === "xml" ||
+		(CONFIG_KINDS as readonly unknown[]).includes(task.kind));
+
+// The lists of a config task whose values {gamesDir} may be in
+const valueEdits = (task: ConfigTask | XmlTask) => [
+	...(task.set ?? []),
+	...("add" in task ? (task.add ?? []) : []),
+];
 
 const withGamesDirValue = (value: JsonValue, gamesDir: string): JsonValue => {
 	if (typeof value === "string") return value.split(GAMES_DIR).join(gamesDir);
@@ -154,21 +162,25 @@ const withGamesDir = (patch: PatchDetails, gamesDir: string): PatchDetails => {
 	const dir = gamesDirValue(gamesDir);
 	let changed = false;
 	const tasks = patch.tasks.map((task) => {
-		if (!isConfigTask(task) || !task.set?.length) return task;
-		const set = task.set.map((edit) => {
-			const value = withGamesDirValue(edit.value, dir);
-			if (JSON.stringify(value) === JSON.stringify(edit.value)) return edit;
-			changed = true;
-			return { ...edit, value };
-		});
-		return { ...task, set };
+		if (!setsGamesDir(task) || !isConfigTask(task)) return task;
+		changed = true;
+		const filled = <T extends { value: JsonValue }>(edits: T[] | undefined) =>
+			edits?.map((edit) => ({
+				...edit,
+				value: withGamesDirValue(edit.value, dir),
+			}));
+		return {
+			...task,
+			...(task.set && { set: filled(task.set) }),
+			...("add" in task && task.add && { add: filled(task.add) }),
+		} as typeof task;
 	});
 	return changed ? { ...patch, tasks } : patch;
 };
 
 // Whether a config task's values hold {gamesDir}
 const setsGamesDir = (task: { type: string; kind?: unknown }) =>
-	isConfigTask(task) && JSON.stringify(task.set ?? []).includes(GAMES_DIR);
+	isConfigTask(task) && JSON.stringify(valueEdits(task)).includes(GAMES_DIR);
 
 /** Whether a patch puts {gamesDir} in (see withGamesDir). */
 const usesGamesDir = (patch: Pick<PatchDetails, "tasks">): boolean =>

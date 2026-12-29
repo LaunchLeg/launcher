@@ -113,6 +113,7 @@ const previewTask = (task: PatchTask, patch: RunnablePatch) => {
 		case "yaml":
 		case "keyvalues":
 		case "ini":
+		case "xml":
 			return { kind: "config", ...configArgs(task) };
 		case "delta":
 			return { kind: "delta", patch: patch.id, task: deltaArgs(task) };

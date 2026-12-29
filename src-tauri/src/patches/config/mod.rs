@@ -1,9 +1,10 @@
 //! Patches for configuration files: plain text, JSON, YAML, Valve's
-//! KeyValues (`.vdf`, `.acf`) and INI.
+//! KeyValues (`.vdf`, `.acf`), INI and XML.
 //!
 //! Text gets find-and-replace over the whole file. The structured formats get
 //! `set` (a value at a path, adding the keys on the way), `remove` (a key or a
-//! list item) and `replacements` (over every string value, keys left out).
+//! list item) and `replacements` (over every string value, keys left out);
+//! XML also `add` (an element, unless it is there: see xml).
 //!
 //! Files are edited in place: only the values that change are rewritten, so
 //! comments, key order, quoting and indentation stay as they were. After each
@@ -15,6 +16,7 @@ pub mod json;
 pub mod keyvalues;
 pub mod text;
 pub mod tree;
+pub mod xml;
 pub mod yaml;
 
 use std::{fs, path::Path};
@@ -85,6 +87,7 @@ pub enum ConfigFormat {
     Keyvalues,
     /// `key=value` lines under `[section]` headers
     Ini,
+    Xml,
 }
 
 /// A value to put at a path. `value` is JSON text, so objects keep the order
@@ -101,6 +104,8 @@ pub struct SetEdit {
 pub struct Edits {
     pub replacements: Vec<Replacement>,
     pub set: Vec<SetEdit>,
+    /// XML only
+    pub add: Vec<SetEdit>,
     pub remove: Vec<Vec<Segment>>,
 }
 
@@ -242,6 +247,7 @@ pub fn read_values(
 ) -> Result<Vec<Option<serde_json::Value>>, PatchError> {
     let (root, same_key) = match format {
         ConfigFormat::Text => return Err(PatchError::new(FAILED)),
+        ConfigFormat::Xml => return xml::read(text, paths),
         ConfigFormat::Json => (json::Json.parse(text)?, json::Json.same_key()),
         ConfigFormat::Yaml => (yaml::Yaml.parse(text)?, yaml::Yaml.same_key()),
         ConfigFormat::Keyvalues => (
@@ -327,7 +333,11 @@ pub fn edit(
     text: &str,
     edits: &Edits,
 ) -> Result<(String, usize), PatchError> {
+    if !edits.add.is_empty() && format != ConfigFormat::Xml {
+        return Err(PatchError::new(FAILED));
+    }
     match format {
+        ConfigFormat::Xml => xml::edit(text, edits),
         ConfigFormat::Text => {
             if !edits.set.is_empty() || !edits.remove.is_empty() {
                 return Err(PatchError::new(FAILED));
@@ -536,32 +546,34 @@ pub mod tests {
         if let Some(rules) = raw.get("replacements") {
             edits.replacements = serde_json::from_value(rules.clone()).unwrap();
         }
-        if let Some(set) = raw.get("set").and_then(|set| set.as_array()) {
-            // Each value's text as written, so its keys keep their order
-            let root = json::parse(json).unwrap();
-            let written = |index: usize| -> String {
-                let Kind::Map { entries, .. } = &root.kind else {
-                    unreachable!()
+        for (field, target) in [("set", &mut edits.set), ("add", &mut edits.add)] {
+            if let Some(set) = raw.get(field).and_then(|list| list.as_array()) {
+                // Each value's text as written, so its keys keep their order
+                let root = json::parse(json).unwrap();
+                let written = |index: usize| -> String {
+                    let Kind::Map { entries, .. } = &root.kind else {
+                        unreachable!()
+                    };
+                    let set = entries.iter().find(|entry| entry.key == field).unwrap();
+                    let Kind::Seq { items, .. } = &set.value.kind else {
+                        unreachable!()
+                    };
+                    let Kind::Map { entries, .. } = &items[index].kind else {
+                        unreachable!()
+                    };
+                    let value = &entries
+                        .iter()
+                        .find(|entry| entry.key == "value")
+                        .unwrap()
+                        .value;
+                    json[value.start..value.end].to_string()
                 };
-                let set = entries.iter().find(|entry| entry.key == "set").unwrap();
-                let Kind::Seq { items, .. } = &set.value.kind else {
-                    unreachable!()
-                };
-                let Kind::Map { entries, .. } = &items[index].kind else {
-                    unreachable!()
-                };
-                let value = &entries
-                    .iter()
-                    .find(|entry| entry.key == "value")
-                    .unwrap()
-                    .value;
-                json[value.start..value.end].to_string()
-            };
-            for (index, item) in set.iter().enumerate() {
-                edits.set.push(SetEdit {
-                    path: serde_json::from_value(item["path"].clone()).unwrap(),
-                    value: written(index),
-                });
+                for (index, item) in set.iter().enumerate() {
+                    target.push(SetEdit {
+                        path: serde_json::from_value(item["path"].clone()).unwrap(),
+                        value: written(index),
+                    });
+                }
             }
         }
         if let Some(remove) = raw.get("remove") {
@@ -746,6 +758,7 @@ Width=1920
             ("yaml", ConfigFormat::Yaml),
             ("keyvalues", ConfigFormat::Keyvalues),
             ("ini", ConfigFormat::Ini),
+            ("xml", ConfigFormat::Xml),
         ] {
             let args: Args = serde_json::from_str(&format!(
                 r#"{{"dir": "", "file": "", "format": "{name}", "edits": {{}}}}"#

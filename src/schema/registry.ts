@@ -91,6 +91,7 @@ export type {
 	ProgramTask,
 	Replacement,
 	ScriptTask,
+	XmlTask,
 } from "./registry/patches.ts";
 export { CONFIG_KINDS, isKnownTask, tasksFor } from "./registry/patches.ts";
 export { readRegistry, withKeptEntries } from "./registry/read.ts";

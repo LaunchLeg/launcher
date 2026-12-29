@@ -223,6 +223,141 @@ const configTaskSchema = z
 		],
 	});
 
+// Element names from the root one on, a number after a name to pick one of
+// several, "@name" at the end for an attribute (see patches/config/xml.rs)
+const isXmlPath = (path: (string | number)[]) =>
+	path.every((step, index) => {
+		const before = path[index - 1];
+		if (typeof step === "number")
+			return typeof before === "string" && !before.startsWith("@");
+		return !step.startsWith("@") || (index > 0 && index === path.length - 1);
+	});
+const xmlPathSchema = z
+	.array(z.union([z.string().min(1), z.int().min(0)]))
+	.min(1)
+	.refine(isXmlPath, {
+		message:
+			"An XML path is element names, each with a number after it at most, and an @attribute at the end",
+	})
+	.meta({
+		id: "XmlPath",
+		title: "XML path",
+		description:
+			"Where an element or attribute is: the names of the elements from the root one on. A number after a name picks one of several with that name (0 is the first, which also counts without a number). @name at the end is an attribute.",
+		examples: [
+			["content", "fullscreen"],
+			["content", "Graphic", "@api"],
+			["content", "GamePaths", "Entry", 1],
+		],
+	});
+
+type XmlValue = string | number | boolean | { [key: string]: XmlValue };
+const xmlScalarSchema = z.union([z.string(), z.number(), z.boolean()]);
+const xmlValueSchema: z.ZodType<XmlValue> = z.lazy(() => xmlChoicesSchema);
+const xmlChoicesSchema = z
+	.union([xmlScalarSchema, z.record(z.string(), xmlValueSchema)])
+	.meta({
+		id: "XmlValue",
+		title: "XML element",
+		description:
+			'What an element holds: its text, or an object with "@name" for an attribute, "#text" for its text and any other key for an element in it',
+	});
+
+const xmlTaskSchema = z
+	.object({
+		...patchBase,
+		kind: z.literal("xml"),
+		file: fileField,
+		set: z
+			.array(
+				z
+					.object({
+						path: xmlPathSchema,
+						value: xmlScalarSchema.meta({
+							description:
+								"The text to put there. Numbers, true and false are written as text.",
+						}),
+					})
+					.meta({
+						id: "XmlSetEdit",
+						title: "Set in XML",
+						description:
+							"Puts a text in an element or attribute. Elements missing on the way are added. An element with others in it can't be set.",
+					}),
+			)
+			.optional()
+			.meta({ description: "Texts to put in place, in order" }),
+		add: z
+			.array(
+				z
+					.object({
+						path: xmlPathSchema
+							.refine(
+								(path) =>
+									path.length > 1 &&
+									typeof path.at(-1) === "string" &&
+									!String(path.at(-1)).startsWith("@"),
+								{ message: "add needs the path of an element in another one" },
+							)
+							.meta({
+								description:
+									"The new element's path, its own name last. No number or attribute at the end.",
+							}),
+						value: xmlValueSchema,
+					})
+					.meta({
+						id: "XmlAddEdit",
+						title: "Add to XML",
+						description:
+							"Adds an element after the others of its name, unless one of them has all of value already",
+					}),
+			)
+			.optional()
+			.meta({
+				description:
+					"Elements to add to a list, in order, each only once: for lists the player's own entries are in",
+			}),
+		remove: z.array(xmlPathSchema).optional().meta({
+			description:
+				"Elements or attributes to remove, in order. One that isn't there is skipped.",
+		}),
+		replace: z.array(replacementSchema).optional().meta({
+			description:
+				"Applied in order to every text and attribute value in the file, each to the result of the one before",
+		}),
+		optional: optionalField,
+		create: z.boolean().optional().meta({
+			description:
+				"Create the file, and the folders on the way, when it isn't there, then make the changes in it",
+		}),
+	})
+	.refine((task) => hasConfigEdits(task) || !!task.add?.length, {
+		message: "An XML patch needs set, add, remove or replace",
+	})
+	.meta({
+		id: "XmlPatch",
+		title: "XML file patch",
+		description:
+			"Edits an XML file. Only what changes is rewritten: comments, order and formatting stay. Runs in this order: replace, set, add, then remove. The file is read again after each change and has to hold what was asked; otherwise it is left as it was and the patch fails.",
+		examples: [
+			{
+				type: "patch",
+				kind: "xml",
+				file: "portable/settings.xml",
+				create: true,
+				set: [{ path: ["content", "check_update"], value: false }],
+				add: [{ path: ["content", "GamePaths", "Entry"], value: "{gamesDir}" }],
+			},
+		],
+		// For editors: at least one of them
+		anyOf: [
+			{ required: ["set"] },
+			{ required: ["add"] },
+			{ required: ["remove"] },
+			{ required: ["replace"] },
+		],
+	});
+
 const sha256Schema = z
 	.string()
 	.regex(/^(sha256:)?[0-9a-fA-F]{64}$/)
@@ -493,6 +628,7 @@ const PATCH_KINDS = new Set([
 	"assembly",
 	"text",
 	...CONFIG_KINDS,
+	"xml",
 	"delta",
 	"files",
 	"script",
@@ -517,6 +653,7 @@ const knownTaskSchema = z.discriminatedUnion("kind", [
 	binaryTaskSchema,
 	textTaskSchema,
 	configTaskSchema,
+	xmlTaskSchema,
 	deltaTaskSchema,
 	filesTaskSchema,
 	scriptTaskSchema,
@@ -524,12 +661,13 @@ const knownTaskSchema = z.discriminatedUnion("kind", [
 ]);
 type KnownTask = z.infer<typeof knownTaskSchema>;
 type ConfigTask = z.infer<typeof configTaskSchema>;
+type XmlTask = z.infer<typeof xmlTaskSchema>;
 
 const patchTaskSchema = z.union([knownTaskSchema, unknownTaskSchema]).meta({
 	id: "PatchTask",
 	title: "Patch task",
 	description:
-		'One step of a patch, marked "type": "patch", with its kind: replacing text in game files ("kind": "metadata" or "assembly"), editing a text, JSON, YAML, KeyValues or INI file ("kind": "text", "json", "yaml", "keyvalues" or "ini"), applying a binary difference ("kind": "delta"), copying, moving and deleting files ("kind": "files"), running a script ("kind": "script") or running a program such as an installer ("kind": "program")',
+		'One step of a patch, marked "type": "patch", with its kind: replacing text in game files ("kind": "metadata" or "assembly"), editing a text, JSON, YAML, KeyValues, INI or XML file ("kind": "text", "json", "yaml", "keyvalues", "ini" or "xml"), applying a binary difference ("kind": "delta"), copying, moving and deleting files ("kind": "files"), running a script ("kind": "script") or running a program such as an installer ("kind": "program")',
 });
 type PatchTask = z.infer<typeof patchTaskSchema>;
 
@@ -596,6 +734,7 @@ export type {
 	ProgramTask,
 	Replacement,
 	ScriptTask,
+	XmlTask,
 };
 export {
 	CONFIG_KINDS,

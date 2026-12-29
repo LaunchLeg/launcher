@@ -6,6 +6,7 @@ Patch tasks change files that are already there. Each has `"type": "patch"` and 
 | `kind` | What it does |
 | --- | --- |
 | [`ini`, `json`, `yaml`, `keyvalues`](#config-files-ini-json-yaml-keyvalues) | Sets and removes values in a config file |
+| [`xml`](#xml) | The same in an XML file, and adds entries to its lists |
 | [`text`](#text) | Finds and replaces in any text file |
 | [`assembly`, `metadata`](#unity-games-assembly-metadata) | Replaces text inside a Unity game's code |
 | [`delta`](#binary-differences-delta) | Turns a file into another version of it |
@@ -96,6 +97,40 @@ counted from 0.
 | `keyvalues` | Valve's `.vdf` and `.acf`. `true` and `false` become `1` and `0`; lists and `null` can't be set. |
 
 Files must be UTF-8 and at most 16 MiB.
+
+## `xml`
+
+Works as the kinds above, with paths of its own and `add`. This one tells Cemu
+where its games are and leaves the player's own folders in the list:
+
+```json
+{
+	"type": "patch",
+	"kind": "xml",
+	"file": "portable/settings.xml",
+	"create": true,
+	"set": [{ "path": ["content", "check_update"], "value": false }],
+	"add": [{ "path": ["content", "GamePaths", "Entry"], "value": "{gamesDir}" }]
+}
+```
+
+A **path** is the names of the elements, from the root one on:
+
+| Path | Leads to |
+| --- | --- |
+| `["content", "fullscreen"]` | The text of `<fullscreen>` |
+| `["content", "GamePaths", "Entry", 1]` | The second `<Entry>`. Without a number, the first. |
+| `["content", "Graphic", "@api"]` | The `api` attribute of `<Graphic>` |
+
+| Field | |
+| --- | --- |
+| `set` | Texts to write: a string, number, `true` or `false`. An element with others in it can't be set. |
+| `add` | Elements to add, each unless one with that name already has all of `value`. It can be an object: `"@name"` is an attribute, `"#text"` the text, any other key an element inside. |
+| `remove` | Elements or attributes to delete |
+| `replace` | Find and replace in all texts and attributes |
+
+At least one of them is needed. They run as replace, set, add, remove. Launchers
+from before this kind ask for an update.
 
 ## `text`
 

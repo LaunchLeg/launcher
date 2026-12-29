@@ -23,6 +23,7 @@ import {
 	type Replacement,
 	type ScriptTask,
 	tasksFor,
+	type XmlTask,
 } from "#schema/registry.js";
 
 /*
@@ -30,7 +31,7 @@ import {
  * downloads queued with it finished: `install` ones after the instance's own
  * files arrive, `launch` ones before every launch. Its tasks run in order:
  * replacing strings in game files (patches::patch_file in the backend),
- * editing text, JSON, YAML, KeyValues and INI files (patches::config),
+ * editing text, JSON, YAML, KeyValues, INI and XML files (patches::config),
  * applying binary differences (patches::delta), copying, moving and deleting
  * files (patches::files), running scripts (patches::script) and programs such
  * as installers (patches::program), both through the script dialog, which
@@ -96,7 +97,11 @@ const patchFile = (
 		patch,
 	});
 
-type EditTask = ConfigTask | Extract<KnownTask, { kind: "text" }>;
+type EditTask = ConfigTask | XmlTask | Extract<KnownTask, { kind: "text" }>;
+
+type ValueEdit = { path: (string | number)[]; value: JsonValue };
+const valueArgs = (edits: ValueEdit[] = []) =>
+	edits.map(({ path, value }) => ({ path, value: JSON.stringify(value) }));
 
 /**
  * A config task as the backend takes it. Values go as JSON text, so objects
@@ -107,13 +112,8 @@ const configArgs = (task: EditTask) => ({
 	format: task.kind,
 	edits: {
 		replacements: task.replace ?? [],
-		set:
-			"set" in task
-				? (task.set ?? []).map(({ path, value }) => ({
-						path,
-						value: JSON.stringify(value),
-					}))
-				: [],
+		set: valueArgs("set" in task ? task.set : undefined),
+		add: valueArgs("add" in task ? task.add : undefined),
 		remove: ("remove" in task ? task.remove : undefined) ?? [],
 	},
 	optional: task.optional ?? false,
@@ -121,7 +121,7 @@ const configArgs = (task: EditTask) => ({
 });
 
 /**
- * Edits a text, JSON, YAML, KeyValues or INI file of the instance folder in
+ * Edits a text, JSON, YAML, KeyValues, INI or XML file of the instance folder in
  * place, creating it first when the task says so. Resolves with how many
  * changes were made (0 when the file already held them), or null when the
  * file isn't there and `optional` allows that.
@@ -172,6 +172,7 @@ const taskLabel = (task: KnownTask): string => {
 		case "yaml":
 		case "keyvalues":
 		case "ini":
+		case "xml":
 		case "delta":
 			return fileName(task.file);
 		case "script":
@@ -294,6 +295,7 @@ const runTasks = async (patch: RunnablePatch, context: PatchContext) => {
 			case "yaml":
 			case "keyvalues":
 			case "ini":
+			case "xml":
 				await patchConfig(installDir, task, patch.id);
 				break;
 			case "delta":
