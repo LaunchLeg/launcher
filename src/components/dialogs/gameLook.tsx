@@ -9,6 +9,7 @@ import Button from "#components/ui/button.js";
 import Dialog, { closeDialog, openDialog } from "#components/ui/dialog.js";
 import { TextArea, TextInput } from "#components/ui/field.js";
 import { SettingField } from "#components/ui/settings.js";
+import BRAND from "#lib/core/brand.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { deleteCover, saveCover } from "#lib/data/library.js";
 import { listedName } from "#lib/library/look.js";
@@ -95,32 +96,34 @@ const GameLookForm = ({ app }: { app: AppDetails }) => {
 	return (
 		<form className="flex flex-col gap-4" onSubmit={save}>
 			{!own && (
-				<>
-					<SettingField label={t("look.name")} htmlFor="game-look-name">
-						<TextInput
-							id="game-look-name"
-							value={name}
-							maxLength={NAME_LENGTH}
-							placeholder={listedName(app)}
-							onChange={(event) => setName(event.target.value)}
-						/>
-					</SettingField>
-					<PictureField
-						label={t("look.cover")}
-						hint={t("look.cover_hint")}
-						value={cover}
-						saved={!!settings.customCover}
-						onChange={setCover}
+				<SettingField label={t("look.name")} htmlFor="game-look-name">
+					<TextInput
+						id="game-look-name"
+						value={name}
+						maxLength={NAME_LENGTH}
+						placeholder={listedName(app)}
+						onChange={(event) => setName(event.target.value)}
 					/>
-				</>
+				</SettingField>
 			)}
-			<PictureField
-				label={t("look.background")}
-				hint={t("look.background_hint")}
-				value={background}
-				saved={!!settings.customBackground}
-				onChange={setBackground}
-			/>
+			{!own && BRAND.customArtwork && (
+				<PictureField
+					label={t("look.cover")}
+					hint={t("look.cover_hint")}
+					value={cover}
+					saved={!!settings.customCover}
+					onChange={setCover}
+				/>
+			)}
+			{BRAND.customArtwork && (
+				<PictureField
+					label={t("look.background")}
+					hint={t("look.background_hint")}
+					value={background}
+					saved={!!settings.customBackground}
+					onChange={setBackground}
+				/>
+			)}
 			<SettingField
 				label={t("look.note")}
 				hint={t("look.note_hint")}

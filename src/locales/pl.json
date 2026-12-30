@@ -1395,6 +1395,7 @@
     "edit": "Zmień",
     "hint": "Zostają, gdy rejestr się zmieni.",
     "label": "Własna nazwa, obrazy i notatka",
+    "label_no_pictures": "Własna nazwa i notatka",
     "menu": "Wygląd i notatka...",
     "name": "Nazwa",
     "note": "Notatka",

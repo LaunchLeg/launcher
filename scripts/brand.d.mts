@@ -21,6 +21,10 @@ export interface Brand {
 	customRegistries: boolean;
 	/** Whether users may add mods of their own to an instance */
 	customMods: boolean;
+	/** Whether users may lay a theme of their own over the brand's */
+	customTheme: boolean;
+	/** Whether users may give the registries' games pictures of their own */
+	customArtwork: boolean;
 	/** How the launcher is laid out: many games, one game's versions, or one game */
 	layout: "library" | "versions" | "game";
 	/** Whether the window opens maximized */
@@ -44,6 +48,8 @@ export interface PageBrand {
 	registry: string;
 	customRegistries: boolean;
 	customMods: boolean;
+	customTheme: boolean;
+	customArtwork: boolean;
 	layout: "library" | "versions" | "game";
 	registryRefreshMinutes: number;
 	updater: boolean;

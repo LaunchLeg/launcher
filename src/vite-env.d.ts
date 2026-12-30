@@ -15,6 +15,8 @@ declare const __BRAND__: {
 	registry: string;
 	customRegistries: boolean;
 	customMods: boolean;
+	customTheme: boolean;
+	customArtwork: boolean;
 	layout: "library" | "versions" | "game";
 	registryRefreshMinutes: number;
 	updater: boolean;

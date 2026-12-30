@@ -21,6 +21,10 @@ const BRAND = {
 	customRegistries: __BRAND__.customRegistries,
 	/** Whether users may add mods of their own to an instance; without, only the registries' are offered */
 	customMods: __BRAND__.customMods,
+	/** Whether users may lay a theme of their own over the brand's */
+	customTheme: __BRAND__.customTheme,
+	/** Whether users may give the registries' games a cover and background of their own */
+	customArtwork: __BRAND__.customArtwork,
 	/**
 	 * How the launcher is laid out (see src/components/shell/sidebar.tsx):
 	 * - library: Library, Browse and the games in the library

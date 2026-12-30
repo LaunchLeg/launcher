@@ -19,6 +19,8 @@ export default defineConfig({
 			registry: "/launchleg/registry.json",
 			customRegistries: true,
 			customMods: true,
+			customTheme: true,
+			customArtwork: true,
 			layout: "library",
 			registryRefreshMinutes: 60,
 			updater: false,

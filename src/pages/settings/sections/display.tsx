@@ -1,6 +1,7 @@
 import { useTranslations } from "use-intl";
 import Select from "#components/ui/select.js";
 import { SettingRow, SettingsSection } from "#components/ui/settings.js";
+import BRAND from "#lib/core/brand.js";
 import { AVAILABLE_LANGUAGES, LANGUAGE_NAMES } from "#lib/core/i18n.js";
 import InterfaceRows from "#pages/settings/sections/interface.js";
 import type { LauncherDraft } from "#pages/settings/sections/launcherDraft.js";
@@ -34,7 +35,7 @@ const DisplaySection = ({ draft }: { draft: LauncherDraft }) => {
 				/>
 			</SettingRow>
 			<InterfaceRows />
-			<ThemeRow />
+			{BRAND.customTheme && <ThemeRow />}
 		</SettingsSection>
 	);
 };

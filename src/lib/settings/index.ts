@@ -1,3 +1,4 @@
+import BRAND from "#lib/core/brand.js";
 import type { MessageKey } from "#lib/core/i18n.js";
 
 /*
@@ -41,11 +42,15 @@ const SETTINGS: Setting[] = [
 		group: "settings.sections.display",
 		page: "launcher",
 	},
-	{
-		label: "settings.launcher.theme.label",
-		group: "settings.sections.display",
-		page: "launcher",
-	},
+	...(BRAND.customTheme
+		? [
+				{
+					label: "settings.launcher.theme.label",
+					group: "settings.sections.display",
+					page: "launcher",
+				} as const,
+			]
+		: []),
 	...(
 		[
 			"fullscreen.settings.covers.label",

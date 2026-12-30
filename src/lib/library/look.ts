@@ -1,3 +1,4 @@
+import BRAND from "#lib/core/brand.js";
 import type { AppSettings } from "#schema/library.js";
 import type { AppDetails } from "#schema/registry.js";
 
@@ -14,28 +15,33 @@ interface Look {
 	background?: string;
 }
 
-/** The games with a look of their own, by app id. */
+/**
+ * The games with a look of their own, by app id. Pictures picked before stay
+ * unused in a brand that doesn't allow them (BRAND_CUSTOM_ARTWORK).
+ */
 const customLooks = (
 	settings: Readonly<Record<string, AppSettings>>,
 	pictureUrl: (appId: string, file: string) => string,
 ): Record<string, Look> =>
 	Object.fromEntries(
-		Object.entries(settings).flatMap(
-			([appId, { customName, customCover, customBackground }]) =>
-				customName || customCover || customBackground
-					? [
-							[
-								appId,
-								{
-									name: customName,
-									cover: customCover && pictureUrl(appId, customCover),
-									background:
-										customBackground && pictureUrl(appId, customBackground),
-								},
-							],
-						]
-					: [],
-		),
+		Object.entries(settings).flatMap(([appId, { customName, ...pictures }]) => {
+			const { customCover, customBackground } = BRAND.customArtwork
+				? pictures
+				: {};
+			return customName || customCover || customBackground
+				? [
+						[
+							appId,
+							{
+								name: customName,
+								cover: customCover && pictureUrl(appId, customCover),
+								background:
+									customBackground && pictureUrl(appId, customBackground),
+							},
+						],
+					]
+				: [];
+		}),
 	);
 
 const listedNames = new WeakMap<object, string>();

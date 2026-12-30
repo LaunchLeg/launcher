@@ -146,3 +146,21 @@ test("a brand file still works, and a folder goes before it", () => {
 test("an unknown brand is refused", () => {
 	expect(load).toThrow("neither brands/acme/brand.env nor .env.acme exists");
 });
+
+test("a brand can refuse players' own themes and pictures", () => {
+	write("brands/acme/brand.env", IDENTITY);
+	expect(load().brand).toMatchObject({
+		customTheme: true,
+		customArtwork: true,
+	});
+	write(
+		"brands/acme/brand.env",
+		`${IDENTITY}BRAND_CUSTOM_THEME=false\nBRAND_CUSTOM_ARTWORK=false\n`,
+	);
+	expect(load().brand).toMatchObject({
+		customTheme: false,
+		customArtwork: false,
+	});
+	write("brands/acme/brand.env", `${IDENTITY}BRAND_CUSTOM_THEME=no\n`);
+	expect(load).toThrow("BRAND_CUSTOM_THEME");
+});

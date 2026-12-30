@@ -5,6 +5,7 @@ import {
 	remove,
 	writeTextFile,
 } from "@tauri-apps/plugin-fs";
+import BRAND from "#lib/core/brand.js";
 import { LauncherError, toLauncherError } from "#lib/core/errors.js";
 import { getThemeName, setThemeName } from "#lib/settings/preferences.js";
 
@@ -97,9 +98,12 @@ const applyTheme = (sheet: CSSStyleSheet | undefined) => {
 	applied = sheet;
 };
 
-/** Applies the user's theme, when there is one; called before the first render. */
+/**
+ * Applies the user's theme, when there is one and the brand allows it
+ * (BRAND_CUSTOM_THEME); called before the first render.
+ */
 const loadTheme = async () => {
-	if (await exists(THEME_FILE))
+	if (BRAND.customTheme && (await exists(THEME_FILE)))
 		applyTheme(parseTheme(await readTextFile(THEME_FILE)));
 };
 

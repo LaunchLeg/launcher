@@ -25,6 +25,7 @@ import {
 	SettingRow,
 	SettingsSection,
 } from "#components/ui/settings.js";
+import BRAND from "#lib/core/brand.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { appInstallDir, toolGamesDir } from "#lib/instance/dirs.js";
 import { hostOs } from "#lib/instance/variants.js";
@@ -300,7 +301,14 @@ const AppSettingsSection = () => {
 
 			{!tool && (
 				<SettingsSection title={t("look.title")}>
-					<SettingRow label={t("look.label")} hint={t("look.hint")}>
+					<SettingRow
+						label={
+							BRAND.customArtwork
+								? t("look.label")
+								: t("look.label_no_pictures")
+						}
+						hint={t("look.hint")}
+					>
 						<Button size="sm" onClick={() => openGameLook(appData)}>
 							<RiPaletteLine />
 							{t("look.edit")}

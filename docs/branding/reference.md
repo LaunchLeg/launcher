@@ -69,6 +69,7 @@ names it.
 | `BRAND_LOGO` | An image in the brand's folder | `logo.svg`, or LaunchLeg's |
 | `BRAND_ICONS` | A folder made by `yarn tauri icon` | `icons`, or LaunchLeg's |
 | `BRAND_LAYOUT` | `library`, `versions` or `game`. See [Layouts](#layouts). | `library` |
+| `BRAND_CUSTOM_THEME` | Whether players may pick a theme of their own | `true` |
 | `BRAND_START_MAXIMIZED` | Whether the window opens maximized the first time; later it opens as it was left | `true` |
 
 ### Games
@@ -79,6 +80,7 @@ names it.
 | `BRAND_REGISTRY_REFRESH_MINUTES` | How often registries refresh, from 1 to 10080 | `10` |
 | `BRAND_CUSTOM_REGISTRIES` | Whether players may add registries | `true` |
 | `BRAND_CUSTOM_MODS` | Whether players may add their own mods | `true` |
+| `BRAND_CUSTOM_ARTWORK` | Whether players may give games their own pictures | `true` |
 
 ### Services
 
@@ -109,6 +111,8 @@ names it.
 | --- | --- | --- |
 | `BRAND_CUSTOM_REGISTRIES` | Players add any registry | Only yours. **Add registry** is gone, and links to add one are refused. Most texts speak of the game list and not of registries, and errors say to report them to the `BRAND_NAME` team. Mods that [bring files before every launch](../registry/examples.md) come without asking the player. |
 | `BRAND_CUSTOM_MODS` | Players add files as mods | Only the registry's mods. **Custom mods** is gone, and so is **Mods** for a game that has none. |
+| `BRAND_CUSTOM_THEME` | Players pick a [theme](../guide/themes.md) of their own | Only the brand's look. **Custom theme** is gone. |
+| `BRAND_CUSTOM_ARTWORK` | Players give games their own cover and background | Only the registry's pictures. Players still set a name and a note, and a game they add themselves keeps its cover. |
 
 If you switch to `false` in an update, what players added is hidden and not
 deleted. It returns if you switch back. Files their mods put in a game stay there.

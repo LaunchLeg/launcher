@@ -1395,6 +1395,7 @@
     "edit": "Modifica",
     "hint": "Restano quando il registro cambia.",
     "label": "Nome, immagini e nota personali",
+    "label_no_pictures": "Nome e nota personali",
     "menu": "Aspetto e nota...",
     "name": "Nome",
     "note": "Nota",

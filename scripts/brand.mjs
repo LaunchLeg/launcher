@@ -361,6 +361,22 @@ const resolveBrand = (env, root) => {
 	];
 	if (customMods === undefined) fail("BRAND_CUSTOM_MODS", "use true or false");
 
+	// Whether users may lay a theme of their own over the brand's
+	const customThemeValue = value("BRAND_CUSTOM_THEME", "true");
+	const customTheme = { true: true, false: false }[
+		customThemeValue.toLowerCase()
+	];
+	if (customTheme === undefined)
+		fail("BRAND_CUSTOM_THEME", "use true or false");
+
+	// Whether users may give the registries' games pictures of their own
+	const customArtworkValue = value("BRAND_CUSTOM_ARTWORK", "true");
+	const customArtwork = { true: true, false: false }[
+		customArtworkValue.toLowerCase()
+	];
+	if (customArtwork === undefined)
+		fail("BRAND_CUSTOM_ARTWORK", "use true or false");
+
 	// Whether the window opens maximized
 	const startMaximizedValue = value("BRAND_START_MAXIMIZED", "true");
 	const startMaximized = { true: true, false: false }[
@@ -476,6 +492,8 @@ const resolveBrand = (env, root) => {
 		registry,
 		customRegistries,
 		customMods,
+		customTheme,
+		customArtwork,
 		layout,
 		startMaximized,
 		registryRefreshMinutes,
@@ -521,6 +539,8 @@ const pageBrand = (brand) => ({
 	registry: brand.registry,
 	customRegistries: brand.customRegistries,
 	customMods: brand.customMods,
+	customTheme: brand.customTheme,
+	customArtwork: brand.customArtwork,
 	layout: brand.layout,
 	registryRefreshMinutes: brand.registryRefreshMinutes,
 	updater: !!brand.updater,
