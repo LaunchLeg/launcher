@@ -2,7 +2,8 @@
 
 Keep your saves and settings the same on several computers, through a **LaunchLeg
 Cloud** server. Nobody runs one for everybody: set up your own, or ask a friend who has
-one for an invitation. Setting it up is described in the server's own README.
+one for an invitation. [How to set one up](https://github.com/LaunchLeg/cloud#readme) is
+described with the server.
 
 ## Connecting
 

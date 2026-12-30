@@ -4,6 +4,12 @@ What changed for players, the newest version first. The release notes and the
 launcher's **What's new** show a version's section, so write it for them: what they
 can do now, not how it was done.
 
+## Unreleased
+
+- **Cloud:** keep your saves, settings, registries, collections and play time the same on
+  several computers, through a server you or a friend runs. Connect to it under
+  **Launcher settings → General → Cloud**.
+
 ## 1.1.0
 
 A bigger library, a full screen view for the couch, and downloads that say what went
