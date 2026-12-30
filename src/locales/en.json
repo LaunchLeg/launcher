@@ -2989,18 +2989,15 @@
     }
   },
   "welcome": {
-    "back": "Back",
-    "done": "Done",
+    "folder": "You can pick another folder for any game.",
     "free": "{free} free of {total} on this disk. You can pick another folder for any game.",
-    "later": "You can change it later in the settings.",
-    "next": "Next",
+    "hint": "Check the basics and you're ready to play. You can change them later in the settings.",
     "registry": {
       "add": "Add a registry",
       "hint": "A registry is a list of games someone keeps. Add one by its address or from a file, and you'll see what it holds first. Only add ones you trust.",
       "label": "Games come from registries"
     },
-    "skip": "Not now",
-    "step": "Step {step} of {total}",
+    "start": "Get started",
     "title": "Welcome to {name}"
   }
 }

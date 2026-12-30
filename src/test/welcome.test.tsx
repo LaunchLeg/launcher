@@ -20,23 +20,27 @@ test("the first start asks for a language, a folder and a registry", async () =>
 		},
 	});
 	const welcome = await screen.findByRole("dialog");
-	expect(within(welcome).getByText("Step 1 of 3")).toBeTruthy();
-	await user.click(within(welcome).getByRole("button", { name: "Next" }));
-
+	expect(within(welcome).getByText("Welcome to LaunchLeg")).toBeTruthy();
+	expect(within(welcome).getByLabelText("Language")).toBeTruthy();
 	expect(await within(welcome).findByText(/^40.00 GB free/)).toBeTruthy();
 	await user.click(within(welcome).getByTitle(/Games/));
 	expect(await within(welcome).findByTitle("D:\\Games")).toBeTruthy();
 	expect(backend.preferences.get("storage")).toBe("D:\\Games");
-	await user.click(within(welcome).getByRole("button", { name: "Next" }));
 
 	expect(backend.preferences.get("welcomed")).toBe(false);
 	await user.click(
 		within(welcome).getByRole("button", { name: "Add a registry" }),
 	);
-	await waitFor(() =>
-		expect(
-			within(screen.getByRole("dialog")).getByPlaceholderText(/registry.json$/),
-		).toBeTruthy(),
+	// Opens over the welcome, which stays
+	await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(2));
+	const adding = screen
+		.getAllByRole("dialog")
+		.find((dialog) => dialog !== welcome) as HTMLElement;
+	expect(within(adding).getByPlaceholderText(/registry.json$/)).toBeTruthy();
+	await user.click(within(adding).getByRole("button", { name: "Close" }));
+
+	await user.click(
+		within(welcome).getByRole("button", { name: "Get started" }),
 	);
 	await waitFor(() => expect(backend.preferences.get("welcomed")).toBe(true));
 });
@@ -46,7 +50,8 @@ test("a launcher with games asks for no registry", async () => {
 		preferences: first,
 		registry: games,
 	});
-	expect(await screen.findByText("Step 1 of 2")).toBeTruthy();
+	expect(await screen.findByText("Welcome to LaunchLeg")).toBeTruthy();
+	expect(screen.queryByRole("button", { name: "Add a registry" })).toBeNull();
 });
 
 test("one that ran before asks nothing", async () => {
@@ -56,13 +61,13 @@ test("one that ran before asks nothing", async () => {
 		files: installed("alpha"),
 	});
 	await screen.findAllByText("Alpha");
-	expect(screen.queryByText(/^Step/)).toBeNull();
+	expect(screen.queryByText(/^Welcome to/)).toBeNull();
 });
 
-test("one closed in the middle asks again", async () => {
+test("one never closed asks again", async () => {
 	const { screen } = await renderApp("/", {
 		preferences: { welcomed: false, storage: "C:\\Games" },
 		registry: games,
 	});
-	expect(await screen.findByText("Step 1 of 2")).toBeTruthy();
+	expect(await screen.findByText("Welcome to LaunchLeg")).toBeTruthy();
 });

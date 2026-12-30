@@ -18,6 +18,8 @@ interface DialogProps {
 	id: string;
 	title?: ReactNode;
 	description?: ReactNode;
+	/** Names it for screen readers where its content shows a title of its own. */
+	label?: string;
 	width?: Width;
 	/** Alignment of the built-in header. Modal flows (auth) read better centered. */
 	align?: "start" | "center";
@@ -67,6 +69,7 @@ const Dialog = ({
 	id,
 	title,
 	description,
+	label,
 	width = "xl",
 	align = "start",
 	contentClassName,
@@ -87,6 +90,7 @@ const Dialog = ({
 			id={id}
 			// Can take the focus itself, where no control should have it
 			tabIndex={-1}
+			aria-label={label}
 			aria-labelledby={title ? `${labelId}-title` : undefined}
 			aria-describedby={description ? `${labelId}-description` : undefined}
 			onClose={onClose}

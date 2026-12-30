@@ -15,8 +15,8 @@ and look. Some come with their own games and skip the registry step.
 
 ## 1. Add a registry
 
-On its first start the launcher asks for its language, the folder for your games and a
-registry. You can skip any of it and set it later.
+On its first start the launcher shows one window with its language, the folder for your
+games and a button to add a registry. You can skip any of it and set it later.
 
 There are two other ways to add one:
 

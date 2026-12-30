@@ -28,12 +28,10 @@ import {
 const WELCOME_DIALOG = "welcome-dialog";
 const REGISTRY_DIALOG = "welcome-registry-dialog";
 
-type Step = "language" | "folder" | "registry";
-
 /**
  * The launcher's first start: its language, the folder for games, and a
- * registry where there are no games yet. Each step can be skipped, and
- * closing it skips them all. Mounted once, in the app.
+ * registry while there are no games yet, all beside the brand's logo. Each has
+ * a default, so closing it is fine. Mounted once, in the app.
  */
 const WelcomeDialog = () => {
 	const t = useTranslations();
@@ -41,63 +39,64 @@ const WelcomeDialog = () => {
 	const { apps, loading } = useRegistry();
 	const { loading: libraryLoading } = useLibrary();
 	const { language, storage, setLanguage, setStorage } = usePreferences();
-	// Undefined until it is known to be the first start
-	const [steps, setSteps] = useState<Step[]>();
-	const [at, setAt] = useState(0);
-	const space = useDiskSpace(steps ? (storage ?? undefined) : undefined);
+	// Whether it is known to be the first start
+	const [first, setFirst] = useState(false);
+	const space = useDiskSpace(first ? (storage ?? undefined) : undefined);
 
 	const ready = !loading && !libraryLoading;
-	// biome-ignore lint/correctness/useExhaustiveDependencies: asked once, when the pages can show
 	useEffect(() => {
 		if (!ready) return;
 		welcomePending()
 			.then((pending) => {
-				if (!pending) return;
-				setSteps([
-					"language",
-					"folder",
-					...(BRAND.customRegistries && !apps.length
-						? (["registry"] as const)
-						: []),
-				]);
+				if (pending) setFirst(true);
 			})
 			.catch((err) => console.warn("Reading the first start failed:", err));
 	}, [ready]);
 	useEffect(() => {
-		if (steps) openDialog(WELCOME_DIALOG);
-	}, [steps]);
+		if (first) openDialog(WELCOME_DIALOG);
+	}, [first]);
 
-	if (!steps) return null;
-	const step = steps[at];
-	const last = at === steps.length - 1;
-	const next = () => (last ? closeDialog(WELCOME_DIALOG) : setAt(at + 1));
+	if (!first) return null;
+	const title = t("welcome.title", { name: BRAND.name });
 
 	return (
 		<>
 			<Dialog
 				id={WELCOME_DIALOG}
-				width="md"
-				title={t("welcome.title", { name: BRAND.name })}
-				description={t("welcome.step", {
-					step: at + 1,
-					total: steps.length,
-				})}
+				width="xl"
+				label={title}
+				// Over the dialog's padding, so the brand's side reaches its edges
+				contentClassName="-m-4 grid sm:min-h-104 sm:grid-cols-[2fr_3fr]"
 				onClose={() => {
 					setWelcomed().catch((err) =>
 						console.warn("Keeping the first start failed:", err),
 					);
 				}}
 			>
-				<div className={settingsCard}>
-					{step === "language" && (
+				<div className="flex flex-col items-center justify-center gap-6 border-line bg-canvas p-6 text-center max-sm:border-b sm:border-r">
+					<img
+						src={BRAND.logo}
+						alt=""
+						className="h-20 max-w-full object-contain sm:h-32"
+					/>
+					<div className="flex max-w-full flex-col gap-2">
+						<h2 className="type-heading text-2xl text-balance wrap-anywhere">
+							{title}
+						</h2>
+						<p className="text-[13px] leading-5 text-pretty text-fg-subtle">
+							{t("welcome.hint")}
+						</p>
+					</div>
+				</div>
+				<div className="flex min-w-0 flex-col gap-4 p-6 sm:pt-12">
+					<div className={settingsCard}>
 						<SettingRow
 							label={t("settings.global.language.label")}
-							hint={t("welcome.later")}
 							htmlFor="welcome-language"
 						>
 							<Select
 								id="welcome-language"
-								className="w-48"
+								className="w-40"
 								value={language}
 								options={[
 									{
@@ -116,8 +115,6 @@ const WelcomeDialog = () => {
 								}}
 							/>
 						</SettingRow>
-					)}
-					{step === "folder" && (
 						<SettingField
 							label={t("settings.global.install_path.label")}
 							hint={
@@ -126,7 +123,7 @@ const WelcomeDialog = () => {
 											free: bytesToSize(space.availableBytes),
 											total: bytesToSize(space.totalBytes),
 										})
-									: t("welcome.later")
+									: t("welcome.folder")
 							}
 						>
 							<PathField
@@ -146,54 +143,33 @@ const WelcomeDialog = () => {
 								}}
 							/>
 						</SettingField>
-					)}
-					{step === "registry" && (
-						<div className="flex flex-col gap-1 px-3 py-2.5">
-							<span className="text-[13px] text-fg">
-								{t("welcome.registry.label")}
-							</span>
-							<span className="text-xs leading-4.5 text-fg-subtle">
-								{t("welcome.registry.hint")}
-							</span>
-						</div>
-					)}
-				</div>
-				<div className="flex flex-row justify-end gap-2">
-					{at > 0 && (
-						<Button
-							size="sm"
-							variant="ghost"
-							className="mr-auto"
-							onClick={() => setAt(at - 1)}
-						>
-							{t("welcome.back")}
-						</Button>
-					)}
-					{step === "registry" ? (
-						<>
-							<Button size="sm" onClick={next}>
-								{t("welcome.skip")}
-							</Button>
-							<Button
-								size="sm"
-								variant="primary"
-								onClick={() => {
-									closeDialog(WELCOME_DIALOG);
-									openDialog(REGISTRY_DIALOG);
-								}}
-							>
-								<RiAddLine />
-								{t("welcome.registry.add")}
-							</Button>
-						</>
-					) : (
-						<Button size="sm" variant="primary" onClick={next}>
-							{last ? t("welcome.done") : t("welcome.next")}
-						</Button>
-					)}
+						{BRAND.customRegistries && !apps.length && (
+							<div className="flex flex-col items-start gap-2.5 px-3 py-2.5">
+								<div className="flex flex-col gap-0.5">
+									<span className="text-[13px] text-fg">
+										{t("welcome.registry.label")}
+									</span>
+									<span className="text-xs leading-4.5 text-fg-subtle">
+										{t("welcome.registry.hint")}
+									</span>
+								</div>
+								<Button size="sm" onClick={() => openDialog(REGISTRY_DIALOG)}>
+									<RiAddLine />
+									{t("welcome.registry.add")}
+								</Button>
+							</div>
+						)}
+					</div>
+					<Button
+						variant="primary"
+						className="mt-auto self-end"
+						onClick={() => closeDialog(WELCOME_DIALOG)}
+					>
+						{t("welcome.start")}
+					</Button>
 				</div>
 			</Dialog>
-			{steps.includes("registry") && <AddRegistryDialog id={REGISTRY_DIALOG} />}
+			{BRAND.customRegistries && <AddRegistryDialog id={REGISTRY_DIALOG} />}
 		</>
 	);
 };
