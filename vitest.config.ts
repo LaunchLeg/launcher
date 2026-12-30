@@ -12,6 +12,7 @@ export default defineConfig({
 		__BRAND__: JSON.stringify({
 			name: "LaunchLeg",
 			shortName: "LaunchLeg",
+			rebranded: false,
 			scheme: "launchleg",
 			folder: "LaunchLeg",
 			logo: "/launchleg/logo.svg",

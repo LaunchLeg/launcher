@@ -8,6 +8,7 @@ declare module "#theme";
 declare const __BRAND__: {
 	name: string;
 	shortName: string;
+	rebranded: boolean;
 	scheme: string;
 	folder: string;
 	logo: string;

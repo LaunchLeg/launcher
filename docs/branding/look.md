@@ -51,6 +51,11 @@ Fonts ship with the app, so nothing is fetched from a font service.
    accented letters, and `cyrillic` for Russian if the font has it.
 3. Name it in `--font-body`, `--font-display` or `--font-mono`.
 
+## The credit to LaunchLeg
+
+A launcher with a brand of its own shows **Powered by LaunchLeg**, with a link to
+the project on GitHub, under **Launcher settings → General → About**.
+
 ## Logo and icons
 
 | | Logo | Icons |

@@ -7,6 +7,8 @@ const BRAND = {
 	name: __BRAND__.name,
 	/** The short name, like "LaunchLeg" */
 	shortName: __BRAND__.shortName,
+	/** Whether this is another brand than LaunchLeg, which then credits it */
+	rebranded: __BRAND__.rebranded,
 	/** The scheme of its links, like "launchleg" for launchleg:// */
 	scheme: __BRAND__.scheme,
 	/** The default install folder's name, under <home>/Games */
@@ -38,4 +40,11 @@ const BRAND = {
 	errorReports: __BRAND__.errorReports,
 } as const;
 
+/** The project every brand is built from, credited in the settings of the others. */
+const PROJECT = {
+	name: "LaunchLeg",
+	url: "https://github.com/LaunchLeg/launcher",
+} as const;
+
+export { PROJECT };
 export default BRAND;

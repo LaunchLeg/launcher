@@ -464,6 +464,8 @@ const resolveBrand = (env, root) => {
 		description,
 		longDescription,
 		identifier,
+		// Checked above: only LaunchLeg itself has its identifier
+		rebranded: identifier !== DEFAULT_IDENTIFIER,
 		scheme,
 		binary,
 		folder,
@@ -512,6 +514,7 @@ const devBrand = (brand) => ({
 const pageBrand = (brand) => ({
 	name: brand.name,
 	shortName: brand.shortName,
+	rebranded: brand.rebranded,
 	scheme: brand.scheme,
 	folder: brand.folder,
 	logo: brand.logo,

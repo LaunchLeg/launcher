@@ -1,6 +1,7 @@
-import { RiDownloadCloud2Line } from "@remixicon/react";
+import { RiDownloadCloud2Line, RiGithubLine } from "@remixicon/react";
 import { getTauriVersion, getVersion } from "@tauri-apps/api/app";
 import { confirm } from "@tauri-apps/plugin-dialog";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import { openWhatsNew } from "#components/dialogs/whatsNew.js";
@@ -9,7 +10,7 @@ import Select from "#components/ui/select.js";
 import { SettingRow, SettingsSection } from "#components/ui/settings.js";
 import Spinner from "#components/ui/spinner.js";
 import Switch from "#components/ui/switch.js";
-import BRAND from "#lib/core/brand.js";
+import BRAND, { PROJECT } from "#lib/core/brand.js";
 import { useErrors } from "#lib/core/hooks.js";
 import type { UpdateChannel } from "#lib/settings/preferences.js";
 import { checkForUpdate, type UpdateResult } from "#lib/system/updater.js";
@@ -142,6 +143,23 @@ const AboutSection = ({ draft }: { draft: LauncherDraft }) => {
 					{versions?.tauri ?? "..."}
 				</span>
 			</SettingRow>
+			{BRAND.rebranded && (
+				<SettingRow
+					label={t("settings.launcher.about.powered_by.label", {
+						name: PROJECT.name,
+					})}
+					hint={t("settings.launcher.about.powered_by.hint")}
+				>
+					<Button
+						size="sm"
+						title={PROJECT.url}
+						onClick={() => openUrl(PROJECT.url)}
+					>
+						<RiGithubLine />
+						GitHub
+					</Button>
+				</SettingRow>
+			)}
 		</SettingsSection>
 	);
 };

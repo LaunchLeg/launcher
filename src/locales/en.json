@@ -2095,7 +2095,11 @@
         "header": "About",
         "installed": "Version {version} is installed. Restart the launcher to use it.",
         "latest": "You have the latest version.",
-        "no_updater": "This build can't check for updates."
+        "no_updater": "This build can't check for updates.",
+        "powered_by": {
+          "hint": "The free, open-source game launcher this one is built on.",
+          "label": "Powered by {name}"
+        }
       },
       "account": {
         "none": "Only needed for some Steam downloads.",

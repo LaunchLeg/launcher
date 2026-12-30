@@ -2095,7 +2095,11 @@
         "header": "Informazioni",
         "installed": "La versione {version} è installata. Riavvia il launcher per usarla.",
         "latest": "Hai la versione più recente.",
-        "no_updater": "Questa build non può cercare aggiornamenti."
+        "no_updater": "Questa build non può cercare aggiornamenti.",
+        "powered_by": {
+          "hint": "Il launcher di giochi gratuito e open source su cui si basa questo.",
+          "label": "Basato su {name}"
+        }
       },
       "account": {
         "none": "Serve solo per alcuni download da Steam.",

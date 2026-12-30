@@ -2095,7 +2095,11 @@
         "header": "O programie",
         "installed": "Wersja {version} jest zainstalowana. Uruchom ponownie launcher, aby z niej korzystać.",
         "latest": "Masz najnowszą wersję.",
-        "no_updater": "Ta wersja nie może sprawdzać aktualizacji."
+        "no_updater": "Ta wersja nie może sprawdzać aktualizacji.",
+        "powered_by": {
+          "hint": "Darmowy launcher gier o otwartym kodzie, na którym zbudowano ten program.",
+          "label": "Oparte na {name}"
+        }
       },
       "account": {
         "none": "Potrzebne tylko do niektórych pobrań ze Steam.",
