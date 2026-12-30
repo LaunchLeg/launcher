@@ -76,8 +76,8 @@ Set these in a game's **Settings**: under **Instance** for one version, or under
 | **Environment variables** | `DXVK_HUD=fps` | Options for the game or for Proton |
 | **Presets** | "Windowed", "Safe mode" | Ready-made sets of both. Save your own with **Save these as a preset**. |
 
-A game with presets also has a button for them next to **Launch**. It shows the ones
-in use, and a pick there counts from the next launch. For a game an emulator opens, it
+A game with presets also has a button for them next to **Launch**. Point at it to see
+the ones in use; a pick there counts from the next launch. For a game an emulator opens, it
 also has the emulator's presets. Those count for every game the emulator opens.
 
 **What the game starts with** shows the final list, and where each part comes

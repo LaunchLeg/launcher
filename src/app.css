@@ -427,6 +427,8 @@
 		--dock-info-busy-display: block;
 		/* A Settings button among the actions: contents or none */
 		--dock-settings-display: none;
+		/* The button that picks startup presets: contents or none */
+		--dock-presets-display: contents;
 		/* While downloading, Cancel as a large action (dock) or a small
 		   button inside the download card (progress): contents or none */
 		--dock-cancel-display: none;

@@ -261,26 +261,19 @@ const InstanceActions = ({
 						</Button>
 					)}
 					{!mainOnly && presets.offered && (
-						<Button
-							size="lg"
-							className={`${heroAction} gap-1.5 px-2.5!`}
-							disabled={library.loading || busy || gameStarting}
-							title={presetTitle}
-							aria-label={presetTitle}
-							aria-haspopup="menu"
-							onClick={presets.presetMenu}
-						>
-							<RiEqualizerLine />
-							{presets.names.length > 0 && (
-								<span className="max-w-40 truncate">{presets.names[0]}</span>
-							)}
-							{presets.names.length > 1 && (
-								<span className="text-fg-subtle tabular-nums">
-									+{presets.names.length - 1}
-								</span>
-							)}
-							<RiArrowDownSLine className="size-4!" />
-						</Button>
+						<span className="[display:var(--dock-presets-display)]">
+							<Button
+								size="lg"
+								className={`${heroAction} w-(--button-lg-height) px-0!`}
+								disabled={library.loading || busy || gameStarting}
+								title={presetTitle}
+								aria-label={presetTitle}
+								aria-haspopup="menu"
+								onClick={presets.presetMenu}
+							>
+								<RiEqualizerLine />
+							</Button>
+						</span>
 					)}
 					{!mainOnly && updateAvailable && (
 						<Button
