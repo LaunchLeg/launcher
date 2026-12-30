@@ -10,7 +10,8 @@
     <meta name="referrer" content="no-referrer" />
     <title>%BRAND_NAME%</title>
     <!-- Shown until the launcher has something to show
-         (src/lib/system/splash.ts); the colors are the theme's once it loads -->
+         (src/lib/system/splash.ts), in the theme's colors, which vite.config.ts
+         puts in the page -->
     <style>
       html {
         background-color: var(--color-canvas, #0a0f1c);
@@ -40,7 +41,10 @@
         width: 24px;
         height: 24px;
         border: 3px solid var(--color-spinner-track, rgb(255 255 255 / 10%));
-        border-top-color: var(--color-spinner, #74a5fb);
+        border-top-color: var(
+          --color-spinner,
+          var(--color-accent-300, #74a5fb)
+        );
         border-radius: 50%;
         animation: splash-spin 1s linear infinite;
       }

@@ -8,6 +8,7 @@ import {
 	publicFile,
 	resolveBrand,
 	resolveTheme,
+	themeRoot,
 } from "./brand.mjs";
 
 const ICONS = ["32x32.png", "128x128.png", "128x128@2x.png", "icon.ico"];
@@ -163,4 +164,31 @@ test("a brand can refuse players' own themes and pictures", () => {
 	});
 	write("brands/acme/brand.env", `${IDENTITY}BRAND_CUSTOM_THEME=no\n`);
 	expect(load).toThrow("BRAND_CUSTOM_THEME");
+});
+
+test("the loading screen gets the theme's own variables", () => {
+	expect(
+		themeRoot(`@import "font.css";
+/* :root { --color-canvas: red; } */
+:root {
+	/* Backgrounds */
+	--color-canvas: #111;
+	--areas: "a b"
+		"c d";
+}
+@media (width < 10rem) {
+	:root {
+		--color-canvas: #222;
+	}
+}
+dialog {
+	--color-line: #333;
+}
+:root {
+	--color-spinner: #444;
+}`),
+	).toBe(
+		':root { --color-canvas: #111; --areas: "a b" "c d"; --color-spinner: #444; }',
+	);
+	expect(themeRoot('@import "font.css";')).toBe("");
 });

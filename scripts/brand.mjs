@@ -190,6 +190,25 @@ const resolveTheme = (env, root) => {
 };
 
 /**
+ * The variables a theme sets on the page itself, as a :root rule for
+ * index.html: the loading screen shows before the theme's file has loaded.
+ * Empty when it sets none.
+ * @param {string} css The theme's CSS
+ */
+const themeRoot = (css) => {
+	const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+	const set = [...text.matchAll(/:root\s*\{([^{}]*)\}/g)]
+		// Not one inside a media query or another condition
+		.filter(({ index }) => {
+			const before = text.slice(0, index);
+			return before.split("{").length === before.split("}").length;
+		})
+		.flatMap(([, body]) => body.trim().split(/\s*\n\s*/))
+		.filter(Boolean);
+	return set.length ? `:root { ${set.join(" ")} }` : "";
+};
+
+/**
  * @param {Record<string, string | undefined>} env
  * @param {string} root The project folder
  */
@@ -745,4 +764,5 @@ export {
 	rustBrandEnv,
 	stripsOtherBrands,
 	tauriBrandConfig,
+	themeRoot,
 };

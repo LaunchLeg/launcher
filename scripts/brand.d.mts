@@ -88,6 +88,9 @@ export function resolveTheme(
 	root: string,
 ): string;
 
+/** The variables a theme sets on the page, as a :root rule; empty without any */
+export function themeRoot(css: string): string;
+
 export function stripsOtherBrands(
 	env: Record<string, string | undefined>,
 ): boolean;

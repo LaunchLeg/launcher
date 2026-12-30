@@ -13,6 +13,7 @@ import {
 	resolveBrand,
 	resolveTheme,
 	stripsOtherBrands,
+	themeRoot,
 } from "./scripts/brand.mjs";
 
 const host = process.env.TAURI_DEV_HOST;
@@ -121,10 +122,18 @@ export default defineConfig(({ command, mode }) => {
 		plugins: [
 			{
 				name: "brand-html",
-				transformIndexHtml: (html: string) =>
-					html
-						.replaceAll("%BRAND_NAME%", escapeHtml(brand.name))
-						.replaceAll("%BRAND_LOGO%", escapeHtml(brand.logo)),
+				transformIndexHtml: (html: string) => {
+					// The theme's look from the first moment, before its file loads
+					const children = themeRoot(fs.readFileSync(themeFile, "utf8"));
+					return {
+						html: html
+							.replaceAll("%BRAND_NAME%", escapeHtml(brand.name))
+							.replaceAll("%BRAND_LOGO%", escapeHtml(brand.logo)),
+						tags: children
+							? [{ tag: "style", children, injectTo: "head" as const }]
+							: [],
+					};
+				},
 			},
 			brandPublic(brand, strip),
 			react(),
