@@ -66,7 +66,7 @@ const WelcomeDialog = () => {
 				width="xl"
 				label={title}
 				// Over the dialog's padding, so the brand's side reaches its edges
-				contentClassName="-m-4 grid sm:min-h-104 sm:grid-cols-[2fr_3fr]"
+				contentClassName="-m-4 grid sm:grid-cols-[2fr_3fr]"
 				onClose={() => {
 					setWelcomed().catch((err) =>
 						console.warn("Keeping the first start failed:", err),
