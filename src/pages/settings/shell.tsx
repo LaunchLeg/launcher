@@ -319,7 +319,6 @@ const SettingsBody = ({ section, inGame, children }: SettingsBodyProps) => {
 					{/* The index of a window too narrow to have it beside the page */}
 					{index.entries.length > 0 && (
 						<Select
-							size="sm"
 							value={String(index.current)}
 							options={index.entries.map((entry, at) => ({
 								value: String(at),
