@@ -8,7 +8,7 @@ import {
 	readTextFile,
 	remove,
 } from "@tauri-apps/plugin-fs";
-import BRAND from "#lib/core/brand.js";
+import BRAND, { publicRegistryUrl } from "#lib/core/brand.js";
 import { invokeCommand, LauncherError } from "#lib/core/errors.js";
 import { writeLibraryFile } from "#lib/data/library.js";
 import {
@@ -549,7 +549,7 @@ const syncBuiltinRegistry = async (): Promise<RegistryDetails | null> => {
 		registry = await fetchRegistry(BUILTIN_REGISTRY_URL);
 	} catch (error) {
 		console.error(
-			`Built-in registry ${BUILTIN_REGISTRY_URL} could not be fetched or is not a valid registry:`,
+			`Built-in registry ${publicRegistryUrl(BUILTIN_REGISTRY_URL) ?? ""} could not be fetched or is not a valid registry:`,
 			error,
 		);
 		return null;

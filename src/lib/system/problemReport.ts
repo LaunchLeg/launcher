@@ -1,3 +1,4 @@
+import { publicRegistryUrl } from "#lib/core/brand.js";
 import { invokeCommand } from "#lib/core/errors.js";
 import type { RecentError } from "#lib/core/recentErrors.js";
 import { entryVariant } from "#lib/instance/variants.js";
@@ -95,7 +96,7 @@ const reportDetails = (sources: ReportSources) => ({
 	registries: sources.registries.map(({ id, name, url, apps }) => ({
 		id,
 		name,
-		site: siteOf(url),
+		site: siteOf(publicRegistryUrl(url)),
 		games: apps.length,
 	})),
 	games: sources.entries.map((entry) => gameDetails(entry, sources)),

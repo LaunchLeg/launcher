@@ -35,7 +35,7 @@ import {
 	syncedData,
 	type WaitingRegistry,
 } from "#lib/cloud/sync.js";
-import BRAND from "#lib/core/brand.js";
+import BRAND, { publicRegistryUrl } from "#lib/core/brand.js";
 import { LauncherError, toLauncherError } from "#lib/core/errors.js";
 import { fetchRegistry } from "#lib/data/registry.js";
 import { writeLauncherData } from "#lib/data/transfer.js";
@@ -148,7 +148,7 @@ const ConnectedCloud = ({ children }: { children: ReactNode }) => {
 				apps.find(({ id }) => id === appId)?.name ??
 				entries.find((entry) => entry.appId === appId)?.appName ??
 				appId,
-			registryUrl: registryOf(appId)?.url,
+			registryUrl: publicRegistryUrl(registryOf(appId)?.url),
 		};
 	}, []);
 

@@ -166,11 +166,14 @@ test("a brand can refuse players' own themes and pictures", () => {
 	expect(load).toThrow("BRAND_CUSTOM_THEME");
 });
 
-test("a brand can go without the cloud", () => {
+test("a brand can go without the cloud and hide its registry's address", () => {
 	write("brands/acme/brand.env", IDENTITY);
-	expect(load().brand).toMatchObject({ cloud: true });
-	write("brands/acme/brand.env", `${IDENTITY}BRAND_CLOUD=false\n`);
-	expect(load().brand).toMatchObject({ cloud: false });
+	expect(load().brand).toMatchObject({ cloud: true, hideRegistryUrl: false });
+	write(
+		"brands/acme/brand.env",
+		`${IDENTITY}BRAND_CLOUD=false\nBRAND_HIDE_REGISTRY_URL=true\n`,
+	);
+	expect(load().brand).toMatchObject({ cloud: false, hideRegistryUrl: true });
 });
 
 test("the loading screen gets the theme's own variables", () => {

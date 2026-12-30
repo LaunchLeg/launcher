@@ -27,6 +27,8 @@ export interface Brand {
 	customArtwork: boolean;
 	/** Whether users may connect a cloud server */
 	cloud: boolean;
+	/** Whether the built-in registry's address stays out of logs and report data */
+	hideRegistryUrl: boolean;
 	/** How the launcher is laid out: many games, one game's versions, or one game */
 	layout: "library" | "versions" | "game";
 	/** Whether the window opens maximized */
@@ -53,6 +55,7 @@ export interface PageBrand {
 	customTheme: boolean;
 	customArtwork: boolean;
 	cloud: boolean;
+	hideRegistryUrl: boolean;
 	layout: "library" | "versions" | "game";
 	registryRefreshMinutes: number;
 	updater: boolean;

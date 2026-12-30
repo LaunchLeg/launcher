@@ -27,6 +27,8 @@ const BRAND = {
 	customArtwork: __BRAND__.customArtwork,
 	/** Whether users may connect a cloud server that keeps their saves and settings */
 	cloud: __BRAND__.cloud,
+	/** Whether the built-in registry's address stays out of logs, report data and clouds */
+	hideRegistryUrl: __BRAND__.hideRegistryUrl,
 	/**
 	 * How the launcher is laid out (see src/components/shell/sidebar.tsx):
 	 * - library: Library, Browse and the games in the library
@@ -46,11 +48,15 @@ const BRAND = {
 	errorReports: __BRAND__.errorReports,
 } as const;
 
+/** A registry's address to show or hand on; none for a built-in one the brand hides. */
+const publicRegistryUrl = (url: string | undefined): string | undefined =>
+	BRAND.hideRegistryUrl && url === BRAND.registry ? undefined : url;
+
 /** The project every brand is built from, credited in the settings of the others. */
 const PROJECT = {
 	name: "LaunchLeg",
 	url: "https://github.com/LaunchLeg/launcher",
 } as const;
 
-export { PROJECT };
+export { PROJECT, publicRegistryUrl };
 export default BRAND;

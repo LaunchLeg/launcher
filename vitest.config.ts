@@ -22,6 +22,7 @@ export default defineConfig({
 			customTheme: true,
 			customArtwork: true,
 			cloud: true,
+			hideRegistryUrl: false,
 			layout: "library",
 			registryRefreshMinutes: 60,
 			updater: false,

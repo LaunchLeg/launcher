@@ -402,6 +402,15 @@ const resolveBrand = (env, root) => {
 	const cloud = { true: true, false: false }[cloudValue.toLowerCase()];
 	if (cloud === undefined) fail("BRAND_CLOUD", "use true or false");
 
+	// Whether the built-in registry's address stays out of what users see or
+	// hand on: logs and report data
+	const hideRegistryUrlValue = value("BRAND_HIDE_REGISTRY_URL", "false");
+	const hideRegistryUrl = { true: true, false: false }[
+		hideRegistryUrlValue.toLowerCase()
+	];
+	if (hideRegistryUrl === undefined)
+		fail("BRAND_HIDE_REGISTRY_URL", "use true or false");
+
 	// Whether the window opens maximized
 	const startMaximizedValue = value("BRAND_START_MAXIMIZED", "true");
 	const startMaximized = { true: true, false: false }[
@@ -520,6 +529,7 @@ const resolveBrand = (env, root) => {
 		customTheme,
 		customArtwork,
 		cloud,
+		hideRegistryUrl,
 		layout,
 		startMaximized,
 		registryRefreshMinutes,
@@ -568,6 +578,7 @@ const pageBrand = (brand) => ({
 	customTheme: brand.customTheme,
 	customArtwork: brand.customArtwork,
 	cloud: brand.cloud,
+	hideRegistryUrl: brand.hideRegistryUrl,
 	layout: brand.layout,
 	registryRefreshMinutes: brand.registryRefreshMinutes,
 	updater: !!brand.updater,

@@ -81,6 +81,7 @@ names it.
 | `BRAND_CUSTOM_REGISTRIES` | Whether players may add registries | `true` |
 | `BRAND_CUSTOM_MODS` | Whether players may add their own mods | `true` |
 | `BRAND_CUSTOM_ARTWORK` | Whether players may give games their own pictures | `true` |
+| `BRAND_HIDE_REGISTRY_URL` | Whether to keep the built-in registry's address out of logs, report data and clouds. It can still be found in the app's files and network traffic. | `false` |
 
 ### Services
 
