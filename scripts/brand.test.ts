@@ -166,6 +166,13 @@ test("a brand can refuse players' own themes and pictures", () => {
 	expect(load).toThrow("BRAND_CUSTOM_THEME");
 });
 
+test("a brand can go without the cloud", () => {
+	write("brands/acme/brand.env", IDENTITY);
+	expect(load().brand).toMatchObject({ cloud: true });
+	write("brands/acme/brand.env", `${IDENTITY}BRAND_CLOUD=false\n`);
+	expect(load().brand).toMatchObject({ cloud: false });
+});
+
 test("the loading screen gets the theme's own variables", () => {
 	expect(
 		themeRoot(`@import "font.css";

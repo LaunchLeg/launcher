@@ -97,11 +97,15 @@ const SETTINGS: Setting[] = [
 		group: "settings.sections.background",
 		page: "launcher",
 	},
-	{
-		label: "cloud.server.label",
-		group: "cloud.title",
-		page: "launcher",
-	},
+	...(BRAND.cloud
+		? [
+				{
+					label: "cloud.server.label",
+					group: "cloud.title",
+					page: "launcher",
+				} as const,
+			]
+		: []),
 	{
 		label: "settings.global.install_path.label",
 		group: "settings.sections.install",

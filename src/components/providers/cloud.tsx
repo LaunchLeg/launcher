@@ -90,7 +90,7 @@ const CHANGE_DELAY = 20_000;
  * The connected cloud (src-tauri/src/cloud): keeps this computer's save
  * backups and data the same as there. Without one it does nothing.
  */
-export const CloudProvider = ({ children }: { children: ReactNode }) => {
+const ConnectedCloud = ({ children }: { children: ReactNode }) => {
 	const {
 		apps,
 		registries,
@@ -416,6 +416,38 @@ export const CloudProvider = ({ children }: { children: ReactNode }) => {
 
 	return <CloudContext value={value}>{children}</CloudContext>;
 };
+
+const refuse = () =>
+	Promise.reject(new LauncherError("errors.deeplink.cloud_disabled"));
+
+// A cloud connected before is left as it is, unused
+const NO_CLOUD: Cloud = {
+	status: undefined,
+	connecting: false,
+	choices: { saves: false, data: false },
+	savesOn: false,
+	syncing: false,
+	syncedAt: undefined,
+	error: undefined,
+	tooLarge: 0,
+	restart: false,
+	waiting: [],
+	connect: refuse,
+	finish: refuse,
+	disconnect: refuse,
+	choose: refuse,
+	sync: refuse,
+	addWaiting: refuse,
+	ignoreWaiting: refuse,
+};
+
+/** The cloud, or none in a brand that goes without (BRAND_CLOUD). */
+export const CloudProvider = ({ children }: { children: ReactNode }) =>
+	BRAND.cloud ? (
+		<ConnectedCloud>{children}</ConnectedCloud>
+	) : (
+		<CloudContext value={NO_CLOUD}>{children}</CloudContext>
+	);
 
 export const useCloud = () => {
 	const context = useContext(CloudContext);

@@ -396,6 +396,12 @@ const resolveBrand = (env, root) => {
 	if (customArtwork === undefined)
 		fail("BRAND_CUSTOM_ARTWORK", "use true or false");
 
+	// Whether users may connect a cloud server that keeps their saves and
+	// settings
+	const cloudValue = value("BRAND_CLOUD", "true");
+	const cloud = { true: true, false: false }[cloudValue.toLowerCase()];
+	if (cloud === undefined) fail("BRAND_CLOUD", "use true or false");
+
 	// Whether the window opens maximized
 	const startMaximizedValue = value("BRAND_START_MAXIMIZED", "true");
 	const startMaximized = { true: true, false: false }[
@@ -513,6 +519,7 @@ const resolveBrand = (env, root) => {
 		customMods,
 		customTheme,
 		customArtwork,
+		cloud,
 		layout,
 		startMaximized,
 		registryRefreshMinutes,
@@ -560,6 +567,7 @@ const pageBrand = (brand) => ({
 	customMods: brand.customMods,
 	customTheme: brand.customTheme,
 	customArtwork: brand.customArtwork,
+	cloud: brand.cloud,
 	layout: brand.layout,
 	registryRefreshMinutes: brand.registryRefreshMinutes,
 	updater: !!brand.updater,

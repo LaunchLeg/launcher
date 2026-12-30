@@ -10,6 +10,7 @@ import { REVEAL_EVENT } from "#components/settings/goTo.js";
 import { hasFullscreen } from "#components/shell/fullscreen.js";
 import { SettingsSection } from "#components/ui/settings.js";
 import { TabList, tabPanel } from "#components/ui/tabs.js";
+import BRAND from "#lib/core/brand.js";
 import { useCompatStatus } from "#lib/launch/compat.js";
 import AboutSection from "#pages/settings/sections/about.js";
 import BackgroundSection from "#pages/settings/sections/background.js";
@@ -93,7 +94,7 @@ const LauncherSettings = ({ onStorage }: { onStorage: () => void }) => {
 					</SettingsSection>
 				)}
 				<BackgroundSection draft={draft} />
-				<CloudSection />
+				{BRAND.cloud && <CloudSection />}
 				<AboutSection draft={draft} />
 			</>
 		),

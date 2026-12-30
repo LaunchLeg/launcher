@@ -25,6 +25,8 @@ const BRAND = {
 	customTheme: __BRAND__.customTheme,
 	/** Whether users may give the registries' games a cover and background of their own */
 	customArtwork: __BRAND__.customArtwork,
+	/** Whether users may connect a cloud server that keeps their saves and settings */
+	cloud: __BRAND__.cloud,
 	/**
 	 * How the launcher is laid out (see src/components/shell/sidebar.tsx):
 	 * - library: Library, Browse and the games in the library

@@ -461,6 +461,7 @@
       "invalid": "Ten plik nie zawiera danych launchera."
     },
     "deeplink": {
+      "cloud_disabled": "Ten link prosi o połączenie z serwerem chmury, ale ten launcher z niej nie korzysta, więc nic nie zostało połączone.",
       "invalid": "Nie można otworzyć tego linku: launcher go nie rozpoznaje.",
       "manager_not_found": "Nie znaleziono obsługi linków. Uruchom launcher ponownie i zgłoś ten błąd jego twórcom.",
       "not_found": "Ten link prowadzi do {target}, czego nie oferuje żaden z Twoich rejestrów.",

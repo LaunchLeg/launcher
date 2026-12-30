@@ -21,6 +21,7 @@ export default defineConfig({
 			customMods: true,
 			customTheme: true,
 			customArtwork: true,
+			cloud: true,
 			layout: "library",
 			registryRefreshMinutes: 60,
 			updater: false,

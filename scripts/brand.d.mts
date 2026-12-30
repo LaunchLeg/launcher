@@ -25,6 +25,8 @@ export interface Brand {
 	customTheme: boolean;
 	/** Whether users may give the registries' games pictures of their own */
 	customArtwork: boolean;
+	/** Whether users may connect a cloud server */
+	cloud: boolean;
 	/** How the launcher is laid out: many games, one game's versions, or one game */
 	layout: "library" | "versions" | "game";
 	/** Whether the window opens maximized */
@@ -50,6 +52,7 @@ export interface PageBrand {
 	customMods: boolean;
 	customTheme: boolean;
 	customArtwork: boolean;
+	cloud: boolean;
 	layout: "library" | "versions" | "game";
 	registryRefreshMinutes: number;
 	updater: boolean;

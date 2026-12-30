@@ -461,6 +461,7 @@
       "invalid": "This file has no launcher data in it."
     },
     "deeplink": {
+      "cloud_disabled": "This link asks to connect a cloud server, but this launcher doesn't use one, so nothing was connected.",
       "invalid": "This link can't be opened: the launcher doesn't recognise it.",
       "manager_not_found": "Link handling was not found. Restart the launcher and report this error to its developers.",
       "not_found": "This link points to {target}, which none of your registries offer.",
