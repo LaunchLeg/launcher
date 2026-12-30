@@ -43,7 +43,7 @@ test.each(AVAILABLE_LANGUAGES)(
 	},
 );
 
-test("the settings show the game list, without its registry", async () => {
+test("the settings show the built-in registry, without its address", async () => {
 	const { screen, user } = await renderApp("/settings/launcher", {
 		registry: games,
 	});
@@ -54,6 +54,8 @@ test("the settings show the game list, without its registry", async () => {
 	expect(screen.getAllByText("Refresh the game list").length).toBeGreaterThan(
 		0,
 	);
-	expect(screen.queryByText("Test games")).toBeNull();
+	expect(screen.getByText("Test games")).toBeTruthy();
+	expect(screen.getByText("built-in")).toBeTruthy();
+	expect(screen.queryByText(/registry\.json/)).toBeNull();
 	expect(screen.queryByRole("button", { name: "Add registry" })).toBeNull();
 });
