@@ -61,6 +61,10 @@ interface SaveBackup {
 	locked: boolean;
 	// The other computer it was made on; null for this one's
 	computer?: string | null;
+	// The Steam account its saves are of; null when they are not an account's
+	account?: string | null;
+	// That account is not the one in use
+	otherAccount?: boolean;
 	// When its newest file was changed, in milliseconds since 1970
 	saved?: number | null;
 }

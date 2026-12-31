@@ -361,19 +361,20 @@ For Windows files on Linux, the Windows folders are the ones in the game's Proto
 prefix, so one entry covers both. Name only the saves: you can't take in a whole
 base folder, and the limit is 8 GB or 50,000 files.
 
-**Games that save through Steam,** such as CS:GO, keep their files in a folder per
-account. `steamUserData` is that of the account Steam signs in to, on Linux too. The
-path starts with the game's app id: the one it runs with, as in its `steam_appid.txt`.
+**Some games save in Steam's folder,** in a folder per account. `steamUserData` is
+that of the account Steam signs in to, on Linux too. The path starts with the game's
+app id: the one it runs with, as in its `steam_appid.txt`.
 
 ```json
 "saves": [
-	{ "base": "steamUserData", "path": "730/local/cfg/config.cfg" },
-	{ "base": "steamUserData", "path": "730/local/cfg/video.txt" }
+	{ "base": "steamUserData", "path": "480/remote/profile.dat" },
+	{ "base": "steamUserData", "path": "480/remote/slot*.sav" }
 ]
 ```
 
-When Steam doesn't say which of several accounts is in use, there is nothing to back
-up. Launchers up to 1.1.0 ignore this base.
+Backups say which account they are of. When Steam doesn't say which of several
+accounts is in use, there is nothing to back up. Launchers up to 1.1.0 ignore this
+base.
 
 **Some copies of a game save elsewhere,** because what they use in place of the
 store's own service has a folder of its own. List every place the saves can be:

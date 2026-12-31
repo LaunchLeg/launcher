@@ -182,3 +182,67 @@ test("backs up only the files the player chose in their folder", async () => {
 	);
 	await waitFor(() => expect(files()).toBeUndefined());
 });
+
+test("says when a backup is of another Steam account", async () => {
+	const backup = (file: string, account: string, otherAccount: boolean) => ({
+		file,
+		instanceId: "main",
+		reason: "manual",
+		created: Date.UTC(2026, 11, 20),
+		size: 10,
+		files: 1,
+		unchanged: false,
+		name: "",
+		locked: false,
+		account,
+		otherAccount,
+	});
+	const list = [
+		backup("other.zip", "Player 2", true),
+		backup("own.zip", "Player 1", false),
+	];
+	const { screen, user, backend } = await renderApp(
+		"/apps/alpha/instances/main/settings/instance",
+		{
+			registry: {
+				...games,
+				apps: games.apps.map((app) => ({
+					...app,
+					saves: [{ base: "steamUserData", path: "730/local" }],
+				})),
+			},
+			files: installed("alpha"),
+			commands: {
+				find_saves: () => ({ files: 1, bytes: 10, folders: ["C:\\Steam"] }),
+				restore_saves: () => undefined,
+				label_save_backup: () => undefined,
+				list_save_backups: () => list,
+			},
+		},
+	);
+	await screen.findByText(/Steam account Player 2/);
+	// The one in use is named too, to tell them apart
+	screen.getByText(/Steam account Player 1/);
+	const restore = (index: number) =>
+		screen.getAllByRole("button", { name: /^Restore the backup/ })[index];
+	await user.click(restore(1));
+	await screen.findByText(/^Replace the saves\?/);
+	await user.click(screen.getByRole("button", { name: "Cancel" }));
+	await user.click(restore(0));
+	await screen.findByText(/Replace those of the account in use/);
+	expect(backend.callsOf("restore_saves")).toHaveLength(0);
+	await user.click(screen.getByRole("button", { name: "Confirm" }));
+	await waitFor(() =>
+		expect(backend.callsOf("restore_saves")).toMatchObject([
+			{ file: "other.zip" },
+		]),
+	);
+
+	// With only one account there is nothing to tell apart
+	await waitFor(() => expect(restore(1)).toHaveProperty("disabled", false));
+	list.shift();
+	await user.click(
+		screen.getAllByRole("button", { name: /^Lock the backup/ })[0],
+	);
+	await waitFor(() => expect(screen.queryByText(/Steam account/)).toBeNull());
+});

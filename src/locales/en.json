@@ -1636,6 +1636,7 @@
     "up": "Move up"
   },
   "saves": {
+    "account": "Steam account {name}",
     "back_up": "Back up saves",
     "backups": "Backups",
     "backups_folder": {
@@ -1718,6 +1719,7 @@
     "restore": "Restore",
     "restore_confirm": "Replace the saves? They are backed up first.",
     "restore_from": "Restore the backup from {date}",
+    "restore_other": "These saves are of the Steam account {name}. Replace those of the account in use? They are backed up first.",
     "restored": "Saves restored. The previous ones are in a new backup.",
     "running": "Close the game to back up or restore its saves.",
     "title": "Saves",

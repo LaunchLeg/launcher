@@ -16,7 +16,7 @@ use std::{
 };
 
 use base64::Engine;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::{
     error::CommandError, launch::compat::vdf, providers::steam::library::steam_roots,
@@ -317,22 +317,40 @@ fn recent_account(root: &Path) -> Option<u64> {
         .and_then(|(id, _)| id.parse::<u64>().ok()?.checked_sub(FIRST_ACCOUNT))
 }
 
-/// Where Steam keeps what games save for the account in use: the one it
-/// signs in to by itself, or the only one there is. None when it can't tell,
-/// so nothing goes to another account.
-fn data_of_account(root: &Path) -> Option<PathBuf> {
+/// A Steam account, as a backup of its saves says whose they are
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SteamAccount {
+    /// The name of its folder in `userdata`
+    pub id: String,
+    /// What the player goes by in Steam, or the id when it doesn't say
+    pub name: String,
+}
+
+fn account_name(root: &Path, id: u64) -> Option<String> {
+    let file = fs::read_to_string(root.join("config").join("loginusers.vdf")).ok()?;
+    let id = id.checked_add(FIRST_ACCOUNT)?.to_string();
+    let file = vdf::parse(&file)?;
+    let name = file.at(&["users", &id, "PersonaName"])?.as_str()?.trim();
+    (!name.is_empty()).then(|| name.to_string())
+}
+
+/// The account in use, with the folder Steam keeps what games save for it
+/// in: the one it signs in to by itself, or the only one there is. None when
+/// it can't tell, so nothing goes to another account.
+fn account_of(root: &Path) -> Option<(SteamAccount, PathBuf)> {
     let id = recent_account(root).or_else(|| match accounts(root)[..] {
         [(id, _)] => Some(id),
         _ => None,
     })?;
-    Some(root.join("userdata").join(id.to_string()))
+    let name = account_name(root, id).unwrap_or_else(|| id.to_string());
+    let id = id.to_string();
+    let dir = root.join("userdata").join(&id);
+    Some((SteamAccount { id, name }, dir))
 }
 
-/// `data_of_account`, of the first Steam installation that has one
-pub(crate) fn account_data_dir() -> Option<PathBuf> {
-    installations()
-        .iter()
-        .find_map(|root| data_of_account(root))
+/// `account_of` the first Steam installation that has one
+pub(crate) fn account_in_use() -> Option<(SteamAccount, PathBuf)> {
+    installations().iter().find_map(|root| account_of(root))
 }
 
 /// Each Steam installation once: on Linux several paths lead to one
@@ -577,22 +595,27 @@ mod tests {
         }
         let config = |id: &str| root.join("userdata").join(id).join("config");
         assert_eq!(configs_in_use(&root), [config("11"), config("22")]);
-        assert_eq!(data_of_account(&root), None);
+        assert_eq!(account_of(&root), None);
         fs::create_dir_all(root.join("config")).unwrap();
         fs::write(
             root.join("config/loginusers.vdf"),
             format!(
-                "\"users\" {{ \"{}\" {{ \"MostRecent\" \"0\" }} \"{}\" {{ \"MostRecent\" \"1\" }} }}",
+                "\"users\" {{ \"{}\" {{ \"MostRecent\" \"0\" }} \"{}\" {{ \"PersonaName\" \"Player\" \"MostRecent\" \"1\" }} }}",
                 FIRST_ACCOUNT + 11,
                 FIRST_ACCOUNT + 22
             ),
         )
         .unwrap();
         assert_eq!(configs_in_use(&root), [config("22")]);
-        assert_eq!(data_of_account(&root), Some(root.join("userdata/22")));
+        let account = |id: &str, name: &str| {
+            let (id, name) = (id.to_string(), name.to_string());
+            let dir = root.join("userdata").join(&id);
+            Some((SteamAccount { id, name }, dir))
+        };
+        assert_eq!(account_of(&root), account("22", "Player"));
         fs::remove_file(root.join("config/loginusers.vdf")).unwrap();
         fs::remove_dir_all(root.join("userdata/22")).unwrap();
-        assert_eq!(data_of_account(&root), Some(root.join("userdata/11")));
+        assert_eq!(account_of(&root), account("11", "11"));
         fs::remove_dir_all(root).unwrap();
     }
 

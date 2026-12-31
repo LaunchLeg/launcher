@@ -18,7 +18,7 @@ use crate::{
         compat::command::prefix_dir,
         paths::{outside_protected, resolve_lenient},
     },
-    system::steam_shortcuts::account_data_dir,
+    system::steam_shortcuts::account_in_use,
 };
 
 const UNSAFE: &str = "errors.saves.unsafe_path";
@@ -206,7 +206,7 @@ impl Places {
             host.clone()
         };
         // Steam itself runs outside of the prefix
-        if let Some(dir) = account_data_dir() {
+        if let Some((_, dir)) = account_in_use() {
             bases.insert(STEAM, dir);
         }
         Self::new(install_dir, bases, host.into_values().collect(), launcher)

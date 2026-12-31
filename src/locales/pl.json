@@ -1636,6 +1636,7 @@
     "up": "Przenieś wyżej"
   },
   "saves": {
+    "account": "Konto Steam {name}",
     "back_up": "Utwórz kopię zapisów",
     "backups": "Kopie",
     "backups_folder": {
@@ -1718,6 +1719,7 @@
     "restore": "Przywróć",
     "restore_confirm": "Zastąpić zapisy? Najpierw powstanie ich kopia.",
     "restore_from": "Przywróć kopię z {date}",
+    "restore_other": "To zapisy konta Steam {name}. Zastąpić nimi zapisy konta używanego teraz? Najpierw powstanie ich kopia.",
     "restored": "Przywrócono zapisy. Poprzednie są w nowej kopii.",
     "running": "Zamknij grę, aby utworzyć lub przywrócić kopię zapisów.",
     "title": "Zapisy",

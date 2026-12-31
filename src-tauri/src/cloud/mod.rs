@@ -19,7 +19,7 @@ use crate::{
     error::CommandError,
     files::saves::{
         remote::{self, Game, Remote},
-        SavesRequest,
+        Backup, SavesRequest,
     },
 };
 use account::{with_accounts, Account, ACCOUNTS};
@@ -42,6 +42,8 @@ const API: u64 = 1;
 /// long for them
 const LOOK_TIME: Duration = Duration::from_secs(8);
 const FETCH_TIME: Duration = Duration::from_secs(120);
+/// How many backups it brings at most to find one of the Steam account in use
+const MAX_FETCHED: usize = 3;
 
 #[derive(Deserialize)]
 struct Info {
@@ -372,12 +374,12 @@ async fn backups_of(client: &Client, app_id: &str) -> Result<Vec<Remote>, Comman
     client.get(&format!("backups?{query}")).await
 }
 
-/// Brings a backup among those here, and resolves with its file's name
+/// Brings a backup among those here
 async fn fetch(
     app: tauri::AppHandle,
     client: &Client,
     backup: Remote,
-) -> Result<String, CommandError> {
+) -> Result<Backup, CommandError> {
     let id = checked_id(&backup.id)?.to_string();
     let temp = remote::arriving(app.clone(), backup.app_id.clone(), id.clone()).await?;
     let path = format!("backups/{id}/content");
@@ -391,7 +393,7 @@ async fn fetch(
     if result.is_err() {
         remote::discard(&temp);
     }
-    result.map(|backup| backup.file)
+    result
 }
 
 /// Before a launch: brings another computer's newer saves here, for
@@ -402,6 +404,17 @@ pub async fn cloud_fetch_newer(
     app: tauri::AppHandle,
     request: SavesRequest,
 ) -> Result<(), CommandError> {
+    for _ in 0..MAX_FETCHED {
+        if !fetch_newer(&app, &request).await? {
+            break;
+        }
+    }
+    Ok(())
+}
+
+/// Whether to look again: what came was of another Steam account, which the
+/// cloud doesn't tell
+async fn fetch_newer(app: &tauri::AppHandle, request: &SavesRequest) -> Result<bool, CommandError> {
     let look = async {
         let (_, client) = signed_in().await?;
         let there = backups_of(&client, request.app_id()).await?;
@@ -410,18 +423,18 @@ pub async fn cloud_fetch_newer(
     };
     let (client, backup) = match tokio::time::timeout(LOOK_TIME, look).await {
         Ok(Ok(Some(found))) => found,
-        Ok(Ok(None)) => return Ok(()),
+        Ok(Ok(None)) => return Ok(false),
         Ok(Err(err)) => {
             eprintln!("[cloud] looking for newer saves failed: {}", err.key);
-            return Ok(());
+            return Ok(false);
         }
         Err(_) => {
             eprintln!("[cloud] looking for newer saves took too long");
-            return Ok(());
+            return Ok(false);
         }
     };
-    match tokio::time::timeout(FETCH_TIME, fetch(app, &client, backup)).await {
-        Ok(Ok(_)) => Ok(()),
+    match tokio::time::timeout(FETCH_TIME, fetch(app.clone(), &client, backup)).await {
+        Ok(Ok(backup)) => Ok(backup.other_account),
         _ => Err(NEWER_NOT_FETCHED.into()),
     }
 }
@@ -476,5 +489,5 @@ pub async fn cloud_fetch_backup(
         .into_iter()
         .find(|backup| backup.id == id && backup.app_id == app_id)
         .ok_or(CommandError::new("errors.cloud.backup_gone"))?;
-    fetch(app, &client, backup).await
+    Ok(fetch(app, &client, backup).await?.file)
 }

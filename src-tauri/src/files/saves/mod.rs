@@ -25,11 +25,13 @@ use crate::{
         paths::resolve_lenient,
         process::{game_running, GameFile, ProcessScanner},
     },
+    system::steam_shortcuts::account_in_use,
 };
 use computer::this_computer;
 use guess::{guess, Guess};
 use places::{FolderEntry, Places, SaveRule};
-use store::{relocate, Backup, Found, Store};
+pub(crate) use store::Backup;
+use store::{relocate, Found, Store};
 
 const FAILED: &str = "errors.saves.failed";
 const RUNNING: &str = "errors.launcher.already_running";
@@ -178,7 +180,8 @@ fn store(app: &tauri::AppHandle, app_id: &str) -> Result<Store, CommandError> {
         .app_local_data_dir()
         .ok()
         .and_then(|dir| this_computer(&dir));
-    Ok(Store::new(root.join(app_id)).on(computer))
+    let account = account_in_use().map(|(account, _)| account);
+    Ok(Store::new(root.join(app_id)).on(computer).of(account))
 }
 
 /// What the backups take: all in the launcher's own folder, but only those of

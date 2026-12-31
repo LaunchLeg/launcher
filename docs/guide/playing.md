@@ -215,6 +215,12 @@ A [cloud](cloud.md) does the same without a synced folder.
 
 Each backup keeps the name of the computer it was made on, to tell them apart.
 
+**Several Steam accounts:** some games keep their files apart for each account. The
+launcher backs up those of the account Steam signed in to last. When there are
+backups of several accounts, each says whose it is. Those of another account aren't
+offered as newer saves and don't count towards **Backups to keep**. Restoring one
+puts it in place of the saves of the account in use, and asks first.
+
 ## Games that open in a tool
 
 Console games open in a **tool**, usually an emulator. It installs once and is

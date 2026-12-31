@@ -222,6 +222,8 @@ const SavesSection = ({
 		const known = REASONS.find((reason) => reason === backup.reason);
 		return known && t(`saves.reason.${known}`);
 	};
+	// With one account there is nothing to tell apart
+	const showAccounts = backups.some((backup) => backup.otherAccount);
 	const total = backups.reduce((sum, backup) => sum + backup.size, 0);
 
 	return (
@@ -529,6 +531,9 @@ const SavesSection = ({
 											reasonOf(backup),
 											backup.computer &&
 												t("saves.computer", { name: backup.computer }),
+											showAccounts &&
+												backup.account &&
+												t("saves.account", { name: backup.account }),
 											backup.instanceId !== entry.instanceId &&
 												t("version.label", { version: backup.instanceId }),
 											t("saves.files", { count: backup.files }),
@@ -542,7 +547,11 @@ const SavesSection = ({
 									<div className="flex flex-row flex-wrap items-center gap-1.5">
 										<span className="px-1 text-[13px] text-fg-muted">
 											{confirming === "restore"
-												? t("saves.restore_confirm")
+												? backup.otherAccount && backup.account
+													? t("saves.restore_other", {
+															name: backup.account,
+														})
+													: t("saves.restore_confirm")
 												: t("saves.delete_confirm")}
 										</span>
 										<Button

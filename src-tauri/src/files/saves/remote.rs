@@ -12,7 +12,8 @@ use super::{
 };
 use crate::error::CommandError;
 
-/// How many of a version's newest backups are sent, besides the locked ones:
+/// How many of a version's newest backups are sent, for each Steam account
+/// that has its own, besides the locked ones:
 /// older ones would only be made room for
 const SENT: usize = 5;
 
@@ -90,13 +91,15 @@ fn outgoing_of(store: &super::Store, game: &Game, there: &[Remote]) -> Vec<Outgo
     let Some(here) = &store.computer else {
         return Vec::new();
     };
-    let mut newest = std::collections::HashMap::<String, usize>::new();
+    let mut newest = std::collections::HashMap::<_, usize>::new();
     store
         .list()
         .into_iter()
         .filter(|backup| backup.computer.is_none())
         .filter(|backup| {
-            let count = newest.entry(backup.instance_id.clone()).or_default();
+            let count = newest
+                .entry((backup.instance_id.clone(), backup.account.clone()))
+                .or_default();
             *count += 1;
             *count <= SENT || backup.locked
         })
@@ -164,6 +167,29 @@ pub async fn missing(
     .await
 }
 
+/// The backup another computer saved last, unless it is here. The cloud
+/// doesn't say which Steam account one is of: those here of another one are
+/// passed over.
+fn newest_of(store: &super::Store, instance: &str, there: Vec<Remote>) -> Option<Remote> {
+    let computer = store.computer.as_ref()?;
+    let here = store.list();
+    let mut there: Vec<Remote> = there
+        .into_iter()
+        .filter(|remote| {
+            remote.instance_id == instance && !remote.computer_id.eq_ignore_ascii_case(&computer.id)
+        })
+        .collect();
+    there.sort_by_key(|remote| std::cmp::Reverse(remote.saved_at));
+    for remote in there {
+        match here.iter().find(|backup| remote.is(backup)) {
+            Some(backup) if backup.other_account => {}
+            Some(_) => return None,
+            None => return Some(remote),
+        }
+    }
+    None
+}
+
 /// Another computer's backup in the cloud with newer saves than there are
 /// here, unless it was brought here before
 pub async fn newer(
@@ -173,22 +199,9 @@ pub async fn newer(
 ) -> Result<Option<Remote>, CommandError> {
     blocking(move || {
         let store = store(&app, &request.app_id)?;
-        let Some(here) = &store.computer else {
+        let Some(newest) = newest_of(&store, &request.instance_id, there) else {
             return Ok(None);
         };
-        let Some(newest) = there
-            .into_iter()
-            .filter(|remote| {
-                remote.instance_id == request.instance_id
-                    && !remote.computer_id.eq_ignore_ascii_case(&here.id)
-            })
-            .max_by_key(|remote| remote.saved_at)
-        else {
-            return Ok(None);
-        };
-        if store.list().iter().any(|backup| newest.is(backup)) {
-            return Ok(None);
-        }
         let files = request.places(&app)?.scan(&request.rules())?;
         Ok(is_newer(&files, newest.saved_at, &newest.digest)?.then_some(newest))
     })
@@ -232,7 +245,7 @@ mod tests {
 
     use super::super::{computer::Computer, places::SaveFile, store::Store};
     use super::*;
-    use crate::files::confine::tests::scratch;
+    use crate::{files::confine::tests::scratch, system::steam_shortcuts::SteamAccount};
 
     fn on(dir: &Path, id: &str) -> Store {
         Store::new(dir.join(id)).on(Some(Computer {
@@ -257,6 +270,47 @@ mod tests {
         json["id"] = "1".into();
         json["sha256"] = "".into();
         serde_json::from_value(json).unwrap()
+    }
+
+    #[test]
+    fn passes_over_other_steam_accounts() {
+        let dir = scratch("saves-remote-accounts");
+        let game = Game {
+            id: "alpha".into(),
+            name: "Alpha".into(),
+            registry_url: None,
+        };
+        let of = |store: Store, id: &str| {
+            store.of(Some(SteamAccount {
+                id: id.into(),
+                name: id.into(),
+            }))
+        };
+        let mut there = Vec::new();
+        for (index, account) in ["1", "2"].into_iter().enumerate() {
+            let store = of(on(&dir, "a"), account);
+            let mut files = save(&dir, account);
+            files[0].name = "steamUserData/730/save.dat".into();
+            files[0].modified = Some(
+                SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1000 * (index as u64 + 1)),
+            );
+            store.backup(&files, "main", "session", 5, None).unwrap();
+        }
+        let sent = outgoing_of(&of(on(&dir, "a"), "1"), &game, &[]);
+        assert_eq!(sent.len(), 2);
+        there.extend(sent.iter().map(as_remote));
+
+        // The newest is of the other account, which only shows once it is here
+        let here = of(on(&dir, "b"), "1");
+        for expected in [&sent[0], &sent[1]] {
+            let newest = newest_of(&here, "main", there.clone()).unwrap();
+            assert_eq!(newest.digest, expected.digest);
+            let temp = here.folder().unwrap().join(".cloud-1");
+            fs::copy(&expected.path, &temp).unwrap();
+            here.receive(&temp, "", false).unwrap();
+        }
+        assert!(newest_of(&here, "main", there).is_none());
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

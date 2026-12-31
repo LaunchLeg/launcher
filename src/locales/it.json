@@ -1636,6 +1636,7 @@
     "up": "Sposta su"
   },
   "saves": {
+    "account": "Account Steam {name}",
     "back_up": "Esegui backup",
     "backups": "Backup",
     "backups_folder": {
@@ -1718,6 +1719,7 @@
     "restore": "Ripristina",
     "restore_confirm": "Sostituire i salvataggi? Prima ne viene fatto un backup.",
     "restore_from": "Ripristina il backup del {date}",
+    "restore_other": "Questi salvataggi sono dell'account Steam {name}. Sostituire quelli dell'account in uso? Prima ne viene fatto un backup.",
     "restored": "Salvataggi ripristinati. I precedenti sono in un nuovo backup.",
     "running": "Chiudi il gioco per eseguire o ripristinare un backup.",
     "title": "Salvataggi",

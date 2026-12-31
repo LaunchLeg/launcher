@@ -14,7 +14,8 @@ can do now, not how it was done.
 - **First start:** one window with the language, the games folder and a registry, instead
   of a step for each.
 - **Saves:** when you pick a game's save folder yourself, choose which files in it to
-  back up.
+  back up. Games that save apart for each Steam account can be backed up too, and each
+  backup says whose it is.
 - **Steam:** before the first sign-in, the launcher explains what it's for.
 - **Small windows:** a game's name stays readable beside its buttons, and startup presets
   are an icon next to **Launch**.

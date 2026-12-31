@@ -17,11 +17,12 @@ use zip::{write::SimpleFileOptions, CompressionMethod, ZipArchive, ZipWriter};
 use super::{
     computer::Computer,
     failed,
-    places::{no_base, restorable, takes, Places, SaveFile, SaveRule, MAX_BYTES},
+    places::{no_base, restorable, takes, Places, SaveFile, SaveRule, MAX_BYTES, STEAM},
 };
 use crate::{
     error::CommandError,
     files::confine::{confined_dir, is_plain_name, prepare_file},
+    system::steam_shortcuts::SteamAccount,
 };
 
 const DAMAGED: &str = "errors.saves.damaged";
@@ -100,6 +101,9 @@ struct Details {
     /// Files it leaves out are not missing from the backup.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     only: Vec<String>,
+    /// Whose saves they are, when Steam keeps them apart for each account
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    account: Option<SteamAccount>,
 }
 
 /// What the player says of a backup, in a file beside it: the zip is never
@@ -158,6 +162,10 @@ pub struct Backup {
     pub locked: bool,
     /// The other computer it was made on; none for this one's
     pub computer: Option<String>,
+    /// The Steam account its saves are of; none when they are not an account's
+    pub account: Option<String>,
+    /// That account is not the one in use
+    pub other_account: bool,
     /// When its newest file was changed, in milliseconds since 1970
     pub saved: Option<u64>,
     #[serde(skip)]
@@ -256,56 +264,6 @@ pub(super) fn is_newer(
     Ok(hex(hash) != digest)
 }
 
-/// Writes `files` to a zip at `path`, and what it holds
-fn write_zip(
-    path: &Path,
-    files: &[SaveFile],
-    instance: &str,
-    reason: &str,
-    created: u64,
-    computer: Option<&Computer>,
-    only: &[String],
-) -> Result<Details, CommandError> {
-    let file = File::create(path).map_err(|err| failed(path, &err))?;
-    let mut zip = ZipWriter::new(io::BufWriter::new(file));
-    let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
-    let mut hash = Sha256::new();
-    let mut listed = Vec::with_capacity(files.len());
-    for save in files {
-        zip.start_file(
-            &save.name,
-            options.large_file(save.size >= u64::from(u32::MAX)),
-        )
-        .map_err(|err| zip_error(path, err))?;
-        let size = digest_file(save, &mut hash, &mut zip)?;
-        listed.push(DetailsFile {
-            path: save.name.clone(),
-            size,
-            modified: save.modified.and_then(millis),
-        });
-    }
-    let details = Details {
-        instance: instance.into(),
-        reason: reason.into(),
-        created,
-        digest: hex(hash),
-        files: listed,
-        computer: computer.cloned(),
-        only: only.to_vec(),
-    };
-    let text = serde_json::to_vec(&details).map_err(|err| failed(path, &err.into()))?;
-    zip.start_file(DETAILS, options)
-        .map_err(|err| zip_error(path, err))?;
-    zip.write_all(&text).map_err(|err| failed(path, &err))?;
-    let mut writer = zip.finish().map_err(|err| zip_error(path, err))?;
-    writer.flush().map_err(|err| failed(path, &err))?;
-    writer
-        .get_ref()
-        .sync_all()
-        .map_err(|err| failed(path, &err))?;
-    Ok(details)
-}
-
 fn open_zip(path: &Path) -> Option<(ZipArchive<File>, Details)> {
     // A link here is not one of ours
     if !fs::symlink_metadata(path).is_ok_and(|meta| meta.is_file()) {
@@ -347,6 +305,8 @@ pub struct Store {
     pub(super) computer: Option<Computer>,
     /// What the player chose to back up, noted in the backups made
     only: Vec<String>,
+    /// The Steam account in use
+    account: Option<SteamAccount>,
 }
 
 impl Store {
@@ -355,12 +315,18 @@ impl Store {
             dir,
             computer: None,
             only: Vec::new(),
+            account: None,
         }
     }
 
     /// The computer its backups are made on
     pub fn on(self, computer: Option<Computer>) -> Self {
         Self { computer, ..self }
+    }
+
+    /// The Steam account whose saves they are, where Steam has one's own
+    pub fn of(self, account: Option<SteamAccount>) -> Self {
+        Self { account, ..self }
     }
 
     /// What its backups take of the folder the player picked
@@ -371,6 +337,60 @@ impl Store {
     pub fn folder(&self) -> Result<PathBuf, CommandError> {
         fs::create_dir_all(&self.dir).map_err(|err| failed(&self.dir, &err))?;
         Ok(self.dir.clone())
+    }
+
+    /// Writes `files` to a zip at `path`, and what it holds
+    fn write_zip(
+        &self,
+        path: &Path,
+        files: &[SaveFile],
+        instance: &str,
+        reason: &str,
+        created: u64,
+    ) -> Result<Details, CommandError> {
+        let file = File::create(path).map_err(|err| failed(path, &err))?;
+        let mut zip = ZipWriter::new(io::BufWriter::new(file));
+        let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+        let mut hash = Sha256::new();
+        let mut listed = Vec::with_capacity(files.len());
+        for save in files {
+            zip.start_file(
+                &save.name,
+                options.large_file(save.size >= u64::from(u32::MAX)),
+            )
+            .map_err(|err| zip_error(path, err))?;
+            let size = digest_file(save, &mut hash, &mut zip)?;
+            listed.push(DetailsFile {
+                path: save.name.clone(),
+                size,
+                modified: save.modified.and_then(millis),
+            });
+        }
+        let of_steam = format!("{STEAM}/");
+        let details = Details {
+            instance: instance.into(),
+            reason: reason.into(),
+            created,
+            digest: hex(hash),
+            files: listed,
+            computer: self.computer.clone(),
+            only: self.only.clone(),
+            account: self
+                .account
+                .clone()
+                .filter(|_| files.iter().any(|save| save.name.starts_with(&of_steam))),
+        };
+        let text = serde_json::to_vec(&details).map_err(|err| failed(path, &err.into()))?;
+        zip.start_file(DETAILS, options)
+            .map_err(|err| zip_error(path, err))?;
+        zip.write_all(&text).map_err(|err| failed(path, &err))?;
+        let mut writer = zip.finish().map_err(|err| zip_error(path, err))?;
+        writer.flush().map_err(|err| failed(path, &err))?;
+        writer
+            .get_ref()
+            .sync_all()
+            .map_err(|err| failed(path, &err))?;
+        Ok(details)
     }
 
     /// The backups, the newest first. A file that isn't one is left out.
@@ -399,7 +419,8 @@ impl Store {
     }
 
     /// Backs `files` up and deletes the oldest of the instance's backups
-    /// past `keep`, but never `spare` nor a locked one, which don't count
+    /// past `keep`, but never `spare` nor a locked one, which don't count.
+    /// Those of another Steam account are neither counted nor deleted.
     pub fn backup(
         &self,
         files: &[SaveFile],
@@ -431,21 +452,14 @@ impl Store {
             .unwrap_or_default()
             .max(before.first().map_or(0, |newest| newest.created + 1));
         let temp = self.dir.join(UNFINISHED);
-        let details = write_zip(
-            &temp,
-            files,
-            instance,
-            reason,
-            created,
-            self.computer.as_ref(),
-            &self.only,
-        )
-        .inspect_err(|_| {
-            let _ = fs::remove_file(&temp);
-        })?;
+        let details = self
+            .write_zip(&temp, files, instance, reason, created)
+            .inspect_err(|_| {
+                let _ = fs::remove_file(&temp);
+            })?;
         if let Some(same) = before
             .iter()
-            .find(|backup| backup.instance_id == instance)
+            .find(|backup| backup.instance_id == instance && !backup.other_account)
             .filter(|newest| newest.digest == details.digest)
         {
             let _ = fs::remove_file(&temp);
@@ -459,7 +473,9 @@ impl Store {
         let size = fs::metadata(&path).map_or(0, |meta| meta.len());
         for old in before
             .iter()
-            .filter(|backup| backup.instance_id == instance && !backup.locked)
+            .filter(|backup| {
+                backup.instance_id == instance && !backup.locked && !backup.other_account
+            })
             .skip(keep.max(1) - 1)
             .filter(|backup| spare != Some(backup.file.as_str()))
         {
@@ -474,7 +490,8 @@ impl Store {
         Ok(Some(self.backup_of(file, &details, size, false)))
     }
 
-    /// Another computer's newest backup of the instance, when its saves were
+    /// Another computer's newest backup of the instance, of the Steam account
+    /// in use here, when its saves were
     /// changed after `files`, the ones here, and are not the same
     pub fn newer_elsewhere(
         &self,
@@ -487,7 +504,9 @@ impl Store {
         let Some(newest) = self
             .list()
             .into_iter()
-            .filter(|backup| backup.instance_id == instance && backup.computer.is_some())
+            .filter(|backup| {
+                backup.instance_id == instance && backup.computer.is_some() && !backup.other_account
+            })
             .max_by_key(|backup| backup.saved)
         else {
             return Ok(None);
@@ -602,6 +621,8 @@ impl Store {
                 .as_ref()
                 .is_some_and(|here| here.id != made_on.id)
         });
+        let account = details.account.as_ref();
+        let in_use = self.account.as_ref();
         Backup {
             file,
             instance_id: details.instance.clone(),
@@ -613,6 +634,9 @@ impl Store {
             name: String::new(),
             locked: false,
             computer: elsewhere.map(|computer| computer.name.clone()),
+            account: account.map(|account| account.name.clone()),
+            other_account: account
+                .is_some_and(|account| in_use.is_none_or(|here| here.id != account.id)),
             saved: details.files.iter().filter_map(|file| file.modified).max(),
             digest: details.digest.clone(),
         }
@@ -1097,7 +1121,7 @@ mod tests {
             size: 3,
             modified: None,
         };
-        write_zip(&path, &[evil], "1.0", "manual", 1, None, &[]).unwrap();
+        store.write_zip(&path, &[evil], "1.0", "manual", 1).unwrap();
         assert_eq!(key("evil.zip", &rules), OTHER_PATHS);
         assert_eq!(read(home.join("Documents/Game/slot1.sav")), "now");
         fs::remove_dir_all(home).unwrap();
@@ -1148,6 +1172,60 @@ mod tests {
 
         let nothing = restore(&chosen.file, &["/config.ini"]).unwrap_err();
         assert_eq!(nothing.key, NOT_CHOSEN);
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn keeps_steam_accounts_apart() {
+        let home = scratch("saves-accounts");
+        let places = made_up(&home);
+        let rules = [rule("steamUserData", "730")];
+        let saved = home.join("Steam/userdata/11/730/config.cfg");
+        let of = |computer: &str, id: &str| {
+            Store::new(home.join("backups"))
+                .on(Some(Computer {
+                    id: computer.into(),
+                    name: computer.into(),
+                }))
+                .of(Some(SteamAccount {
+                    id: id.into(),
+                    name: format!("Player {id}"),
+                }))
+        };
+        let back_up = |store: &Store, text: &str| {
+            write(&saved, text);
+            store
+                .backup(&places.scan(&rules).unwrap(), "1.0", "session", 1, None)
+                .unwrap()
+                .unwrap()
+        };
+        let (first, second) = (of("desk", "1"), of("desk", "2"));
+        let kept = back_up(&first, "one");
+        assert_eq!(kept.account.as_deref(), Some("Player 1"));
+        assert!(!kept.other_account);
+        // The same files of another account are not the same saves, and its
+        // backups make no room among the others
+        assert!(!back_up(&second, "one").unchanged);
+        back_up(&second, "two");
+        let list = first.list();
+        assert_eq!(
+            list.iter()
+                .map(|backup| (backup.account.as_deref(), backup.other_account))
+                .collect::<Vec<_>>(),
+            [(Some("Player 2"), true), (Some("Player 1"), false)]
+        );
+        assert_eq!(list[1].file, kept.file);
+
+        // Only the same account's are newer ones
+        let elsewhere = |id| of("deck", id).newer_elsewhere(&[], "1.0").unwrap();
+        assert_eq!(elsewhere("1").unwrap().file, kept.file);
+        assert_eq!(elsewhere("3"), None);
+
+        // Another's can still be put in place of this one's
+        second
+            .restore(&kept.file, &places, &rules, "1.0", 5)
+            .unwrap();
+        assert_eq!(read(saved.clone()), "one");
         fs::remove_dir_all(home).unwrap();
     }
 
