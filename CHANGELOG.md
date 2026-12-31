@@ -9,6 +9,13 @@ can do now, not how it was done.
 - **Cloud:** keep your saves, settings, registries, collections and play time the same on
   several computers, through a server you or a friend runs. Connect to it under
   **Launcher settings → General → Cloud**.
+- **Your data:** the file you save for another computer now holds the mods your games
+  use, too. They come back as a mod profile, ready to turn on.
+- **First start:** one window with the language, the games folder and a registry, instead
+  of a step for each.
+- **Steam:** before the first sign-in, the launcher explains what it's for.
+- **Small windows:** a game's name stays readable beside its buttons, and startup presets
+  are an icon next to **Launch**.
 
 ## 1.1.0
 
