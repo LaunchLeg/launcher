@@ -28,7 +28,7 @@ const steamRuntimeSchema = z
 		id: "SteamRuntime",
 		title: "Steam Linux Runtime",
 		description:
-			"The Steam Linux Runtime the native Linux variant runs in: scout (1.0, which most older native games such as CS:GO are built for), soldier (2.0), sniper (3.0) or steamrt4 (4.0). none, or not set, runs it directly. The Windows variant gets its runtime from Proton. The user can change it per instance.",
+			"The Steam Linux Runtime the native Linux variant runs in: scout (1.0, which most older native games are built for), soldier (2.0), sniper (3.0) or steamrt4 (4.0). none, or not set, runs it directly. The Windows variant gets its runtime from Proton. The user can change it per instance.",
 		examples: ["scout"],
 	});
 
