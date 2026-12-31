@@ -150,10 +150,19 @@ const InstanceActions = ({
 				<span className="[display:var(--dock-settings-display)]">
 					<Link
 						to="/settings"
-						className={buttonClass("secondary", "lg", heroAction)}
+						title={t("version.actions.settings")}
+						aria-label={t("version.actions.settings")}
+						className={buttonClass(
+							"secondary",
+							"lg",
+							// Only its icon in a narrow dock, which leaves the name its room
+							`${heroAction} @max-[56rem]/dock:w-(--button-lg-height) @max-[56rem]/dock:px-0!`,
+						)}
 					>
 						<RiSettings3Line />
-						<span>{t("version.actions.settings")}</span>
+						<span className="@max-[56rem]/dock:hidden">
+							{t("version.actions.settings")}
+						</span>
 					</Link>
 				</span>
 			)}

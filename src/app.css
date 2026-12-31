@@ -407,7 +407,8 @@
 		   download (progress) and its buttons (actions), as grid areas.
 		   The download only exists while something downloads; by default it
 		   takes a row of its own under the rest, spanning every column. */
-		--dock-columns: minmax(0, 1fr) auto;
+		/* The name keeps a readable width: buttons without room beside it wrap */
+		--dock-columns: minmax(16rem, 1fr) auto;
 		--dock-areas: "info actions";
 		--dock-info-area: info;
 		--dock-progress-area: auto / 1 / auto / -1;
@@ -518,6 +519,11 @@
 		grid-area: actions;
 	}
 
+	.dock > .dock-actions {
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
+
 	/* A wide dock (a large or maximized window): bigger buttons */
 	@container dock (width >= 80rem) {
 		.dock-actions {
@@ -574,8 +580,8 @@
 			grid-area: auto;
 		}
 
-		.dock-actions {
-			flex-wrap: wrap;
+		.dock > .dock-actions {
+			justify-content: flex-start;
 		}
 	}
 
