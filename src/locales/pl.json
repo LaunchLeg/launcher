@@ -1555,7 +1555,7 @@
       },
       "launcher": {
         "data": {
-          "hint": "Ustawienia, kolekcje, czas gry, profile i zestawy modów. Bez gier i zapisów."
+          "hint": "Ustawienia, kolekcje, czas gry, zestawy, używane mody i ich profile. Bez gier i zapisów."
         },
         "registry": {
           "empty": "Lista gier jeszcze się nie wczytała.",
@@ -2141,11 +2141,12 @@
         "export": "Zapisz do pliku",
         "exported": "Dane zostały zapisane.",
         "games": "{count, plural, one {Dane # gry} few {Dane # gier} many {Dane # gier} other {Dane # gry}}",
-        "hint": "Ustawienia, rejestry, kolekcje, czas gry, profile i zestawy modów. Bez gier i zapisów.",
+        "hint": "Ustawienia, rejestry, kolekcje, czas gry, zestawy, używane mody i ich profile. Bez gier i zapisów.",
         "import": "Importuj",
         "imported": "Dane zostały zaimportowane.",
         "imported_without": "Zaimportowano, oprócz tych rejestrów: {names}",
         "label": "Przenieś dane na inny komputer",
+        "mods": "Mody {version}, {date}",
         "restart": "Uruchom ponownie, by zastosować",
         "settings": "{count, plural, one {# ustawienie} few {# ustawienia} many {# ustawień} other {# ustawienia}}"
       },

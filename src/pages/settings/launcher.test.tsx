@@ -612,6 +612,57 @@ test("saves the player's data to a file and adds it elsewhere", async () => {
 	).toMatchObject({ id: "community" });
 });
 
+test("takes the mods in use along as a profile, once", async () => {
+	const path = "D:\\data.json";
+	const settings = "C:\\Config\\library\\alpha\\settings.json";
+	const mods = ["maps", "music"].map((id) => ({
+		when: "install",
+		id,
+		name: id,
+		tasks: games.apps[0].instances[0].tasks,
+	}));
+	const modded = { ...games, apps: [{ ...games.apps[0], mods }] };
+	const first = await showTab("advanced")({
+		registry: modded,
+		files: installed("alpha", { mods: { maps: true } }),
+		commands: { "plugin:dialog|save": () => path },
+	});
+	await first.user.click(
+		await first.screen.findByRole("button", { name: "Save to a file" }),
+	);
+	await first.screen.findByText("Your data was saved.");
+	const file = first.backend.files.read(path) ?? "";
+	// Saving it adds nothing here
+	expect(first.backend.files.read(settings)).toBeUndefined();
+
+	const next = await showTab("advanced")({
+		registry: modded,
+		files: { [path]: file },
+		commands: { "plugin:dialog|open": () => path },
+	});
+	for (const _ of [1, 2]) {
+		await next.user.click(
+			await next.screen.findByRole("button", { name: "Import" }),
+		);
+		const dialog = await next.screen.findByRole("dialog", {
+			name: "Import this data?",
+		});
+		await next.user.click(
+			within(dialog).getByRole("button", { name: "Import" }),
+		);
+		await next.screen.findByText("Your data was imported.");
+	}
+	expect(next.backend.files.json(settings)).toEqual({
+		modProfiles: [
+			{
+				id: expect.stringMatching(/^profile:/),
+				name: expect.stringMatching(/^Mods of Main, /),
+				data: { mods: { maps: { on: true }, music: { on: false } } },
+			},
+		],
+	});
+});
+
 test("saves the logs and what a report of a problem needs", async () => {
 	const { screen, user, backend } = await showTab("advanced")({
 		files: installed("alpha"),

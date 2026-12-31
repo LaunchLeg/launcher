@@ -7,7 +7,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { useState } from "react";
-import { useTranslations } from "use-intl";
+import { useFormatter, useTranslations } from "use-intl";
 import { useLibrary } from "#components/providers/library.js";
 import {
 	isBuiltinRegistry,
@@ -27,6 +27,7 @@ import {
 	readLauncherData,
 	writeLauncherData,
 } from "#lib/data/transfer.js";
+import { withUsedMods } from "#lib/data/usedMods.js";
 import { findApp } from "#lib/library/renamed.js";
 import { readTransferred, saveTransferred } from "#lib/settings/preferences.js";
 import { updateShelf, useShelfState } from "#lib/settings/shelf.js";
@@ -38,9 +39,10 @@ const FILTERS = [{ name: "JSON", extensions: ["json"] }];
 /** Saves the player's data to a file, and adds what is in such a file. */
 const DataSection = () => {
 	const t = useTranslations();
+	const format = useFormatter();
 	const { showError } = useErrors();
 	const { registries, apps, add } = useRegistry();
-	const { appSettings, getAppSettings, updateAppSettings, loading } =
+	const { entries, appSettings, getAppSettings, updateAppSettings, loading } =
 		useLibrary();
 	const shelf = useShelfState();
 	const [picked, setPicked] = useState<LauncherData>();
@@ -74,7 +76,12 @@ const DataSection = () => {
 					(registry) => !isBuiltinRegistry(registry),
 				),
 				shelf,
-				games: appSettings,
+				games: await withUsedMods(appSettings, entries, apps, (entry) =>
+					t("settings.launcher.data.mods", {
+						version: entry.instanceName ?? entry.instanceId,
+						date: format.dateTime(new Date(), { dateStyle: "medium" }),
+					}),
+				),
 				pictures,
 			}),
 		);

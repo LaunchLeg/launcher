@@ -1555,7 +1555,7 @@
       },
       "launcher": {
         "data": {
-          "hint": "Settings, collections, play time, presets and mod profiles. Not games or saves."
+          "hint": "Settings, collections, play time, presets, mods in use and mod profiles. Not games or saves."
         },
         "registry": {
           "empty": "The game list hasn't loaded yet.",
@@ -2141,11 +2141,12 @@
         "export": "Save to a file",
         "exported": "Your data was saved.",
         "games": "{count, plural, one {# game's data} other {# games' data}}",
-        "hint": "Settings, registries, collections, play time, presets and mod profiles. Not games or saves.",
+        "hint": "Settings, registries, collections, play time, presets, mods in use and mod profiles. Not games or saves.",
         "import": "Import",
         "imported": "Your data was imported.",
         "imported_without": "Imported, except for these registries: {names}",
         "label": "Take your data to another computer",
+        "mods": "Mods of {version}, {date}",
         "restart": "Restart to apply settings",
         "settings": "{count, plural, one {# setting} other {# settings}}"
       },

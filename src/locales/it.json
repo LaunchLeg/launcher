@@ -1555,7 +1555,7 @@
       },
       "launcher": {
         "data": {
-          "hint": "Impostazioni, raccolte, tempo di gioco, preset e profili mod. Non giochi o salvataggi."
+          "hint": "Impostazioni, raccolte, tempo di gioco, preset, mod in uso e profili mod. Non giochi o salvataggi."
         },
         "registry": {
           "empty": "L'elenco dei giochi non è ancora stato caricato.",
@@ -2141,11 +2141,12 @@
         "export": "Salva in un file",
         "exported": "I tuoi dati sono stati salvati.",
         "games": "{count, plural, one {Dati di # gioco} other {Dati di # giochi}}",
-        "hint": "Impostazioni, registri, raccolte, tempo di gioco, preset e profili mod. Non giochi o salvataggi.",
+        "hint": "Impostazioni, registri, raccolte, tempo di gioco, preset, mod in uso e profili mod. Non giochi o salvataggi.",
         "import": "Importa",
         "imported": "I tuoi dati sono stati importati.",
         "imported_without": "Importato, tranne questi registri: {names}",
         "label": "Porta i tuoi dati su un altro computer",
+        "mods": "Mod di {version}, {date}",
         "restart": "Riavvia per applicare",
         "settings": "{count, plural, one {# impostazione} other {# impostazioni}}"
       },

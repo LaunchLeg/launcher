@@ -130,6 +130,11 @@ play time, presets, mod profiles, and your own names, notes and pictures of game
 one file. **Import** adds them on another
 computer. Importing the same file twice counts nothing twice.
 
+The mods each game uses go in as a [mod profile](mods.md#mod-profiles) with the
+day's date, with their settings. After the import, install the game and **Use** that
+profile: nothing turns on by itself. Of mods you added yourself only the names and
+web addresses are kept, not the files.
+
 Not in the file: games, saves, folders, sign-ins, launch arguments and environment
 variables, and registries added from a file. The import lists the registries it would
 add: only go on if you trust them.
