@@ -317,6 +317,24 @@ fn recent_account(root: &Path) -> Option<u64> {
         .and_then(|(id, _)| id.parse::<u64>().ok()?.checked_sub(FIRST_ACCOUNT))
 }
 
+/// Where Steam keeps what games save for the account in use: the one it
+/// signs in to by itself, or the only one there is. None when it can't tell,
+/// so nothing goes to another account.
+fn data_of_account(root: &Path) -> Option<PathBuf> {
+    let id = recent_account(root).or_else(|| match accounts(root)[..] {
+        [(id, _)] => Some(id),
+        _ => None,
+    })?;
+    Some(root.join("userdata").join(id.to_string()))
+}
+
+/// `data_of_account`, of the first Steam installation that has one
+pub(crate) fn account_data_dir() -> Option<PathBuf> {
+    installations()
+        .iter()
+        .find_map(|root| data_of_account(root))
+}
+
 /// Each Steam installation once: on Linux several paths lead to one
 fn installations() -> Vec<PathBuf> {
     let mut seen = HashSet::new();
@@ -559,6 +577,7 @@ mod tests {
         }
         let config = |id: &str| root.join("userdata").join(id).join("config");
         assert_eq!(configs_in_use(&root), [config("11"), config("22")]);
+        assert_eq!(data_of_account(&root), None);
         fs::create_dir_all(root.join("config")).unwrap();
         fs::write(
             root.join("config/loginusers.vdf"),
@@ -570,6 +589,10 @@ mod tests {
         )
         .unwrap();
         assert_eq!(configs_in_use(&root), [config("22")]);
+        assert_eq!(data_of_account(&root), Some(root.join("userdata/22")));
+        fs::remove_file(root.join("config/loginusers.vdf")).unwrap();
+        fs::remove_dir_all(root.join("userdata/22")).unwrap();
+        assert_eq!(data_of_account(&root), Some(root.join("userdata/11")));
         fs::remove_dir_all(root).unwrap();
     }
 

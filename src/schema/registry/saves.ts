@@ -17,6 +17,7 @@ const SAVE_BASES = [
 	"programData",
 	"config",
 	"data",
+	"steamUserData",
 ] as const;
 type SaveBase = (typeof SAVE_BASES)[number];
 
@@ -28,7 +29,7 @@ const saveSchema = z
 			.optional()
 			.meta({
 				description:
-					"The folder the path starts from: install (the instance directory), home, documents, savedGames, appData (Roaming), localAppData, localLow, publicDocuments (C:\\Users\\Public\\Documents), programData (C:\\ProgramData), and on Linux config (~/.config) and data (~/.local/share). For the Windows files on Linux they are the folders in the game's Proton prefix. One this launcher or system doesn't know is ignored.",
+					"The folder the path starts from: install (the instance directory), home, documents, savedGames, appData (Roaming), localAppData, localLow, publicDocuments (C:\\Users\\Public\\Documents), programData (C:\\ProgramData), on Linux config (~/.config) and data (~/.local/share), and steamUserData (userdata/<account> in Steam's folder, of the account in use; its path starts with the game's app id). For the Windows files on Linux they are the folders in the game's Proton prefix, but steamUserData stays Steam's. One this launcher or system doesn't know is ignored.",
 			}),
 		path: z
 			.string()
@@ -66,6 +67,8 @@ const savePathProblem = (save: SaveLocation): string | undefined => {
 	if (names.some((name) => name.includes("**")))
 		return "** doesn't reach into folders, name each with a *";
 	const [first] = names;
+	if (first && base === "steamUserData" && !/^\d+$/.test(first))
+		return "its first name has to be the game's app id";
 	if (first && base !== "install" && /[*?]/.test(first))
 		return "its first name has to be written out";
 	if (!first || /^[*?.]+$/.test(first)) return "takes in the whole base folder";

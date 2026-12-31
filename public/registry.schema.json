@@ -3731,7 +3731,7 @@
 			"type": "object",
 			"properties": {
 				"base": {
-					"description": "The folder the path starts from: install (the instance directory), home, documents, savedGames, appData (Roaming), localAppData, localLow, publicDocuments (C:\\Users\\Public\\Documents), programData (C:\\ProgramData), and on Linux config (~/.config) and data (~/.local/share). For the Windows files on Linux they are the folders in the game's Proton prefix. One this launcher or system doesn't know is ignored.",
+					"description": "The folder the path starts from: install (the instance directory), home, documents, savedGames, appData (Roaming), localAppData, localLow, publicDocuments (C:\\Users\\Public\\Documents), programData (C:\\ProgramData), on Linux config (~/.config) and data (~/.local/share), and steamUserData (userdata/<account> in Steam's folder, of the account in use; its path starts with the game's app id). For the Windows files on Linux they are the folders in the game's Proton prefix, but steamUserData stays Steam's. One this launcher or system doesn't know is ignored.",
 					"default": "install",
 					"anyOf": [
 						{
@@ -3747,7 +3747,8 @@
 								"publicDocuments",
 								"programData",
 								"config",
-								"data"
+								"data",
+								"steamUserData"
 							]
 						},
 						{

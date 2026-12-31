@@ -11,7 +11,7 @@ use std::{
 
 use serde::Serialize;
 
-use super::places::{Places, INSTALL};
+use super::places::{Places, INSTALL, STEAM};
 
 /// What games call the folder with only their saves
 const SAVE_NAMES: [&str; 7] = [
@@ -200,6 +200,10 @@ pub fn guess(places: &Places, names: &[String]) -> Vec<Guess> {
     let names = Names::of(names);
     let mut found: Vec<(PathBuf, bool)> = Vec::new();
     for (base, dir) in places.bases() {
+        // Its folders are app ids, not names
+        if base == STEAM {
+            continue;
+        }
         if base == INSTALL {
             found.extend(saves_in(dir).map(|dir| (dir, true)));
             continue;

@@ -136,6 +136,8 @@ describe("registryProblems", () => {
 						{ base: "documents", path: "*/Game" },
 						{ path: "*.*" },
 						{ path: "saves/**" },
+						{ base: "steamUserData", path: "730/local/cfg/*.cfg" },
+						{ base: "steamUserData", path: "config" },
 					],
 					instances: [
 						{ version: "1", saves: [{ base: "desktop", path: "x" }] },
@@ -147,6 +149,7 @@ describe("registryProblems", () => {
 			"a: saves */Game: its first name has to be written out",
 			"a: saves *.*: takes in the whole base folder",
 			"a: saves saves/**: ** doesn't reach into folders, name each with a *",
+			"a: saves config: its first name has to be the game's app id",
 			"a: instance 1 saves x: unknown base desktop",
 		]);
 	});

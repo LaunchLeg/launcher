@@ -18,6 +18,7 @@ use crate::{
         compat::command::prefix_dir,
         paths::{outside_protected, resolve_lenient},
     },
+    system::steam_shortcuts::account_data_dir,
 };
 
 const UNSAFE: &str = "errors.saves.unsafe_path";
@@ -27,6 +28,8 @@ const TOO_BIG: &str = "errors.saves.too_big";
 /// The base of a folder the player picked
 const CUSTOM: &str = "custom";
 pub const INSTALL: &str = "install";
+/// `userdata/<account>` in Steam's folder, with a folder per app id
+pub const STEAM: &str = "steamUserData";
 
 /// More than any game's saves: a path that takes in more is a wrong one
 const MAX_FILES: usize = 50_000;
@@ -66,6 +69,9 @@ impl SaveRule {
         // never left open
         let open = if self.base == INSTALL {
             first.chars().all(|c| matches!(c, '*' | '?' | '.'))
+        } else if self.base == STEAM {
+            // Only a game's folder: Steam's own settings are there too
+            !first.chars().all(|c| c.is_ascii_digit())
         } else {
             first.contains(['*', '?'])
         };
@@ -191,7 +197,7 @@ impl Places {
     ) -> Self {
         let host = host_bases();
         let proton = cfg!(target_os = "linux") && variant == "windows";
-        let bases = if proton {
+        let mut bases = if proton {
             dirs::home_dir()
                 .and_then(|home| prefix_dir(prefix, &install_dir.join(executable), &home))
                 .map(|dir| prefix_bases(&dir))
@@ -199,6 +205,10 @@ impl Places {
         } else {
             host.clone()
         };
+        // Steam itself runs outside of the prefix
+        if let Some(dir) = account_data_dir() {
+            bases.insert(STEAM, dir);
+        }
         Self::new(install_dir, bases, host.into_values().collect(), launcher)
     }
 
@@ -476,6 +486,7 @@ pub mod tests {
             ("home", home.to_path_buf()),
             ("documents", home.join("Documents")),
             ("appData", home.join("AppData/Roaming")),
+            (STEAM, home.join("Steam/userdata/11")),
         ]);
         Places::new(
             &home.join("Games/game"),
@@ -498,6 +509,10 @@ pub mod tests {
         write(&home.join("Games/game/saves/slot1.sav"), "c");
         write(&home.join("Games/game/saves/readme.txt"), "d");
         write(&home.join("Games/game/profile.dat"), "e");
+        write(
+            &home.join("Steam/userdata/11/730/local/cfg/config.cfg"),
+            "f",
+        );
         let found = places
             .scan(&[
                 rule("documents", "my games\\game/"),
@@ -505,6 +520,7 @@ pub mod tests {
                 rule("install", "profile.dat"),
                 rule("install", "profile.dat"),
                 rule("nowhere", "x"),
+                rule("steamUserData", "730/local/cfg/*.cfg"),
                 rule("appData", "Missing"),
             ])
             .unwrap();
@@ -513,7 +529,8 @@ pub mod tests {
             [
                 "documents/My Games/Game/1/a.sav",
                 "install/profile.dat",
-                "install/saves/slot1.sav"
+                "install/saves/slot1.sav",
+                "steamUserData/730/local/cfg/config.cfg"
             ]
         );
         fs::remove_dir_all(home).unwrap();
@@ -532,6 +549,8 @@ pub mod tests {
             ("documents", "../secret"),
             ("documents", "/etc"),
             ("documents", "C:\\Windows"),
+            ("steamUserData", "config"),
+            ("steamUserData", "*/local"),
             ("install", "*"),
             ("install", "*.*"),
             ("install", "saves/../.."),
