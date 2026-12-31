@@ -670,6 +670,9 @@
     "list_save_backups": {
       "failed": "The save backups could not be listed."
     },
+    "list_save_folder": {
+      "failed": "The files in the save folder could not be listed."
+    },
     "list_seeding": {
       "failed": "Couldn't load the list of seeding torrents."
     },
@@ -943,6 +946,7 @@
       "failed": "The saves at {path} could not be copied: {reason}",
       "folder_missing": "The backups folder {path} can't be reached. Connect its drive, or pick another folder in the launcher's settings.",
       "folder_unsafe": "{path} is in a folder of a game or the launcher, where the backups could be deleted. Pick another one.",
+      "not_chosen": "None of the files in this backup are among those chosen to back up.",
       "other_paths": "This backup is of another save folder than the game uses now.",
       "protected": "{path} holds more than one game's saves. Pick the folder with only the saves.",
       "too_big": "There is too much in {path} for it to be only saves.",
@@ -1685,6 +1689,21 @@
     "on_exit": {
       "hint": "Each time the game closes, if the saves changed.",
       "label": "Back up after playing"
+    },
+    "only": {
+      "empty": "The folder is empty.",
+      "files": "Files to back up",
+      "hint": "For a folder that holds more than the saves.",
+      "label": "Back up only some files",
+      "lost": "Not there now.",
+      "more": "{count, plural, one {# more is} other {# more are}} not shown. Add them by name below.",
+      "none": "Nothing chosen yet, so the whole folder is backed up.",
+      "open": "Show what's in {folder}",
+      "patterns": {
+        "hint": "For saves that get a new file each time. Separate names with commas; * stands for any characters, ? for one.",
+        "label": "Also files named"
+      },
+      "total": "Backs up {count, plural, one {# file} other {# files}}, {size}."
     },
     "open_backups": "Open backups folder",
     "reason": {

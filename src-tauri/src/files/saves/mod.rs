@@ -28,7 +28,7 @@ use crate::{
 };
 use computer::this_computer;
 use guess::{guess, Guess};
-use places::{Places, SaveRule};
+use places::{FolderEntry, Places, SaveRule};
 use store::{relocate, Backup, Found, Store};
 
 const FAILED: &str = "errors.saves.failed";
@@ -66,6 +66,10 @@ pub struct SavesRequest {
     saves: Vec<SaveRule>,
     /// The folder the player picked, in place of the registry's list
     folder: Option<String>,
+    /// The only files to take from `folder` (see `places::takes`); all of it
+    /// without any
+    #[serde(default)]
+    files: Vec<String>,
     /// What runs while the game does
     running: Option<GameFile>,
 }
@@ -73,9 +77,18 @@ pub struct SavesRequest {
 impl SavesRequest {
     fn rules(&self) -> Vec<SaveRule> {
         match &self.folder {
-            Some(_) => vec![SaveRule::custom()],
+            Some(_) => vec![SaveRule::custom(self.only())],
             None => self.saves.clone(),
         }
+    }
+
+    /// What the player chose in the folder they picked
+    fn only(&self) -> Vec<String> {
+        if self.folder.is_none() {
+            return Vec::new();
+        }
+        let entries = self.files.iter().filter(|entry| !entry.trim().is_empty());
+        entries.cloned().collect()
     }
 
     fn places(&self, app: &tauri::AppHandle) -> Result<Places, CommandError> {
@@ -222,6 +235,17 @@ pub async fn find_saves(
     .await
 }
 
+/// What is in the folder the player picked, or at `path` in it, to choose the
+/// files to back up
+#[tauri::command]
+pub async fn list_save_folder(
+    app: tauri::AppHandle,
+    request: SavesRequest,
+    path: String,
+) -> Result<Vec<FolderEntry>, CommandError> {
+    blocking(move || request.places(&app)?.list_custom(&path)).await
+}
+
 /// Folders the saves of a game nothing is known of may be in, by the names
 /// it goes by, the likeliest first
 #[tauri::command]
@@ -265,7 +289,13 @@ pub async fn backup_saves(
     refuse_running(&scanner, &request).await?;
     blocking(move || {
         let files = request.places(&app)?.scan(&request.rules())?;
-        store(&app, &request.app_id)?.backup(&files, &request.instance_id, &reason, keep, None)
+        store(&app, &request.app_id)?.only(request.only()).backup(
+            &files,
+            &request.instance_id,
+            &reason,
+            keep,
+            None,
+        )
     })
     .await
 }
@@ -292,7 +322,7 @@ pub async fn restore_saves(
     refuse_running(&scanner, &request).await?;
     crate::providers::torrent::seed::stop_in(&app, &request.install_dir).await;
     blocking(move || {
-        store(&app, &request.app_id)?.restore(
+        store(&app, &request.app_id)?.only(request.only()).restore(
             &file,
             &request.places(&app)?,
             &request.rules(),

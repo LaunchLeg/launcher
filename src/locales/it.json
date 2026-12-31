@@ -670,6 +670,9 @@
     "list_save_backups": {
       "failed": "Impossibile elencare i backup dei salvataggi."
     },
+    "list_save_folder": {
+      "failed": "Impossibile elencare i file nella cartella dei salvataggi."
+    },
     "list_seeding": {
       "failed": "Impossibile caricare l'elenco dei torrent in condivisione."
     },
@@ -943,6 +946,7 @@
       "failed": "Impossibile copiare i salvataggi in {path}: {reason}",
       "folder_missing": "La cartella dei backup {path} non è raggiungibile. Collega la sua unità o scegli un'altra cartella nelle impostazioni del launcher.",
       "folder_unsafe": "{path} si trova nella cartella di un gioco o del launcher, dove i backup potrebbero essere eliminati. Scegline un'altra.",
+      "not_chosen": "Nessun file di questo backup è tra quelli scelti.",
       "other_paths": "Questo backup è di una cartella dei salvataggi diversa da quella usata ora.",
       "protected": "{path} contiene più dei salvataggi di un gioco. Scegli la cartella con i soli salvataggi.",
       "too_big": "In {path} c'è troppo per essere solo salvataggi.",
@@ -1685,6 +1689,21 @@
     "on_exit": {
       "hint": "A ogni chiusura del gioco, se i salvataggi sono cambiati.",
       "label": "Backup dopo aver giocato"
+    },
+    "only": {
+      "empty": "La cartella è vuota.",
+      "files": "File di cui fare il backup",
+      "hint": "Per una cartella che non contiene solo i salvataggi.",
+      "label": "Backup solo di alcuni file",
+      "lost": "Ora non c'è.",
+      "more": "{count, plural, one {# altro elemento non mostrato} other {# altri elementi non mostrati}}. Aggiungili per nome qui sotto.",
+      "none": "Nessuna scelta: il backup comprende tutta la cartella.",
+      "open": "Mostra il contenuto di {folder}",
+      "patterns": {
+        "hint": "Per i giochi che creano ogni volta un nuovo file. Separa i nomi con virgole; * sta per qualsiasi carattere, ? per uno solo.",
+        "label": "Anche i file con nome"
+      },
+      "total": "Il backup comprende {count, plural, one {# file} other {# file}}, {size}."
     },
     "open_backups": "Apri la cartella dei backup",
     "reason": {

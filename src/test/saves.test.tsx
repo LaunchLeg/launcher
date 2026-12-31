@@ -126,3 +126,59 @@ test("asks before playing over another computer's newer saves", async () => {
 		{ file: "deck.zip" },
 	]);
 });
+
+test("backs up only the files the player chose in their folder", async () => {
+	const folder = "C:\\Saves\\Alpha";
+	const { screen, user, backend } = await renderApp(
+		"/apps/alpha/instances/main/settings/instance",
+		{
+			registry: games,
+			files: installed("alpha"),
+			commands: {
+				guess_saves: () => [{ folder, files: 9, bytes: 9, modified: 0 }],
+				find_saves: () => ({ files: 1, bytes: 1024, folders: [folder] }),
+				list_save_folder: ({ path }) =>
+					path === "slots"
+						? [{ name: "1.dat", folder: false, size: 10 }]
+						: [
+								{ name: "slots", folder: true, size: null },
+								{ name: "save.dat", folder: false, size: 10 },
+								{ name: "config.ini", folder: false, size: 10 },
+							],
+			},
+		},
+	);
+	const files = () =>
+		(
+			backend.callsOf("find_saves").at(-1)?.request as
+				| { files?: string[] }
+				| undefined
+		)?.files;
+	await user.click(await screen.findByRole("button", { name: "Find folder" }));
+	await user.click(
+		await screen.findByRole("button", { name: `Use ${folder}` }),
+	);
+	await user.click(
+		await screen.findByRole("switch", { name: "Back up only some files" }),
+	);
+	await user.click(await screen.findByRole("checkbox", { name: "save.dat" }));
+	await waitFor(() => expect(files()).toEqual(["/save.dat"]));
+
+	await user.click(
+		screen.getByRole("button", { name: "Show what's in slots" }),
+	);
+	await user.click(await screen.findByRole("checkbox", { name: "1.dat" }));
+	await waitFor(() => expect(files()).toEqual(["/save.dat", "/slots/1.dat"]));
+
+	await user.type(
+		screen.getByRole("textbox", { name: "Also files named" }),
+		"*.sav{Enter}",
+	);
+	await waitFor(() =>
+		expect(files()).toEqual(["/save.dat", "/slots/1.dat", "*.sav"]),
+	);
+	await user.click(
+		screen.getByRole("switch", { name: "Back up only some files" }),
+	);
+	await waitFor(() => expect(files()).toBeUndefined());
+});

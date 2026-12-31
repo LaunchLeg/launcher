@@ -63,6 +63,9 @@ describe("savesRequest", () => {
 		expect(
 			savesRequest(app, entry("3.0"), { savesFolder: "/mine" }),
 		).toMatchObject({ saves: [], folder: "/mine" });
+		const chosen = { savesFolder: "/mine", savesFiles: ["/a.sav"] };
+		expect(savesRequest(app, entry("3.0"), chosen)?.files).toEqual(["/a.sav"]);
+		expect(savesRequest(app, entry("2.0"), chosen)?.files).toBeUndefined();
 	});
 });
 

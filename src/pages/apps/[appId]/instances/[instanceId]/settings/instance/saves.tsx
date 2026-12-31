@@ -54,6 +54,7 @@ import {
 import { openPath } from "#lib/system/open.js";
 import { isPending } from "#schema/download.js";
 import type { AppSettings, LibraryEntry } from "#schema/library.js";
+import SaveFiles from "./saveFiles.js";
 
 const REASONS = [
 	"manual",
@@ -191,7 +192,12 @@ const SavesSection = ({
 			saves: [],
 			folder,
 		});
-		save({ savesFolder: folder });
+		// What was chosen in another folder says nothing of this one
+		save(
+			folder === settings.savesFolder
+				? { savesFolder: folder }
+				: { savesFolder: folder, savesFiles: undefined },
+		);
 		setGuesses(undefined);
 	};
 	const lookForFolder = () =>
@@ -263,7 +269,9 @@ const SavesSection = ({
 								size="icon"
 								title={t("saves.folder.clear")}
 								aria-label={t("saves.folder.clear")}
-								onClick={() => save({ savesFolder: undefined })}
+								onClick={() =>
+									save({ savesFolder: undefined, savesFiles: undefined })
+								}
 							>
 								<RiCloseLine />
 							</Button>
@@ -357,6 +365,16 @@ const SavesSection = ({
 						</>
 					)}
 				</SettingRow>
+			)}
+			{request?.folder && (
+				<SaveFiles
+					key={request.folder}
+					request={request}
+					files={settings.savesFiles}
+					found={found}
+					disabled={busy}
+					onChange={(files) => save({ savesFiles: files })}
+				/>
 			)}
 			{request && (
 				<>

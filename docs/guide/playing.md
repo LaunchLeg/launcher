@@ -180,6 +180,12 @@ are, pick the **Save folder** yourself: a folder with only that game's saves.
 **Find folder** looks through the usual places on this computer for folders named
 after the game. Open one to check it before you press **Use**.
 
+If the folder holds more than saves, turn on **Back up only some files** and check the
+ones you want. A checked folder takes everything in it. For a game that makes a new file
+with each save, type a name under **Also files named**, such as `*.sav`: it's looked for
+in the folders inside, too. Restoring leaves the other files as they are. On several
+computers, choose the same files on each.
+
 | Setting | What it does |
 | --- | --- |
 | **Back up saves** | Makes a backup now |

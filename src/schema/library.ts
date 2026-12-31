@@ -387,6 +387,9 @@ const appSettingsSchema = z.object({
 	played: playRecordSchema.optional().catch(undefined),
 	// The folder with the game's saves, for a game whose registry names none
 	savesFolder: z.string().optional().catch(undefined),
+	// The only files to back up of it (see lib/instance/savesChoice); all of
+	// them when not set, or while none is chosen
+	savesFiles: z.array(z.string()).optional().catch(undefined),
 	// The newest of the game's news the player has seen (see lib/library/news)
 	newsSeen: z.string().optional().catch(undefined),
 	// How the player shows the game: its name, pictures (files next to this

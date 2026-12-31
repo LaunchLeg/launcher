@@ -670,6 +670,9 @@
     "list_save_backups": {
       "failed": "Nie udało się wczytać listy kopii zapisów."
     },
+    "list_save_folder": {
+      "failed": "Nie udało się wyświetlić plików z folderu zapisów."
+    },
     "list_seeding": {
       "failed": "Nie udało się wczytać listy udostępnianych torrentów."
     },
@@ -943,6 +946,7 @@
       "failed": "Nie udało się skopiować zapisów z {path}: {reason}",
       "folder_missing": "Folder kopii {path} jest niedostępny. Podłącz jego dysk albo wybierz inny folder w ustawieniach launchera.",
       "folder_unsafe": "{path} jest w folderze gry lub launchera, gdzie kopie mogłyby zostać usunięte. Wybierz inny.",
+      "not_chosen": "W tej kopii nie ma żadnego z plików wybranych do kopiowania.",
       "other_paths": "Ta kopia pochodzi z innego folderu zapisów niż używany teraz przez grę.",
       "protected": "{path} zawiera więcej niż zapisy jednej gry. Wybierz folder z samymi zapisami.",
       "too_big": "W {path} jest za dużo plików jak na same zapisy.",
@@ -1685,6 +1689,21 @@
     "on_exit": {
       "hint": "Po każdym zamknięciu gry, jeśli zapisy się zmieniły.",
       "label": "Kopia po grze"
+    },
+    "only": {
+      "empty": "Folder jest pusty.",
+      "files": "Pliki do kopii",
+      "hint": "Gdy w folderze są nie tylko zapisy.",
+      "label": "Kopiuj tylko wybrane pliki",
+      "lost": "Teraz go tu nie ma.",
+      "more": "Nie pokazano jeszcze {count, plural, one {# pozycji} few {# pozycji} many {# pozycji} other {# pozycji}}. Dodaj je poniżej według nazwy.",
+      "none": "Nic nie wybrano, więc kopiowany jest cały folder.",
+      "open": "Pokaż zawartość {folder}",
+      "patterns": {
+        "hint": "Dla gier, które za każdym razem tworzą nowy plik. Oddziel nazwy przecinkami; * zastępuje dowolne znaki, ? jeden znak.",
+        "label": "Także pliki o nazwach"
+      },
+      "total": "Kopia obejmie {count, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}}, {size}."
     },
     "open_backups": "Otwórz folder kopii",
     "reason": {

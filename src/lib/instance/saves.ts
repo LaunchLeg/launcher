@@ -39,6 +39,8 @@ interface SavesRequest {
 	prefix?: string;
 	saves: { base: SaveBase; path: string }[];
 	folder?: string;
+	// The only files to take from `folder`; all without any
+	files?: string[];
 	running?: GameProcess;
 }
 
@@ -82,6 +84,14 @@ interface FoundSaves {
 	folders: string[];
 }
 
+/** Something in the folder the player picked. */
+interface FolderEntry {
+	name: string;
+	folder: boolean;
+	// null for a folder
+	size: number | null;
+}
+
 /** What the registry says of an instance's saves, for the files installed. */
 const registrySaves = (
 	app: AppDetails,
@@ -119,6 +129,7 @@ const savesRequest = (
 		prefix: entry.protonPrefix?.trim() || undefined,
 		saves,
 		folder,
+		files: folder ? settings.savesFiles : undefined,
 		running,
 	};
 };
@@ -136,6 +147,13 @@ const backsUpOnExit = (settings: AppSettings, inCloud: boolean) =>
 
 const findSaves = (request: SavesRequest) =>
 	invokeCommand<FoundSaves>("find_saves", { request });
+
+/** What is in the folder the player picked, or at `path` in it. */
+const listSaveFolder = (request: SavesRequest, path: string) =>
+	invokeCommand<FolderEntry[]>("list_save_folder", {
+		request,
+		path: path.replace(/^\//, ""),
+	});
 
 /**
  * Folders on this computer that may have the saves of an installed game, by
@@ -240,7 +258,14 @@ const backupsDir = (appId: string) =>
 const setBackupsFolder = (folder: string | undefined, installed: string[]) =>
 	invokeCommand<void>("set_save_backups_dir", { folder, installed });
 
-export type { BackupReason, FoundSaves, SaveBackup, SavesGuess, SavesRequest };
+export type {
+	BackupReason,
+	FolderEntry,
+	FoundSaves,
+	SaveBackup,
+	SavesGuess,
+	SavesRequest,
+};
 export {
 	backsUpOnChange,
 	backsUpOnExit,
@@ -253,6 +278,7 @@ export {
 	KEEP_CHOICES,
 	labelBackup,
 	listBackups,
+	listSaveFolder,
 	newerBackup,
 	onBackup,
 	registrySaves,

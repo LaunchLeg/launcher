@@ -17,7 +17,7 @@ use zip::{write::SimpleFileOptions, CompressionMethod, ZipArchive, ZipWriter};
 use super::{
     computer::Computer,
     failed,
-    places::{no_base, restorable, Places, SaveFile, SaveRule, MAX_BYTES},
+    places::{no_base, restorable, takes, Places, SaveFile, SaveRule, MAX_BYTES},
 };
 use crate::{
     error::CommandError,
@@ -26,6 +26,7 @@ use crate::{
 
 const DAMAGED: &str = "errors.saves.damaged";
 const OTHER_PATHS: &str = "errors.saves.other_paths";
+const NOT_CHOSEN: &str = "errors.saves.not_chosen";
 
 const DETAILS: &str = "backup.json";
 /// A details file bigger than this is not one of ours
@@ -95,6 +96,10 @@ struct Details {
     /// Where it was made; none in backups of version 1.0.0
     #[serde(default, skip_serializing_if = "Option::is_none")]
     computer: Option<Computer>,
+    /// What the player had chosen to back up; empty for all there was.
+    /// Files it leaves out are not missing from the backup.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    only: Vec<String>,
 }
 
 /// What the player says of a backup, in a file beside it: the zip is never
@@ -259,6 +264,7 @@ fn write_zip(
     reason: &str,
     created: u64,
     computer: Option<&Computer>,
+    only: &[String],
 ) -> Result<Details, CommandError> {
     let file = File::create(path).map_err(|err| failed(path, &err))?;
     let mut zip = ZipWriter::new(io::BufWriter::new(file));
@@ -285,6 +291,7 @@ fn write_zip(
         digest: hex(hash),
         files: listed,
         computer: computer.cloned(),
+        only: only.to_vec(),
     };
     let text = serde_json::to_vec(&details).map_err(|err| failed(path, &err.into()))?;
     zip.start_file(DETAILS, options)
@@ -338,6 +345,8 @@ impl Drop for StagingDir {
 pub struct Store {
     pub(super) dir: PathBuf,
     pub(super) computer: Option<Computer>,
+    /// What the player chose to back up, noted in the backups made
+    only: Vec<String>,
 }
 
 impl Store {
@@ -345,12 +354,18 @@ impl Store {
         Self {
             dir,
             computer: None,
+            only: Vec::new(),
         }
     }
 
     /// The computer its backups are made on
     pub fn on(self, computer: Option<Computer>) -> Self {
         Self { computer, ..self }
+    }
+
+    /// What its backups take of the folder the player picked
+    pub fn only(self, only: Vec<String>) -> Self {
+        Self { only, ..self }
     }
 
     pub fn folder(&self) -> Result<PathBuf, CommandError> {
@@ -423,6 +438,7 @@ impl Store {
             reason,
             created,
             self.computer.as_ref(),
+            &self.only,
         )
         .inspect_err(|_| {
             let _ = fs::remove_file(&temp);
@@ -550,6 +566,8 @@ impl Store {
     /// Makes the saves what they were in a backup. Everything is unpacked
     /// and checked first, then the present saves are backed up; only then is
     /// anything replaced, and saves the backup doesn't have go last.
+    /// Files the player's choice leaves out, now or when it was made, stay as
+    /// they are.
     pub fn restore(
         &self,
         file: &str,
@@ -561,7 +579,7 @@ impl Store {
         let _turn = TURN.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
         let staging = StagingDir(self.dir.join(STAGED));
         let _ = fs::remove_dir_all(&staging.0);
-        let staged = self.stage(file, rules, &staging.0)?;
+        let (staged, only) = self.stage(file, rules, &staging.0)?;
         let present = places.scan(rules)?;
         self.make(&present, instance, "restore", keep, Some(file))?;
 
@@ -571,7 +589,7 @@ impl Store {
         let kept: HashSet<String> = staged.iter().map(|save| save.name.to_lowercase()).collect();
         for gone in present
             .iter()
-            .filter(|save| !kept.contains(&save.name.to_lowercase()))
+            .filter(|save| !kept.contains(&save.name.to_lowercase()) && takes(&only, &save.name))
         {
             fs::remove_file(&gone.path).map_err(|err| failed(&gone.path, &err))?;
         }
@@ -600,21 +618,27 @@ impl Store {
         }
     }
 
-    /// Unpacks a backup's files into `to`, under numbers for names
+    /// Unpacks a backup's files into `to`, under numbers for names. Resolves
+    /// with them and what had been chosen when it was made.
     fn stage(
         &self,
         file: &str,
         rules: &[SaveRule],
         to: &Path,
-    ) -> Result<Vec<Staged>, CommandError> {
+    ) -> Result<(Vec<Staged>, Vec<String>), CommandError> {
         let damaged = || CommandError::new(DAMAGED).with("file", file);
         let (mut archive, details) = open_zip(&self.path_of(file)?).ok_or_else(damaged)?;
         fs::create_dir_all(to).map_err(|err| failed(to, &err))?;
         let mut staged = Vec::new();
+        let mut left_out = false;
         let mut room = MAX_BYTES;
         for (index, listed) in details.files.iter().enumerate() {
             let (base, segments) =
                 restorable(&listed.path, rules).ok_or(CommandError::new(OTHER_PATHS))?;
+            if !takes(&self.only, &listed.path) {
+                left_out = true;
+                continue;
+            }
             let entry = archive.by_name(&listed.path).map_err(|_| damaged())?;
             let path = to.join(index.to_string());
             let mut target = File::create(&path).map_err(|err| failed(&path, &err))?;
@@ -635,9 +659,13 @@ impl Store {
             });
         }
         if staged.is_empty() {
-            return Err(damaged());
+            return Err(if left_out {
+                CommandError::new(NOT_CHOSEN)
+            } else {
+                damaged()
+            });
         }
-        Ok(staged)
+        Ok((staged, details.only))
     }
 }
 
@@ -1069,9 +1097,57 @@ mod tests {
             size: 3,
             modified: None,
         };
-        write_zip(&path, &[evil], "1.0", "manual", 1, None).unwrap();
+        write_zip(&path, &[evil], "1.0", "manual", 1, None, &[]).unwrap();
         assert_eq!(key("evil.zip", &rules), OTHER_PATHS);
         assert_eq!(read(home.join("Documents/Game/slot1.sav")), "now");
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn leaves_files_that_were_not_chosen_alone() {
+        let home = scratch("saves-only");
+        let picked = home.join("Documents/Game");
+        let places = made_up(&home).with_custom(&picked).unwrap();
+        let only = |only: &[&str]| -> Vec<String> { only.iter().map(|e| e.to_string()).collect() };
+        let store = |chosen: &[&str]| Store::new(home.join("backups")).only(only(chosen));
+        let back_up = |chosen: &[&str]| {
+            let files = places.scan(&[SaveRule::custom(only(chosen))]).unwrap();
+            store(chosen)
+                .backup(&files, "1.0", "manual", 10, None)
+                .unwrap()
+                .unwrap()
+        };
+        let restore = |file: &str, chosen: &[&str]| {
+            let rules = [SaveRule::custom(only(chosen))];
+            store(chosen).restore(file, &places, &rules, "1.0", 10)
+        };
+        let set = |text: &str| {
+            write(&picked.join("a.sav"), text);
+            write(&picked.join("config.ini"), text);
+        };
+        set("old");
+        let whole = back_up(&[]);
+        let chosen = back_up(&["*.sav"]);
+        assert_eq!((whole.files, chosen.files), (2, 1));
+
+        // A backup of everything, with only some chosen since
+        set("new");
+        write(&picked.join("b.sav"), "new");
+        restore(&whole.file, &["*.sav"]).unwrap();
+        assert_eq!(read(picked.join("a.sav")), "old");
+        assert_eq!(read(picked.join("config.ini")), "new");
+        assert!(!picked.join("b.sav").exists());
+
+        // A backup of some, with everything chosen since
+        set("newer");
+        write(&picked.join("b.sav"), "newer");
+        restore(&chosen.file, &[]).unwrap();
+        assert_eq!(read(picked.join("a.sav")), "old");
+        assert_eq!(read(picked.join("config.ini")), "newer");
+        assert!(!picked.join("b.sav").exists());
+
+        let nothing = restore(&chosen.file, &["/config.ini"]).unwrap_err();
+        assert_eq!(nothing.key, NOT_CHOSEN);
         fs::remove_dir_all(home).unwrap();
     }
 

@@ -8,7 +8,7 @@ use std::{
     time::SystemTime,
 };
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::{failed, FAILED};
 use crate::{
@@ -38,14 +38,18 @@ pub const MAX_BYTES: u64 = 8 * 1024 * 1024 * 1024;
 pub struct SaveRule {
     pub base: String,
     pub path: String,
+    /// The only files it takes of those, see `chosen`; all without any
+    #[serde(skip)]
+    pub only: Vec<String>,
 }
 
 impl SaveRule {
-    /// Everything in the folder the player picked
-    pub fn custom() -> Self {
+    /// The folder the player picked, or what they chose in it
+    pub fn custom(only: Vec<String>) -> Self {
         Self {
             base: CUSTOM.into(),
             path: String::new(),
+            only,
         }
     }
 
@@ -80,6 +84,15 @@ pub struct SaveFile {
     pub path: PathBuf,
     pub size: u64,
     pub modified: Option<SystemTime>,
+}
+
+/// Something in the folder the player picked, for them to choose from
+#[derive(Debug, PartialEq, Serialize)]
+pub struct FolderEntry {
+    pub name: String,
+    pub folder: bool,
+    /// None for a folder
+    pub size: Option<u64>,
 }
 
 /// The folders paths start from, on this machine and for this instance
@@ -235,11 +248,47 @@ impl Places {
         self.bases.iter().map(|(name, dir)| (*name, dir.as_path()))
     }
 
+    /// What is in the folder the player picked, or in one inside it: folders
+    /// first, links left out. One that isn't there has nothing.
+    pub fn list_custom(&self, path: &str) -> Result<Vec<FolderEntry>, CommandError> {
+        let segments =
+            relative_segments(path).map_err(|_| CommandError::new(UNSAFE).with("path", path))?;
+        let Some(mut dir) = self.base(CUSTOM).and_then(|dir| fs::canonicalize(dir).ok()) else {
+            return Ok(Vec::new());
+        };
+        for segment in &segments {
+            dir.push(segment);
+            if !fs::symlink_metadata(&dir).is_ok_and(|meta| meta.is_dir()) {
+                return Ok(Vec::new());
+            }
+        }
+        self.check(&dir)?;
+        let mut entries: Vec<FolderEntry> = fs::read_dir(&dir)
+            .map_err(|err| failed(&dir, &err))?
+            .filter_map(Result::ok)
+            .filter_map(|entry| {
+                let meta = fs::symlink_metadata(entry.path()).ok()?;
+                if !meta.is_dir() && !meta.is_file() {
+                    return None;
+                }
+                Some(FolderEntry {
+                    name: entry.file_name().into_string().ok()?,
+                    folder: meta.is_dir(),
+                    size: meta.is_file().then_some(meta.len()),
+                })
+            })
+            .collect();
+        entries.sort_by_key(|entry| (!entry.folder, entry.name.to_lowercase()));
+        Ok(entries)
+    }
+
     /// The files the rules name now, by their name in a backup. A base this
     /// system doesn't have has none.
     pub fn scan(&self, rules: &[SaveRule]) -> Result<Vec<SaveFile>, CommandError> {
         let mut files = BTreeMap::new();
         let mut bytes = 0u64;
+        // Looked at all the same, so they count as well
+        let mut left_out = 0;
         for rule in rules {
             let segments = rule.segments()?;
             let Some(root) = self
@@ -276,6 +325,13 @@ impl Places {
                         }
                     }
                 } else if meta.is_file() {
+                    if !takes(&rule.only, &name) {
+                        left_out += 1;
+                        if files.len() + left_out > MAX_FILES {
+                            return Err(CommandError::new(TOO_BIG).with("path", &rule.path));
+                        }
+                        continue;
+                    }
                     let file = SaveFile {
                         name: name.clone(),
                         path,
@@ -286,7 +342,7 @@ impl Places {
                     if files.insert(name, file).is_none() {
                         bytes += size;
                     }
-                    if bytes > MAX_BYTES || files.len() > MAX_FILES {
+                    if bytes > MAX_BYTES || files.len() + left_out > MAX_FILES {
                         return Err(CommandError::new(TOO_BIG).with("path", &rule.path));
                     }
                 }
@@ -341,6 +397,33 @@ pub fn matches(pattern: &str, name: &str) -> bool {
     pattern[p..].iter().all(|c| *c == '*')
 }
 
+/// Whether the player's choice `only` takes the file at `path` in the folder
+/// they picked. An entry with a slash is a path from that folder
+/// ("/slot1.sav", "/profiles"), one without a name at any depth ("*.sav");
+/// a folder stands for all in it. An empty choice takes everything.
+fn chosen(only: &[String], path: &[&str]) -> bool {
+    only.is_empty()
+        || only.iter().any(|entry| {
+            let entry = entry.replace('\\', "/");
+            let names: Vec<&str> = entry.split('/').filter(|name| !name.is_empty()).collect();
+            match names[..] {
+                [] => false,
+                [name] if !entry.trim_end_matches('/').contains('/') => {
+                    path.iter().any(|part| matches(name, part))
+                }
+                _ => {
+                    names.len() <= path.len() && names.iter().zip(path).all(|(a, b)| matches(a, b))
+                }
+            }
+        })
+}
+
+/// `chosen`, for a file by its name in a backup
+pub fn takes(only: &[String], name: &str) -> bool {
+    let path: Vec<&str> = name.split('/').skip(1).collect();
+    chosen(only, &path)
+}
+
 /// A name in a backup as its base and the path in it, when the rules name
 /// it: a backup only ever goes back where saves are looked for
 pub fn restorable(name: &str, rules: &[SaveRule]) -> Option<(String, Vec<String>)> {
@@ -375,6 +458,7 @@ pub mod tests {
         SaveRule {
             base: base.into(),
             path: path.into(),
+            only: Vec::new(),
         }
     }
 
@@ -479,9 +563,66 @@ pub mod tests {
         assert_eq!(refused(Path::new("relative")).as_deref(), Some(PROTECTED));
         let places = made_up(&home).with_custom(&picked).unwrap();
         assert_eq!(
-            names(places.scan(&[SaveRule::custom()]).unwrap()),
+            names(places.scan(&[SaveRule::custom(Vec::new())]).unwrap()),
             ["custom/a/b.sav"]
         );
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn takes_only_what_the_player_chose() {
+        let home = scratch("saves-chosen");
+        let picked = home.join("Documents/Game");
+        for file in [
+            "save.dat",
+            "config.ini",
+            "old/save.dat",
+            "slots/1.sav",
+            "slots/deep/2.SAV",
+            "logs/a.log",
+        ] {
+            write(&picked.join(file), "x");
+        }
+        let places = made_up(&home).with_custom(&picked).unwrap();
+        let found = |only: &[&str]| {
+            let only = only.iter().map(|entry| entry.to_string()).collect();
+            names(places.scan(&[SaveRule::custom(only)]).unwrap())
+        };
+        assert_eq!(found(&[]).len(), 6);
+        assert_eq!(found(&["/save.dat"]), ["custom/save.dat"]);
+        assert_eq!(
+            found(&["save.dat"]),
+            ["custom/old/save.dat", "custom/save.dat"]
+        );
+        let slots = ["custom/slots/1.sav", "custom/slots/deep/2.SAV"];
+        assert_eq!(found(&["/slots"]), slots);
+        assert_eq!(found(&["slots/"]), slots);
+        assert_eq!(found(&["*.sav"]), slots);
+        assert_eq!(found(&["slots\\*.sav"]), [slots[0]]);
+        assert!(found(&["/", "/missing"]).is_empty());
+
+        // What there is to choose from
+        let listed = |path: &str| -> Vec<(String, bool)> {
+            let entries = places.list_custom(path).unwrap();
+            entries.into_iter().map(|e| (e.name, e.folder)).collect()
+        };
+        let entry = |name: &str, folder| (name.to_string(), folder);
+        assert_eq!(
+            listed(""),
+            [
+                entry("logs", true),
+                entry("old", true),
+                entry("slots", true),
+                entry("config.ini", false),
+                entry("save.dat", false),
+            ]
+        );
+        assert_eq!(
+            listed("slots"),
+            [entry("deep", true), entry("1.sav", false)]
+        );
+        assert!(listed("missing").is_empty());
+        assert_eq!(places.list_custom("../..").unwrap_err().key, UNSAFE);
         fs::remove_dir_all(home).unwrap();
     }
 

@@ -13,6 +13,8 @@ can do now, not how it was done.
   use, too. They come back as a mod profile, ready to turn on.
 - **First start:** one window with the language, the games folder and a registry, instead
   of a step for each.
+- **Saves:** when you pick a game's save folder yourself, choose which files in it to
+  back up.
 - **Steam:** before the first sign-in, the launcher explains what it's for.
 - **Small windows:** a game's name stays readable beside its buttons, and startup presets
   are an icon next to **Launch**.
