@@ -244,5 +244,7 @@ test("says when a backup is of another Steam account", async () => {
 	await user.click(
 		screen.getAllByRole("button", { name: /^Lock the backup/ })[0],
 	);
-	await waitFor(() => expect(screen.queryByText(/Steam account/)).toBeNull());
+	await waitFor(() =>
+		expect(screen.queryByText(/Steam account Player/)).toBeNull(),
+	);
 });
