@@ -187,6 +187,9 @@ test("a brand can have a cloud of its own", () => {
 	expect(rustBrandEnv(load().brand)).toMatchObject({
 		BRAND_CLOUD_URL: "https://cloud.acme.example",
 	});
+	// To try it out
+	set("BRAND_CLOUD_URL=http://localhost:8790");
+	expect(load().brand.cloudUrl).toBe("http://localhost:8790");
 	for (const bad of [
 		"http://cloud.acme.example",
 		"cloud.acme.example",

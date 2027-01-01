@@ -407,14 +407,17 @@ const resolveBrand = (env, root) => {
 	// The only cloud server users may connect, instead of any they enter
 	const cloudUrlValue = value("BRAND_CLOUD_URL", "");
 	const cloudAddress = URL.parse(cloudUrlValue);
+	// As the backend has it (server_url in src-tauri/src/cloud/client.rs)
+	const cloudHere =
+		cloudAddress?.protocol === "http:" && cloudAddress.hostname === "localhost";
 	if (
 		cloudUrlValue &&
-		(cloudAddress?.protocol !== "https:" ||
+		((cloudAddress?.protocol !== "https:" && !cloudHere) ||
 			cloudAddress.href !== `${cloudAddress.origin}/`)
 	)
 		fail(
 			"BRAND_CLOUD_URL",
-			"use an https:// address without a path, like https://cloud.example.com",
+			"use an https:// address without a path, like https://cloud.example.com (http:// only for localhost)",
 		);
 	if (cloudUrlValue && !cloud)
 		fail("BRAND_CLOUD_URL", "leave it empty with BRAND_CLOUD=false");
