@@ -51,6 +51,22 @@ Fonts ship with the app, so nothing is fetched from a font service.
    accented letters, and `cyrillic` for Russian if the font has it.
 3. Name it in `--font-body`, `--font-display` or `--font-mono`.
 
+## Your cloud
+
+If you run a [cloud](https://github.com/LaunchLeg/cloud) for your launcher, its panel can
+have the same theme, fonts and logo:
+
+```sh
+yarn cloud-theme --brand acme
+```
+
+This makes the folder `cloud-brand/` and prints what to set on the server.
+[A server for one launcher](https://github.com/LaunchLeg/cloud/blob/main/docs/branding.md)
+says where it goes. Run it again after you change the theme.
+
+The panel has the launcher's buttons, fields, cards and sidebar, so the same variables and
+class names count. It has none of the game pages.
+
 ## The credit to LaunchLeg
 
 A launcher with a brand of its own shows **Powered by LaunchLeg**, with a link to

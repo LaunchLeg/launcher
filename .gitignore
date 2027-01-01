@@ -37,3 +37,6 @@ dist-ssr
 
 # TypeScript build info
 *.tsbuildinfo
+
+# A brand's look for its cloud (scripts/cloud-theme.mjs)
+/cloud-brand/
