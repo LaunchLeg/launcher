@@ -143,9 +143,10 @@ the game where it was.
 
 ## Uninstalling
 
-Press **Uninstall** in **Settings → Instance**. This deletes the version's folder
-**with everything in it**, and its shortcuts. Your other versions, your play time
-and your [save backups](playing.md#save-backups) stay.
+Right-click the game and choose **Uninstall...**, or press **Uninstall** in
+**Settings → Instance**. This deletes the version's folder **with everything in it**,
+and its shortcuts. Your other versions, your play time and your
+[save backups](playing.md#save-backups) stay.
 
 The launcher refuses to delete a drive's root, your home folder or its own
 folders, and asks again when the folder doesn't seem to hold the game.

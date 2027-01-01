@@ -1413,7 +1413,6 @@
     "hint": "Kept when the registry changes.",
     "label": "Your own name, pictures and note",
     "label_no_pictures": "Your own name and note",
-    "menu": "Look and note...",
     "name": "Name",
     "note": "Note",
     "note_hint": "Shown on the game's page. It is saved as plain text.",

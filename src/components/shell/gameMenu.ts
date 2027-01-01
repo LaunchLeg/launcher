@@ -1,9 +1,8 @@
 import {
 	RiArrowRightUpLine,
+	RiDeleteBinLine,
 	RiDiscordFill,
 	RiFolderOpenLine,
-	RiGlobalLine,
-	RiPaletteLine,
 	RiPlayFill,
 	RiSettings3Line,
 	RiShareLine,
@@ -15,8 +14,8 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useTranslations } from "use-intl";
 import { useLocation } from "wouter";
 import { openGameCollections } from "#components/dialogs/collections.js";
-import { openGameLook } from "#components/dialogs/gameLook.js";
 import { openShareGame } from "#components/dialogs/shareGame.js";
+import { openUninstallGame } from "#components/dialogs/uninstallGame.js";
 import { useLibrary } from "#components/providers/library.js";
 import { useLibraryGames } from "#components/providers/libraryGames.js";
 import { useDeepLinks } from "#components/providers/links.js";
@@ -32,27 +31,29 @@ import type { AppDetails } from "#schema/registry.js";
 interface GameMenuOptions {
 	// One version of it, as the sidebar lists them; else the one it opens
 	instanceId?: string;
+	// What the list it is in adds, before uninstalling and the settings
+	extra?: MenuEntry[];
 }
 
 /**
  * The right-click menu of a game or tool, wherever it is listed: launch it
- * (or open it while it runs), its settings, its install folder, a link to
- * share and its own links. Its page is what a plain click opens. Only what
- * applies right now is listed.
+ * (or open it while it runs), its install folder, a link to share, its
+ * Discord, uninstalling it and, always last, its settings. Its page is what
+ * a plain click opens. Only what applies right now is listed.
  */
 const useGameMenu = () => {
 	const t = useTranslations();
 	const [, navigate] = useLocation();
 	const { requestLaunch } = useDeepLinks();
 	const { getEntry } = useLibrary();
-	const { toolOf, registryOf, isUnlisted } = useRegistry();
+	const { registryOf, isUnlisted } = useRegistry();
 	const { byApp, downloads, isPlaying, isStarting, isInstalled } =
 		useLibraryGames();
 	const { isFavourite, canSort, toggleFavourite } = useShelf();
 
 	return (
 		app: AppDetails,
-		{ instanceId }: GameMenuOptions = {},
+		{ instanceId, extra = [] }: GameMenuOptions = {},
 	): MenuEntry[] => {
 		const game = byApp.get(app.id);
 		const version = instanceId ?? game?.instanceId;
@@ -79,12 +80,6 @@ const useGameMenu = () => {
 				primary: true,
 				onSelect: () => requestLaunch(app.id, version),
 			});
-		if (entry)
-			entries.push({
-				label: t("version.actions.settings"),
-				icon: RiSettings3Line,
-				onSelect: () => navigate(`${href}/settings`),
-			});
 		if (entry && installed)
 			entries.push({
 				label: t("menu.open_folder"),
@@ -93,12 +88,6 @@ const useGameMenu = () => {
 					openPath(entry.installPath).catch((err) => {
 						throw toLauncherError(err, "errors.launcher.open_folder_failed");
 					}),
-			});
-		if (entry && !toolOf(app.id))
-			entries.push({
-				label: t("look.menu"),
-				icon: RiPaletteLine,
-				onSelect: () => openGameLook(app),
 			});
 		if (canSort(app.id)) {
 			const favourite = isFavourite(app.id);
@@ -130,20 +119,31 @@ const useGameMenu = () => {
 							: undefined,
 					),
 			});
-		const { website, discord } = app.links ?? {};
-		if (website || discord) entries.push("separator");
-		if (website)
-			entries.push({
-				label: t("version.actions.website"),
-				icon: RiGlobalLine,
-				onSelect: () => openUrl(website),
-			});
+		const discord = app.links?.discord;
 		if (discord)
 			entries.push({
 				label: t("version.actions.discord"),
 				icon: RiDiscordFill,
 				onSelect: () => openUrl(discord),
 			});
+		if (extra.length) entries.push("separator", ...extra);
+		if (entry) {
+			if (entries.length) entries.push("separator");
+			if (!playing && !busy)
+				entries.push({
+					label: entry.own
+						? t("library.own.remove.label")
+						: t("selection.uninstall"),
+					icon: RiDeleteBinLine,
+					danger: true,
+					onSelect: () => openUninstallGame(app, entry),
+				});
+			entries.push({
+				label: t("version.actions.settings"),
+				icon: RiSettings3Line,
+				onSelect: () => navigate(`${href}/settings`),
+			});
+		}
 		return entries;
 	};
 };

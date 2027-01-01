@@ -312,17 +312,19 @@ const Library = () => {
 				onFavourite={() => toggleFavourite(appId)}
 				selected={selection.length ? selected.has(appId) : undefined}
 				onSelect={() => toggleSelected(appId)}
-				onContextMenu={menu(() => [
-					...gameMenu(game.app),
-					"separator",
-					{
-						label: selected.has(appId)
-							? t("selection.deselect")
-							: t("selection.select"),
-						icon: RiCheckboxMultipleLine,
-						onSelect: () => toggleSelected(appId),
-					},
-				])}
+				onContextMenu={menu(() =>
+					gameMenu(game.app, {
+						extra: [
+							{
+								label: selected.has(appId)
+									? t("selection.deselect")
+									: t("selection.select"),
+								icon: RiCheckboxMultipleLine,
+								onSelect: () => toggleSelected(appId),
+							},
+						],
+					}),
+				)}
 			/>
 		);
 	};

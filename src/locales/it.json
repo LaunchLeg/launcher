@@ -1413,7 +1413,6 @@
     "hint": "Restano quando il registro cambia.",
     "label": "Nome, immagini e nota personali",
     "label_no_pictures": "Nome e nota personali",
-    "menu": "Aspetto e nota...",
     "name": "Nome",
     "note": "Nota",
     "note_hint": "Mostrata nella pagina del gioco. È salvata come testo semplice.",
