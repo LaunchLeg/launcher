@@ -126,8 +126,23 @@ pub fn uninstall(
     Ok(true)
 }
 
-/// Deletes an instance's folder (see `uninstall`). `keep` lists the other
-/// instances' folders, which it may not hold either.
+/// Removes the folder the launcher made for an app's instances
+/// (`<games>/<app id>`) once the last one in it, `dir`, is gone. Only an empty one
+/// with the app's name: any other is a folder the user picked. One that holds
+/// a protected folder stays, even when that folder isn't there yet.
+pub fn remove_empty_app_dir(dir: &Path, app_id: &str, protected: &[PathBuf]) {
+    let app_dir = resolve_lenient(dir)
+        .and_then(|real| outside_protected(real.parent()?, protected))
+        .filter(|parent| parent.file_name().is_some_and(|name| name == app_id));
+    if let Some(app_dir) = app_dir {
+        // Fails when something is in it, which is then left alone
+        let _ = fs::remove_dir(app_dir);
+    }
+}
+
+/// Deletes an instance's folder (see `uninstall`), and with `app_id` also the
+/// app's folder it leaves empty. `keep` lists the other instances' folders,
+/// which neither may hold.
 #[tauri::command]
 pub async fn uninstall_instance(
     app: tauri::AppHandle,
@@ -135,6 +150,7 @@ pub async fn uninstall_instance(
     executable: String,
     force: bool,
     keep: Vec<String>,
+    app_id: Option<String>,
 ) -> Result<bool, String> {
     // Nothing seeds from a folder that's going (providers::torrent::seed)
     crate::providers::torrent::seed::stop_in(&app, &install_dir).await;
@@ -147,9 +163,15 @@ pub async fn uninstall_instance(
             .map(PathBuf::from)
             .filter(|other| other != &dir),
     );
-    tauri::async_runtime::spawn_blocking(move || uninstall(&dir, &executable, force, &protected))
-        .await
-        .map_err(|_| UNINSTALL_FAILED.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        let deleted = uninstall(&dir, &executable, force, &protected)?;
+        if let Some(app_id) = app_id {
+            remove_empty_app_dir(&dir, &app_id, &protected);
+        }
+        Ok(deleted)
+    })
+    .await
+    .map_err(|_| UNINSTALL_FAILED.to_string())?
 }
 
 #[cfg(test)]
@@ -244,5 +266,29 @@ mod tests {
         assert!(games.join("other").join("other.exe").is_file());
         // Gone already: nothing to do
         assert_eq!(refused(&game, false), Ok(false));
+    }
+
+    #[test]
+    fn only_an_empty_folder_named_after_the_app_goes_with_its_last_instance() {
+        let temp = TempDir::new();
+        let app = temp.0.join("Games").join("app");
+        let instance = app.join("1.0");
+        fs::create_dir_all(&app).unwrap();
+
+        // Another version, or a file of the user's, is still in it
+        touch(&app.join("2.0").join("game.exe"));
+        remove_empty_app_dir(&instance, "app", &[]);
+        assert!(app.join("2.0").join("game.exe").is_file());
+        fs::remove_dir_all(app.join("2.0")).unwrap();
+
+        // A folder the user picked, and one a version is about to go into
+        remove_empty_app_dir(&instance, "other", &[]);
+        assert!(app.is_dir());
+        remove_empty_app_dir(&instance, "app", &[app.join("2.0")]);
+        assert!(app.is_dir());
+
+        remove_empty_app_dir(&instance, "app", &[]);
+        assert!(!app.exists());
+        assert!(temp.0.join("Games").is_dir());
     }
 }

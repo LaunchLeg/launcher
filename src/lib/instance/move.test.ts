@@ -157,6 +157,7 @@ describe("runMove", () => {
 		]);
 		expect(vi.mocked(invoke).mock.calls[1][1]).toMatchObject({
 			keep: ["/other", "/new/game"],
+			appId: "game",
 		});
 	});
 
@@ -165,6 +166,7 @@ describe("runMove", () => {
 		vi.mocked(invoke).mockResolvedValue(false);
 		expect(await move()).toEqual({ copied: false });
 		expect(calls()).toEqual([["move_instance", "/old/game"]]);
+		expect(vi.mocked(invoke).mock.calls[0][1]).toMatchObject({ appId: "game" });
 	});
 
 	it("says when the old folder stays", async () => {

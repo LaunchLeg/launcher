@@ -15,12 +15,16 @@ import type { AppDetails } from "#schema/registry.js";
 
 interface Leftover {
 	path: string;
+	// Whose it is: the app's folder goes too once it is empty
+	appId?: string;
 	// undefined when it can't be measured
 	bytes?: number;
 	// A first install that never finished, else a folder without an entry
 	unfinished: boolean;
 	name: string;
 }
+
+type LikelyFolder = Required<Pick<Leftover, "path" | "appId" | "name">>;
 
 /** The folders that are a game's, or that a download goes into. */
 const usedFolders = (
@@ -49,13 +53,14 @@ const likelyFolders = async (
 		storage: string,
 		instanceId: string,
 	) => Promise<GamesFolder | undefined>,
-): Promise<{ path: string; name: string }[]> =>
+): Promise<LikelyFolder[]> =>
 	Promise.all(
 		apps.flatMap((app) =>
 			app.instances.map(async ({ version, name }) => {
 				const games = await gamesFolderOf(app.id, storage, version);
 				return {
 					path: await join(games?.dir ?? storage, app.id, version),
+					appId: app.id,
 					name: name && name !== app.name ? `${app.name} · ${name}` : app.name,
 				};
 			}),
@@ -63,7 +68,7 @@ const likelyFolders = async (
 	);
 
 const findLeftovers = async (
-	likely: readonly { path: string; name: string }[],
+	likely: readonly LikelyFolder[],
 	entries: LibraryEntry[],
 	queue: readonly DownloadItem[],
 ): Promise<Leftover[]> => {
@@ -87,10 +92,11 @@ const findLeftovers = async (
 			keep: usedFolders(entries, queue),
 		}),
 	]);
-	const names = new Map(likely.map(({ path, name }) => [path, name]));
+	const byPath = new Map(likely.map((folder) => [folder.path, folder]));
 	return [
 		...unfinished.map((entry, index) => ({
 			path: entry.installPath,
+			appId: entry.appId,
 			bytes: sizes[index] ?? undefined,
 			unfinished: true,
 			name:
@@ -102,7 +108,8 @@ const findLeftovers = async (
 			path,
 			bytes,
 			unfinished: false,
-			name: names.get(path) ?? path,
+			appId: byPath.get(path)?.appId,
+			name: byPath.get(path)?.name ?? path,
 		})),
 	].sort((a, b) => (b.bytes ?? 0) - (a.bytes ?? 0));
 };
@@ -112,7 +119,7 @@ const findLeftovers = async (
  * deleted that a game or a download took since it was listed.
  */
 const deleteLeftover = async (
-	{ path, unfinished }: Leftover,
+	{ path, appId, unfinished }: Leftover,
 	entries: LibraryEntry[],
 	queue: readonly DownloadItem[],
 	library: Parameters<typeof deleteUnfinished>[2],
@@ -123,7 +130,7 @@ const deleteLeftover = async (
 	);
 	if (inUse.some((dir) => isInside(dir, path) || isInside(path, dir))) return;
 	if (unfinished) return deleteUnfinished(entries, path, library);
-	await uninstallInstance(path, "", { force: true, keep: inUse });
+	await uninstallInstance(path, "", { force: true, keep: inUse, appId });
 };
 
 export type { Leftover };

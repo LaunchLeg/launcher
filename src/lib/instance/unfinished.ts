@@ -71,6 +71,7 @@ const deleteUnfinished = async (
 				keep: entries.flatMap((e) =>
 					e.installPath === installDir ? [] : [e.installPath],
 				),
+				appId: entry.appId,
 			});
 			break;
 		} catch (err) {

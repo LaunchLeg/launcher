@@ -69,6 +69,7 @@ test("shows what takes space, and deletes only what was picked and confirmed", a
 			expect.objectContaining({
 				installDir: unlisted,
 				keep: [folderOf("alpha"), folderOf("beta")],
+				appId: "gamma",
 			}),
 		]),
 	);

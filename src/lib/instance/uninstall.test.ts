@@ -10,8 +10,19 @@ vi.mock("#lib/instance/dirs.js", async () => {
 		uninstallInstance: (
 			installDir: string,
 			executable: string,
-			{ force = false, keep = [] }: { force?: boolean; keep?: string[] } = {},
-		) => invoke("uninstall_instance", { installDir, executable, force, keep }),
+			{
+				force = false,
+				keep = [],
+				appId,
+			}: { force?: boolean; keep?: string[]; appId?: string } = {},
+		) =>
+			invoke("uninstall_instance", {
+				installDir,
+				executable,
+				force,
+				keep,
+				appId,
+			}),
 	};
 });
 vi.mock("#lib/system/shortcuts.js", () => ({
@@ -66,6 +77,7 @@ describe("uninstallEntry", () => {
 			executable: "Game.exe",
 			force: false,
 			keep: ["C:/Games/other"],
+			appId: "game",
 		});
 		expect(removeEntry).toHaveBeenCalledWith("game", "1.0");
 		expect(removeShortcuts).toHaveBeenCalled();
@@ -107,6 +119,7 @@ describe("switchVersion", () => {
 			executable: "Game.exe",
 			force: false,
 			keep: ["C:/Games/other", "C:/Games/game/2.0"],
+			appId: "game",
 		});
 		expect(using.removeEntry).toHaveBeenCalledWith("game", "1.0");
 	});

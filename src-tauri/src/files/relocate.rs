@@ -17,7 +17,7 @@ use crate::{
     download::{DownloadCancels, DownloadState},
     error::CommandError,
     launch::{
-        paths::{outside_protected, resolve_lenient, shared_dirs},
+        paths::{outside_protected, remove_empty_app_dir, resolve_lenient, shared_dirs},
         process::{game_running, GameFile, ProcessScanner},
     },
 };
@@ -331,13 +331,16 @@ fn move_folder(
 /// Moves an instance's folder to `target` (see `move_folder`). `keep` lists
 /// the other instances' folders, which it may not hold. Resolves with whether
 /// the old folder is still there, to be deleted once the library names the
-/// new one. `cancel_download` with `download_id` stops a copy.
+/// new one. The app's folder (`<games>/<app_id>`) goes when the move leaves
+/// it empty: the old one, or the new one when the move failed.
+/// `cancel_download` with `download_id` stops a copy.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub async fn move_instance(
     app: tauri::AppHandle,
     cancels: tauri::State<'_, DownloadCancels>,
     scanner: tauri::State<'_, ProcessScanner>,
+    app_id: String,
     install_dir: String,
     executable: String,
     // The process that is the game when it isn't `executable` in
@@ -372,7 +375,7 @@ pub async fn move_instance(
     let (run, cancel) = cancels.register(&download_id);
     let (from, to) = (dir.clone(), target.clone());
     let moved = tauri::async_runtime::spawn_blocking(move || {
-        move_folder(
+        let moved = move_folder(
             &from,
             &to,
             &protected,
@@ -381,7 +384,14 @@ pub async fn move_instance(
                 let _ = channel.send(state);
             },
             |from, to| fs::rename(from, to),
-        )
+        );
+        match moved {
+            Ok(Moved::Renamed) => remove_empty_app_dir(&from, &app_id, &protected),
+            // uninstall_instance deletes the old folder later
+            Ok(Moved::Copied) => {}
+            Err(_) => remove_empty_app_dir(&to, &app_id, &protected),
+        }
+        moved
     })
     .await
     .unwrap_or_else(|_| {

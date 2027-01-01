@@ -167,7 +167,7 @@ const showProgress = (patchItem: PatchItem) => {
  * until the files are in the new folder; after that the move runs to its end.
  */
 const runMove = async (
-	{ from, to, executable, runningAs }: MoveJob,
+	{ appId, from, to, executable, runningAs }: MoveJob,
 	{ id, signal, patchItem, entries, updateEntry }: MoveContext,
 ): Promise<MoveResult> => {
 	if (signal.aborted) throw cancelledError();
@@ -177,6 +177,7 @@ const runMove = async (
 	);
 	const moveFiles = (source: string, target: string) =>
 		invokeCommand<boolean>("move_instance", {
+			appId,
 			installDir: source,
 			executable: executable ?? "",
 			runningAs: runningAs ?? null,
@@ -207,6 +208,7 @@ const runMove = async (
 			executable: "",
 			force: true,
 			keep: [...others, keep],
+			appId,
 		});
 	try {
 		for (const { appId, instanceId } of inFolder)

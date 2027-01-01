@@ -73,18 +73,25 @@ const assertInstallDir = (dir: string) => {
  * launcher's folders, the root and any folder holding one of them or one of
  * `keep` (the other instances' folders). Without `force` it also refuses a
  * folder without the game's executable (`errors.launcher.uninstall_not_game`),
- * which may have been picked by mistake. Resolves false when there was none.
+ * which may have been picked by mistake. With `appId`, the app's own folder
+ * (<storage>/<appId>) goes too when that leaves it empty. Resolves false when
+ * there was none.
  */
 const uninstallInstance = (
 	installDir: string,
 	executable: string,
-	{ force = false, keep = [] }: { force?: boolean; keep?: string[] } = {},
+	{
+		force = false,
+		keep = [],
+		appId,
+	}: { force?: boolean; keep?: string[]; appId?: string } = {},
 ) =>
 	invokeCommand<boolean>("uninstall_instance", {
 		installDir,
 		executable,
 		force,
 		keep,
+		appId,
 	});
 
 export type { GamesFolder };

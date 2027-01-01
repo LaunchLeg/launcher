@@ -60,6 +60,7 @@ const uninstallEntry = async (
 	}
 	await uninstallInstance(entry.installPath, entryExecutable(app, entry), {
 		force,
+		appId: entry.appId,
 		keep: [
 			...entries
 				.filter(

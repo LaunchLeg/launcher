@@ -77,6 +77,7 @@ describe("deleteUnfinished", () => {
 			executable: "",
 			force: true,
 			keep: ["/b"],
+			appId: "game",
 		});
 		expect(removeEntry).toHaveBeenCalledWith("game", "1");
 	});
