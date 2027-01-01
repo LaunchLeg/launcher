@@ -22,6 +22,8 @@ test("the first start asks for a language, a folder and a registry", async () =>
 	const welcome = await screen.findByRole("dialog");
 	expect(within(welcome).getByText("Welcome to LaunchLeg")).toBeTruthy();
 	expect(within(welcome).getByLabelText("Language")).toBeTruthy();
+	// Only a launcher with a cloud of its own offers one
+	expect(within(welcome).queryByText("Play on several computers")).toBeNull();
 	expect(await within(welcome).findByText(/^40.00 GB free/)).toBeTruthy();
 	await user.click(within(welcome).getByTitle(/Games/));
 	expect(await within(welcome).findByTitle("D:\\Games")).toBeTruthy();

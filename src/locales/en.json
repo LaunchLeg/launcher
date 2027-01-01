@@ -3038,6 +3038,11 @@
     }
   },
   "welcome": {
+    "cloud": {
+      "hint": "Your saves are kept on a server, and your settings are the same on your other computers. Optional: you can sign in later in the settings.",
+      "label": "Play on several computers",
+      "signed_in": "Signed in as @{username}"
+    },
     "folder": "You can pick another folder for any game.",
     "free": "{free} free of {total} on this disk. You can pick another folder for any game.",
     "hint": "Check the basics and you're ready to play. You can change them later in the settings.",

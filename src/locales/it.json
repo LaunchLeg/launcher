@@ -3038,6 +3038,11 @@
     }
   },
   "welcome": {
+    "cloud": {
+      "hint": "I salvataggi restano su un server e le impostazioni sono le stesse sugli altri tuoi computer. Facoltativo: puoi accedere più tardi dalle impostazioni.",
+      "label": "Gioca su più computer",
+      "signed_in": "Accesso effettuato come @{username}"
+    },
     "folder": "Puoi scegliere un'altra cartella per ogni gioco.",
     "free": "{free} liberi su {total} in questo disco. Puoi scegliere un'altra cartella per ogni gioco.",
     "hint": "Controlla le impostazioni di base e puoi giocare. Potrai cambiarle più tardi nelle impostazioni.",

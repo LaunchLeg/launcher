@@ -9,6 +9,7 @@ import {
 import { relaunch } from "@tauri-apps/plugin-process";
 import { type FormEvent, useState } from "react";
 import { useTranslations } from "use-intl";
+import CloudCodeField from "#components/cloud/codeField.js";
 import { useCloud } from "#components/providers/cloud.js";
 import { useTimeAgo } from "#components/shell/games.js";
 import Button from "#components/ui/button.js";
@@ -36,7 +37,6 @@ const CloudSection = () => {
 	const cloud = useCloud();
 	const { status, choices, error } = cloud;
 	const [address, setAddress] = useState("");
-	const [code, setCode] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [leaving, setLeaving] = useState(false);
 	const [note, setNote] = useState<string>();
@@ -56,34 +56,6 @@ const CloudSection = () => {
 		event.preventDefault();
 		act(work);
 	};
-
-	const codeField = cloud.connecting && (
-		<SettingField
-			label={t("cloud.code.label")}
-			hint={t("cloud.code.hint")}
-			htmlFor="cloud-code"
-		>
-			<form
-				className="flex flex-row gap-1.5"
-				onSubmit={submit(async () => {
-					await cloud.finish(code);
-					setCode("");
-				})}
-			>
-				<TextInput
-					id="cloud-code"
-					mono
-					autoComplete="off"
-					spellCheck={false}
-					value={code}
-					onChange={(event) => setCode(event.target.value)}
-				/>
-				<Button type="submit" disabled={busy || !code.trim()}>
-					{t("cloud.code.finish")}
-				</Button>
-			</form>
-		</SettingField>
-	);
 
 	if (!status && BRAND.cloudUrl)
 		return (
@@ -107,7 +79,7 @@ const CloudSection = () => {
 						{t("cloud.sign_in.button")}
 					</Button>
 				</SettingRow>
-				{codeField}
+				<CloudCodeField />
 			</SettingsSection>
 		);
 
@@ -145,7 +117,7 @@ const CloudSection = () => {
 						</Button>
 					</form>
 				</SettingField>
-				{codeField}
+				<CloudCodeField />
 			</SettingsSection>
 		);
 
@@ -229,7 +201,7 @@ const CloudSection = () => {
 					</>
 				)}
 			</SettingRow>
-			{codeField}
+			<CloudCodeField />
 			<SettingRow
 				label={t("cloud.sync.label")}
 				hint={

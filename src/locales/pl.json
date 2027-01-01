@@ -3038,6 +3038,11 @@
     }
   },
   "welcome": {
+    "cloud": {
+      "hint": "Zapisy są przechowywane na serwerze, a ustawienia są takie same na Twoich innych komputerach. Opcjonalne: możesz zalogować się później w ustawieniach.",
+      "label": "Graj na kilku komputerach",
+      "signed_in": "Zalogowano jako @{username}"
+    },
     "folder": "Dla każdej gry możesz wybrać inny folder.",
     "free": "Na tym dysku wolne {free} z {total}. Dla każdej gry możesz wybrać inny folder.",
     "hint": "Sprawdź podstawowe ustawienia i możesz grać. Później zmienisz je w ustawieniach.",

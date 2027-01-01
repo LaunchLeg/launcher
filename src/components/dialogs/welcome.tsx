@@ -1,8 +1,10 @@
-import { RiAddLine } from "@remixicon/react";
+import { RiAddLine, RiCheckLine, RiLoginBoxLine } from "@remixicon/react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
+import CloudCodeField from "#components/cloud/codeField.js";
 import AddRegistryDialog from "#components/dialogs/addRegistry.js";
+import { useCloud } from "#components/providers/cloud.js";
 import { useLibrary } from "#components/providers/library.js";
 import { useRegistry } from "#components/providers/registry.js";
 import { applyLanguage } from "#components/providers/translation.js";
@@ -28,10 +30,64 @@ import {
 const WELCOME_DIALOG = "welcome-dialog";
 const REGISTRY_DIALOG = "welcome-registry-dialog";
 
+/** Offers the brand's own cloud (BRAND_CLOUD_URL). Signing in later is fine. */
+const CloudOffer = () => {
+	const t = useTranslations();
+	const { showError } = useErrors();
+	const { status, connect } = useCloud();
+	const [busy, setBusy] = useState(false);
+
+	return (
+		<>
+			<div className="flex flex-col items-start gap-2.5 px-3 py-2.5">
+				<div className="flex flex-col gap-0.5">
+					<span className="text-[13px] text-fg">
+						{t("welcome.cloud.label")}
+					</span>
+					<span className="text-xs leading-4.5 text-fg-subtle">
+						{t("welcome.cloud.hint")}
+					</span>
+				</div>
+				{status ? (
+					<span
+						role="status"
+						className="flex flex-row items-center gap-1.5 text-[13px] text-fg-muted"
+					>
+						<RiCheckLine className="size-4 shrink-0 text-highlight" />
+						<span className="wrap-anywhere">
+							{t("welcome.cloud.signed_in", { username: status.username })}
+						</span>
+					</span>
+				) : (
+					<Button
+						size="sm"
+						disabled={busy}
+						onClick={async () => {
+							setBusy(true);
+							try {
+								await connect(BRAND.cloudUrl);
+							} catch (err) {
+								await showError(err);
+							} finally {
+								setBusy(false);
+							}
+						}}
+					>
+						<RiLoginBoxLine />
+						{t("cloud.sign_in.button")}
+					</Button>
+				)}
+			</div>
+			{!status && <CloudCodeField />}
+		</>
+	);
+};
+
 /**
- * The launcher's first start: its language, the folder for games, and a
- * registry while there are no games yet, all beside the brand's logo. Each has
- * a default, so closing it is fine. Mounted once, in the app.
+ * The launcher's first start: its language, the folder for games, a registry
+ * while there are no games yet, and the brand's cloud if it has one, all beside
+ * the brand's logo. Each has a default, so closing it is fine. Mounted once, in
+ * the app.
  */
 const WelcomeDialog = () => {
 	const t = useTranslations();
@@ -159,6 +215,7 @@ const WelcomeDialog = () => {
 								</Button>
 							</div>
 						)}
+						{BRAND.cloudUrl && <CloudOffer />}
 					</div>
 					<Button
 						variant="primary"

@@ -91,7 +91,7 @@ names it.
 | `BRAND_UPDATER_ENDPOINT`, `BRAND_UPDATER_PUBKEY`, `BRAND_UPDATER_NIGHTLY_ENDPOINT` | See [Updates](#updates) | none |
 | `BRAND_DISCORD_CLIENT_ID`, `BRAND_DISCORD_LOGO` | See [Discord](#discord) | LaunchLeg's application, and the scheme |
 | `BRAND_CLOUD` | Whether players may connect a [cloud server](../guide/cloud.md). With `false` its settings are gone, links to connect one are refused, and one connected before is left unused. | `true` |
-| `BRAND_CLOUD_URL` | Your own [cloud server](look.md#your-cloud), like `https://cloud.example.com`. Players sign in to it with a button instead of entering an address, and can't connect any other. One connected before is left unused. | none |
+| `BRAND_CLOUD_URL` | Your own [cloud server](look.md#your-cloud), like `https://cloud.example.com`. Players sign in to it with a button, in the settings and on the first start, instead of entering an address. They can't connect any other. One connected before is left unused. | none |
 | `BRAND_ERROR_DSN` | See [Error reports](#error-reports) | none |
 
 ## Layouts
