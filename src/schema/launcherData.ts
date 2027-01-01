@@ -43,6 +43,8 @@ const pictureSchema = z.object({
 type Picture = z.infer<typeof pictureSchema>;
 
 const gameDataSchema = z.object({
+	// What its registry calls it: only for the cloud's panel to show
+	name: z.string().optional().catch(undefined),
 	playtime: z.record(z.string(), playRecordSchema).optional(),
 	// An older release's record, over all versions
 	played: playRecordSchema.optional(),

@@ -67,6 +67,25 @@ const syncedData = (data: unknown): LauncherData => {
 	};
 };
 
+/**
+ * The data with the games' names, for the server's panel: it has no registry
+ * to look them up in. One in the cloud stays, as computers whose registries
+ * name a game differently would go on changing each other's.
+ */
+const withNames = (
+	data: LauncherData,
+	base: LauncherData | undefined,
+	nameOf: (appId: string) => string | undefined,
+): LauncherData => ({
+	...data,
+	games: Object.fromEntries(
+		Object.entries(data.games).map(([id, game]) => {
+			const name = base?.games[id]?.name ?? nameOf(id);
+			return [id, name ? { ...game, name } : game] as const;
+		}),
+	),
+});
+
 interface SyncParts {
 	/** This computer's data. */
 	read: () => Promise<LauncherData>;
@@ -183,4 +202,4 @@ const syncData = async (
 };
 
 export type { SyncParts, SyncState, WaitingRegistry };
-export { emptyState, syncData, syncedData, syncStateSchema };
+export { emptyState, syncData, syncedData, syncStateSchema, withNames };

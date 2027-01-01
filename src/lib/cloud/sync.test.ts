@@ -5,6 +5,7 @@ import {
 	type SyncState,
 	syncData,
 	syncedData,
+	withNames,
 } from "#lib/cloud/sync.js";
 import { LauncherError } from "#lib/core/errors.js";
 import type { LauncherData } from "#schema/launcherData.js";
@@ -96,6 +97,43 @@ const makeComputer = (server: Server, start: LauncherData) => {
 	};
 	return computer;
 };
+
+describe("withNames", () => {
+	it("names the games, and keeps the name the cloud has", () => {
+		const own = data({ games: { ...played(1), b: { note: "Hi" } } });
+		const names = (base?: LauncherData) =>
+			Object.values(
+				withNames(own, base, (id) => (id === "a" ? "Alpha" : undefined)).games,
+			).map(({ name }) => name);
+		expect(names()).toEqual(["Alpha", undefined]);
+		expect(names(data({ games: { a: { name: "Alfa" } } }))).toEqual([
+			"Alfa",
+			undefined,
+		]);
+	});
+
+	it("settles when two computers name a game differently", async () => {
+		const server = makeServer();
+		const a = makeComputer(server, data());
+		const b = makeComputer(server, data());
+		const sync = async (computer: typeof a, name: string) => {
+			computer.data = withNames(
+				{ ...computer.data, games: played(1) },
+				computer.state.base,
+				() => name,
+			);
+			await computer.sync();
+		};
+		await sync(a, "Alpha");
+		await sync(b, "Alfa");
+		await sync(a, "Alpha");
+		const { revision } = server;
+		await sync(b, "Alfa");
+		await sync(a, "Alpha");
+		expect(server.revision).toBe(revision);
+		expect(server.data?.games.a?.name).toBeTruthy();
+	});
+});
 
 describe("syncData", () => {
 	it("brings two computers together, and then has nothing to do", async () => {

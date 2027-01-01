@@ -34,12 +34,14 @@ import {
 	syncData,
 	syncedData,
 	type WaitingRegistry,
+	withNames,
 } from "#lib/cloud/sync.js";
 import BRAND, { publicRegistryUrl } from "#lib/core/brand.js";
 import { LauncherError, toLauncherError } from "#lib/core/errors.js";
 import { fetchRegistry } from "#lib/data/registry.js";
 import { writeLauncherData } from "#lib/data/transfer.js";
 import { onBackup } from "#lib/instance/saves.js";
+import { listedName } from "#lib/library/look.js";
 import { sameValue } from "#lib/settings/draft.js";
 import {
 	getCloudChoices,
@@ -167,18 +169,28 @@ const ConnectedCloud = ({ children }: { children: ReactNode }) => {
 			// Until the next render has the registries without them
 			const removed = new Set<string>();
 			const read = async () =>
-				syncedData(
-					JSON.parse(
-						writeLauncherData({
-							settings: await readTransferred(),
-							registries: latest.current.registries.filter(
-								(registry) =>
-									!isBuiltinRegistry(registry) && !removed.has(registry.id),
-							),
-							shelf: getShelf(),
-							games: readAppSettings(),
-						}),
+				withNames(
+					syncedData(
+						JSON.parse(
+							writeLauncherData({
+								settings: await readTransferred(),
+								registries: latest.current.registries.filter(
+									(registry) =>
+										!isBuiltinRegistry(registry) && !removed.has(registry.id),
+								),
+								shelf: getShelf(),
+								games: readAppSettings(),
+							}),
+						),
 					),
+					state.current?.base,
+					(appId) => {
+						const { apps, entries } = latest.current;
+						const app = apps.find(({ id }) => id === appId);
+						return app
+							? listedName(app)
+							: entries.find((entry) => entry.appId === appId)?.appName;
+					},
 				);
 			if (onlyChanges && sameValue(await read(), state.current.base)) return;
 			await syncData(
