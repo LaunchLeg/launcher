@@ -31,14 +31,13 @@ import type { AppDetails } from "#schema/registry.js";
 interface GameMenuOptions {
 	// One version of it, as the sidebar lists them; else the one it opens
 	instanceId?: string;
-	// Leaves out the link to its page, for a menu shown on that page
-	onPage?: boolean;
 }
 
 /**
  * The right-click menu of a game or tool, wherever it is listed: launch it
- * (or open it while it runs), its page and settings, its install folder and
- * its links. Only what applies right now is listed.
+ * (or open it while it runs), its settings, its install folder, a link to
+ * share and its own links. Its page is what a plain click opens. Only what
+ * applies right now is listed.
  */
 const useGameMenu = () => {
 	const t = useTranslations();
@@ -52,7 +51,7 @@ const useGameMenu = () => {
 
 	return (
 		app: AppDetails,
-		{ instanceId, onPage = false }: GameMenuOptions = {},
+		{ instanceId }: GameMenuOptions = {},
 	): MenuEntry[] => {
 		const game = byApp.get(app.id);
 		const version = instanceId ?? game?.instanceId;
@@ -78,12 +77,6 @@ const useGameMenu = () => {
 				icon: RiPlayFill,
 				primary: true,
 				onSelect: () => requestLaunch(app.id, version),
-			});
-		if (!onPage && !playing)
-			entries.push({
-				label: t("menu.open_page"),
-				icon: RiArrowRightUpLine,
-				onSelect: () => navigate(href),
 			});
 		if (entry)
 			entries.push({

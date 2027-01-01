@@ -1414,8 +1414,7 @@
     "title": "Aspetto e nota"
   },
   "menu": {
-    "open_folder": "Apri cartella di installazione",
-    "open_page": "Vai alla pagina"
+    "open_folder": "Apri cartella di installazione"
   },
   "move": {
     "cancel": "Interrompi lo spostamento",

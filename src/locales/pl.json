@@ -1414,8 +1414,7 @@
     "title": "Wygląd i notatka"
   },
   "menu": {
-    "open_folder": "Otwórz folder instalacji",
-    "open_page": "Przejdź do strony"
+    "open_folder": "Otwórz folder instalacji"
   },
   "move": {
     "cancel": "Przerwij przenoszenie",

@@ -1414,8 +1414,7 @@
     "title": "Look and note"
   },
   "menu": {
-    "open_folder": "Open install folder",
-    "open_page": "Go to page"
+    "open_folder": "Open install folder"
   },
   "move": {
     "cancel": "Stop moving",
