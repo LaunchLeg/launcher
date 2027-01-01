@@ -26,6 +26,7 @@ import type { MenuEntry } from "#components/ui/contextMenu.js";
 import BRAND from "#lib/core/brand.js";
 import { toLauncherError } from "#lib/core/errors.js";
 import { openPath } from "#lib/system/open.js";
+import { canShare } from "#lib/system/share.js";
 import type { AppDetails } from "#schema/registry.js";
 
 interface GameMenuOptions {
@@ -115,7 +116,7 @@ const useGameMenu = () => {
 				});
 		}
 		// The player's own games are only on this computer
-		if (registryOf(app.id))
+		if (canShare(registryOf(app.id)))
 			entries.push({
 				label: t("share.menu"),
 				icon: RiShareLine,

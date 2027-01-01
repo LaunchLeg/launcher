@@ -1,5 +1,6 @@
 import BRAND from "#lib/core/brand.js";
 import { gameLink, isHttpsUrl } from "#lib/system/links.js";
+import type { AppDetails } from "#schema/registry.js";
 
 /**
  * Who a game's link works for:
@@ -14,6 +15,13 @@ const mayHoldKey = (url: string): boolean => {
 	const { search, username, password } = new URL(url);
 	return !!(search || username || password);
 };
+
+/**
+ * Whether a link to one of `registry`'s games is of use. A launcher that only
+ * ever has one game shows it anyway.
+ */
+const canShare = (registry: { apps: AppDetails[] } | undefined): boolean =>
+	!!registry && (BRAND.customRegistries || registry.apps.length > 1);
 
 /** The link to hand on for a game of the registry at `registryUrl`. */
 const shareGame = (
@@ -35,4 +43,4 @@ const shareGame = (
 };
 
 export type { ShareReach };
-export { shareGame };
+export { canShare, shareGame };

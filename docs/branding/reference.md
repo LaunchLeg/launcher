@@ -82,7 +82,7 @@ names it.
 | `BRAND_CUSTOM_MODS` | Whether players may add their own mods | `true` |
 | `BRAND_CUSTOM_ARTWORK` | Whether players may give games their own pictures | `true` |
 | `BRAND_HIDE_REGISTRY_URL` | Whether to keep the built-in registry's address out of logs, report data and clouds. It can still be found in the app's files and network traffic. | `false` |
-| `BRAND_SHARE_PAGE` | An `https://` page that opens the links players share. It gets `#apps/<game>` after its address and has to open `<scheme>://apps/<game>`. Without one, shared links use the scheme directly. | LaunchLeg's page with LaunchLeg's scheme, otherwise none |
+| `BRAND_SHARE_PAGE` | An `https://` page that opens the links players share. It gets `#apps/<game>` after its address and has to open `<scheme>://apps/<game>`. Without one, shared links use the scheme directly. A launcher with one game and `BRAND_CUSTOM_REGISTRIES=false` has no **Share...**. | LaunchLeg's page with LaunchLeg's scheme, otherwise none |
 
 ### Services
 
