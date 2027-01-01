@@ -83,6 +83,13 @@ A link needs an `https://` address. For another brand, use its scheme in place o
 `launchleg`. To ship a launcher with your registry built in, see
 [Branding](../branding/README.md).
 
+To link to one game, add the registry's address to the game's link. Players who
+have the game go straight to it, others are offered the registry first:
+
+```text
+launchleg://apps/<game>?registry=<the address, URL-encoded>
+```
+
 ## Update it
 
 Upload the new file. Players get it at the next refresh, within 10 minutes by

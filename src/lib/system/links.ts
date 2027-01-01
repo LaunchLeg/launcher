@@ -7,6 +7,8 @@
  *   <scheme>://apps                                         the app list
  *   <scheme>://apps/{app}                                   an app
  *   <scheme>://apps/{app}/instances/{instance}              an instance
+ *       both with ?registry={https address}: the registry to offer to someone
+ *       who has none with that game
  *   <scheme>://apps/{app}/instances/{instance}/settings     its settings
  *   <scheme>://apps/{app}/instances/{instance}/settings/{section}
  *       section: instance, mods, app, launcher or downloads
@@ -31,8 +33,8 @@ type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 type DeepLink =
 	| { kind: "apps" }
-	| { kind: "app"; appId: string }
-	| { kind: "instance"; appId: string; instanceId: string }
+	| { kind: "app"; appId: string; registry?: string }
+	| { kind: "instance"; appId: string; instanceId: string; registry?: string }
 	| {
 			kind: "settings";
 			appId: string;
@@ -166,7 +168,11 @@ const parseDeepLink = (raw: string): ParsedLink => {
 	if (first !== "apps") return invalid;
 	const [appId, instances, instanceId, action, target, ...extra] = more;
 	if (appId === undefined) return ok({ kind: "apps" });
-	if (instances === undefined) return ok({ kind: "app", appId });
+	const registry = query.get("registry")?.trim();
+	const offers = action === undefined && registry !== undefined;
+	if (offers && !isHttpsUrl(registry))
+		return { ok: false, problem: "unsafe_url" };
+	if (instances === undefined) return ok({ kind: "app", appId, registry });
 	if (instances !== "instances" || instanceId === undefined) return invalid;
 	if (extra.length) return invalid;
 	const instance = { appId, instanceId };
@@ -174,7 +180,7 @@ const parseDeepLink = (raw: string): ParsedLink => {
 	switch (action) {
 		case undefined:
 			return target === undefined
-				? ok({ kind: "instance", ...instance })
+				? ok({ kind: "instance", ...instance, registry })
 				: invalid;
 		case "settings":
 			if (target === undefined)
@@ -239,5 +245,41 @@ const encArg = (text: string) =>
 const launchLink = (appId: string, instanceId: string): string =>
 	`${__BRAND__.scheme}://apps/${encArg(appId)}/instances/${encArg(instanceId)}/launch`;
 
-export type { DeepLink, DeepLinkProblem, ParsedLink, SettingsSection };
-export { isSection, launchLink, parseDeepLink, routeFor, SETTINGS_SECTIONS };
+interface LinkedGame {
+	appId: string;
+	instanceId?: string;
+	// Where someone without the game can get its registry
+	registry?: string;
+}
+
+/**
+ * The link to a game's page, or a version's. With a `page`, a web page that
+ * opens the launcher: the link is in its fragment, which its server never sees.
+ */
+const gameLink = (
+	{ appId, instanceId, registry }: LinkedGame,
+	page?: string,
+): string =>
+	[
+		page ? `${page}#` : `${__BRAND__.scheme}://`,
+		`apps/${encArg(appId)}`,
+		instanceId === undefined ? "" : `/instances/${encArg(instanceId)}`,
+		registry === undefined ? "" : `?registry=${encArg(registry)}`,
+	].join("");
+
+export type {
+	DeepLink,
+	DeepLinkProblem,
+	LinkedGame,
+	ParsedLink,
+	SettingsSection,
+};
+export {
+	gameLink,
+	isHttpsUrl,
+	isSection,
+	launchLink,
+	parseDeepLink,
+	routeFor,
+	SETTINGS_SECTIONS,
+};

@@ -291,6 +291,12 @@
     "title": "Si è verificato un errore nel launcher"
   },
   "deeplink": {
+    "game": {
+      "add": "Aggiungi e apri",
+      "from": "{game} è nel registro {registry}.",
+      "header": "Apri un gioco condiviso",
+      "missing": "Questo registro non contiene più il gioco condiviso."
+    },
     "launch": {
       "description": "Avvialo solo se ti fidi della provenienza del link.",
       "header": "Avviare {game} con argomenti aggiuntivi?"

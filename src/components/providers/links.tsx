@@ -22,7 +22,14 @@ import { invokeCommand, LauncherError } from "#lib/core/errors.js";
 import { useErrors } from "#lib/core/hooks.js";
 import { fetchRegistry } from "#lib/data/registry.js";
 import { findApp, findVersion } from "#lib/library/renamed.js";
-import { type DeepLink, parseDeepLink, routeFor } from "#lib/system/links.js";
+import {
+	type DeepLink,
+	gameLink,
+	type LinkedGame,
+	parseDeepLink,
+	routeFor,
+} from "#lib/system/links.js";
+import { registryApps } from "#lib/tools/core.js";
 import type { RegistryDetails } from "#schema/registry.js";
 
 // A launch a link asked for, waiting for the instance page to pick it up
@@ -80,8 +87,9 @@ type FetchState = "fetching" | "ready" | "error";
 /**
  * Receives the launcher's `<scheme>://` links, from a cold start and while running, and acts
  * on them once the registries are loaded (a link names apps from them).
- * Pages and settings are opened directly; adding a registry and starting a
- * game with extra parameters ask first.
+ * Pages and settings are opened directly; adding a registry (also the one of
+ * a shared game that none here offers) and starting a game with extra
+ * parameters ask first.
  */
 export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 	const t = useTranslations();
@@ -179,15 +187,18 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 
 	// Adding a registry from a link
 	const [registryUrl, setRegistryUrl] = useState<string>();
+	// The game the link is to, when it only offers the registry for it
+	const [linked, setLinked] = useState<LinkedGame>();
 	const [fetchState, setFetchState] = useState<FetchState>("fetching");
 	const [fetchError, setFetchError] = useState("");
 	const [preview, setPreview] = useState<RegistryDetails | null>(null);
 	const [saving, setSaving] = useState(false);
 	const fetchRun = useRef(0);
 
-	const promptRegistry = async (url: string) => {
+	const promptRegistry = async (url: string, game?: LinkedGame) => {
 		const run = ++fetchRun.current;
 		setRegistryUrl(url);
+		setLinked(game);
 		setPreview(null);
 		setFetchState("fetching");
 		openDialog(REGISTRY_DIALOG);
@@ -255,6 +266,15 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 			return;
 		}
 		const link = local(parsed.link);
+		if (
+			(link.kind === "app" || link.kind === "instance") &&
+			link.registry &&
+			!apps.some((app) => app.id === link.appId)
+		) {
+			if (BRAND.customRegistries) promptRegistry(link.registry, link);
+			else showError("errors.deeplink.registries_disabled");
+			return;
+		}
 		if (!check(link)) return;
 		if (link.kind === "addRegistry") {
 			if (!BRAND.customRegistries) {
@@ -283,12 +303,25 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 		for (const raw of incoming) handle(raw);
 	}, [loading, incoming]);
 
+	const sharedApp =
+		linked && preview
+			? findApp(registryApps(preview), linked.appId)
+			: undefined;
+
 	const handleAdd = async () => {
 		if (!preview) return;
 		setSaving(true);
 		try {
 			await add(preview);
 			closeDialog(REGISTRY_DIALOG);
+			// Opened as any link once the registry's games are listed
+			if (linked && sharedApp) {
+				const version =
+					linked.instanceId === undefined
+						? undefined
+						: findVersion(sharedApp, linked.instanceId)?.version;
+				receive([gameLink({ appId: sharedApp.id, instanceId: version })]);
+			}
 		} catch (err) {
 			await showError(err);
 		} finally {
@@ -297,9 +330,12 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 	};
 
 	// A linked registry never replaces one that is already there, the
-	// built-in one included
-	const alreadyAdded =
-		!!preview && registries.some((registry) => registry.id === preview.id);
+	// built-in one included. Only a shared game its kept copy lacks brings the
+	// newer one, from the same address.
+	const existing =
+		preview && registries.find((registry) => registry.id === preview.id);
+	const updates = !!sharedApp && existing?.url === preview?.url;
+	const alreadyAdded = !!existing && !updates;
 
 	return (
 		<DeepLinkContext
@@ -316,15 +352,28 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 			{children}
 			<Dialog
 				id={REGISTRY_DIALOG}
-				title={t("deeplink.registry.header")}
+				title={t(linked ? "deeplink.game.header" : "deeplink.registry.header")}
 				description={t("deeplink.registry.description")}
 				onClose={() => {
 					fetchRun.current++;
 					setRegistryUrl(undefined);
+					setLinked(undefined);
 					setPreview(null);
 				}}
 			>
 				<div className="flex flex-col gap-1.5">
+					{linked && fetchState === "ready" && preview && (
+						<span
+							className={`px-0.5 text-[13px] wrap-anywhere ${sharedApp ? "text-fg" : "text-warning"}`}
+						>
+							{sharedApp
+								? t("deeplink.game.from", {
+										game: sharedApp.name,
+										registry: preview.name,
+									})
+								: t("deeplink.game.missing")}
+						</span>
+					)}
 					<span className="rounded-field border border-line-field bg-well px-3 py-2 font-mono text-xs break-all text-fg-soft">
 						{registryUrl}
 					</span>
@@ -373,7 +422,9 @@ export const DeepLinkProvider = ({ children }: { children: ReactNode }) => {
 						) : (
 							<RiAddLine />
 						)}
-						{t("settings.launcher.registry.add.button")}
+						{sharedApp
+							? t("deeplink.game.add")
+							: t("settings.launcher.registry.add.button")}
 					</Button>
 				</div>
 			</Dialog>

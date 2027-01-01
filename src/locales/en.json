@@ -291,6 +291,12 @@
     "title": "The launcher ran into an error"
   },
   "deeplink": {
+    "game": {
+      "add": "Add and open",
+      "from": "{game} is in the registry {registry}.",
+      "header": "Open a shared game",
+      "missing": "This registry doesn't have the shared game any more."
+    },
     "launch": {
       "description": "Only launch it if you trust where the link came from.",
       "header": "Launch {game} with extra arguments?"

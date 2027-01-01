@@ -108,6 +108,7 @@ Other launchers have their own word in place of `launchleg`.
 | `launchleg://apps/<game>/instances/<version>/mods` | Opens its mods |
 | `launchleg://apps/<game>/instances/<version>/launch` | Starts it |
 | `launchleg://apps/<game>/instances/<version>/launch?args=<arguments>` | Starts it with extra arguments |
+| `launchleg://apps/<game>?registry=<address>` | Opens a game, or offers to add its registry if you don't have it. Works for a version too. |
 | `launchleg://registries/add?url=<address>` | Offers to add a registry |
 
 For example, this joins a server in a game that takes `-connect`:

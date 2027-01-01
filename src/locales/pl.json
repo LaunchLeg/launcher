@@ -291,6 +291,12 @@
     "title": "W launcherze wystąpił błąd"
   },
   "deeplink": {
+    "game": {
+      "add": "Dodaj i otwórz",
+      "from": "Gra {game} jest w rejestrze {registry}.",
+      "header": "Otwórz udostępnioną grę",
+      "missing": "W tym rejestrze nie ma już udostępnionej gry."
+    },
     "launch": {
       "description": "Uruchom ją tylko wtedy, gdy ufasz źródłu linku.",
       "header": "Uruchomić {game} z dodatkowymi argumentami?"

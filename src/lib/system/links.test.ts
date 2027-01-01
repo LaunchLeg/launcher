@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	type DeepLink,
+	gameLink,
 	launchLink,
 	parseDeepLink,
 	routeFor,
@@ -121,6 +122,28 @@ describe("parseDeepLink", () => {
 		expect(
 			parseDeepLink("launchleg://registries/add?url=http://example.com"),
 		).toEqual({ ok: false, problem: "unsafe_url" });
+	});
+
+	it("takes the registry of a game or a version, over https only", () => {
+		const registry = "https://example.com/r.json?a=1&b=2";
+		for (const instanceId of [undefined, "1.0"]) {
+			const shared = gameLink({ appId: "my game's", instanceId, registry });
+			expect(link(shared)).toMatchObject({ appId: "my game's", registry });
+		}
+		expect(
+			parseDeepLink("launchleg://apps/game?registry=http://example.com"),
+		).toEqual({ ok: false, problem: "unsafe_url" });
+		expect(
+			link(
+				"launchleg://apps/game/instances/1/launch?registry=https://example.com",
+			),
+		).not.toHaveProperty("registry");
+	});
+
+	it("puts a shared link in its page's fragment", () => {
+		expect(gameLink({ appId: "a b" }, "https://example.com/open")).toBe(
+			"https://example.com/open#apps/a%20b",
+		);
 	});
 
 	it("refuses other schemes, dot segments and control characters", () => {
