@@ -404,6 +404,7 @@
       "refused": "Serwer chmury odmówił: {code}",
       "registry_known": "Rejestr z tym samym identyfikatorem już tu jest.",
       "scope_missing": "Ten launcher nie ma na to zgody na serwerze. Rozłącz się i połącz ponownie.",
+      "server_full": "Serwer jest pełny: nie ma już miejsca na niczyje zapisy. Poproś jego właściciela o więcej.",
       "signed_out": "Serwer nie rozpoznaje już tego launchera. Połącz się ponownie.",
       "unreachable": "Nie można połączyć się z serwerem chmury. Sprawdź adres i połączenie."
     },

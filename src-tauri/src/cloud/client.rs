@@ -19,6 +19,8 @@ const INSECURE: &str = "errors.cloud.insecure_address";
 const UNREACHABLE: &str = "errors.cloud.unreachable";
 const REFUSED: &str = "errors.cloud.refused";
 const QUOTA_FULL: &str = "errors.cloud.quota_full";
+/// Everyone's saves together fill what the server has for them
+const SERVER_FULL: &str = "errors.cloud.server_full";
 pub const TOO_LARGE: &str = "errors.cloud.backup_too_large";
 const DAMAGED: &str = "errors.cloud.damaged";
 
@@ -114,6 +116,7 @@ async fn refusal(response: Response) -> CommandError {
         (_, "code_invalid") => "errors.cloud.code_invalid",
         (_, "data_changed") => DATA_CHANGED,
         (_, "quota_full") => QUOTA_FULL,
+        (_, "server_full") => SERVER_FULL,
         (_, "backup_too_large") => TOO_LARGE,
         _ => return CommandError::new(REFUSED).with("code", code),
     };

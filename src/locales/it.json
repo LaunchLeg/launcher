@@ -404,6 +404,7 @@
       "refused": "Il server cloud ha rifiutato: {code}",
       "registry_known": "Un registro con lo stesso id è già presente.",
       "scope_missing": "Questo launcher non è autorizzato a farlo sul server. Disconnettiti e connettiti di nuovo.",
+      "server_full": "Il server è pieno: non c'è più spazio per i salvataggi di nessuno. Chiedi al proprietario di aggiungerne.",
       "signed_out": "Il server non riconosce più questo launcher. Connettiti di nuovo.",
       "unreachable": "Il server cloud non è raggiungibile. Controlla l'indirizzo e la connessione."
     },

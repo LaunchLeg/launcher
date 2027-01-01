@@ -404,6 +404,7 @@
       "refused": "The cloud server refused: {code}",
       "registry_known": "A registry with the same id is already here.",
       "scope_missing": "This launcher isn't allowed to do that on the server. Disconnect and connect again.",
+      "server_full": "The server is full: there is no room left for anyone's saves. Ask its owner for more.",
       "signed_out": "The server no longer knows this launcher. Connect again.",
       "unreachable": "The cloud server can't be reached. Check the address and your connection."
     },
