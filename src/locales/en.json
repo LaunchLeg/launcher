@@ -2680,6 +2680,16 @@
       "mods": "Mods"
     }
   },
+  "share": {
+    "anyone": "The link holds the address of {registry}, so it also works for people who don't have that registry yet.",
+    "copied": "Copied",
+    "copy": "Copy link",
+    "description": "Opens the game in the launcher. Nothing installs by itself.",
+    "menu": "Share...",
+    "owners": "This link only works for people who already have {registry}, because that registry has no https:// address.",
+    "private": "The link holds the address of {registry}, which may contain a private key. Only send it to people who may use that registry.",
+    "title": "Share {game}"
+  },
   "shortcuts": {
     "app_menu": "Applications menu",
     "desktop": "Desktop",

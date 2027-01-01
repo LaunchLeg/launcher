@@ -121,6 +121,20 @@ Links with arguments, and links that add a registry, always ask first. Arguments
 may hold only letters, digits, spaces and `+ - _ . , : / = @`, and no addresses of
 folders on other computers (`//server/folder`).
 
+### Share a game
+
+Right-click a game and choose **Share...** to copy a link to it. The link opens a
+web page, which opens the launcher or offers to download it. It also holds the
+address of the game's registry, so it works for friends who don't have that
+registry: the launcher shows it and asks before adding it. Nothing installs by
+itself.
+
+- If the registry is a file on your computer or isn't at an `https://` address, the
+  link only works for people who already have it.
+- An address with a key in it, like `?token=...`, is shared with the link. The
+  launcher warns you.
+- Games you added from your computer can't be shared.
+
 ## Favourites and collections
 
 Press the star on a game to make it a **favourite**: favourites come first in the

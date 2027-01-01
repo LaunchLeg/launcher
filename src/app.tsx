@@ -10,6 +10,7 @@ import GameLookDialog from "#components/dialogs/gameLook.js";
 import LeaveSettingsDialog from "#components/dialogs/leaveSettings.js";
 import MoveGamesDialog from "#components/dialogs/moveGames.js";
 import OwnGameDialog from "#components/dialogs/ownGame.js";
+import ShareGameDialog from "#components/dialogs/shareGame.js";
 import { StartFailedDialog } from "#components/dialogs/startFailed.js";
 import WelcomeDialog from "#components/dialogs/welcome.js";
 import { WhatsNewDialog } from "#components/dialogs/whatsNew.js";
@@ -140,6 +141,7 @@ function Launcher() {
 								<GameCollectionsDialog />
 								<OwnGameDialog />
 								<GameLookDialog />
+								<ShareGameDialog />
 								<FreshGames />
 								<SessionBackups />
 								<RememberGames />

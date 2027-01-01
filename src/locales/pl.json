@@ -2680,6 +2680,16 @@
       "mods": "Mody"
     }
   },
+  "share": {
+    "anyone": "Link zawiera adres rejestru {registry}, więc działa też u osób, które jeszcze go nie mają.",
+    "copied": "Skopiowano",
+    "copy": "Kopiuj link",
+    "description": "Otwiera grę w launcherze. Nic nie instaluje się samo.",
+    "menu": "Udostępnij...",
+    "owners": "Ten link zadziała tylko u osób, które mają już rejestr {registry}, bo nie ma on adresu https://.",
+    "private": "Link zawiera adres rejestru {registry}, w którym może być prywatny klucz. Wysyłaj go tylko osobom, które mogą korzystać z tego rejestru.",
+    "title": "Udostępnij: {game}"
+  },
   "shortcuts": {
     "app_menu": "Menu aplikacji",
     "desktop": "Pulpit",

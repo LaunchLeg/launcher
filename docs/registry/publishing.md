@@ -90,6 +90,15 @@ have the game go straight to it, others are offered the registry first:
 launchleg://apps/<game>?registry=<the address, URL-encoded>
 ```
 
+Chats often don't make `launchleg://` links clickable. This page opens them, and
+offers the launcher to those who don't have it:
+
+```text
+https://launchleg.simonb50.xyz/open#apps/<game>?registry=<the address, URL-encoded>
+```
+
+Players get the same link from **Share...** in a game's right-click menu.
+
 ## Update it
 
 Upload the new file. Players get it at the next refresh, within 10 minutes by

@@ -6,6 +6,7 @@ import {
 	RiPaletteLine,
 	RiPlayFill,
 	RiSettings3Line,
+	RiShareLine,
 	RiStackLine,
 	RiStarLine,
 	RiStarOffLine,
@@ -15,6 +16,7 @@ import { useTranslations } from "use-intl";
 import { useLocation } from "wouter";
 import { openGameCollections } from "#components/dialogs/collections.js";
 import { openGameLook } from "#components/dialogs/gameLook.js";
+import { openShareGame } from "#components/dialogs/shareGame.js";
 import { useLibrary } from "#components/providers/library.js";
 import { useLibraryGames } from "#components/providers/libraryGames.js";
 import { useDeepLinks } from "#components/providers/links.js";
@@ -43,7 +45,7 @@ const useGameMenu = () => {
 	const [, navigate] = useLocation();
 	const { requestLaunch } = useDeepLinks();
 	const { getEntry } = useLibrary();
-	const { toolOf } = useRegistry();
+	const { toolOf, registryOf, isUnlisted } = useRegistry();
 	const { byApp, downloads, isPlaying, isStarting, isInstalled } =
 		useLibraryGames();
 	const { isFavourite, canSort, toggleFavourite } = useShelf();
@@ -119,6 +121,21 @@ const useGameMenu = () => {
 					onSelect: () => openGameCollections(app),
 				});
 		}
+		// The player's own games are only on this computer
+		if (registryOf(app.id))
+			entries.push({
+				label: t("share.menu"),
+				icon: RiShareLine,
+				onSelect: () =>
+					openShareGame(
+						app,
+						instanceId &&
+							app.instances.length > 1 &&
+							!isUnlisted(app.id, instanceId)
+							? instanceId
+							: undefined,
+					),
+			});
 		const { website, discord } = app.links ?? {};
 		if (website || discord) entries.push("separator");
 		if (website)

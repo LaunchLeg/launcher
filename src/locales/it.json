@@ -2680,6 +2680,16 @@
       "mods": "Mod"
     }
   },
+  "share": {
+    "anyone": "Il link contiene l'indirizzo di {registry}, quindi funziona anche per chi non ha ancora quel registro.",
+    "copied": "Copiato",
+    "copy": "Copia link",
+    "description": "Apre il gioco nel launcher. Niente si installa da solo.",
+    "menu": "Condividi...",
+    "owners": "Questo link funziona solo per chi ha già {registry}, perché quel registro non ha un indirizzo https://.",
+    "private": "Il link contiene l'indirizzo di {registry}, che potrebbe includere una chiave privata. Invialo solo a chi può usare quel registro.",
+    "title": "Condividi {game}"
+  },
   "shortcuts": {
     "app_menu": "Menu delle applicazioni",
     "desktop": "Desktop",
