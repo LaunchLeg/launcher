@@ -176,6 +176,21 @@ test("a brand can go without the cloud and hide its registry's address", () => {
 	expect(load().brand).toMatchObject({ cloud: false, hideRegistryUrl: true });
 });
 
+test("only LaunchLeg's own links are shared through its page", () => {
+	write("brands/acme/brand.env", `${IDENTITY}BRAND_SCHEME=acme\n`);
+	expect(load().brand.sharePage).toBe("");
+	write(
+		"brands/acme/brand.env",
+		`${IDENTITY}BRAND_SCHEME=acme\nBRAND_SHARE_PAGE=https://acme.example/open\n`,
+	);
+	expect(load().brand.sharePage).toBe("https://acme.example/open");
+	write(
+		"brands/acme/brand.env",
+		`${IDENTITY}BRAND_SCHEME=acme\nBRAND_SHARE_PAGE=http://acme.example/open\n`,
+	);
+	expect(() => load()).toThrow("BRAND_SHARE_PAGE");
+});
+
 test("the loading screen gets the theme's own variables", () => {
 	expect(
 		themeRoot(`@import "font.css";

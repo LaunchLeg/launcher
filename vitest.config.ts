@@ -23,6 +23,7 @@ export default defineConfig({
 			customArtwork: true,
 			cloud: true,
 			hideRegistryUrl: false,
+			sharePage: "https://launcher.example/open",
 			layout: "library",
 			registryRefreshMinutes: 60,
 			updater: false,

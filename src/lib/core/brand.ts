@@ -29,6 +29,8 @@ const BRAND = {
 	cloud: __BRAND__.cloud,
 	/** Whether the built-in registry's address stays out of logs, report data and clouds */
 	hideRegistryUrl: __BRAND__.hideRegistryUrl,
+	/** The web page that opens links to games; empty to share the scheme's own links */
+	sharePage: __BRAND__.sharePage,
 	/**
 	 * How the launcher is laid out (see src/components/shell/sidebar.tsx):
 	 * - library: Library, Browse and the games in the library

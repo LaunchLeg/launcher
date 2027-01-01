@@ -19,6 +19,7 @@ declare const __BRAND__: {
 	customArtwork: boolean;
 	cloud: boolean;
 	hideRegistryUrl: boolean;
+	sharePage: string;
 	layout: "library" | "versions" | "game";
 	registryRefreshMinutes: number;
 	updater: boolean;

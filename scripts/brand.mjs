@@ -29,6 +29,8 @@ const DEFAULT = {
 	icons: "src-tauri/icons/launchleg",
 	// Empty: the app list then offers to add a registry
 	registry: "launchleg/registry.json",
+	// Opens the links players share (open.html of the website)
+	sharePage: "https://launchleg.simonb50.xyz/open",
 	// The Discord application LaunchLeg's activity is shown through, shared
 	// with the other brands; each has its own logo asset in it
 	discordClientId: "1580242137167958066",
@@ -411,6 +413,15 @@ const resolveBrand = (env, root) => {
 	if (hideRegistryUrl === undefined)
 		fail("BRAND_HIDE_REGISTRY_URL", "use true or false");
 
+	// The web page that opens links to games. LaunchLeg's opens LaunchLeg's
+	// links only
+	const sharePage = value(
+		"BRAND_SHARE_PAGE",
+		scheme === DEFAULT.scheme ? DEFAULT.sharePage : "",
+	);
+	if (sharePage && !/^https:\/\/[^\s#]+$/.test(sharePage))
+		fail("BRAND_SHARE_PAGE", "use an https:// address without a #");
+
 	// Whether the window opens maximized
 	const startMaximizedValue = value("BRAND_START_MAXIMIZED", "true");
 	const startMaximized = { true: true, false: false }[
@@ -530,6 +541,7 @@ const resolveBrand = (env, root) => {
 		customArtwork,
 		cloud,
 		hideRegistryUrl,
+		sharePage,
 		layout,
 		startMaximized,
 		registryRefreshMinutes,
@@ -559,6 +571,8 @@ const devBrand = (brand) => ({
 	scheme: `${brand.scheme}-dev`,
 	folder: `${brand.folder} Dev`,
 	dataDir: `${brand.dataDir}-dev`,
+	// It opens the installed build, whose scheme is another
+	sharePage: "",
 });
 
 /**
@@ -579,6 +593,7 @@ const pageBrand = (brand) => ({
 	customArtwork: brand.customArtwork,
 	cloud: brand.cloud,
 	hideRegistryUrl: brand.hideRegistryUrl,
+	sharePage: brand.sharePage,
 	layout: brand.layout,
 	registryRefreshMinutes: brand.registryRefreshMinutes,
 	updater: !!brand.updater,
