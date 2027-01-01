@@ -11,6 +11,8 @@ can do now, not how it was done.
   **Launcher settings → General → Cloud**.
 - **Your data:** the file you save for another computer now holds the mods your games
   use, too. They come back as a mod profile, ready to turn on.
+- **Share a game:** right-click it and choose **Share...** to copy a link. It opens the
+  game in a friend's launcher, and offers to add its registry if they don't have it.
 - **First start:** one window with the language, the games folder and a registry, instead
   of a step for each.
 - **Saves:** when you pick a game's save folder yourself, choose which files in it to
@@ -19,6 +21,7 @@ can do now, not how it was done.
 - **Steam:** before the first sign-in, the launcher explains what it's for.
 - **Small windows:** a game's name stays readable beside its buttons, and startup presets
   are an icon next to **Launch**.
+- **Uninstalling** a game's last version also removes the empty folder it leaves.
 
 ## 1.1.0
 
