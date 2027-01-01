@@ -14,6 +14,9 @@ described with the server.
    brings you back to the launcher. If it doesn't, copy the code from the page into
    **Code from the browser**.
 
+Some launchers made from this one have a server of their own. There **Sign in** takes the
+place of the address.
+
 On another computer, enter the same address and choose **Connect**. Its browser asks
 you to sign in, in one of these ways:
 

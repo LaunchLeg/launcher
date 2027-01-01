@@ -178,6 +178,10 @@
       "hint": "Adres serwera {launcher} Cloud, własnego lub znajomego. Przechowuje zapisy i ustawienia dla Twoich innych komputerów. Połączenie zatwierdzisz w przeglądarce.",
       "label": "Serwer chmury"
     },
+    "sign_in": {
+      "button": "Zaloguj się",
+      "hint": "Przechowuje zapisy i ustawienia na {server} dla Twoich innych komputerów. Zalogujesz się w przeglądarce."
+    },
     "sync": {
       "button": "Synchronizuj",
       "label": "Synchronizacja",

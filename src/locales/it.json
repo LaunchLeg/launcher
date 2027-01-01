@@ -178,6 +178,10 @@
       "hint": "L'indirizzo di un server {launcher} Cloud, tuo o di un amico. Conserva salvataggi e impostazioni per gli altri tuoi computer. Si apre il browser per l'approvazione.",
       "label": "Server cloud"
     },
+    "sign_in": {
+      "button": "Accedi",
+      "hint": "Conserva salvataggi e impostazioni su {server} per gli altri tuoi computer. Si apre il browser per l'accesso."
+    },
     "sync": {
       "button": "Sincronizza ora",
       "label": "Sincronizzazione",

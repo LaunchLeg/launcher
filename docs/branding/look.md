@@ -64,6 +64,12 @@ This makes the folder `cloud-brand/` and prints what to set on the server.
 [A server for one launcher](https://github.com/LaunchLeg/cloud/blob/main/docs/branding.md)
 says where it goes. Run it again after you change the theme.
 
+To have your players use this server and no other, set its address in `brand.env`:
+
+```sh
+BRAND_CLOUD_URL=https://cloud.example.com
+```
+
 The panel has the launcher's buttons, fields, cards and sidebar, so the same variables and
 class names count. It has none of the game pages.
 

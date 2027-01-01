@@ -45,6 +45,8 @@ struct Saved {
 
 pub struct Accounts {
     path: PathBuf,
+    /// The only server whose account counts; None for any
+    server: Option<String>,
     keychain: Box<dyn Keychain>,
     turn: Mutex<()>,
 }
@@ -55,6 +57,7 @@ pub static ACCOUNTS: LazyLock<Accounts> = LazyLock::new(|| {
             .unwrap_or_else(|| PathBuf::from("."))
             .join(DATA_DIR)
             .join("cloud.json"),
+        super::own_server(),
         Box::new(SystemKeychain::new(format!(
             "{} Cloud",
             DATA_DIR.trim_start_matches('.')
@@ -72,9 +75,10 @@ pub async fn with_accounts<T: Send + 'static>(
 }
 
 impl Accounts {
-    fn new(path: PathBuf, keychain: Box<dyn Keychain>) -> Self {
+    fn new(path: PathBuf, server: Option<String>, keychain: Box<dyn Keychain>) -> Self {
         Self {
             path,
+            server,
             keychain,
             turn: Mutex::new(()),
         }
@@ -82,9 +86,13 @@ impl Accounts {
 
     fn load(&self) -> Option<Saved> {
         let text = std::fs::read(&self.path).ok()?;
-        serde_json::from_slice(&text)
+        serde_json::from_slice::<Saved>(&text)
             .inspect_err(|err| eprintln!("[cloud] the connection can't be read: {err}"))
             .ok()
+            .filter(|saved| match &self.server {
+                Some(server) => *server == saved.account.url,
+                None => true,
+            })
     }
 
     /// Through a temporary file only the user may read, as it may hold the token
@@ -205,7 +213,7 @@ mod tests {
     fn keeps_the_token_in_the_keychain_else_in_the_file() {
         let dir = scratch("cloud-account");
         let keychain = Arc::new(FakeKeychain::default());
-        let accounts = Accounts::new(dir.join("cloud.json"), Box::new(keychain.clone()));
+        let accounts = Accounts::new(dir.join("cloud.json"), None, Box::new(keychain.clone()));
         let account = Account {
             url: "https://cloud.example".into(),
             id: "1".into(),
@@ -221,6 +229,20 @@ mod tests {
         assert!(!text().contains("secret-1"));
         let both = |token: &str| Ok(Some((account.clone(), token.to_string())));
         assert_eq!(accounts.signed_in(), both("secret-1"));
+        // A launcher with a cloud of its own takes no other's
+        let only = |server: &str| {
+            Accounts::new(
+                dir.join("cloud.json"),
+                Some(server.into()),
+                Box::new(keychain.clone()),
+            )
+        };
+        assert_eq!(
+            only("https://cloud.example").account(),
+            Some(account.clone())
+        );
+        assert_eq!(only("https://own.example").account(), None);
+        assert_eq!(only("https://own.example").signed_in(), Ok(None));
         // Locked is not signed out
         keychain.unavailable.store(true, Ordering::Relaxed);
         assert_eq!(accounts.signed_in(), Err(KEYCHAIN_LOCKED.into()));

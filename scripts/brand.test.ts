@@ -8,6 +8,7 @@ import {
 	publicFile,
 	resolveBrand,
 	resolveTheme,
+	rustBrandEnv,
 	themeRoot,
 } from "./brand.mjs";
 
@@ -174,6 +175,29 @@ test("a brand can go without the cloud and hide its registry's address", () => {
 		`${IDENTITY}BRAND_CLOUD=false\nBRAND_HIDE_REGISTRY_URL=true\n`,
 	);
 	expect(load().brand).toMatchObject({ cloud: false, hideRegistryUrl: true });
+});
+
+test("a brand can have a cloud of its own", () => {
+	const set = (lines: string) =>
+		write("brands/acme/brand.env", `${IDENTITY}${lines}\n`);
+	set("");
+	expect(load().brand.cloudUrl).toBe("");
+	set("BRAND_CLOUD_URL=https://Cloud.acme.example/");
+	expect(load().brand.cloudUrl).toBe("https://cloud.acme.example");
+	expect(rustBrandEnv(load().brand)).toMatchObject({
+		BRAND_CLOUD_URL: "https://cloud.acme.example",
+	});
+	for (const bad of [
+		"http://cloud.acme.example",
+		"cloud.acme.example",
+		"https://cloud.acme.example/panel",
+		"https://me@cloud.acme.example",
+	]) {
+		set(`BRAND_CLOUD_URL=${bad}`);
+		expect(load, bad).toThrow("BRAND_CLOUD_URL");
+	}
+	set("BRAND_CLOUD_URL=https://cloud.acme.example\nBRAND_CLOUD=false");
+	expect(load).toThrow("BRAND_CLOUD_URL");
 });
 
 test("only LaunchLeg's own links are shared through its page", () => {

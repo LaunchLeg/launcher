@@ -27,6 +27,8 @@ const BRAND = {
 	customArtwork: __BRAND__.customArtwork,
 	/** Whether users may connect a cloud server that keeps their saves and settings */
 	cloud: __BRAND__.cloud,
+	/** The only cloud server they may connect; empty for any they enter */
+	cloudUrl: __BRAND__.cloudUrl,
 	/** Whether the built-in registry's address stays out of logs, report data and clouds */
 	hideRegistryUrl: __BRAND__.hideRegistryUrl,
 	/** The web page that opens links to games; empty to share the scheme's own links */

@@ -404,6 +404,22 @@ const resolveBrand = (env, root) => {
 	const cloud = { true: true, false: false }[cloudValue.toLowerCase()];
 	if (cloud === undefined) fail("BRAND_CLOUD", "use true or false");
 
+	// The only cloud server users may connect, instead of any they enter
+	const cloudUrlValue = value("BRAND_CLOUD_URL", "");
+	const cloudAddress = URL.parse(cloudUrlValue);
+	if (
+		cloudUrlValue &&
+		(cloudAddress?.protocol !== "https:" ||
+			cloudAddress.href !== `${cloudAddress.origin}/`)
+	)
+		fail(
+			"BRAND_CLOUD_URL",
+			"use an https:// address without a path, like https://cloud.example.com",
+		);
+	if (cloudUrlValue && !cloud)
+		fail("BRAND_CLOUD_URL", "leave it empty with BRAND_CLOUD=false");
+	const cloudUrl = cloudAddress?.origin ?? "";
+
 	// Whether the built-in registry's address stays out of what users see or
 	// hand on: logs and report data
 	const hideRegistryUrlValue = value("BRAND_HIDE_REGISTRY_URL", "false");
@@ -540,6 +556,7 @@ const resolveBrand = (env, root) => {
 		customTheme,
 		customArtwork,
 		cloud,
+		cloudUrl,
 		hideRegistryUrl,
 		sharePage,
 		layout,
@@ -592,6 +609,7 @@ const pageBrand = (brand) => ({
 	customTheme: brand.customTheme,
 	customArtwork: brand.customArtwork,
 	cloud: brand.cloud,
+	cloudUrl: brand.cloudUrl,
 	hideRegistryUrl: brand.hideRegistryUrl,
 	sharePage: brand.sharePage,
 	layout: brand.layout,
@@ -728,6 +746,7 @@ const rustBrandEnv = (brand) => ({
 	BRAND_DISCORD_CLIENT_ID: brand.discord?.clientId ?? "",
 	BRAND_DISCORD_LOGO: brand.discord?.logo ?? "",
 	BRAND_ERROR_DSN: brand.errorDsn,
+	BRAND_CLOUD_URL: brand.cloudUrl,
 	BRAND_UPDATER_NIGHTLY_ENDPOINT: brand.updater?.nightly ?? "",
 });
 

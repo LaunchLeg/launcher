@@ -26,6 +26,10 @@ use account::{with_accounts, Account, ACCOUNTS};
 use client::{hex, server_url, Client, TOO_LARGE};
 use connect::Attempt;
 
+/// The brand's own cloud (BRAND_CLOUD_URL), the only one it connects to. Empty
+/// without one.
+const OWN_SERVER: Option<&str> = option_env!("BRAND_CLOUD_URL");
+
 const NOT_CLOUD: &str = "errors.cloud.not_cloud";
 const OTHER_VERSION: &str = "errors.cloud.other_version";
 /// The server is for a launcher of another brand
@@ -83,6 +87,11 @@ pub struct Status {
     storage: Option<Usage>,
 }
 
+/// As an account's `url` has it
+fn own_server() -> Option<String> {
+    OWN_SERVER.filter(|url| !url.is_empty()).map(str::to_string)
+}
+
 /// Whether a cloud is connected, without asking it
 pub fn is_connected() -> bool {
     ACCOUNTS.account().is_some()
@@ -132,6 +141,9 @@ pub async fn cloud_connect(
     scheme: String,
 ) -> Result<(), CommandError> {
     let server = server_url(&url)?;
+    if own_server().is_some_and(|own| own != server.origin().ascii_serialization()) {
+        return Err(OTHER_LAUNCHER.into());
+    }
     let Info {
         features,
         scheme: only,

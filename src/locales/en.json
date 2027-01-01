@@ -178,6 +178,10 @@
       "hint": "The address of a {launcher} Cloud server, yours or a friend's. It keeps your saves and settings for your other computers. Your browser opens to approve it.",
       "label": "Cloud server"
     },
+    "sign_in": {
+      "button": "Sign in",
+      "hint": "Keeps your saves and settings on {server} for your other computers. Your browser opens to sign in."
+    },
     "sync": {
       "button": "Sync now",
       "label": "Sync",

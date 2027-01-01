@@ -22,6 +22,7 @@ export default defineConfig({
 			customTheme: true,
 			customArtwork: true,
 			cloud: true,
+			cloudUrl: "",
 			hideRegistryUrl: false,
 			sharePage: "https://launcher.example/open",
 			layout: "library",

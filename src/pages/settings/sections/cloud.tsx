@@ -85,6 +85,32 @@ const CloudSection = () => {
 		</SettingField>
 	);
 
+	if (!status && BRAND.cloudUrl)
+		return (
+			<SettingsSection
+				title={t("cloud.title")}
+				footer={note && <span role="status">{note}</span>}
+			>
+				<SettingRow
+					label={t("cloud.server.label")}
+					hint={t("cloud.sign_in.hint", {
+						server: new URL(BRAND.cloudUrl).host,
+					})}
+				>
+					<Button
+						size="sm"
+						variant="primary"
+						disabled={busy}
+						onClick={() => act(() => cloud.connect(BRAND.cloudUrl))}
+					>
+						<RiLoginBoxLine />
+						{t("cloud.sign_in.button")}
+					</Button>
+				</SettingRow>
+				{codeField}
+			</SettingsSection>
+		);
+
 	if (!status)
 		return (
 			<SettingsSection

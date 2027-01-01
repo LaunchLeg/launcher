@@ -27,6 +27,8 @@ export interface Brand {
 	customArtwork: boolean;
 	/** Whether users may connect a cloud server */
 	cloud: boolean;
+	/** The only cloud server they may connect; empty for any */
+	cloudUrl: string;
 	/** Whether the built-in registry's address stays out of logs and report data */
 	hideRegistryUrl: boolean;
 	/** The web page that opens links to games; empty without one */
@@ -57,6 +59,7 @@ export interface PageBrand {
 	customTheme: boolean;
 	customArtwork: boolean;
 	cloud: boolean;
+	cloudUrl: string;
 	hideRegistryUrl: boolean;
 	sharePage: string;
 	layout: "library" | "versions" | "game";

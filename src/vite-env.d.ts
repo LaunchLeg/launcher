@@ -18,6 +18,7 @@ declare const __BRAND__: {
 	customTheme: boolean;
 	customArtwork: boolean;
 	cloud: boolean;
+	cloudUrl: string;
 	hideRegistryUrl: boolean;
 	sharePage: string;
 	layout: "library" | "versions" | "game";
