@@ -28,6 +28,8 @@ use connect::Attempt;
 
 const NOT_CLOUD: &str = "errors.cloud.not_cloud";
 const OTHER_VERSION: &str = "errors.cloud.other_version";
+/// The server is for a launcher of another brand
+const OTHER_LAUNCHER: &str = "errors.cloud.other_launcher";
 const NOT_CONNECTED: &str = "errors.cloud.not_connected";
 const NEWER_NOT_FETCHED: &str = "errors.cloud.newer_not_fetched";
 /// The server no longer knows this launcher: it was disconnected there
@@ -51,6 +53,9 @@ struct Info {
     api: u64,
     #[serde(default)]
     features: Vec<String>,
+    /// That of the links of the only launcher it takes
+    #[serde(default)]
+    scheme: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -127,7 +132,14 @@ pub async fn cloud_connect(
     scheme: String,
 ) -> Result<(), CommandError> {
     let server = server_url(&url)?;
-    let Info { features, .. } = info(&Client::new(server.clone(), None)?).await?;
+    let Info {
+        features,
+        scheme: only,
+        ..
+    } = info(&Client::new(server.clone(), None)?).await?;
+    if only.is_some_and(|only| only != scheme) {
+        return Err(OTHER_LAUNCHER.into());
+    }
     let attempt = Attempt::new(server, features)?;
     let computer = sysinfo::System::host_name()
         .ok()

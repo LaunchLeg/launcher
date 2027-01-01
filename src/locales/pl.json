@@ -399,6 +399,7 @@
       "not_saved": "Nie udało się zapisać lub usunąć połączenia z chmurą na tym komputerze.",
       "not_waiting": "Launcher nie czeka na to połączenie. Wybierz Połącz w ustawieniach i zacznij od nowa.",
       "other_address": "Serwer podaje inny adres niż ten, z którym się łączysz. Osoba, która go prowadzi, musi ustawić PUBLIC_URL.",
+      "other_launcher": "Ten serwer jest dla innego launchera.",
       "other_version": "Wersje serwera i launchera nie pasują do siebie. Zaktualizuj oba.",
       "quota_full": "Na serwerze skończyło się miejsce na Twoje zapisy. Usuń stare kopie w jego panelu.",
       "refused": "Serwer chmury odmówił: {code}",

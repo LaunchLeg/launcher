@@ -399,6 +399,7 @@
       "not_saved": "Non è stato possibile salvare o rimuovere la connessione al cloud su questo computer.",
       "not_waiting": "Il launcher non è in attesa di questa connessione. Scegli Connetti nelle impostazioni e ricomincia.",
       "other_address": "Il server indica un indirizzo diverso da quello a cui sei connesso. Chi lo gestisce deve impostare PUBLIC_URL.",
+      "other_launcher": "Questo server è per un altro launcher.",
       "other_version": "Le versioni del server e di questo launcher non sono compatibili. Aggiorna entrambi.",
       "quota_full": "Sul server non c'è più spazio per i tuoi salvataggi. Elimina i vecchi backup dal suo pannello.",
       "refused": "Il server cloud ha rifiutato: {code}",

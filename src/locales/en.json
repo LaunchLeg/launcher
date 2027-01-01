@@ -399,6 +399,7 @@
       "not_saved": "The connection to the cloud couldn't be saved or removed on this computer.",
       "not_waiting": "The launcher isn't waiting for this connection. Choose Connect in its settings and start over.",
       "other_address": "The server says its address is another one than you connected to. Whoever runs it has to set its PUBLIC_URL.",
+      "other_launcher": "This server is for another launcher.",
       "other_version": "The server and this launcher are of versions that don't work together. Update both.",
       "quota_full": "There is no room left for your saves on the server. Delete old backups in its panel.",
       "refused": "The cloud server refused: {code}",
