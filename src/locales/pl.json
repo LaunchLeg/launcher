@@ -2100,7 +2100,6 @@
         "hint": "Usuwa folder instalacji z całą zawartością.",
         "label": "Usuń z tego komputera"
       },
-      "uninstall_confirm": "Usunąć wszystkie pliki?",
       "uninstall_not_game": "Gry nie ma w {path}. Mimo to usunąć ten folder i całą jego zawartość?",
       "uninstall_tool": "{count, plural, =0 {Usunąć narzędzie razem z ustawieniami i zapisami?} one {Usunąć narzędzie razem z ustawieniami i zapisami? # gra zostanie, ale nie uruchomi się, dopóki go znów nie zainstalujesz.} few {Usunąć narzędzie razem z ustawieniami i zapisami? # gry zostaną, ale nie uruchomią się, dopóki go znów nie zainstalujesz.} many {Usunąć narzędzie razem z ustawieniami i zapisami? # gier zostanie, ale nie uruchomią się, dopóki go znów nie zainstalujesz.} other {Usunąć narzędzie razem z ustawieniami i zapisami? # gry zostanie, ale nie uruchomi się, dopóki go znów nie zainstalujesz.}}",
       "updates": {

@@ -179,7 +179,8 @@ test("still verifies and uninstalls a game in another folder", async () => {
 		},
 	);
 	await user.click(await screen.findByRole("button", { name: "Uninstall" }));
-	await user.click(screen.getByRole("button", { name: "Confirm" }));
+	const dialog = within(await screen.findByRole("dialog"));
+	await user.click(dialog.getByRole("button", { name: "Uninstall" }));
 	await waitFor(() =>
 		expect(backend.callsOf("uninstall_instance")).toMatchObject([
 			{ installDir: "D:\\Old\\rom" },

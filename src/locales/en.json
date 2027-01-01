@@ -2100,7 +2100,6 @@
         "hint": "Deletes the install folder with everything in it.",
         "label": "Remove from this computer"
       },
-      "uninstall_confirm": "Remove all files?",
       "uninstall_not_game": "The game isn't in {path}. Delete this folder and everything in it anyway?",
       "uninstall_tool": "{count, plural, =0 {Remove the tool with its settings and saves?} one {Remove the tool with its settings and saves? # game stays, but won't start until it is installed again.} other {Remove the tool with its settings and saves? # games stay, but won't start until it is installed again.}}",
       "updates": {

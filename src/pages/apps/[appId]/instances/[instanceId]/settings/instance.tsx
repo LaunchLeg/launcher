@@ -1,5 +1,4 @@
 import { platform } from "@tauri-apps/plugin-os";
-import { useState } from "react";
 import { useTranslations } from "use-intl";
 import { useParams } from "wouter";
 import { useInstance } from "#components/providers/instance.js";
@@ -21,9 +20,7 @@ import NotInstalled from "#pages/apps/[appId]/instances/[instanceId]/settings/in
 import PrefixSection from "#pages/apps/[appId]/instances/[instanceId]/settings/instance/prefix.js";
 import SavesSection from "#pages/apps/[appId]/instances/[instanceId]/settings/instance/saves.js";
 import ShortcutsSection from "#pages/apps/[appId]/instances/[instanceId]/settings/instance/shortcuts.js";
-import UninstallSection, {
-	type UninstallQuestion,
-} from "#pages/apps/[appId]/instances/[instanceId]/settings/instance/uninstall.js";
+import UninstallSection from "#pages/apps/[appId]/instances/[instanceId]/settings/instance/uninstall.js";
 import type { LibraryEntry } from "#schema/library.js";
 
 interface InstalledSettingsProps {
@@ -59,8 +56,6 @@ const InstalledSettings = ({ target, entry }: InstalledSettingsProps) => {
 		blockedByRunningGame,
 	});
 	const folderPending = draft.isPending("installPath");
-	const [confirmUninstall, setConfirmUninstall] =
-		useState<UninstallQuestion>(false);
 	// The prefix tools use the applied prefix, and stay away from a running game
 	const throughProton =
 		!launchFile(appData, instanceData) &&
@@ -79,8 +74,6 @@ const InstalledSettings = ({ target, entry }: InstalledSettingsProps) => {
 				gameRunning={gameRunning}
 				folderPending={folderPending}
 				blockedByRunningGame={blockedByRunningGame}
-				// An open "uninstall?" question was about the folder in use
-				onFolderChange={() => setConfirmUninstall(false)}
 			/>
 
 			<SavesSection
@@ -142,15 +135,10 @@ const InstalledSettings = ({ target, entry }: InstalledSettingsProps) => {
 			/>
 
 			<UninstallSection
-				target={target}
+				appData={appData}
 				entry={entry}
-				files={files}
-				draft={draft}
-				confirmUninstall={confirmUninstall}
-				setConfirmUninstall={setConfirmUninstall}
 				gameRunning={gameRunning}
 				folderPending={folderPending}
-				blockedByRunningGame={blockedByRunningGame}
 			/>
 
 			<PendingBar

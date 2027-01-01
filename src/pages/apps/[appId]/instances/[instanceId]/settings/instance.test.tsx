@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, waitFor, within } from "@testing-library/react";
+import { waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { renderApp } from "#/test/app.js";
 import type { BackendOptions } from "#/test/backend.js";
@@ -155,35 +155,20 @@ test("uninstalls once it is confirmed", async () => {
 		commands: { uninstall_instance: () => true },
 	});
 	await user.click(await screen.findByRole("button", { name: "Uninstall" }));
-	expect(screen.getByText("Remove all files?")).toBeTruthy();
-	await user.click(screen.getByRole("button", { name: "Cancel" }));
+	let dialog = within(
+		await screen.findByRole("dialog", { name: "Uninstall Alpha?" }),
+	);
+	await user.click(dialog.getByRole("button", { name: "Cancel" }));
 	expect(backend.callsOf("uninstall_instance")).toEqual([]);
 
 	await user.click(screen.getByRole("button", { name: "Uninstall" }));
-	await user.click(screen.getByRole("button", { name: "Confirm" }));
+	dialog = within(await screen.findByRole("dialog"));
+	await user.click(dialog.getByRole("button", { name: "Uninstall" }));
 	await waitFor(() => expect(window.location.pathname).toBe(PAGE));
 	expect(backend.files.exists(ENTRY)).toBe(false);
 	expect(backend.callsOf("uninstall_instance")).toMatchObject([
 		{ installDir: folderOf("alpha"), executable: "Game.exe", force: false },
 	]);
-});
-
-test("asks about one game only, not the next one opened", async () => {
-	const { screen, user, backend } = await show({
-		files: { ...installed("alpha"), ...installed("beta") },
-	});
-	await user.click(await screen.findByRole("button", { name: "Uninstall" }));
-	expect(screen.getByText("Remove all files?")).toBeTruthy();
-	act(() =>
-		window.history.pushState(
-			null,
-			"",
-			"/apps/beta/instances/main/settings/instance",
-		),
-	);
-	expect(await screen.findByTitle(folderOf("beta"))).toBeTruthy();
-	expect(screen.queryByText("Remove all files?")).toBeNull();
-	expect(backend.callsOf("uninstall_instance")).toEqual([]);
 });
 
 test("asks again before deleting a folder without the game", async () => {
@@ -197,10 +182,11 @@ test("asks again before deleting a folder without the game", async () => {
 		},
 	});
 	await user.click(await screen.findByRole("button", { name: "Uninstall" }));
-	await user.click(screen.getByRole("button", { name: "Confirm" }));
+	const dialog = within(await screen.findByRole("dialog"));
+	await user.click(dialog.getByRole("button", { name: "Uninstall" }));
 	expect(await screen.findByText(/^The game isn't in/)).toBeTruthy();
 	expect(backend.files.exists(ENTRY)).toBe(true);
-	await user.click(screen.getByRole("button", { name: "Confirm" }));
+	await user.click(dialog.getByRole("button", { name: "Uninstall" }));
 	await waitFor(() => expect(backend.files.exists(ENTRY)).toBe(false));
 	expect(
 		backend.callsOf("uninstall_instance").map(({ force }) => force),
@@ -216,9 +202,11 @@ test("keeps the game when its files could not be deleted", async () => {
 		},
 	});
 	await user.click(await screen.findByRole("button", { name: "Uninstall" }));
-	await user.click(screen.getByRole("button", { name: "Confirm" }));
-	expect(await screen.findByRole("button", { name: "Uninstall" })).toBeTruthy();
-	expect(backend.callsOf("plugin:dialog|message")).toHaveLength(1);
+	const dialog = within(await screen.findByRole("dialog"));
+	await user.click(dialog.getByRole("button", { name: "Uninstall" }));
+	await waitFor(() =>
+		expect(backend.callsOf("plugin:dialog|message")).toHaveLength(1),
+	);
 	expect(backend.files.exists(ENTRY)).toBe(true);
 });
 

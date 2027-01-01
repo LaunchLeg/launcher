@@ -80,7 +80,10 @@ test("removing it leaves its files", async () => {
 	await user.click(settings);
 	await user.click(await screen.findByRole("button", { name: "Remove" }));
 	expect(screen.queryByText("Verify files")).toBeNull();
-	await user.click(screen.getByRole("button", { name: "Confirm" }));
+	const dialog = within(
+		await screen.findByRole("dialog", { name: "Remove from library" }),
+	);
+	await user.click(dialog.getByRole("button", { name: "Remove" }));
 	await waitFor(() => expect(backend.files.exists(entry)).toBe(false));
 	expect(backend.files.exists(GAME)).toBe(true);
 	expect(backend.callsOf("uninstall_instance")).toHaveLength(0);

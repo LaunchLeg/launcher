@@ -2100,7 +2100,6 @@
         "hint": "Elimina la cartella di installazione con tutto il contenuto.",
         "label": "Rimuovi da questo computer"
       },
-      "uninstall_confirm": "Rimuovere tutti i file?",
       "uninstall_not_game": "Il gioco non si trova in {path}. Eliminare comunque questa cartella e tutto il suo contenuto?",
       "uninstall_tool": "{count, plural, =0 {Rimuovere lo strumento con le sue impostazioni e i salvataggi?} one {Rimuovere lo strumento con le sue impostazioni e i salvataggi? # gioco resta, ma non si avvierà finché non lo reinstalli.} other {Rimuovere lo strumento con le sue impostazioni e i salvataggi? # giochi restano, ma non si avvieranno finché non lo reinstalli.}}",
       "updates": {

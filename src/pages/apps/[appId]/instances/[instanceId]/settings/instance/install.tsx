@@ -60,8 +60,6 @@ interface InstallSectionProps {
 	folderPending: boolean;
 	// Shows why and returns true when the game is running
 	blockedByRunningGame: () => Promise<boolean>;
-	// Another folder is being picked: a question about this one ends
-	onFolderChange: () => void;
 }
 
 /** The game's files: what they are, where they are, and checking them. */
@@ -75,7 +73,6 @@ const InstallSection = ({
 	gameRunning,
 	folderPending,
 	blockedByRunningGame,
-	onFolderChange,
 }: InstallSectionProps) => {
 	const { appId, instanceId, appData } = target;
 	const t = useTranslations();
@@ -108,7 +105,6 @@ const InstallSection = ({
 				draft.value("installPath") || defaultInstallPath || undefined,
 		});
 		if (!chosen || !files.validDir(chosen)) return;
-		onFolderChange();
 		// The files can go along, unless there are none or the folder picked
 		// has the game already. What can't be read is asked about: the move
 		// itself checks both folders again.
@@ -157,7 +153,6 @@ const InstallSection = ({
 
 	const handleMoveToGames = async () => {
 		if (!gamesDir) return;
-		onFolderChange();
 		const [job] = moveJobs([appData], [entry], gamesDir, undefined, (moved) =>
 			runningAs(apps, tools, entries, moved),
 		);

@@ -12,6 +12,7 @@ import MoveGamesDialog from "#components/dialogs/moveGames.js";
 import OwnGameDialog from "#components/dialogs/ownGame.js";
 import ShareGameDialog from "#components/dialogs/shareGame.js";
 import { StartFailedDialog } from "#components/dialogs/startFailed.js";
+import UninstallGameDialog from "#components/dialogs/uninstallGame.js";
 import WelcomeDialog from "#components/dialogs/welcome.js";
 import { WhatsNewDialog } from "#components/dialogs/whatsNew.js";
 import Unattended from "#components/download/unattended.js";
@@ -162,6 +163,7 @@ function Launcher() {
 															<TrayMenu />
 															<StartFailedDialog />
 															<MoveGamesDialog />
+															<UninstallGameDialog />
 															{/* After the one it is opened from */}
 															<LogDialog />
 															<WhatsNewDialog />
