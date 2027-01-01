@@ -4,11 +4,13 @@ What changed for players, the newest version first. The release notes and the
 launcher's **What's new** show a version's section, so write it for them: what they
 can do now, not how it was done.
 
-## Unreleased
+## 1.2.0
+
+Take your saves and settings to your other computers, and share a game with a link.
 
 - **Cloud:** keep your saves, settings, registries, collections and play time the same on
-  several computers, through a server you or a friend runs. Connect to it under
-  **Launcher settings → General → Cloud**.
+  several computers, through a server you or a friend runs. Connect to it
+  under **Launcher settings → General → Cloud**.
 - **Your data:** the file you save for another computer now holds the mods your games
   use, too. They come back as a mod profile, ready to turn on.
 - **Share a game:** right-click it and choose **Share...** to copy a link. It opens the
@@ -19,9 +21,12 @@ can do now, not how it was done.
   back up. Games that save apart for each Steam account can be backed up too, and each
   backup says whose it is.
 - **Steam:** before the first sign-in, the launcher explains what it's for.
-- **Small windows:** a game's name stays readable beside its buttons, and startup presets
-  are an icon next to **Launch**.
-- **Uninstalling** a game's last version also removes the empty folder it leaves.
+- **Uninstalling:** right-click a game and choose **Uninstall...**. Removing its last
+  version also removes the empty folder it leaves.
+- **A game's menu** is shorter: your own name, cover and note are now only in the game's
+  settings, under **Look and note**.
+- **Game page:** startup presets are an icon next to **Launch**, and the game's name stays
+  readable in a small window.
 
 ## 1.1.0
 
